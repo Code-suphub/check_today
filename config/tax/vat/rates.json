@@ -1,0 +1,75 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "增值税税率配置",
+  "generalTaxpayer": {
+    "rates": [
+      {
+        "rate": 0.13,
+        "description": "货物销售、加工修理修配劳务",
+        "businessTypes": ["货物销售", "加工", "修理", "修配"]
+      },
+      {
+        "rate": 0.09,
+        "description": "交通运输、邮政、基础电信、建筑、不动产租赁",
+        "businessTypes": ["交通运输", "邮政", "基础电信", "建筑", "不动产租赁"]
+      },
+      {
+        "rate": 0.06,
+        "description": "增值电信、金融、现代服务、生活服务",
+        "businessTypes": ["增值电信", "金融", "现代服务", "生活服务"]
+      },
+      {
+        "rate": 0,
+        "description": "出口货物、跨境应税行为",
+        "businessTypes": ["出口货物", "跨境服务"]
+      }
+    ]
+  },
+  "smallScaleTaxpayer": {
+    "collectionRates": [
+      {
+        "rate": 0.03,
+        "description": "一般业务征收率",
+        "businessTypes": ["一般销售", "服务"]
+      },
+      {
+        "rate": 0.01,
+        "description": "优惠征收率",
+        "businessTypes": ["疫情期间优惠政策"]
+      }
+    ],
+    "preferentialPolicy": {
+      "monthlyThreshold": 150000,
+      "quarterlyThreshold": 450000,
+      "description": "小规模纳税人月销售额15万元以下免征增值税"
+    }
+  },
+  "businessTypeMapping": {
+    "goods": {
+      "name": "货物销售",
+      "generalRate": 0.13,
+      "smallScaleRate": 0.03
+    },
+    "services": {
+      "name": "现代服务业",
+      "generalRate": 0.06,
+      "smallScaleRate": 0.03
+    },
+    "transport": {
+      "name": "交通运输",
+      "generalRate": 0.09,
+      "smallScaleRate": 0.03
+    },
+    "construction": {
+      "name": "建筑服务",
+      "generalRate": 0.09,
+      "smallScaleRate": 0.03
+    },
+    "finance": {
+      "name": "金融服务",
+      "generalRate": 0.06,
+      "smallScaleRate": 0.03
+    }
+  }
+}

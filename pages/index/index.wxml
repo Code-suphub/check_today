@@ -1,0 +1,175 @@
+<!--首页-->
+<view class="index-page">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{error}}" class="error-container">
+    <text class="error-text">{{error}}</text>
+    <button class="retry-button" bindtap="onLoad">重试</button>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="main-content">
+    <!-- 搜索栏 -->
+    <view class="search-container">
+      <view class="search-box">
+        <icon class="search-icon" type="search" size="16"></icon>
+        <input 
+          class="search-input" 
+          placeholder="搜索计算器..." 
+          value="{{searchKeyword}}"
+          bindinput="onSearchInput"
+          bindconfirm="onSearchConfirm"
+        />
+        <view wx:if="{{searchKeyword}}" class="search-clear" bindtap="onSearchClear">
+          <icon type="clear" size="14"></icon>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索结果 -->
+    <view wx:if="{{showSearchResult}}" class="search-results">
+      <view class="section-title">搜索结果</view>
+      <view wx:if="{{searchResults.length === 0}}" class="empty-result">
+        <text>未找到相关计算器</text>
+      </view>
+      <view wx:else class="calculator-grid">
+        <view 
+          wx:for="{{searchResults}}" 
+          wx:key="id" 
+          class="calculator-item"
+          data-calculator-id="{{item.id}}"
+          bindtap="onCalculatorTap"
+        >
+          <text class="calculator-icon">{{item.icon}}</text>
+          <view class="calculator-info">
+            <text class="calculator-name">{{item.name}}</text>
+            <text class="calculator-category">{{item.categoryName}}</text>
+            <text class="calculator-desc">{{item.description}}</text>
+          </view>
+          <view 
+            class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
+            data-calculator-id="{{item.id}}"
+            catchtap="onToggleFavorite"
+          >
+            <icon type="{{favorites.includes(item.id) ? 'success' : 'success_no_circle'}}" size="16"></icon>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 正常内容 -->
+    <scroll-view wx:else scroll-y class="content-scroll" enable-back-to-top>
+      <!-- 最近使用 -->
+      <view wx:if="{{recentUsed.length > 0}}" class="section">
+        <view class="section-header">
+          <text class="section-title">最近使用</text>
+          <text class="section-action" bindtap="onClearRecentUsed">清空</text>
+        </view>
+        <scroll-view scroll-x class="recent-scroll">
+          <view class="recent-list">
+            <view 
+              wx:for="{{recentUsed}}" 
+              wx:key="id" 
+              class="recent-item"
+              data-calculator-id="{{item.id}}"
+              bindtap="onRecentUsedTap"
+            >
+              <text class="recent-icon">{{item.icon}}</text>
+              <text class="recent-name">{{item.name}}</text>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 计算器分类 -->
+      <view class="section">
+        <view class="section-title">计算器分类</view>
+        <view class="category-grid">
+          <view 
+            wx:for="{{calculatorCategories}}" 
+            wx:key="id" 
+            class="category-item"
+            data-category-id="{{item.id}}"
+            bindtap="onCategoryTap"
+          >
+            <text class="category-icon">{{item.icon}}</text>
+            <text class="category-name">{{item.name}}</text>
+            <text class="category-desc">{{item.description}}</text>
+            <text class="category-count">{{item.calculators.length}}个工具</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 热门推荐 -->
+      <view wx:if="{{recommendedCalculators.length > 0}}" class="section">
+        <view class="section-title">热门推荐</view>
+        <view class="calculator-grid">
+          <view 
+            wx:for="{{recommendedCalculators}}" 
+            wx:key="id" 
+            class="calculator-item"
+            data-calculator-id="{{item.id}}"
+            bindtap="onCalculatorTap"
+          >
+            <text class="calculator-icon">{{item.icon}}</text>
+            <view class="calculator-info">
+              <text class="calculator-name">{{item.name}}</text>
+              <text class="calculator-desc">{{item.description}}</text>
+              <view wx:if="{{item.popular}}" class="popular-tag">热门</view>
+            </view>
+            <view 
+              class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
+              data-calculator-id="{{item.id}}"
+              catchtap="onToggleFavorite"
+            >
+              <icon type="{{favorites.includes(item.id) ? 'success' : 'success_no_circle'}}" size="16"></icon>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 快速访问 -->
+      <view class="section">
+        <view class="section-title">🚀 新功能体验</view>
+        <view class="quick-access">
+          <button class="quick-btn social-insurance-btn" bindtap="goToSocialInsurance">
+            <text class="quick-icon">💰</text>
+            <view class="quick-info">
+              <text class="quick-name">五险一金计算器</text>
+              <text class="quick-desc">支持北京、上海、广州、深圳等主要城市</text>
+            </view>
+          </button>
+          
+          <button class="quick-btn test-btn" bindtap="goToSocialInsuranceTest">
+            <text class="quick-icon">🧪</text>
+            <view class="quick-info">
+              <text class="quick-name">功能测试</text>
+              <text class="quick-desc">测试五险一金计算器各地区计算结果</text>
+            </view>
+          </button>
+        </view>
+      </view>
+
+      <!-- 搜索历史 -->
+      <view wx:if="{{searchHistory.length > 0 && !showSearchResult}}" class="section">
+        <view class="section-title">搜索历史</view>
+        <view class="search-history">
+          <text 
+            wx:for="{{searchHistory}}" 
+            wx:key="*this" 
+            class="history-tag"
+            bindtap="onSearchInput"
+            data-value="{{item}}"
+          >
+            {{item}}
+          </text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

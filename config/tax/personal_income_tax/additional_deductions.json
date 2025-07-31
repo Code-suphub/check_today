@@ -1,0 +1,67 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "个人所得税专项附加扣除标准",
+  "childEducation": {
+    "amount": 1000,
+    "description": "子女教育",
+    "unit": "元/月/子女",
+    "scope": "学前教育至博士研究生"
+  },
+  "continuingEducation": {
+    "academicEducation": {
+      "amount": 400,
+      "description": "学历教育",
+      "unit": "元/月"
+    },
+    "professionalQualification": {
+      "amount": 3600,
+      "description": "职业资格教育",
+      "unit": "元/年"
+    }
+  },
+  "seriousIllness": {
+    "threshold": 15000,
+    "maxAmount": 80000,
+    "description": "大病医疗",
+    "unit": "元/年",
+    "note": "超过15000元部分，最高80000元"
+  },
+  "housingLoanInterest": {
+    "amount": 1000,
+    "description": "住房贷款利息",
+    "unit": "元/月",
+    "maxPeriod": 240,
+    "note": "首套房贷，最长20年"
+  },
+  "housingRent": {
+    "tier1Cities": {
+      "amount": 1500,
+      "description": "直辖市、省会城市、计划单列市",
+      "unit": "元/月"
+    },
+    "tier2Cities": {
+      "amount": 1100,
+      "description": "市辖区户籍人口超过100万的城市",
+      "unit": "元/月"
+    },
+    "tier3Cities": {
+      "amount": 800,
+      "description": "其他城市",
+      "unit": "元/月"
+    }
+  },
+  "elderlySupport": {
+    "onlyChild": {
+      "amount": 2000,
+      "description": "独生子女",
+      "unit": "元/月"
+    },
+    "nonOnlyChild": {
+      "maxAmount": 1000,
+      "description": "非独生子女分摊",
+      "unit": "元/月",
+      "note": "每人分摊不超过1000元"
+    }
+  }
+}

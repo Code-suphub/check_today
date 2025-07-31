@@ -1,0 +1,53 @@
+{
+  "region": "beijing",
+  "name": "北京",
+  "year": 2024,
+  "pension": {
+    "personalRate": 0.08,
+    "companyRate": 0.16,
+    "description": "养老保险：个人8%，单位16%"
+  },
+  "medical": {
+    "personalRate": 0.02,
+    "companyRate": 0.10,
+    "majorMedicalFee": 3,
+    "description": "医疗保险：个人2%，单位10%，大病医疗3元/月"
+  },
+  "unemployment": {
+    "personalRate": 0.002,
+    "companyRate": 0.008,
+    "description": "失业保险：个人0.2%，单位0.8%"
+  },
+  "workInjury": {
+    "personalRate": 0,
+    "companyRates": {
+      "low": 0.002,
+      "medium": 0.007,
+      "high": 0.019
+    },
+    "description": "工伤保险：个人不缴费，单位根据行业风险0.2%-1.9%"
+  },
+  "maternity": {
+    "personalRate": 0,
+    "companyRate": 0.008,
+    "description": "生育保险：个人不缴费，单位0.8%"
+  },
+  "housingFund": {
+    "defaultRate": 0.12,
+    "minRate": 0.05,
+    "maxRate": 0.12,
+    "description": "住房公积金：个人和单位各5%-12%，默认12%"
+  },
+  "baseLimit": {
+    "min": 5869,
+    "max": 29346,
+    "description": "社保缴费基数：最低5869元，最高29346元"
+  },
+  "housingFundLimit": {
+    "min": 2320,
+    "max": 28221,
+    "description": "公积金缴费基数：最低2320元，最高28221元"
+  },
+  "updateDate": "2024-07-01",
+  "source": "北京市人力资源和社会保障局"
+}

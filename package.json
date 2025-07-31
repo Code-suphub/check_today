@@ -1,0 +1,32 @@
+{
+  "name": "wechat-calculator-app",
+  "version": "1.0.0",
+  "description": "微信小程序计算器应用",
+  "main": "app.js",
+  "scripts": {
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:ci": "jest --ci --coverage --watchAll=false",
+    "test:unit": "jest --testPathPattern=__tests__/unit --passWithNoTests",
+    "test:integration": "jest --testPathPattern=__tests__/integration --passWithNoTests",
+    "test:e2e": "jest --testPathPattern=__tests__/e2e --passWithNoTests"
+  },
+  "keywords": ["wechat", "miniprogram", "calculator"],
+  "author": "Developer",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "@jest/globals": "^29.7.0",
+    "jest-html-reporters": "^3.1.5",
+    "nyc": "^15.1.0",
+    "@babel/core": "^7.23.0",
+    "@babel/preset-env": "^7.23.0",
+    "@babel/plugin-transform-runtime": "^7.23.0",
+    "babel-jest": "^29.7.0"
+  },
+  "dependencies": {
+    "mathjs": "^11.11.0"
+  }
+}

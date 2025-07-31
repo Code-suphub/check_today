@@ -1,0 +1,592 @@
+.enhanced-tax-calculator {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 标签页 */
+.tab-bar {
+  display: flex;
+  background: white;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+  padding: 8rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  color: #666;
+  transition: all 0.3s;
+}
+
+.tab-item.active {
+  background: #007aff;
+  color: white;
+}
+
+/* 输入区域 */
+.input-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.input-group {
+  margin-bottom: 30rpx;
+}
+
+.input-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 15rpx;
+  display: block;
+}
+
+.input-field {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+.input-field:focus {
+  border-color: #007aff;
+}
+
+/* 地区选择器 */
+.region-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  background: white;
+}
+
+.region-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.arrow {
+  font-size: 24rpx;
+  color: #999;
+  transform: rotate(90deg);
+}
+
+.arrow.up {
+  transform: rotate(-90deg);
+}
+
+.arrow.down {
+  transform: rotate(90deg);
+}
+
+/* 五险一金设置 */
+.region-switch {
+  transform: scale(0.8);
+}
+
+.switch-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-left: 10rpx;
+}
+
+.custom-rates {
+  margin-top: 20rpx;
+}
+
+.rate-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+}
+
+.rate-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.rate-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.rate-input {
+  height: 60rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 6rpx;
+  padding: 0 15rpx;
+  font-size: 26rpx;
+}
+
+/* 专项附加扣除 */
+.deduction-item {
+  border-bottom: 2rpx solid #f0f0f0;
+  padding: 25rpx 0;
+}
+
+.deduction-item:last-child {
+  border-bottom: none;
+}
+
+.deduction-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.deduction-name {
+  font-size: 28rpx;
+  color: #333;
+  margin-left: 20rpx;
+}
+
+.deduction-params {
+  margin-left: 60rpx;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 8rpx;
+}
+
+.param-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15rpx;
+}
+
+.param-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.param-input {
+  width: 200rpx;
+  height: 60rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 6rpx;
+  padding: 0 15rpx;
+  font-size: 26rpx;
+  text-align: right;
+}
+
+.picker-text {
+  font-size: 26rpx;
+  color: #333;
+  padding: 10rpx 15rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 6rpx;
+  min-width: 150rpx;
+  text-align: center;
+}
+
+.param-note {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+
+/* 按钮组 */
+.button-group {
+  display: flex;
+  gap: 20rpx;
+  margin: 30rpx 0;
+}
+
+.calculate-btn {
+  flex: 2;
+  height: 80rpx;
+  background: #007aff;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+.reset-btn {
+  flex: 1;
+  height: 80rpx;
+  background: #f0f0f0;
+  color: #666;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+/* 计算结果 */
+.result-section {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.result-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.result-item {
+  text-align: center;
+  padding: 25rpx;
+  background: #f8f8f8;
+  border-radius: 8rpx;
+}
+
+.result-item.main {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #007aff, #0056d3);
+  color: white;
+}
+
+.result-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.result-item.main .result-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.result-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.result-value.primary {
+  font-size: 36rpx;
+  color: white;
+}
+
+/* 详情切换 */
+.detail-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx;
+  border-top: 2rpx solid #f0f0f0;
+  color: #007aff;
+  font-size: 26rpx;
+}
+
+/* 税务详情 */
+.tax-details {
+  margin-top: 20rpx;
+}
+
+.detail-section {
+  margin-bottom: 30rpx;
+}
+
+.detail-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15rpx;
+  padding-bottom: 10rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.detail-label {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.detail-value {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.sub-details {
+  margin-left: 30rpx;
+  background: #f8f8f8;
+  border-radius: 6rpx;
+  padding: 15rpx;
+}
+
+.sub-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10rpx 0;
+  font-size: 24rpx;
+}
+
+.sub-label {
+  color: #666;
+  flex: 1;
+}
+
+.sub-rate {
+  color: #999;
+  margin-right: 20rpx;
+}
+
+.sub-value {
+  color: #333;
+  font-weight: bold;
+}
+
+/* 年度计算 */
+.annual-income-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.income-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.month-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.month-input {
+  width: 100%;
+  height: 60rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 6rpx;
+  padding: 0 10rpx;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.annual-tools {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.tool-btn {
+  flex: 1;
+  height: 70rpx;
+  background: #f0f0f0;
+  color: #666;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+}
+
+/* 年度结果 */
+.annual-result {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+}
+
+.annual-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15rpx;
+  margin-bottom: 30rpx;
+}
+
+.summary-item {
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 8rpx;
+  text-align: center;
+}
+
+.summary-item.primary {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #28a745, #20c997);
+  color: white;
+}
+
+.summary-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.summary-item.primary .summary-label {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.summary-value {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.summary-item.primary .summary-value {
+  color: white;
+  font-size: 32rpx;
+}
+
+/* 月度明细 */
+.monthly-details {
+  display: grid;
+  gap: 15rpx;
+}
+
+.monthly-detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f8f8;
+  border-radius: 8rpx;
+  border: 2rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.monthly-detail-item:active {
+  border-color: #007aff;
+  background: #f0f8ff;
+}
+
+.month-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.month-name {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5rpx;
+}
+
+.month-income {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.month-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.month-tax {
+  font-size: 22rpx;
+  color: #ff6b6b;
+  margin-bottom: 5rpx;
+}
+
+.month-after-tax {
+  font-size: 24rpx;
+  font-weight: bold;
+  color: #28a745;
+}
+
+/* 地区选择器弹窗 */
+.region-picker-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.region-picker {
+  width: 100%;
+  max-height: 70vh;
+  background: white;
+  border-radius: 20rpx 20rpx 0 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.picker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.picker-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.picker-close {
+  font-size: 40rpx;
+  color: #999;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.region-list {
+  flex: 1;
+  padding: 20rpx 0;
+}
+
+.region-item {
+  padding: 25rpx 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.region-item:active {
+  background: #f0f8ff;
+}
+
+.region-name {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.region-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}

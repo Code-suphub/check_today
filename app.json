@@ -1,0 +1,63 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/calculator/calculator",
+    "pages/history/history",
+    "pages/settings/settings",
+    "pages/test-social-insurance/test-social-insurance"
+  ],
+  "window": {
+    "navigationBarTitleText": "计算器",
+    "navigationBarBackgroundColor": "#2196F3",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#F5F5F5",
+    "backgroundTextStyle": "dark",
+    "enablePullDownRefresh": false
+  },
+  "tabBar": {
+    "color": "#666666",
+    "selectedColor": "#2196F3",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "计算器",
+        "iconPath": "images/calculator.png",
+        "selectedIconPath": "images/calculator-active.png"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "历史记录",
+        "iconPath": "images/history.png",
+        "selectedIconPath": "images/history-active.png"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "设置",
+        "iconPath": "images/settings.png",
+        "selectedIconPath": "images/settings-active.png"
+      }
+    ]
+  },
+  "networkTimeout": {
+    "request": 10000,
+    "downloadFile": 10000
+  },
+  "debug": false,
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于获取位置信息"
+    }
+  },
+  "requiredBackgroundModes": [],
+  "plugins": {},
+  "preloadRule": {},
+  "usingComponents": {},
+  "style": "v2",
+  "useExtendedLib": {},
+  "darkmode": false,
+  "singlePage": {
+    "navigationBarFit": "squeezed"
+  }
+}

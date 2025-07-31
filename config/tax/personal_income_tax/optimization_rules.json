@@ -1,0 +1,200 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "个人所得税优化规则配置",
+  "yearEndBonusCriticalPoints": [
+    {
+      "amount": 36000,
+      "taxRate": 0.03,
+      "nextTaxRate": 0.10,
+      "description": "年终奖36000元临界点"
+    },
+    {
+      "amount": 144000,
+      "taxRate": 0.10,
+      "nextTaxRate": 0.20,
+      "description": "年终奖144000元临界点"
+    },
+    {
+      "amount": 300000,
+      "taxRate": 0.20,
+      "nextTaxRate": 0.25,
+      "description": "年终奖300000元临界点"
+    },
+    {
+      "amount": 420000,
+      "taxRate": 0.25,
+      "nextTaxRate": 0.30,
+      "description": "年终奖420000元临界点"
+    },
+    {
+      "amount": 660000,
+      "taxRate": 0.30,
+      "nextTaxRate": 0.35,
+      "description": "年终奖660000元临界点"
+    },
+    {
+      "amount": 960000,
+      "taxRate": 0.35,
+      "nextTaxRate": 0.45,
+      "description": "年终奖960000元临界点"
+    }
+  ],
+  "laborRemunerationRates": [
+    {
+      "minIncome": 0,
+      "maxIncome": 4000,
+      "deductionType": "fixed",
+      "deductionAmount": 800,
+      "preWithholdingRate": 0.20,
+      "quickDeduction": 0,
+      "description": "收入不超过4000元"
+    },
+    {
+      "minIncome": 4000,
+      "maxIncome": null,
+      "deductionType": "percentage",
+      "deductionRate": 0.20,
+      "taxableThresholds": [
+        {
+          "maxTaxableIncome": 20000,
+          "preWithholdingRate": 0.20,
+          "quickDeduction": 0
+        },
+        {
+          "maxTaxableIncome": 50000,
+          "preWithholdingRate": 0.30,
+          "quickDeduction": 2000
+        },
+        {
+          "maxTaxableIncome": null,
+          "preWithholdingRate": 0.40,
+          "quickDeduction": 7000
+        }
+      ],
+      "description": "收入超过4000元"
+    }
+  ],
+  "royaltyRules": {
+    "deductionRules": [
+      {
+        "minIncome": 0,
+        "maxIncome": 4000,
+        "deductionType": "fixed",
+        "deductionAmount": 800,
+        "description": "收入不超过4000元，减除费用800元"
+      },
+      {
+        "minIncome": 4000,
+        "maxIncome": null,
+        "deductionType": "percentage",
+        "deductionRate": 0.20,
+        "description": "收入超过4000元，减除20%费用"
+      }
+    ],
+    "reductionRate": 0.70,
+    "preWithholdingRate": 0.20,
+    "description": "稿酬所得减按70%计税，预扣率20%"
+  },
+  "licenseFeeRules": {
+    "deductionRules": [
+      {
+        "minIncome": 0,
+        "maxIncome": 4000,
+        "deductionType": "fixed",
+        "deductionAmount": 800,
+        "description": "收入不超过4000元，减除费用800元"
+      },
+      {
+        "minIncome": 4000,
+        "maxIncome": null,
+        "deductionType": "percentage",
+        "deductionRate": 0.20,
+        "description": "收入超过4000元，减除20%费用"
+      }
+    ],
+    "preWithholdingRate": 0.20,
+    "description": "特许权使用费所得预扣率20%"
+  },
+  "additionalDeductionOptimization": {
+    "childEducation": {
+      "maxChildren": 3,
+      "monthlyAmountPerChild": 1000,
+      "ageRange": "3-30岁",
+      "educationStages": ["学前教育", "义务教育", "高中教育", "高等教育", "研究生教育"],
+      "description": "子女教育扣除优化建议"
+    },
+    "continuingEducation": {
+      "academicEducation": {
+        "monthlyAmount": 400,
+        "maxDuration": 48,
+        "description": "学历教育最长48个月"
+      },
+      "professionalQualification": {
+        "annualAmount": 3600,
+        "validPeriod": 12,
+        "description": "职业资格教育取得证书当年扣除"
+      }
+    },
+    "housingDeduction": {
+      "mutuallyExclusive": true,
+      "housingLoanInterest": {
+        "monthlyAmount": 1000,
+        "maxPeriod": 240,
+        "requirement": "首套房贷",
+        "description": "住房贷款利息扣除"
+      },
+      "housingRent": {
+        "tier1Cities": {
+          "monthlyAmount": 1500,
+          "cities": ["北京", "上海", "广州", "深圳"]
+        },
+        "tier2Cities": {
+          "monthlyAmount": 1100,
+          "description": "市辖区户籍人口超过100万的城市"
+        },
+        "tier3Cities": {
+          "monthlyAmount": 800,
+          "description": "其他城市"
+        }
+      }
+    },
+    "elderlySupport": {
+      "onlyChild": {
+        "monthlyAmount": 2000,
+        "description": "独生子女全额扣除"
+      },
+      "nonOnlyChild": {
+        "totalAmount": 2000,
+        "maxAmountPerPerson": 1000,
+        "shareMethod": ["平均分摊", "约定分摊", "指定分摊"],
+        "description": "非独生子女分摊扣除"
+      }
+    },
+    "seriousIllness": {
+      "threshold": 15000,
+      "maxAmount": 80000,
+      "familyMembers": ["纳税人本人", "配偶", "未成年子女"],
+      "description": "大病医疗扣除"
+    }
+  },
+  "taxOptimizationStrategies": {
+    "yearEndBonusOptimization": {
+      "enabled": true,
+      "checkCriticalPoints": true,
+      "suggestSeparateCalculation": true,
+      "description": "年终奖计税方式优化"
+    },
+    "additionalDeductionMaximization": {
+      "enabled": true,
+      "priorityOrder": ["子女教育", "赡养老人", "住房贷款利息", "继续教育", "大病医疗"],
+      "description": "专项附加扣除最大化"
+    },
+    "annualSettlementOptimization": {
+      "enabled": true,
+      "checkRefundOpportunity": true,
+      "suggestDeductionIncrease": true,
+      "description": "年度汇算清缴优化"
+    }
+  }
+}

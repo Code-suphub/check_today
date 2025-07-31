@@ -1,0 +1,63 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "个人所得税七级超额累进税率表",
+  "taxBrackets": [
+    {
+      "level": 1,
+      "minIncome": 0,
+      "maxIncome": 36000,
+      "taxRate": 0.03,
+      "quickDeduction": 0,
+      "description": "不超过36,000元的部分"
+    },
+    {
+      "level": 2,
+      "minIncome": 36000,
+      "maxIncome": 144000,
+      "taxRate": 0.10,
+      "quickDeduction": 2520,
+      "description": "超过36,000元至144,000元的部分"
+    },
+    {
+      "level": 3,
+      "minIncome": 144000,
+      "maxIncome": 300000,
+      "taxRate": 0.20,
+      "quickDeduction": 16920,
+      "description": "超过144,000元至300,000元的部分"
+    },
+    {
+      "level": 4,
+      "minIncome": 300000,
+      "maxIncome": 420000,
+      "taxRate": 0.25,
+      "quickDeduction": 31920,
+      "description": "超过300,000元至420,000元的部分"
+    },
+    {
+      "level": 5,
+      "minIncome": 420000,
+      "maxIncome": 660000,
+      "taxRate": 0.30,
+      "quickDeduction": 52920,
+      "description": "超过420,000元至660,000元的部分"
+    },
+    {
+      "level": 6,
+      "minIncome": 660000,
+      "maxIncome": 960000,
+      "taxRate": 0.35,
+      "quickDeduction": 85920,
+      "description": "超过660,000元至960,000元的部分"
+    },
+    {
+      "level": 7,
+      "minIncome": 960000,
+      "maxIncome": null,
+      "taxRate": 0.45,
+      "quickDeduction": 181920,
+      "description": "超过960,000元的部分"
+    }
+  ]
+}

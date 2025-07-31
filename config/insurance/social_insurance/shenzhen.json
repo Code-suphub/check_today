@@ -1,0 +1,53 @@
+{
+  "region": "shenzhen",
+  "name": "深圳",
+  "year": 2024,
+  "pension": {
+    "personalRate": 0.08,
+    "companyRate": 0.13,
+    "description": "养老保险：个人8%，单位13%"
+  },
+  "medical": {
+    "personalRate": 0.02,
+    "companyRate": 0.06,
+    "majorMedicalFee": 0,
+    "description": "医疗保险：个人2%，单位6%"
+  },
+  "unemployment": {
+    "personalRate": 0.003,
+    "companyRate": 0.007,
+    "description": "失业保险：个人0.3%，单位0.7%"
+  },
+  "workInjury": {
+    "personalRate": 0,
+    "companyRates": {
+      "low": 0.0014,
+      "medium": 0.0056,
+      "high": 0.0126
+    },
+    "description": "工伤保险：个人不缴费，单位根据行业风险0.14%-1.26%"
+  },
+  "maternity": {
+    "personalRate": 0,
+    "companyRate": 0.0045,
+    "description": "生育保险：个人不缴费，单位0.45%"
+  },
+  "housingFund": {
+    "defaultRate": 0.05,
+    "minRate": 0.05,
+    "maxRate": 0.12,
+    "description": "住房公积金：个人和单位各5%-12%，默认5%"
+  },
+  "baseLimit": {
+    "min": 2360,
+    "max": 34860,
+    "description": "社保缴费基数：最低2360元，最高34860元"
+  },
+  "housingFundLimit": {
+    "min": 2360,
+    "max": 34860,
+    "description": "公积金缴费基数：最低2360元，最高34860元"
+  },
+  "updateDate": "2024-07-01",
+  "source": "深圳市人力资源和社会保障局"
+}

@@ -1,0 +1,47 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "企业所得税税率配置",
+  "standardRate": 0.25,
+  "smallMicroEnterprisePolicy": {
+    "revenueThreshold": 50000000,
+    "profitThreshold": 3000000,
+    "employeeThreshold": 300,
+    "assetThreshold": 50000000,
+    "taxRates": [
+      {
+        "minProfit": 0,
+        "maxProfit": 1000000,
+        "reductionRate": 0.125,
+        "taxRate": 0.20,
+        "effectiveRate": 0.025,
+        "description": "年应纳税所得额不超过100万元的部分"
+      },
+      {
+        "minProfit": 1000000,
+        "maxProfit": 3000000,
+        "reductionRate": 0.50,
+        "taxRate": 0.20,
+        "effectiveRate": 0.10,
+        "description": "年应纳税所得额超过100万元但不超过300万元的部分"
+      }
+    ]
+  },
+  "rdDeduction": {
+    "rate": 0.75,
+    "description": "研发费用加计扣除75%",
+    "applicableIndustries": ["制造业", "软件业", "高新技术企业"]
+  },
+  "depreciationMethods": [
+    {
+      "method": "straight-line",
+      "name": "直线法",
+      "description": "平均分摊到各个会计期间"
+    },
+    {
+      "method": "double-declining",
+      "name": "双倍余额递减法",
+      "description": "加速折旧方法"
+    }
+  ]
+}

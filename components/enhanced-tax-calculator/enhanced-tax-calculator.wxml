@@ -1,0 +1,361 @@
+<view class="enhanced-tax-calculator">
+  <!-- 标签页切换 -->
+  <view class="tab-bar">
+    <view class="tab-item {{activeTab === 'monthly' ? 'active' : ''}}" bindtap="switchToMonthly">
+      月度计算
+    </view>
+    <view class="tab-item {{activeTab === 'annual' ? 'active' : ''}}" bindtap="switchToAnnual">
+      年度计算
+    </view>
+  </view>
+
+  <!-- 月度计算 -->
+  <view wx:if="{{activeTab === 'monthly'}}" class="monthly-calculator">
+    <!-- 基本信息输入 -->
+    <view class="input-section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="input-group">
+        <view class="input-label">月收入（元）</view>
+        <input class="input-field" type="number" placeholder="请输入月收入" 
+               value="{{monthlyIncome}}" bindinput="onIncomeInput" />
+      </view>
+
+      <view class="input-group">
+        <view class="input-label">所在地区</view>
+        <view class="region-selector" bindtap="showRegionPicker">
+          <text class="region-text">{{selectedRegion === 'default' ? '全国默认' : regions.find(r => r.code === selectedRegion).name}}</text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 五险一金设置 -->
+    <view class="input-section">
+      <view class="section-title">
+        五险一金设置
+        <switch class="region-switch" checked="{{socialInsuranceSettings.useRegionalRates}}" 
+                bindchange="toggleRegionalRates" />
+        <text class="switch-label">使用地区费率</text>
+      </view>
+
+      <view wx:if="{{!socialInsuranceSettings.useRegionalRates}}" class="custom-rates">
+        <view class="rate-group">
+          <view class="rate-item">
+            <text class="rate-label">养老保险（%）</text>
+            <input class="rate-input" type="number" placeholder="8" 
+                   value="{{socialInsuranceSettings.customRates.pension}}" 
+                   data-type="pension" bindinput="setCustomRate" />
+          </view>
+          <view class="rate-item">
+            <text class="rate-label">医疗保险（%）</text>
+            <input class="rate-input" type="number" placeholder="2" 
+                   value="{{socialInsuranceSettings.customRates.medical}}" 
+                   data-type="medical" bindinput="setCustomRate" />
+          </view>
+          <view class="rate-item">
+            <text class="rate-label">失业保险（%）</text>
+            <input class="rate-input" type="number" placeholder="0.2" 
+                   value="{{socialInsuranceSettings.customRates.unemployment}}" 
+                   data-type="unemployment" bindinput="setCustomRate" />
+          </view>
+          <view class="rate-item">
+            <text class="rate-label">住房公积金（%）</text>
+            <input class="rate-input" type="number" placeholder="12" 
+                   value="{{socialInsuranceSettings.customRates.housingFund}}" 
+                   data-type="housingFund" bindinput="setCustomRate" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 专项附加扣除 -->
+    <view class="input-section">
+      <view class="section-title">专项附加扣除</view>
+      
+      <!-- 子女教育 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.childEducation.enabled}}" 
+                  data-type="childEducation" bindchange="toggleDeduction" />
+          <text class="deduction-name">子女教育</text>
+        </view>
+        <view wx:if="{{additionalDeductions.childEducation.enabled}}" class="deduction-params">
+          <view class="param-item">
+            <text class="param-label">子女数量</text>
+            <input class="param-input" type="number" placeholder="1" 
+                   value="{{additionalDeductions.childEducation.count}}"
+                   data-type="childEducation" data-param="count" bindinput="setDeductionParam" />
+          </view>
+          <view class="param-note">每个子女1000元/月</view>
+        </view>
+      </view>
+
+      <!-- 继续教育 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.continuingEducation.enabled}}" 
+                  data-type="continuingEducation" bindchange="toggleDeduction" />
+          <text class="deduction-name">继续教育</text>
+        </view>
+        <view wx:if="{{additionalDeductions.continuingEducation.enabled}}" class="deduction-params">
+          <view class="param-item">
+            <text class="param-label">教育类型</text>
+            <picker range="['学历教育', '职业资格']" range-key="name" 
+                    value="{{additionalDeductions.continuingEducation.type === 'academic' ? 0 : 1}}"
+                    data-type="continuingEducation" data-param="type" bindchange="setDeductionParam">
+              <view class="picker-text">
+                {{additionalDeductions.continuingEducation.type === 'academic' ? '学历教育' : '职业资格'}}
+              </view>
+            </picker>
+          </view>
+          <view class="param-note">
+            {{additionalDeductions.continuingEducation.type === 'academic' ? '400元/月' : '3600元/年'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 大病医疗 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.seriousIllness.enabled}}" 
+                  data-type="seriousIllness" bindchange="toggleDeduction" />
+          <text class="deduction-name">大病医疗</text>
+        </view>
+        <view wx:if="{{additionalDeductions.seriousIllness.enabled}}" class="deduction-params">
+          <view class="param-item">
+            <text class="param-label">医疗费用（元）</text>
+            <input class="param-input" type="number" placeholder="20000" 
+                   value="{{additionalDeductions.seriousIllness.amount}}"
+                   data-type="seriousIllness" data-param="amount" bindinput="setDeductionParam" />
+          </view>
+          <view class="param-note">超过15000元部分，最高80000元</view>
+        </view>
+      </view>
+
+      <!-- 住房贷款利息 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.housingLoanInterest.enabled}}" 
+                  data-type="housingLoanInterest" bindchange="toggleDeduction" />
+          <text class="deduction-name">住房贷款利息</text>
+        </view>
+        <view wx:if="{{additionalDeductions.housingLoanInterest.enabled}}" class="deduction-params">
+          <view class="param-note">首套房贷利息1000元/月</view>
+        </view>
+      </view>
+
+      <!-- 住房租金 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.housingRent.enabled}}" 
+                  data-type="housingRent" bindchange="toggleDeduction" />
+          <text class="deduction-name">住房租金</text>
+        </view>
+        <view wx:if="{{additionalDeductions.housingRent.enabled}}" class="deduction-params">
+          <view class="param-item">
+            <text class="param-label">城市等级</text>
+            <picker range="['一线城市', '二线城市', '其他城市']" 
+                    value="{{additionalDeductions.housingRent.cityTier === 'tier1' ? 0 : additionalDeductions.housingRent.cityTier === 'tier2' ? 1 : 2}}"
+                    data-type="housingRent" data-param="cityTier" bindchange="setDeductionParam">
+              <view class="picker-text">
+                {{additionalDeductions.housingRent.cityTier === 'tier1' ? '一线城市' : additionalDeductions.housingRent.cityTier === 'tier2' ? '二线城市' : '其他城市'}}
+              </view>
+            </picker>
+          </view>
+          <view class="param-note">
+            {{additionalDeductions.housingRent.cityTier === 'tier1' ? '1500元/月' : additionalDeductions.housingRent.cityTier === 'tier2' ? '1100元/月' : '800元/月'}}
+          </view>
+        </view>
+      </view>
+
+      <!-- 赡养老人 -->
+      <view class="deduction-item">
+        <view class="deduction-header">
+          <switch checked="{{additionalDeductions.elderlySupport.enabled}}" 
+                  data-type="elderlySupport" bindchange="toggleDeduction" />
+          <text class="deduction-name">赡养老人</text>
+        </view>
+        <view wx:if="{{additionalDeductions.elderlySupport.enabled}}" class="deduction-params">
+          <view class="param-item">
+            <text class="param-label">是否独生子女</text>
+            <switch checked="{{additionalDeductions.elderlySupport.isOnlyChild}}" 
+                    data-type="elderlySupport" data-param="isOnlyChild" bindchange="setDeductionParam" />
+          </view>
+          <view wx:if="{{!additionalDeductions.elderlySupport.isOnlyChild}}" class="param-item">
+            <text class="param-label">分摊金额（元/月）</text>
+            <input class="param-input" type="number" placeholder="1000" 
+                   value="{{additionalDeductions.elderlySupport.shareAmount}}"
+                   data-type="elderlySupport" data-param="shareAmount" bindinput="setDeductionParam" />
+          </view>
+          <view class="param-note">
+            {{additionalDeductions.elderlySupport.isOnlyChild ? '独生子女2000元/月' : '非独生子女分摊，每人不超过1000元/月'}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="button-group">
+      <button class="calculate-btn" bindtap="calculateMonthlyTax">计算个税</button>
+      <button class="reset-btn" bindtap="reset">重置</button>
+    </view>
+
+    <!-- 计算结果 -->
+    <view wx:if="{{calculationResult}}" class="result-section">
+      <view class="section-title">计算结果</view>
+      
+      <view class="result-summary">
+        <view class="result-item main">
+          <text class="result-label">税后收入</text>
+          <text class="result-value primary">¥{{calculationResult.afterTaxIncome.toFixed(2)}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">应纳税额</text>
+          <text class="result-value">¥{{calculationResult.tax.toFixed(2)}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">有效税率</text>
+          <text class="result-value">{{(calculationResult.effectiveRate * 100).toFixed(2)}}%</text>
+        </view>
+      </view>
+
+      <view class="detail-toggle" bindtap="toggleDetails">
+        <text>{{showDetails ? '收起' : '查看'}}扣税详情</text>
+        <text class="arrow {{showDetails ? 'up' : 'down'}}">></text>
+      </view>
+
+      <!-- 扣税详情 -->
+      <view wx:if="{{showDetails}}" class="tax-details">
+        <view class="detail-section">
+          <view class="detail-title">收入构成</view>
+          <view class="detail-item">
+            <text class="detail-label">月收入</text>
+            <text class="detail-value">¥{{calculationResult.monthlyIncome.toFixed(2)}}</text>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-title">扣除项目</view>
+          <view class="detail-item">
+            <text class="detail-label">基本减除费用</text>
+            <text class="detail-value">¥{{calculationResult.deductionDetails.basicDeduction.amount.toFixed(2)}}</text>
+          </view>
+          
+          <view class="detail-item expandable">
+            <text class="detail-label">五险一金</text>
+            <text class="detail-value">¥{{calculationResult.socialInsurance.totalAmount.toFixed(2)}}</text>
+          </view>
+          <view class="sub-details">
+            <view wx:for="{{calculationResult.socialInsurance.details}}" wx:key="index" class="sub-detail-item">
+              <text class="sub-label">{{item.name}}</text>
+              <text class="sub-rate">{{(item.rate * 100).toFixed(2)}}%</text>
+              <text class="sub-value">¥{{item.amount.toFixed(2)}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{calculationResult.additionalDeductions.totalMonthlyAmount > 0}}" class="detail-item expandable">
+            <text class="detail-label">专项附加扣除</text>
+            <text class="detail-value">¥{{calculationResult.additionalDeductions.totalMonthlyAmount.toFixed(2)}}</text>
+          </view>
+          <view wx:if="{{calculationResult.additionalDeductions.totalMonthlyAmount > 0}}" class="sub-details">
+            <view wx:for="{{calculationResult.additionalDeductions.summary}}" wx:key="index" class="sub-detail-item">
+              <text class="sub-label">{{item.name}}</text>
+              <text class="sub-value">¥{{item.monthlyAmount.toFixed(2)}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="detail-title">税款计算</view>
+          <view class="detail-item">
+            <text class="detail-label">应纳税所得额</text>
+            <text class="detail-value">¥{{calculationResult.taxableIncome.toFixed(2)}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">适用税率</text>
+            <text class="detail-value">{{(calculationResult.marginalRate * 100).toFixed(0)}}%</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">应纳税额</text>
+            <text class="detail-value">¥{{calculationResult.tax.toFixed(2)}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 年度计算 -->
+  <view wx:if="{{activeTab === 'annual'}}" class="annual-calculator">
+    <view class="section-title">年度收入设置</view>
+    
+    <view class="annual-income-grid">
+      <view wx:for="{{annualIncomes}}" wx:key="index" class="income-month">
+        <text class="month-label">{{index + 1}}月</text>
+        <input class="month-input" type="number" placeholder="收入" 
+               value="{{item}}" data-month="{{index}}" bindinput="setAnnualIncome" />
+      </view>
+    </view>
+
+    <view class="annual-tools">
+      <button class="tool-btn" bindtap="fillSameIncome">使用相同收入</button>
+      <button class="calculate-btn" bindtap="calculateAnnualTax">计算年度税后收入</button>
+    </view>
+
+    <!-- 年度计算结果 -->
+    <view wx:if="{{annualResult}}" class="annual-result">
+      <view class="section-title">年度汇总</view>
+      
+      <view class="annual-summary">
+        <view class="summary-item">
+          <text class="summary-label">年度总收入</text>
+          <text class="summary-value">¥{{annualResult.summary.totalIncome.toFixed(2)}}</text>
+        </view>
+        <view class="summary-item">
+          <text class="summary-label">年度总税额</text>
+          <text class="summary-value">¥{{annualResult.summary.totalTax.toFixed(2)}}</text>
+        </view>
+        <view class="summary-item primary">
+          <text class="summary-label">年度税后收入</text>
+          <text class="summary-value">¥{{annualResult.summary.totalAfterTax.toFixed(2)}}</text>
+        </view>
+        <view class="summary-item">
+          <text class="summary-label">平均月税后收入</text>
+          <text class="summary-value">¥{{annualResult.summary.averageAfterTaxIncome.toFixed(2)}}</text>
+        </view>
+      </view>
+
+      <view class="section-title">月度明细</view>
+      <view class="monthly-details">
+        <view wx:for="{{annualResult.monthlyDetails}}" wx:key="month" 
+              class="monthly-detail-item" data-month="{{index}}" bindtap="showMonthDetail">
+          <view class="month-info">
+            <text class="month-name">{{item.monthName}}</text>
+            <text class="month-income">¥{{item.monthlyIncome.toFixed(2)}}</text>
+          </view>
+          <view class="month-result">
+            <text class="month-tax">税额: ¥{{item.tax.toFixed(2)}}</text>
+            <text class="month-after-tax">税后: ¥{{item.afterTaxIncome.toFixed(2)}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 地区选择器 -->
+  <view wx:if="{{showRegionPicker}}" class="region-picker-overlay" bindtap="hideRegionPicker">
+    <view class="region-picker" catchtap="">
+      <view class="picker-header">
+        <text class="picker-title">选择地区</text>
+        <text class="picker-close" bindtap="hideRegionPicker">×</text>
+      </view>
+      <scroll-view class="region-list" scroll-y>
+        <view wx:for="{{regions}}" wx:key="code" class="region-item" 
+              data-code="{{item.code}}" bindtap="selectRegion">
+          <text class="region-name">{{item.name}}</text>
+          <text class="region-desc">{{item.description}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

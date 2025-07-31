@@ -1,0 +1,138 @@
+/* 设置页面样式 */
+
+.settings {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.settings__header {
+  background-color: #fff;
+  padding: 30rpx 40rpx;
+  border-bottom: 2rpx solid #e0e0e0;
+}
+
+.settings__title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.settings__content {
+  height: calc(100vh - 120rpx);
+  padding-bottom: 40rpx;
+}
+
+.settings__section {
+  margin-top: 40rpx;
+}
+
+.settings__section-title {
+  padding: 20rpx 40rpx 15rpx;
+}
+
+.settings__section-title text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #666;
+}
+
+.settings__item {
+  background-color: #fff;
+  padding: 30rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background-color 0.2s ease;
+}
+
+.settings__item:active {
+  background-color: #f8f8f8;
+}
+
+.settings__item:last-child {
+  border-bottom: none;
+}
+
+.settings__item-content {
+  flex: 1;
+}
+
+.settings__item-title {
+  font-size: 32rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.settings__item-desc {
+  font-size: 26rpx;
+  color: #999;
+  line-height: 1.4;
+}
+
+.settings__switch {
+  transform: scale(0.8);
+}
+
+.settings__picker {
+  padding: 10rpx 20rpx;
+  background-color: #f8f8f8;
+  border-radius: 8rpx;
+  min-width: 120rpx;
+  text-align: center;
+}
+
+.settings__picker-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.settings__arrow {
+  font-size: 32rpx;
+  color: #ccc;
+  font-weight: 300;
+}
+
+.settings__footer {
+  padding: 60rpx 40rpx 40rpx;
+  text-align: center;
+}
+
+.settings__version {
+  font-size: 28rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.settings__copyright {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 开关样式自定义 */
+switch {
+  transform: scale(0.8);
+}
+
+/* 选择器样式 */
+picker {
+  display: inline-block;
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 480px) {
+  .settings__item {
+    padding: 25rpx 30rpx;
+  }
+  
+  .settings__item-title {
+    font-size: 30rpx;
+  }
+  
+  .settings__item-desc {
+    font-size: 24rpx;
+  }
+}

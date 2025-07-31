@@ -1,0 +1,75 @@
+name: 🧪 测试与覆盖率
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: 🔍 Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+      - run: npm ci
+      - run: echo "代码检查将在后续任务中实现"
+        # - run: npm run lint
+        # - run: npm run type-check   # 如果项目有 ts-check / vue-tsc
+
+  test:
+    name: 🧪 测试 & 覆盖率
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [16, 18, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: 📦 安装依赖
+        run: npm ci
+      # 单条脚本即可跑单元+集成+生成覆盖率
+      - name: 🧪 运行测试
+        run: npm run test:ci
+      - name: 📤 上传覆盖率
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage/lcov.info
+          flags: node-${{ matrix.node-version }}
+          token: ${{ secrets.CODECOV_TOKEN }}
+      - name: 📊 覆盖率阈值 100%
+        run: |
+          node - <<'EOF'
+          const fs = require('fs');
+          const summary = JSON.parse(fs.readFileSync('./coverage/coverage-summary.json'));
+          const { pct: linePct } = summary.total.lines;
+          console.log(`行覆盖率: ${linePct}%`);
+          if (linePct < 100) {
+            console.error('❌ 未达到 100%');
+            process.exit(1);
+          }
+          console.log('✅ 通过');
+          EOF
+
+  e2e:
+    name: 🎯 端到端测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e

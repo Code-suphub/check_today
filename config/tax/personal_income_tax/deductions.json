@@ -1,0 +1,29 @@
+{
+  "version": "2024",
+  "updateTime": 1704067200000,
+  "description": "个人所得税专项扣除标准",
+  "basicDeduction": {
+    "amount": 5000,
+    "description": "基本减除费用",
+    "unit": "元/月"
+  },
+  "socialInsurance": {
+    "pension": {
+      "rate": 0.08,
+      "description": "养老保险个人缴费部分"
+    },
+    "medical": {
+      "rate": 0.02,
+      "description": "医疗保险个人缴费部分"
+    },
+    "unemployment": {
+      "rate": 0.002,
+      "description": "失业保险个人缴费部分"
+    },
+    "housingFund": {
+      "minRate": 0.05,
+      "maxRate": 0.12,
+      "description": "住房公积金个人缴费部分"
+    }
+  }
+}

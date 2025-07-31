@@ -1,0 +1,275 @@
+{
+  "id": "mortgage_config_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "央行、银保监会",
+  "validUntil": 1735689600000,
+  "data": {
+    "mortgage": {
+      "maxLoanAmount": 10000000,
+      "minLoanAmount": 100000,
+      "maxLoanYears": 40,
+      "minLoanYears": 1,
+      "maxAnnualRate": 0.30,
+      "minAnnualRate": 0.01,
+      "firstHomeLoanRate": 0.049,
+      "secondHomeLoanRate": 0.054,
+      "commercialLoanRate": 0.049,
+      "providentFundRate": 0.031,
+      "downPaymentRatio": {
+        "firstHome": {
+          "min": 0.20,
+          "max": 0.30
+        },
+        "secondHome": {
+          "min": 0.40,
+          "max": 0.70
+        },
+        "commercial": {
+          "min": 0.30,
+          "max": 0.50
+        }
+      },
+      "loanTypes": {
+        "first_home": {
+          "name": "首套房贷款",
+          "baseRate": 0.049,
+          "maxAmount": 10000000,
+          "maxYears": 30,
+          "downPaymentRatio": 0.20
+        },
+        "second_home": {
+          "name": "二套房贷款",
+          "baseRate": 0.054,
+          "maxAmount": 8000000,
+          "maxYears": 30,
+          "downPaymentRatio": 0.40
+        },
+        "commercial": {
+          "name": "商业贷款",
+          "baseRate": 0.049,
+          "maxAmount": 20000000,
+          "maxYears": 20,
+          "downPaymentRatio": 0.30
+        },
+        "provident_fund": {
+          "name": "公积金贷款",
+          "baseRate": 0.031,
+          "maxAmount": 1200000,
+          "maxYears": 30,
+          "downPaymentRatio": 0.20
+        },
+        "combination": {
+          "name": "组合贷款",
+          "commercialRate": 0.049,
+          "providentRate": 0.031,
+          "maxAmount": 15000000,
+          "maxYears": 30,
+          "downPaymentRatio": 0.20
+        }
+      }
+    },
+    "lpr": {
+      "current": 0.0385,
+      "lastUpdate": "2024-01-20",
+      "history": [
+        {
+          "date": "2024-01-20",
+          "rate": 0.0385,
+          "change": 0
+        },
+        {
+          "date": "2023-12-20",
+          "rate": 0.0385,
+          "change": 0
+        },
+        {
+          "date": "2023-11-20",
+          "rate": 0.0385,
+          "change": 0
+        },
+        {
+          "date": "2023-10-20",
+          "rate": 0.0385,
+          "change": 0
+        },
+        {
+          "date": "2023-09-20",
+          "rate": 0.0385,
+          "change": 0
+        },
+        {
+          "date": "2023-08-21",
+          "rate": 0.0385,
+          "change": -0.001
+        },
+        {
+          "date": "2023-07-20",
+          "rate": 0.0395,
+          "change": 0
+        },
+        {
+          "date": "2023-06-20",
+          "rate": 0.0395,
+          "change": -0.001
+        },
+        {
+          "date": "2023-05-22",
+          "rate": 0.0405,
+          "change": 0
+        }
+      ],
+      "forecast": {
+        "trend": "stable",
+        "expectedRange": {
+          "min": 0.035,
+          "max": 0.045
+        },
+        "factors": [
+          "央行货币政策",
+          "经济增长预期",
+          "通胀水平",
+          "国际利率环境"
+        ]
+      }
+    },
+    "fees": {
+      "evaluationFee": {
+        "rate": 0.001,
+        "min": 300,
+        "max": 1000
+      },
+      "guaranteeFee": {
+        "rate": 0.003,
+        "min": 500,
+        "max": 3000
+      },
+      "insuranceFee": {
+        "rate": 0.0005,
+        "min": 200,
+        "max": 2000
+      },
+      "registrationFee": {
+        "residential": 80,
+        "commercial": 550
+      },
+      "notaryFee": {
+        "rate": 0.003,
+        "min": 200,
+        "max": 6000
+      }
+    },
+    "policies": {
+      "regions": {
+        "beijing": {
+          "name": "北京",
+          "firstHomeRate": 0.049,
+          "secondHomeRate": 0.054,
+          "maxLoanAmount": 7500000,
+          "downPaymentRatio": {
+            "firstHome": 0.35,
+            "secondHome": 0.60
+          },
+          "restrictions": [
+            "限购政策",
+            "社保缴费要求",
+            "户籍要求"
+          ]
+        },
+        "shanghai": {
+          "name": "上海",
+          "firstHomeRate": 0.049,
+          "secondHomeRate": 0.054,
+          "maxLoanAmount": 8000000,
+          "downPaymentRatio": {
+            "firstHome": 0.30,
+            "secondHome": 0.50
+          },
+          "restrictions": [
+            "限购政策",
+            "社保缴费要求",
+            "单身限购一套"
+          ]
+        },
+        "guangzhou": {
+          "name": "广州",
+          "firstHomeRate": 0.049,
+          "secondHomeRate": 0.054,
+          "maxLoanAmount": 6000000,
+          "downPaymentRatio": {
+            "firstHome": 0.30,
+            "secondHome": 0.40
+          },
+          "restrictions": [
+            "限购政策",
+            "社保缴费要求"
+          ]
+        },
+        "shenzhen": {
+          "name": "深圳",
+          "firstHomeRate": 0.049,
+          "secondHomeRate": 0.054,
+          "maxLoanAmount": 7500000,
+          "downPaymentRatio": {
+            "firstHome": 0.30,
+            "secondHome": 0.50
+          },
+          "restrictions": [
+            "限购政策",
+            "社保缴费要求",
+            "深户优先"
+          ]
+        }
+      }
+    },
+    "calculationRules": {
+      "roundingMethod": "round",
+      "decimalPlaces": 2,
+      "monthsPerYear": 12,
+      "daysPerYear": 365,
+      "prepaymentRules": {
+        "minAmount": 10000,
+        "minMonths": 12,
+        "feeRate": 0.01,
+        "freeMonths": 36
+      },
+      "rateAdjustmentRules": {
+        "adjustmentDate": "每年1月1日",
+        "adjustmentMethod": "重新定价",
+        "baseRate": "LPR",
+        "spreadFixed": true
+      }
+    },
+    "recommendations": {
+      "equalPaymentVsPrincipal": {
+        "equalPaymentAdvantages": [
+          "月供固定，便于规划",
+          "前期还款压力小",
+          "适合收入稳定的人群"
+        ],
+        "equalPrincipalAdvantages": [
+          "总利息支出较少",
+          "还款压力逐月递减",
+          "适合收入较高且稳定的人群"
+        ]
+      },
+      "prepaymentStrategy": {
+        "suitableConditions": [
+          "有闲置资金",
+          "投资收益率低于贷款利率",
+          "追求稳健理财"
+        ],
+        "notSuitableConditions": [
+          "资金紧张",
+          "有更好的投资机会",
+          "贷款利率较低"
+        ]
+      },
+      "loanTypeSelection": {
+        "providentFundFirst": "优先使用公积金贷款，利率最低",
+        "combinationLoan": "公积金额度不足时考虑组合贷款",
+        "commercialLoan": "公积金不可用时选择商业贷款"
+      }
+    }
+  }
+}

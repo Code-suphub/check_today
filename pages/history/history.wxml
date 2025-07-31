@@ -1,0 +1,28 @@
+<!--历史记录页面-->
+<view class="history">
+  <!-- 页面标题 -->
+  <view class="history__header">
+    <text class="history__title">计算历史</text>
+    <button class="history__clear-btn" bindtap="onClearHistory" wx:if="{{history.length > 0}}">清空</button>
+  </view>
+
+  <!-- 历史记录列表 -->
+  <scroll-view class="history__list" scroll-y="true" wx:if="{{history.length > 0}}">
+    <view class="history__item" wx:for="{{history}}" wx:key="id" bindtap="onUseResult" data-result="{{item.result}}">
+      <view class="history__item-calculation">
+        <text class="history__calculation-text">{{item.calculation}}</text>
+      </view>
+      <view class="history__item-meta">
+        <text class="history__timestamp">{{item.timestamp}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="history__empty" wx:else>
+    <image class="history__empty-icon" src="/images/calculator.png" mode="aspectFit"></image>
+    <text class="history__empty-text">暂无计算历史</text>
+    <text class="history__empty-desc">开始使用计算器，历史记录会显示在这里</text>
+    <button class="history__goto-calculator" bindtap="onGotoCalculator">开始计算</button>
+  </view>
+</view>

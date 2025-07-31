@@ -1,0 +1,416 @@
+/* 首页样式 */
+
+.index-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #fff;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e0e0e0;
+  border-top: 4rpx solid #1976d2;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: 20rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 40rpx;
+  background-color: #fff;
+}
+
+.error-text {
+  color: #f44336;
+  font-size: 32rpx;
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.retry-button {
+  background-color: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+.retry-button::after {
+  border: none;
+}
+
+/* 主要内容 */
+.main-content {
+  min-height: 100vh;
+}
+
+/* 搜索栏 */
+.search-container {
+  background-color: #fff;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background-color: #f5f5f5;
+  border-radius: 50rpx;
+  padding: 16rpx 24rpx;
+  position: relative;
+}
+
+.search-icon {
+  margin-right: 16rpx;
+  color: #999;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.search-clear {
+  padding: 8rpx;
+  color: #999;
+}
+
+/* 内容滚动区域 */
+.content-scroll {
+  height: calc(100vh - 120rpx);
+}
+
+/* 搜索结果 */
+.search-results {
+  background-color: #fff;
+  padding: 20rpx;
+}
+
+.empty-result {
+  text-align: center;
+  padding: 80rpx 20rpx;
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 区块样式 */
+.section {
+  background-color: #fff;
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.section-action {
+  font-size: 26rpx;
+  color: #1976d2;
+}
+
+/* 最近使用 */
+.recent-scroll {
+  white-space: nowrap;
+}
+
+.recent-list {
+  display: inline-flex;
+  gap: 20rpx;
+  padding-bottom: 10rpx;
+}
+
+.recent-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120rpx;
+  padding: 20rpx 10rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.recent-icon {
+  font-size: 60rpx;
+  line-height: 60rpx;
+  margin-bottom: 12rpx;
+  display: block;
+  text-align: center;
+}
+
+.recent-name {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+  line-height: 1.2;
+  word-break: break-all;
+}
+
+/* 分类网格 */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20rpx;
+}
+
+.category-item {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 30rpx 20rpx;
+  text-align: center;
+  border: 1rpx solid #e0e0e0;
+  transition: all 0.2s ease;
+}
+
+.category-item:active {
+  transform: scale(0.98);
+  background-color: #e3f2fd;
+}
+
+.category-icon {
+  font-size: 80rpx;
+  line-height: 80rpx;
+  margin-bottom: 16rpx;
+  display: block;
+  text-align: center;
+}
+
+.category-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.category-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 8rpx;
+}
+
+.category-count {
+  display: block;
+  font-size: 22rpx;
+  color: #1976d2;
+}
+
+/* 计算器网格 */
+.calculator-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.calculator-item {
+  display: flex;
+  align-items: center;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  border: 1rpx solid #e0e0e0;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.calculator-item:active {
+  transform: scale(0.98);
+  background-color: #e3f2fd;
+}
+
+.calculator-icon {
+  font-size: 60rpx;
+  line-height: 60rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60rpx;
+  height: 60rpx;
+}
+
+.calculator-info {
+  flex: 1;
+  position: relative;
+}
+
+.calculator-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.calculator-category {
+  display: block;
+  font-size: 22rpx;
+  color: #1976d2;
+  margin-bottom: 4rpx;
+}
+
+.calculator-desc {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.3;
+}
+
+.popular-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: #ff5722;
+  color: #fff;
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 6rpx;
+  transform: scale(0.8);
+}
+
+.favorite-btn {
+  padding: 10rpx;
+  color: #ccc;
+  transition: color 0.2s ease;
+}
+
+.favorite-btn.favorited {
+  color: #ff5722;
+}
+
+/* 搜索历史 */
+.search-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.history-tag {
+  background-color: #f0f0f0;
+  color: #666;
+  font-size: 24rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid #e0e0e0;
+}
+
+.history-tag:active {
+  background-color: #e0e0e0;
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 480px) {
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .calculator-item {
+    padding: 16rpx;
+  }
+  
+  .calculator-icon {
+    width: 50rpx;
+    height: 50rpx;
+    margin-right: 16rpx;
+  }
+}
+
+/* 快速访问区域 */
+.quick-access {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  background: white;
+  border-radius: 12rpx;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s;
+}
+
+.quick-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+.social-insurance-btn {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.test-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.quick-icon {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+}
+
+.quick-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.quick-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.quick-desc {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
