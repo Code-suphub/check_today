@@ -920,16 +920,50 @@
         </view>
 
         <view class="section-title">月度明细</view>
+        
+        <!-- 月份标签区域 -->
+        <view class="month-tabs-container">
+          <!-- 月份标签 -->
+          <view class="month-tabs">
+            <view wx:for="{{enhancedTaxData.monthOptions}}" wx:key="index" class="month-tab" data-month="{{index}}">
+              <!-- 年终奖按钮 -->
+              <view wx:if="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0 && enhancedTaxData.yearEndBonusMonth === index}}" 
+                    class="month-bonus-button year-end-bonus-button"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="yearEndBonus">
+                <text class="bonus-button-text">年终奖</text>
+                <text class="bonus-button-amount">¥{{enhancedTaxData.yearEndBonus}}</text>
+              </view>
+              
+              <!-- 其他收入按钮 -->
+              <view wx:if="{{enhancedTaxData.extraIncome && enhancedTaxData.extraIncome > 0 && enhancedTaxData.extraIncomeMonth === index}}" 
+                    class="month-bonus-button extra-income-button"
+                    style="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0 && enhancedTaxData.yearEndBonusMonth === index ? 'top: -140rpx;' : 'top: -80rpx;'}}"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="extraIncome">
+                <text class="bonus-button-text">其他收入</text>
+                <text class="bonus-button-amount">¥{{enhancedTaxData.extraIncome}}</text>
+              </view>
+              
+              <text class="month-tab-text">{{item}}</text>
+            </view>
+          </view>
+        </view>
+        
         <view class="monthly-details">
           <view wx:for="{{enhancedTaxData.annualResult.monthlyDetails}}" wx:key="month" 
                 class="monthly-detail-item" data-month="{{index}}" bindtap="showMonthDetail">
             <view class="month-info">
               <text class="month-name">{{item.monthName}}</text>
-              <text class="month-income">¥{{item.incomeFormatted}}</text>
+              <text class="month-income">¥{{item.monthlyIncomeFormatted}}</text>
             </view>
             <view class="month-result">
               <text class="month-tax">税额: ¥{{item.taxFormatted}}</text>
-              <text class="month-after-tax">税后: ¥{{item.afterTaxFormatted}}</text>
+              <text class="month-after-tax">税后: ¥{{item.afterTaxIncomeFormatted}}</text>
             </view>
           </view>
         </view>
@@ -962,21 +996,23 @@
           <text class="help-close" bindtap="hideDeductionHelp">×</text>
         </view>
         <scroll-view class="help-content" scroll-y>
-          <view class="deduction-detail">
-            <text class="help-text">{{enhancedTaxData.deductionHelpData.description}}</text>
-            
-            <view class="deduction-details">
-              <text class="detail-title">扣除详情：</text>
-              <view wx:for="{{enhancedTaxData.deductionHelpData.details}}" wx:key="index" class="detail-item">
-                <text class="detail-text">• {{item}}</text>
-              </view>
+          <view class="help-section">
+            <view class="help-description">
+              {{enhancedTaxData.deductionHelpData.description}}
             </view>
-            
-            <view wx:if="{{enhancedTaxData.deductionHelpData.notes && enhancedTaxData.deductionHelpData.notes.length > 0}}" class="deduction-notes">
-              <text class="note-title">注意事项：</text>
-              <view wx:for="{{enhancedTaxData.deductionHelpData.notes}}" wx:key="index" class="note-item">
-                <text class="note-text">• {{item}}</text>
-              </view>
+          </view>
+          
+          <view class="help-section">
+            <view class="help-section-title">扣除详情</view>
+            <view wx:for="{{enhancedTaxData.deductionHelpData.details}}" wx:key="index" class="help-detail-item">
+              <text class="help-detail-text">• {{item}}</text>
+            </view>
+          </view>
+          
+          <view wx:if="{{enhancedTaxData.deductionHelpData.notes && enhancedTaxData.deductionHelpData.notes.length > 0}}" class="help-section">
+            <view class="help-section-title">注意事项</view>
+            <view wx:for="{{enhancedTaxData.deductionHelpData.notes}}" wx:key="index" class="help-note-item">
+              <text class="help-note-text">• {{item}}</text>
             </view>
           </view>
         </scroll-view>
@@ -1063,9 +1099,14 @@
             <text class="detail-label">月收入</text>
             <text class="detail-value">¥{{enhancedTaxData.monthDetailData.monthlyIncomeFormatted}}</text>
           </view>
-          <view class="detail-item">
+          <view class="detail-item clickable" bindtap="showAnnualSocialInsuranceDetail">
             <text class="detail-label">五险一金</text>
             <text class="detail-value">¥{{enhancedTaxData.monthDetailData.socialInsurance ? enhancedTaxData.monthDetailData.socialInsurance.totalAmountFormatted : '0.00'}}</text>
+            <text class="detail-arrow">></text>
+          </view>
+          <view wx:if="{{enhancedTaxData.monthDetailData.socialInsurance && enhancedTaxData.monthDetailData.socialInsurance.totalCumulativeFormatted}}" class="detail-item cumulative">
+            <text class="detail-label">五险一金累计</text>
+            <text class="detail-value cumulative">¥{{enhancedTaxData.monthDetailData.socialInsurance.totalCumulativeFormatted}}</text>
           </view>
           <view class="detail-item">
             <text class="detail-label">专项附加扣除</text>
@@ -1079,9 +1120,59 @@
             <text class="detail-label">个人所得税</text>
             <text class="detail-value">¥{{enhancedTaxData.monthDetailData.taxFormatted}}</text>
           </view>
+          <view wx:if="{{enhancedTaxData.monthDetailData.taxCumulativeFormatted}}" class="detail-item cumulative">
+            <text class="detail-label">个税累计</text>
+            <text class="detail-value cumulative">¥{{enhancedTaxData.monthDetailData.taxCumulativeFormatted}}</text>
+          </view>
           <view class="detail-item primary">
             <text class="detail-label">税后收入</text>
             <text class="detail-value">¥{{enhancedTaxData.monthDetailData.afterTaxIncomeFormatted}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 年度五险一金详情弹窗 -->
+    <view wx:if="{{enhancedTaxData.showAnnualSocialInsuranceDetailModal}}" class="annual-social-insurance-detail-modal-overlay" bindtap="hideAnnualSocialInsuranceDetail">
+      <view class="annual-social-insurance-detail-modal" catchtap="">
+        <view class="help-header">
+          <text class="help-title">{{enhancedTaxData.annualSocialInsuranceDetailData.title}}</text>
+          <text class="help-close" bindtap="hideAnnualSocialInsuranceDetail">×</text>
+        </view>
+        <view class="help-content">
+          <view class="insurance-summary">
+            <text class="summary-label">当月缴费</text>
+            <text class="summary-amount">¥{{enhancedTaxData.annualSocialInsuranceDetailData.totalAmountFormatted}}</text>
+          </view>
+          <view class="insurance-summary cumulative">
+            <text class="summary-label">累计缴费</text>
+            <text class="summary-amount">¥{{enhancedTaxData.annualSocialInsuranceDetailData.totalCumulativeFormatted}}</text>
+          </view>
+          
+          <view class="insurance-details">
+            <view wx:for="{{enhancedTaxData.annualSocialInsuranceDetailData.details}}" wx:key="name" class="insurance-detail-item">
+              <view class="detail-header">
+                <text class="detail-name">{{item.name}}</text>
+              </view>
+              <view class="detail-rates">
+                <view class="rate-item">
+                  <text class="rate-label">个人当月</text>
+                  <text class="rate-value">{{item.personalRate}}% (¥{{item.personalAmountFormatted}})</text>
+                </view>
+                <view class="rate-item cumulative">
+                  <text class="rate-label">个人累计</text>
+                  <text class="rate-value">¥{{item.personalCumulativeFormatted}}</text>
+                </view>
+                <view class="rate-item">
+                  <text class="rate-label">企业当月</text>
+                  <text class="rate-value">{{item.companyRate}}% (¥{{item.companyAmountFormatted}})</text>
+                </view>
+                <view class="rate-item cumulative">
+                  <text class="rate-label">企业累计</text>
+                  <text class="rate-value">¥{{item.companyCumulativeFormatted}}</text>
+                </view>
+              </view>
+            </view>
           </view>
         </view>
       </view>

@@ -310,7 +310,6 @@
   border-radius: 8rpx;
   padding: 0 20rpx;
   background: white;
-  line-height: 80rpx;
 }
 
 .region-text {
@@ -318,9 +317,10 @@
   color: #333;
   flex: 1;
   text-align: left;
-  line-height: 1;
   display: flex;
   align-items: center;
+  height: 100%;
+  line-height: 1.2;
 }
 
 .arrow {
@@ -381,29 +381,51 @@
 .deduction-grid {
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 24rpx;
+  margin-top: 20rpx;
 }
 
 .deduction-row {
   display: flex;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
 .deduction-item {
   flex: 1;
-  background: #f8f9fa;
-  border-radius: 12rpx;
-  padding: 15rpx;
-  border: 2rpx solid #e9ecef;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border-radius: 16rpx;
+  padding: 20rpx;
+  border: 2rpx solid #e3f2fd;
+  box-shadow: 0 4rpx 12rpx rgba(25, 118, 210, 0.08);
   transition: all 0.3s ease;
-  min-height: 120rpx;
+  min-height: 140rpx;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.deduction-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, #1976d2, #42a5f5);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
 .deduction-item:active {
-  background: #e9ecef;
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
   border-color: #1976d2;
+  transform: translateY(-2rpx);
+  box-shadow: 0 8rpx 20rpx rgba(25, 118, 210, 0.15);
+}
+
+.deduction-item:active::before {
+  opacity: 1;
 }
 
 .deduction-header {
@@ -2816,51 +2838,49 @@
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
-.draggable-buttons-area {
-  position: relative;
-  height: 120rpx;
-  margin-bottom: 20rpx;
-  border-bottom: 2rpx solid #e0e0e0;
-}
-
-.draggable-button {
+/* 月份按钮样式 - 直接在月份上方显示 */
+.month-bonus-button {
   position: absolute;
-  top: 10rpx;
-  width: 120rpx;
-  height: 80rpx;
+  top: -80rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100rpx;
+  height: 60rpx;
   border-radius: 8rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: #fff;
-  font-size: 24rpx;
+  font-size: 20rpx;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
   transition: transform 0.2s ease;
   z-index: 10;
 }
 
-.draggable-button:active {
-  transform: scale(1.1);
+.month-bonus-button:active {
+  transform: translateX(-50%) scale(1.1);
 }
 
-.year-end-bonus-button {
+.month-bonus-button.year-end-bonus-button {
   background: linear-gradient(135deg, #ff6b6b, #ee5a24);
 }
 
-.extra-income-button {
+.month-bonus-button.extra-income-button {
   background: linear-gradient(135deg, #4ecdc4, #44bd87);
 }
 
-.button-text {
-  font-size: 22rpx;
+.bonus-button-text {
+  font-size: 18rpx;
   font-weight: 600;
-  margin-bottom: 4rpx;
+  margin-bottom: 2rpx;
+  line-height: 1;
 }
 
-.button-amount {
-  font-size: 20rpx;
+.bonus-button-amount {
+  font-size: 16rpx;
   opacity: 0.9;
+  line-height: 1;
 }
 
 .month-tabs {
@@ -2868,10 +2888,12 @@
   justify-content: space-between;
   align-items: center;
   height: 60rpx;
+  margin-top: 80rpx; /* 为按钮留出空间 */
 }
 
 .month-tab {
   flex: 1;
+  position: relative; /* 为按钮定位提供参考 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2940,4 +2962,190 @@
   .button-amount {
     font-size: 18rpx;
   }
+}/* 累计
+数据样式 */
+.detail-item.cumulative {
+  background-color: #f3e5f5;
+  border-left: 4rpx solid #9c27b0;
+}
+
+.detail-value.cumulative {
+  color: #7b1fa2;
+  font-weight: 600;
+}
+
+.insurance-summary.cumulative {
+  background-color: #e8f5e8;
+  border-left: 4rpx solid #4caf50;
+}
+
+.insurance-summary.cumulative .summary-amount {
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+/* 年度五险一金详情弹窗样式 */
+.annual-social-insurance-detail-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 40rpx;
+}
+
+.annual-social-insurance-detail-modal {
+  width: 100%;
+  max-width: 600rpx;
+  max-height: 80vh;
+  background-color: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+}
+
+.annual-social-insurance-detail-modal .help-header {
+  background: linear-gradient(135deg, #1976d2, #1565c0);
+  color: white;
+  padding: 30rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.annual-social-insurance-detail-modal .help-title {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.annual-social-insurance-detail-modal .help-close {
+  font-size: 40rpx;
+  cursor: pointer;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.annual-social-insurance-detail-modal .help-close:active {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.annual-social-insurance-detail-modal .help-content {
+  flex: 1;
+  padding: 30rpx;
+  overflow-y: auto;
+}
+
+.annual-social-insurance-detail-modal .insurance-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.annual-social-insurance-detail-modal .summary-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.annual-social-insurance-detail-modal .summary-amount {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+.annual-social-insurance-detail-modal .insurance-details {
+  margin-top: 20rpx;
+}
+
+.annual-social-insurance-detail-modal .insurance-detail-item {
+  margin-bottom: 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+
+.annual-social-insurance-detail-modal .detail-header {
+  background-color: #1976d2;
+  color: white;
+  padding: 16rpx 20rpx;
+  text-align: center;
+}
+
+.annual-social-insurance-detail-modal .detail-name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.annual-social-insurance-detail-modal .detail-rates {
+  padding: 20rpx;
+  background-color: white;
+}
+
+.annual-social-insurance-detail-modal .rate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.annual-social-insurance-detail-modal .rate-item:last-child {
+  border-bottom: none;
+}
+
+.annual-social-insurance-detail-modal .rate-item.cumulative {
+  background-color: #f3e5f5;
+}
+
+.annual-social-insurance-detail-modal .rate-item.cumulative .rate-label {
+  color: #7b1fa2;
+  font-weight: 600;
+}
+
+.annual-social-insurance-detail-modal .rate-item.cumulative .rate-value {
+  color: #7b1fa2;
+  font-weight: 700;
+}
+
+.annual-social-insurance-detail-modal .rate-label {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.annual-social-insurance-detail-modal .rate-value {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 600;
+}
+
+/* 可点击的详情项样式增强 */
+.detail-item.clickable {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.detail-item.clickable:active {
+  background-color: #f5f5f5;
+}
+
+.detail-arrow {
+  color: #999;
+  font-size: 24rpx;
+  margin-left: 10rpx;
 }

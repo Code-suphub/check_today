@@ -1730,12 +1730,28 @@ Page({
       return;
     }
 
+    // 计算累计数据
+    const monthlyDetails = this.data.enhancedTaxData.annualResult.monthlyDetails;
+    let taxCumulative = 0;
+    let socialInsuranceCumulative = 0;
+    
+    // 计算到当前月为止的累计数据
+    for (let i = 0; i <= month; i++) {
+      if (monthlyDetails[i]) {
+        taxCumulative += monthlyDetails[i].tax || 0;
+        if (monthlyDetails[i].socialInsurance && monthlyDetails[i].socialInsurance.totalAmount) {
+          socialInsuranceCumulative += monthlyDetails[i].socialInsurance.totalAmount;
+        }
+      }
+    }
+
     // 安全的数据格式化
     const formattedDetail = {
       ...monthDetail,
       monthName: `${month + 1}月`,
       monthlyIncomeFormatted: this.safeFormatNumber(monthDetail.monthlyIncome),
       taxFormatted: this.safeFormatNumber(monthDetail.tax),
+      taxCumulativeFormatted: this.safeFormatNumber(taxCumulative),
       afterTaxIncomeFormatted: this.safeFormatNumber(monthDetail.afterTaxIncome),
       taxableIncomeFormatted: this.safeFormatNumber(monthDetail.taxableIncome),
       
@@ -1753,6 +1769,7 @@ Page({
       formattedDetail.socialInsurance = {
         ...monthDetail.socialInsurance,
         totalAmountFormatted: this.safeFormatNumber(monthDetail.socialInsurance.totalAmount),
+        totalCumulativeFormatted: this.safeFormatNumber(socialInsuranceCumulative),
         totalCompanyAmountFormatted: this.safeFormatNumber(monthDetail.socialInsurance.totalCompanyAmount)
       };
 
@@ -1765,15 +1782,36 @@ Page({
           detailsArray = Object.values(monthDetail.socialInsurance.details);
         }
 
-        formattedDetail.socialInsurance.details = detailsArray.map(item => ({
-          ...item,
-          personalRate: item.personalRate || this.safeFormatNumber(item.rate * 100, "0.0"),
-          personalAmount: item.personalAmount || this.safeFormatNumber(item.amount),
-          personalAmountFormatted: this.safeFormatNumber(item.personalAmount || item.amount),
-          companyRate: item.companyRate || "0.0",
-          companyAmount: item.companyAmount || "0.00",
-          companyAmountFormatted: this.safeFormatNumber(item.companyAmount)
-        }));
+        // 计算每个项目的累计数据
+        const monthlyDetails = this.data.enhancedTaxData.annualResult.monthlyDetails;
+        
+        formattedDetail.socialInsurance.details = detailsArray.map(item => {
+          // 计算该项目到当前月为止的累计金额
+          let personalCumulative = 0;
+          let companyCumulative = 0;
+          
+          for (let i = 0; i <= month; i++) {
+            if (monthlyDetails[i] && monthlyDetails[i].socialInsurance && monthlyDetails[i].socialInsurance.details) {
+              const monthItem = monthlyDetails[i].socialInsurance.details.find(detail => detail.name === item.name);
+              if (monthItem) {
+                personalCumulative += monthItem.personalAmount || monthItem.amount || 0;
+                companyCumulative += monthItem.companyAmount || 0;
+              }
+            }
+          }
+          
+          return {
+            ...item,
+            personalRate: item.personalRate || this.safeFormatNumber(item.rate * 100, "0.0"),
+            personalAmount: item.personalAmount || this.safeFormatNumber(item.amount),
+            personalAmountFormatted: this.safeFormatNumber(item.personalAmount || item.amount),
+            personalCumulativeFormatted: this.safeFormatNumber(personalCumulative),
+            companyRate: item.companyRate || "0.0",
+            companyAmount: item.companyAmount || "0.00",
+            companyAmountFormatted: this.safeFormatNumber(item.companyAmount),
+            companyCumulativeFormatted: this.safeFormatNumber(companyCumulative)
+          };
+        });
       }
     }
 
@@ -1874,6 +1912,40 @@ Page({
   hideMonthlySocialInsuranceDetail() {
     this.setData({
       'enhancedTaxData.showSocialInsuranceDetailModal': false
+    });
+  },
+
+  // 显示年度五险一金详情
+  showAnnualSocialInsuranceDetail() {
+    const monthDetailData = this.data.enhancedTaxData.monthDetailData;
+    if (!monthDetailData || !monthDetailData.socialInsurance) {
+      wx.showToast({
+        title: '暂无五险一金详情',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 使用月度详情中的五险一金数据
+    const socialInsuranceDetail = {
+      title: `${monthDetailData.monthName}五险一金详情`,
+      totalAmount: monthDetailData.socialInsurance.totalAmount || 0,
+      totalAmountFormatted: monthDetailData.socialInsurance.totalAmountFormatted || '0.00',
+      totalCumulative: monthDetailData.socialInsurance.totalCumulative || 0,
+      totalCumulativeFormatted: monthDetailData.socialInsurance.totalCumulativeFormatted || '0.00',
+      details: monthDetailData.socialInsurance.details || []
+    };
+
+    this.setData({
+      'enhancedTaxData.annualSocialInsuranceDetailData': socialInsuranceDetail,
+      'enhancedTaxData.showAnnualSocialInsuranceDetailModal': true
+    });
+  },
+
+  // 隐藏年度五险一金详情
+  hideAnnualSocialInsuranceDetail() {
+    this.setData({
+      'enhancedTaxData.showAnnualSocialInsuranceDetailModal': false
     });
   },
 
