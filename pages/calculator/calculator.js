@@ -401,10 +401,25 @@ Page({
           selectedRegionName: '全国默认',
           minBaseAmount: '以当地标准为准',
           regions: regionalRates.regions || [],
+          regionList: [
+            { code: 'default', name: '全国默认' },
+            { code: 'beijing', name: '北京市' },
+            { code: 'shanghai', name: '上海市' },
+            { code: 'guangzhou', name: '广州市' },
+            { code: 'shenzhen', name: '深圳市' },
+            { code: 'hangzhou', name: '杭州市' },
+            { code: 'nanjing', name: '南京市' },
+            { code: 'wuhan', name: '武汉市' },
+            { code: 'chengdu', name: '成都市' },
+            { code: 'xian', name: '西安市' }
+          ],
 
           // 五险一金设置
           socialInsuranceSettings: {
             useRegionalRates: true,
+            // 总费率（用于收缩状态显示）
+            totalPersonalRate: "22.2",
+            totalCompanyRate: "37.3",
             displayRates: {
               pension: '8.0',
               pensionCompany: '16.0',
@@ -412,6 +427,8 @@ Page({
               medicalCompany: '10.0',
               unemployment: '0.2',
               unemploymentCompany: '0.8',
+              workInjury: '0.5',
+              maternity: '0.8',
               housingFund: '12.0',
               housingFundCompany: '12.0',
               supplementaryHousingFund: '0.0',
@@ -424,6 +441,8 @@ Page({
               medicalCompany: '',
               unemployment: '',
               unemploymentCompany: '',
+              workInjury: '',
+              maternity: '',
               housingFund: '',
               housingFundCompany: '',
               supplementaryHousingFund: '0',
@@ -433,12 +452,12 @@ Page({
 
           // 专项附加扣除选择
           additionalDeductions: {
-            childEducation: { enabled: false, count: 0 },
+            childEducation: { enabled: false, count: 1 },
             continuingEducation: { enabled: false, type: 'academic' },
             seriousIllness: { enabled: false, amount: 0 },
             housingLoanInterest: { enabled: false },
-            housingRent: { enabled: false, cityTier: 'tier3' },
-            elderlySupport: { enabled: false, isOnlyChild: true, shareAmount: 0 }
+            housingRent: { enabled: false, cityType: 0 },
+            elderCare: { enabled: false, isOnlyChild: true, shareAmount: 1000 }
           },
 
           // 计算结果
@@ -454,9 +473,15 @@ Page({
           annualIncomeMode: 'unified', // 'unified' 统一收入, 'detailed' 详细设置
           unifiedMonthlyIncome: '', // 统一月收入
           yearEndBonus: '', // 年终奖
-          extraIncome: '', // 额外收益
           yearEndBonusMonth: 11, // 年终奖发放月份（默认12月，索引11）
+          extraIncome: '', // 额外收益
           extraIncomeMonth: 11, // 额外收益发放月份（默认12月，索引11）
+          
+          // 月份选项
+          monthOptions: [
+            "1月", "2月", "3月", "4月", "5月", "6月",
+            "7月", "8月", "9月", "10月", "11月", "12月"
+          ],
           
           // 专项附加扣除展开状态
           showDeductionDetails: false,
@@ -464,12 +489,49 @@ Page({
 
           // UI状态
           activeTab: 'monthly',
-          showRegionPicker: false
+          showRegionPicker: false,
+          showDeductionDetails: false,
+          showDeductionHelpModal: false,
+          showMonthDetailModal: false,
+          showSocialInsuranceDetails: false, // 默认收缩状态
+          showSocialInsuranceHelpModal: false,
+          deductionHelpData: {},
+          monthDetailData: {},
+          socialInsuranceHelpData: {},
+          
+          // 五险一金汇总费率
+          totalPersonalRate: '22.2',
+          totalCompanyRate: '37.3',
+          
+          // 年度计算相关
+          annualIncomeMode: 'unified',
+          unifiedMonthlyIncome: '',
+          yearEndBonus: '',
+          extraIncome: '',
+          monthlyIncomes: [
+            { monthName: '1月', income: '' },
+            { monthName: '2月', income: '' },
+            { monthName: '3月', income: '' },
+            { monthName: '4月', income: '' },
+            { monthName: '5月', income: '' },
+            { monthName: '6月', income: '' },
+            { monthName: '7月', income: '' },
+            { monthName: '8月', income: '' },
+            { monthName: '9月', income: '' },
+            { monthName: '10月', income: '' },
+            { monthName: '11月', income: '' },
+            { monthName: '12月', income: '' }
+          ],
+          annualResult: null,
+          result: null
         }
       });
       
       // 初始化时更新地区费率显示
       await this.updateRegionalRates('default');
+      
+      // 计算总费率
+      this.calculateTotalRates();
     } catch (error) {
       console.error('初始化增强版个税计算器失败:', error);
     }
@@ -537,6 +599,163 @@ Page({
     });
   },
 
+  // 切换到月度计算
+  switchToMonthly() {
+    this.setData({
+      'enhancedTaxData.activeTab': 'monthly'
+    });
+  },
+
+  // 切换到年度计算
+  switchToAnnual() {
+    this.setData({
+      'enhancedTaxData.activeTab': 'annual'
+    });
+  },
+
+  // 切换收入模式
+  switchIncomeMode(e) {
+    const mode = e.currentTarget.dataset.mode;
+    this.setData({
+      'enhancedTaxData.annualIncomeMode': mode
+    });
+  },
+
+  // 年度收入输入
+  onUnifiedIncomeInput(e) {
+    this.setData({
+      'enhancedTaxData.unifiedMonthlyIncome': e.detail.value
+    });
+  },
+
+  onYearEndBonusInput(e) {
+    const value = e.detail.value;
+    this.setData({
+      'enhancedTaxData.yearEndBonus': value
+    });
+    
+    // 如果有值，触发重新计算
+    if (value && Number(value) > 0) {
+      this.debounceCalculateAnnual();
+    }
+  },
+
+  onExtraIncomeInput(e) {
+    const value = e.detail.value;
+    this.setData({
+      'enhancedTaxData.extraIncome': value
+    });
+    
+    // 如果有值，触发重新计算
+    if (value && Number(value) > 0) {
+      this.debounceCalculateAnnual();
+    }
+  },
+
+  // 年终奖月份变更处理
+  onYearEndBonusMonthChange(e) {
+    const month = e.detail.value;
+    this.setData({
+      'enhancedTaxData.yearEndBonusMonth': month
+    });
+    
+    // 触发重新计算
+    this.debounceCalculateAnnual();
+  },
+
+  // 年终奖月份拖动处理（实时反馈）
+  onYearEndBonusMonthChanging(e) {
+    const month = e.detail.value;
+    this.setData({
+      'enhancedTaxData.yearEndBonusMonth': month
+    });
+  },
+
+  // 其他收入月份变更处理
+  onExtraIncomeMonthChange(e) {
+    const month = e.detail.value;
+    this.setData({
+      'enhancedTaxData.extraIncomeMonth': month
+    });
+    
+    // 触发重新计算
+    this.debounceCalculateAnnual();
+  },
+
+  // 其他收入月份拖动处理（实时反馈）
+  onExtraIncomeMonthChanging(e) {
+    const month = e.detail.value;
+    this.setData({
+      'enhancedTaxData.extraIncomeMonth': month
+    });
+  },
+
+  // 拖动按钮触摸开始
+  onBonusButtonTouchStart(e) {
+    const { type } = e.currentTarget.dataset;
+    this.dragData = {
+      type: type,
+      startX: e.touches[0].clientX,
+      containerWidth: 0
+    };
+    
+    // 获取容器宽度
+    const query = wx.createSelectorQuery();
+    query.select('.month-tabs-container').boundingClientRect((rect) => {
+      if (rect) {
+        this.dragData.containerWidth = rect.width;
+      }
+    }).exec();
+  },
+
+  // 拖动按钮触摸移动
+  onBonusButtonTouchMove(e) {
+    if (!this.dragData) return;
+    
+    const currentX = e.touches[0].clientX;
+    const deltaX = currentX - this.dragData.startX;
+    
+    if (this.dragData.containerWidth > 0) {
+      // 计算新的月份位置
+      const monthWidth = this.dragData.containerWidth / 12;
+      const newMonth = Math.round(deltaX / monthWidth);
+      const currentMonth = this.dragData.type === 'yearEndBonus' ? 
+        this.data.enhancedTaxData.yearEndBonusMonth : 
+        this.data.enhancedTaxData.extraIncomeMonth;
+      
+      let targetMonth = currentMonth + newMonth;
+      targetMonth = Math.max(0, Math.min(11, targetMonth)); // 限制在0-11范围内
+      
+      // 实时更新位置
+      const key = this.dragData.type === 'yearEndBonus' ? 
+        'enhancedTaxData.yearEndBonusMonth' : 
+        'enhancedTaxData.extraIncomeMonth';
+      
+      this.setData({
+        [key]: targetMonth
+      });
+    }
+  },
+
+  // 拖动按钮触摸结束
+  onBonusButtonTouchEnd(e) {
+    if (!this.dragData) return;
+    
+    // 触发重新计算
+    this.debounceCalculateAnnual();
+    
+    // 清理拖动数据
+    this.dragData = null;
+  },
+
+  onMonthlyIncomeInput(e) {
+    const month = e.currentTarget.dataset.month;
+    const key = `enhancedTaxData.monthlyIncomes[${month}].income`;
+    this.setData({
+      [key]: e.detail.value
+    });
+  },
+
   selectRegion(e) {
     const { code, name } = e.currentTarget.dataset;
     
@@ -584,6 +803,9 @@ Page({
         },
         'enhancedTaxData.minBaseAmount': minBaseAmount
       });
+      
+      // 更新总费率
+      this.calculateTotalRates();
     } catch (error) {
       console.error('更新地区费率失败:', error);
     }
@@ -639,18 +861,29 @@ Page({
     });
   },
 
+
+
   async calculateEnhancedTax() {
-    const { enhancedTaxData } = this.data;
-
-    if (!enhancedTaxData.monthlyIncome) {
-      wx.showToast({
-        title: '请输入月收入',
-        icon: 'error'
-      });
-      return;
-    }
-
     try {
+      if (!this.enhancedTaxCalculator) {
+        await this.initEnhancedTaxCalculator();
+      }
+
+      const { enhancedTaxData } = this.data;
+
+      if (!enhancedTaxData.monthlyIncome) {
+        wx.showToast({
+          title: '请输入月收入',
+          icon: 'none'
+        });
+        return;
+      }
+
+      // 显示加载状态
+      wx.showLoading({
+        title: '计算中...'
+      });
+
       const params = {
         monthlyIncome: Number(enhancedTaxData.monthlyIncome),
         region: enhancedTaxData.selectedRegion,
@@ -659,27 +892,26 @@ Page({
         customSocialInsuranceRates: enhancedTaxData.socialInsuranceSettings.useRegionalRates ? {} : this.getCustomRates()
       };
 
-      const result = await this.enhancedTaxCalculator.calculateDetailedMonthlyTax(params);
+      const result = this.enhancedTaxCalculator.calculateDetailedMonthlyTax(params);
 
-      // 格式化所有数值，避免在WXML中使用toFixed()
+      // 格式化所有数值
       await this.formatTaxResult(result);
 
       // 添加调试信息
       console.log('计算结果:', result);
-      console.log('社保详情:', result.socialInsurance);
-      console.log('社保详情是否为数组:', Array.isArray(result.socialInsurance?.details));
 
       this.setData({
-        'enhancedTaxData.calculationResult': result,
-        'enhancedTaxData.showDetails': false,
-        showResult: true
+        'enhancedTaxData.result': result
       });
+
+      wx.hideLoading();
 
     } catch (error) {
       console.error('计算失败:', error);
+      wx.hideLoading();
       wx.showToast({
-        title: '计算失败',
-        icon: 'error'
+        title: '计算失败，请检查输入',
+        icon: 'none'
       });
     }
   },
@@ -693,12 +925,25 @@ Page({
       }
       if (typeof result.tax === 'number') {
         result.taxFormatted = result.tax.toFixed(2);
+        result.taxAmountFormatted = result.tax.toFixed(2); // 添加taxAmountFormatted字段
       }
       if (typeof result.monthlyIncome === 'number') {
         result.monthlyIncomeFormatted = result.monthlyIncome.toFixed(2);
       }
       if (typeof result.taxableIncome === 'number') {
         result.taxableIncomeFormatted = result.taxableIncome.toFixed(2);
+      }
+      
+      // 格式化五险一金总额
+      if (typeof result.socialInsuranceTotal === 'number') {
+        result.socialInsuranceFormatted = result.socialInsuranceTotal.toFixed(2);
+      } else if (result.socialInsurance && typeof result.socialInsurance.totalAmount === 'number') {
+        result.socialInsuranceFormatted = result.socialInsurance.totalAmount.toFixed(2);
+      } else {
+        // 如果没有五险一金数据，计算默认值
+        const monthlyIncome = result.monthlyIncome || 0;
+        const defaultSocialInsurance = monthlyIncome * 0.222; // 个人缴费约22.2%
+        result.socialInsuranceFormatted = defaultSocialInsurance.toFixed(2);
       }
 
       // 格式化百分比
@@ -993,6 +1238,180 @@ Page({
     });
   },
 
+  // 显示专项附加扣除帮助
+  showDeductionHelp(e) {
+    const type = e.currentTarget.dataset.type;
+    const helpData = this.getDeductionHelpInfo(type);
+    
+    this.setData({
+      'enhancedTaxData.showDeductionHelpModal': true,
+      'enhancedTaxData.deductionHelpData': helpData
+    });
+  },
+
+  // 隐藏专项附加扣除帮助
+  hideDeductionHelp() {
+    this.setData({
+      'enhancedTaxData.showDeductionHelpModal': false
+    });
+  },
+
+  // 隐藏专项附加扣除帮助
+  hideDeductionHelp() {
+    this.setData({
+      'enhancedTaxData.showDeductionHelpModal': false
+    });
+  },
+
+  // 获取专项附加扣除帮助数据
+  getDeductionHelpData(type) {
+    const helpTexts = {
+      childEducation: {
+        title: '子女教育',
+        content: '纳税人的子女接受全日制学历教育的相关支出，按照每个子女每月1000元的标准定额扣除。学历教育包括义务教育（小学、初中教育）、高中阶段教育（普通高中、中等职业、技工教育）、高等教育（大学专科、大学本科、硕士研究生、博士研究生教育）。'
+      },
+      continuingEducation: {
+        title: '继续教育',
+        content: '纳税人在中国境内接受学历（学位）继续教育的支出，在学历（学位）教育期间按照每月400元定额扣除。同一学历（学位）继续教育的扣除期限不能超过48个月。纳税人接受技能人员职业资格继续教育、专业技术人员职业资格继续教育的支出，在取得相关证书的当年，按照3600元定额扣除。'
+      },
+      seriousIllness: {
+        title: '大病医疗',
+        content: '在一个纳税年度内，纳税人发生的与基本医保相关的医药费用支出，扣除医保报销后个人负担（指医保目录范围内的自付部分）累计超过15000元的部分，由纳税人在办理年度汇算清缴时，在80000元限额内据实扣除。'
+      },
+      housingLoanInterest: {
+        title: '住房贷款利息',
+        content: '纳税人本人或者配偶单独或者共同使用商业银行或者住房公积金个人住房贷款为本人或者其配偶购买中国境内住房，发生的首套住房贷款利息支出，在实际发生贷款利息的年度，按照每月1000元的标准定额扣除，扣除期限最长不超过240个月。'
+      },
+      housingRent: {
+        title: '住房租金',
+        content: '纳税人在主要工作城市没有自有住房而发生的住房租金支出，可以按照以下标准定额扣除：（一）直辖市、省会（首府）城市、计划单列市以及国务院确定的其他城市，扣除标准为每月1500元；（二）除第一项所列城市以外，市辖区户籍人口超过100万的城市，扣除标准为每月1100元；（三）市辖区户籍人口不超过100万的城市，扣除标准为每月800元。'
+      },
+      elderCare: {
+        title: '赡养老人',
+        content: '纳税人赡养一位及以上被赡养人的赡养支出，统一按照以下标准定额扣除：（一）纳税人为独生子女的，按照每月2000元的标准定额扣除；（二）纳税人为非独生子女的，由其与兄弟姐妹分摊每月2000元的扣除额度，每人分摊的额度不能超过每月1000元。'
+      }
+    };
+
+    return helpTexts[type] || { title: '帮助', content: '暂无帮助信息' };
+  },
+
+
+
+  // 使用相同收入填充
+  fillSameIncome() {
+    const income = this.data.enhancedTaxData.unifiedMonthlyIncome || '20000';
+    const monthlyIncomes = this.data.enhancedTaxData.monthlyIncomes.map(item => ({
+      ...item,
+      income: income
+    }));
+    
+    this.setData({
+      'enhancedTaxData.monthlyIncomes': monthlyIncomes
+    });
+  },
+
+  // 切换五险一金详情展开状态
+  toggleSocialInsuranceDetails() {
+    this.setData({
+      'enhancedTaxData.showSocialInsuranceDetails': !this.data.enhancedTaxData.showSocialInsuranceDetails
+    });
+  },
+
+  // 显示五险一金帮助
+  showSocialInsuranceHelp(e) {
+    const type = e.currentTarget.dataset.type;
+    console.log('显示五险一金帮助，类型:', type);
+    
+    const helpData = this.getSocialInsuranceHelpData(type);
+    console.log('帮助数据:', helpData);
+    
+    this.setData({
+      'enhancedTaxData.showSocialInsuranceHelpModal': true,
+      'enhancedTaxData.socialInsuranceHelpData': helpData
+    });
+  },
+
+  // 隐藏五险一金帮助
+  hideSocialInsuranceHelp() {
+    this.setData({
+      'enhancedTaxData.showSocialInsuranceHelpModal': false
+    });
+  },
+
+  // 获取五险一金帮助数据
+  getSocialInsuranceHelpData(type) {
+    const { enhancedTaxData } = this.data;
+    const monthlyIncome = parseFloat(enhancedTaxData.monthlyIncome) || 20000;
+    
+    const helpTexts = {
+      pension: {
+        title: '养老保险',
+        content: '用于职工退休后的基本生活保障，个人账户部分归个人所有。缴费满15年且达到法定退休年龄后可按月领取养老金。',
+        personalRate: enhancedTaxData.socialInsuranceSettings.displayRates.pension || '8.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0',
+        personalAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.pension) || 8.0) / 100).toFixed(2),
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany) || 16.0) / 100).toFixed(2),
+        monthlyBalance: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.pension) || 8.0) / 100).toFixed(2)
+      },
+      medical: {
+        title: '医疗保险',
+        content: '用于职工医疗费用报销，个人账户可用于门诊和购药。住院医疗费用按比例报销，减轻个人医疗负担。',
+        personalRate: enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0',
+        personalAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.medical) || 2.0) / 100).toFixed(2),
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany) || 10.0) / 100).toFixed(2),
+        monthlyBalance: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.medical) || 2.0) / 100 * 0.7).toFixed(2)
+      },
+      unemployment: {
+        title: '失业保险',
+        content: '用于职工失业期间的基本生活保障和就业服务。失业后可申请失业保险金，同时享受职业培训等就业服务。',
+        personalRate: enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8',
+        personalAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.unemployment) || 0.2) / 100).toFixed(2),
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany) || 0.8) / 100).toFixed(2),
+        monthlyBalance: '0.00'
+      },
+      workInjury: {
+        title: '工伤保险',
+        content: '用于职工因工作遭受事故伤害的医疗救治和经济补偿。全部由企业缴费，个人不缴费。发生工伤可享受医疗费用报销和伤残补助。',
+        personalRate: '0.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.workInjury || '0.5',
+        personalAmount: '0.00',
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.workInjury) || 0.5) / 100).toFixed(2),
+        monthlyBalance: '0.00'
+      },
+      maternity: {
+        title: '生育保险',
+        content: '用于职工生育期间的医疗费用和生育津贴。全部由企业缴费，个人不缴费。生育时可享受产检、分娩费用报销和生育津贴。',
+        personalRate: '0.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.maternity || '0.8',
+        personalAmount: '0.00',
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.maternity) || 0.8) / 100).toFixed(2),
+        monthlyBalance: '0.00'
+      },
+      housingFund: {
+        title: '住房公积金',
+        content: '用于职工购房、建房、翻建、大修自住住房的资金支持。个人和企业同比例缴存，全部归个人所有，可用于购房贷款和租房提取。',
+        personalRate: enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0',
+        personalAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.housingFund) || 12.0) / 100).toFixed(2),
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany) || 12.0) / 100).toFixed(2),
+        monthlyBalance: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.housingFund) || 12.0) / 100 * 2).toFixed(2)
+      },
+      supplementaryHousingFund: {
+        title: '补充公积金',
+        content: '在基本公积金基础上的补充缴存，提高住房消费能力。由企业自主决定是否设立，缴存比例和使用方式与基本公积金相同。',
+        personalRate: enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0',
+        companyRate: enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0',
+        personalAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund) || 0.0) / 100).toFixed(2),
+        companyAmount: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany) || 0.0) / 100).toFixed(2),
+        monthlyBalance: (monthlyIncome * (parseFloat(enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund) || 0.0) / 100 * 2).toFixed(2)
+      }
+    };
+
+    return helpTexts[type] || { title: '帮助', content: '暂无帮助信息' };
+  },
+
   fillSameIncome() {
     const firstIncome = this.data.enhancedTaxData.annualIncomes[0] || this.data.enhancedTaxData.monthlyIncome || '';
     this.setData({
@@ -1017,6 +1436,12 @@ Page({
         if (typeof summary.averageAfterTaxIncome === 'number') {
           summary.averageAfterTaxIncomeFormatted = summary.averageAfterTaxIncome.toFixed(2);
         }
+        
+        // 格式化年终奖（从enhancedTaxData获取）
+        const { enhancedTaxData } = this.data;
+        if (enhancedTaxData.yearEndBonus && Number(enhancedTaxData.yearEndBonus) > 0) {
+          summary.yearEndBonusFormatted = Number(enhancedTaxData.yearEndBonus).toFixed(2);
+        }
       }
 
       if (result && result.monthlyDetails && Array.isArray(result.monthlyDetails)) {
@@ -1032,6 +1457,7 @@ Page({
           // 格式化基本数值
           if (typeof item.monthlyIncome === 'number') {
             item.monthlyIncomeFormatted = item.monthlyIncome.toFixed(2);
+            item.incomeFormatted = item.monthlyIncome.toFixed(2); // 为WXML兼容性添加
             
             // 标记年终奖和额外收益
             const { enhancedTaxData } = this.data;
@@ -1054,6 +1480,7 @@ Page({
           }
           if (typeof item.afterTaxIncome === 'number') {
             item.afterTaxIncomeFormatted = item.afterTaxIncome.toFixed(2);
+            item.afterTaxFormatted = item.afterTaxIncome.toFixed(2); // 为WXML兼容性添加
             // 计算本月结余（累计税后收入）
             cumulativeBalance += item.afterTaxIncome;
             item.monthlyBalanceFormatted = cumulativeBalance.toFixed(2);
@@ -1204,8 +1631,20 @@ Page({
   async calculateAnnualTax() {
     const { enhancedTaxData } = this.data;
     
+    // 根据收入模式获取月度收入数据
+    let monthlyIncomes = [];
+    
+    if (enhancedTaxData.annualIncomeMode === 'unified') {
+      // 统一收入模式：使用unifiedMonthlyIncome填充12个月
+      const unifiedIncome = Number(enhancedTaxData.unifiedMonthlyIncome) || 0;
+      monthlyIncomes = Array(12).fill(unifiedIncome);
+    } else {
+      // 详细设置模式：使用monthlyIncomes数组
+      monthlyIncomes = enhancedTaxData.monthlyIncomes.map(item => Number(item.income) || 0);
+    }
+    
     // 检查是否有收入数据
-    const hasMonthlyIncome = enhancedTaxData.annualIncomes.some(income => income && Number(income) > 0);
+    const hasMonthlyIncome = monthlyIncomes.some(income => income > 0);
     const hasYearEndBonus = enhancedTaxData.yearEndBonus && Number(enhancedTaxData.yearEndBonus) > 0;
     const hasExtraIncome = enhancedTaxData.extraIncome && Number(enhancedTaxData.extraIncome) > 0;
 
@@ -1219,20 +1658,26 @@ Page({
 
     try {
       // 将年终奖和额外收益分配到指定月份
-      const monthlyIncomes = enhancedTaxData.annualIncomes.map(income => Number(income) || 0);
+      const finalMonthlyIncomes = [...monthlyIncomes];
       
       // 添加年终奖到指定月份
       if (enhancedTaxData.yearEndBonus && Number(enhancedTaxData.yearEndBonus) > 0) {
-        monthlyIncomes[enhancedTaxData.yearEndBonusMonth] += Number(enhancedTaxData.yearEndBonus);
+        finalMonthlyIncomes[enhancedTaxData.yearEndBonusMonth || 11] += Number(enhancedTaxData.yearEndBonus);
       }
       
       // 添加额外收益到指定月份
       if (enhancedTaxData.extraIncome && Number(enhancedTaxData.extraIncome) > 0) {
-        monthlyIncomes[enhancedTaxData.extraIncomeMonth] += Number(enhancedTaxData.extraIncome);
+        finalMonthlyIncomes[enhancedTaxData.extraIncomeMonth || 11] += Number(enhancedTaxData.extraIncome);
       }
 
+      console.log('年度计算参数:', {
+        monthlyIncomes: finalMonthlyIncomes,
+        yearEndBonus: Number(enhancedTaxData.yearEndBonus) || 0,
+        extraIncome: Number(enhancedTaxData.extraIncome) || 0
+      });
+
       const params = {
-        monthlyIncomes: monthlyIncomes,
+        monthlyIncomes: finalMonthlyIncomes,
         yearEndBonus: Number(enhancedTaxData.yearEndBonus) || 0,
         extraIncome: Number(enhancedTaxData.extraIncome) || 0,
         yearEndBonusMonth: enhancedTaxData.yearEndBonusMonth,
@@ -1245,91 +1690,293 @@ Page({
 
       const result = await this.enhancedTaxCalculator.calculateAnnualAfterTaxIncome(params);
 
+      console.log('年度计算原始结果:', result);
+
       // 格式化年度结果（异步）
       await this.formatAnnualResult(result);
+
+      console.log('年度计算格式化后结果:', result);
 
       this.setData({
         'enhancedTaxData.annualResult': result
       });
 
+      console.log('年度计算设置完成，当前数据:', this.data.enhancedTaxData.annualResult);
+      
+      // 计算成功反馈
+      wx.showToast({
+        title: '计算完成',
+        icon: 'success',
+        duration: 1000
+      });
+
     } catch (error) {
       console.error('年度计算失败:', error);
       wx.showToast({
-        title: '计算失败',
-        icon: 'error'
+        title: '计算失败，请检查输入',
+        icon: 'none',
+        duration: 2000
       });
     }
   },
 
+  // 显示月度详情
   showMonthDetail(e) {
     const { month } = e.currentTarget.dataset;
     const monthDetail = this.data.enhancedTaxData.annualResult.monthlyDetails[month];
 
-    // 格式化月度详情数据，确保包含增强的社保信息
+    if (!monthDetail) {
+      console.error('月度详情数据不存在:', month);
+      return;
+    }
+
+    // 安全的数据格式化
     const formattedDetail = {
       ...monthDetail,
       monthName: `${month + 1}月`,
-      monthlyIncomeFormatted: monthDetail.monthlyIncome.toFixed(2),
-      taxFormatted: monthDetail.tax.toFixed(2),
-      afterTaxIncomeFormatted: monthDetail.afterTaxIncome.toFixed(2)
+      monthlyIncomeFormatted: this.safeFormatNumber(monthDetail.monthlyIncome),
+      taxFormatted: this.safeFormatNumber(monthDetail.tax),
+      afterTaxIncomeFormatted: this.safeFormatNumber(monthDetail.afterTaxIncome),
+      taxableIncomeFormatted: this.safeFormatNumber(monthDetail.taxableIncome),
+      
+      // 年终奖和其他收入标识
+      hasYearEndBonus: monthDetail.hasYearEndBonus || false,
+      yearEndBonusAmount: monthDetail.yearEndBonusAmount || 0,
+      yearEndBonusFormatted: this.safeFormatNumber(monthDetail.yearEndBonusAmount),
+      hasExtraIncome: monthDetail.hasExtraIncome || false,
+      extraIncomeAmount: monthDetail.extraIncomeAmount || 0,
+      extraIncomeFormatted: this.safeFormatNumber(monthDetail.extraIncomeAmount)
     };
 
-    // 格式化社保详情
-    if (monthDetail.socialInsurance && monthDetail.socialInsurance.details) {
+    // 格式化五险一金详情
+    if (monthDetail.socialInsurance) {
       formattedDetail.socialInsurance = {
         ...monthDetail.socialInsurance,
-        totalAmountFormatted: monthDetail.socialInsurance.totalAmount.toFixed(2),
-        totalCompanyAmountFormatted: monthDetail.socialInsurance.totalCompanyAmount ? monthDetail.socialInsurance.totalCompanyAmount.toFixed(2) : '0.00'
+        totalAmountFormatted: this.safeFormatNumber(monthDetail.socialInsurance.totalAmount),
+        totalCompanyAmountFormatted: this.safeFormatNumber(monthDetail.socialInsurance.totalCompanyAmount)
       };
 
-      // 确保详情数组格式正确
-      let detailsArray = [];
-      if (Array.isArray(monthDetail.socialInsurance.details)) {
-        detailsArray = monthDetail.socialInsurance.details;
-      } else if (typeof monthDetail.socialInsurance.details === 'object') {
-        detailsArray = Object.values(monthDetail.socialInsurance.details);
-      }
+      // 格式化五险一金详情数组
+      if (monthDetail.socialInsurance.details) {
+        let detailsArray = [];
+        if (Array.isArray(monthDetail.socialInsurance.details)) {
+          detailsArray = monthDetail.socialInsurance.details;
+        } else if (typeof monthDetail.socialInsurance.details === 'object') {
+          detailsArray = Object.values(monthDetail.socialInsurance.details);
+        }
 
-      formattedDetail.socialInsurance.details = detailsArray.map(item => ({
-        ...item,
-        personalRate: typeof item.personalRate === 'string' ? item.personalRate : (item.rate * 100).toFixed(2),
-        personalAmount: typeof item.personalAmount === 'string' ? item.personalAmount : item.amount.toFixed(2),
-        companyRate: typeof item.companyRate === 'string' ? item.companyRate : '0.00',
-        companyAmount: typeof item.companyAmount === 'string' ? item.companyAmount : '0.00'
-      }));
+        formattedDetail.socialInsurance.details = detailsArray.map(item => ({
+          ...item,
+          personalRate: item.personalRate || this.safeFormatNumber(item.rate * 100, "0.0"),
+          personalAmount: item.personalAmount || this.safeFormatNumber(item.amount),
+          personalAmountFormatted: this.safeFormatNumber(item.personalAmount || item.amount),
+          companyRate: item.companyRate || "0.0",
+          companyAmount: item.companyAmount || "0.00",
+          companyAmountFormatted: this.safeFormatNumber(item.companyAmount)
+        }));
+      }
     }
 
-    // 显示自定义详情弹窗
+    // 格式化专项附加扣除详情
+    if (monthDetail.additionalDeductions) {
+      formattedDetail.additionalDeductions = {
+        ...monthDetail.additionalDeductions,
+        totalAmountFormatted: this.safeFormatNumber(monthDetail.additionalDeductions.totalMonthlyAmount || monthDetail.additionalDeductions.totalAmount)
+      };
+    }
+
+    // 显示详情弹窗
     this.setData({
-      'enhancedTaxData.selectedMonthDetail': formattedDetail,
+      'enhancedTaxData.monthDetailData': formattedDetail,
       'enhancedTaxData.showMonthDetailModal': true
     });
   },
 
-  hideMonthDetailModal() {
+  // 隐藏月度详情
+  hideMonthDetail() {
     this.setData({
-      'enhancedTaxData.showMonthDetailModal': false,
-      'enhancedTaxData.selectedMonthDetail': null
+      'enhancedTaxData.showMonthDetailModal': false
     });
   },
 
-  // 显示专项附加扣除帮助说明
-  showDeductionHelp(e) {
-    const { type } = e.currentTarget.dataset;
-    const helpInfo = this.getDeductionHelpInfo(type);
+  // 显示月度五险一金详情
+  showMonthlySocialInsuranceDetail() {
+    const result = this.data.enhancedTaxData.result;
+    if (!result || !result.socialInsurance) {
+      wx.showToast({
+        title: '暂无五险一金详情',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 格式化五险一金详情数据
+    const socialInsuranceDetail = {
+      title: '五险一金详情',
+      totalAmount: result.socialInsurance.totalAmount || 0,
+      totalAmountFormatted: this.safeFormatNumber(result.socialInsurance.totalAmount),
+      details: []
+    };
+
+    // 如果有详细信息，格式化显示
+    if (result.socialInsurance.details && Array.isArray(result.socialInsurance.details)) {
+      socialInsuranceDetail.details = result.socialInsurance.details.map(item => ({
+        name: item.name || '未知项目',
+        personalRate: item.personalRate || this.safeFormatNumber(item.rate * 100, "0.0"),
+        personalAmount: this.safeFormatNumber(item.personalAmount || item.amount),
+        companyRate: item.companyRate || "0.0",
+        companyAmount: this.safeFormatNumber(item.companyAmount)
+      }));
+    } else {
+      // 如果没有详细信息，使用默认的五险一金结构
+      const monthlyIncome = result.monthlyIncome || 0;
+      const rates = this.data.enhancedTaxData.socialInsuranceSettings.displayRates;
+      
+      socialInsuranceDetail.details = [
+        {
+          name: '养老保险',
+          personalRate: rates.pension || '8.0',
+          personalAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.pension || 8) / 100),
+          companyRate: rates.pensionCompany || '16.0',
+          companyAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.pensionCompany || 16) / 100)
+        },
+        {
+          name: '医疗保险',
+          personalRate: rates.medical || '2.0',
+          personalAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.medical || 2) / 100),
+          companyRate: rates.medicalCompany || '10.0',
+          companyAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.medicalCompany || 10) / 100)
+        },
+        {
+          name: '失业保险',
+          personalRate: rates.unemployment || '0.2',
+          personalAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.unemployment || 0.2) / 100),
+          companyRate: rates.unemploymentCompany || '0.8',
+          companyAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.unemploymentCompany || 0.8) / 100)
+        },
+        {
+          name: '住房公积金',
+          personalRate: rates.housingFund || '12.0',
+          personalAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.housingFund || 12) / 100),
+          companyRate: rates.housingFundCompany || '12.0',
+          companyAmount: this.safeFormatNumber(monthlyIncome * parseFloat(rates.housingFundCompany || 12) / 100)
+        }
+      ];
+    }
+
+    this.setData({
+      'enhancedTaxData.socialInsuranceDetailData': socialInsuranceDetail,
+      'enhancedTaxData.showSocialInsuranceDetailModal': true
+    });
+  },
+
+  // 隐藏月度五险一金详情
+  hideMonthlySocialInsuranceDetail() {
+    this.setData({
+      'enhancedTaxData.showSocialInsuranceDetailModal': false
+    });
+  },
+
+  // 安全的数值格式化
+  safeFormatNumber(value, defaultValue = "0.00") {
+    try {
+      if (typeof value === 'number' && !isNaN(value)) {
+        return value.toFixed(2);
+      }
+      if (typeof value === 'string' && !isNaN(parseFloat(value))) {
+        return parseFloat(value).toFixed(2);
+      }
+      return defaultValue;
+    } catch (error) {
+      console.error('数值格式化错误:', error);
+      return defaultValue;
+    }
+  },
+
+  // 计算五险一金总费率
+  calculateTotalRates() {
+    const { socialInsuranceSettings } = this.data.enhancedTaxData;
     
+    let personalTotal = 0;
+    let companyTotal = 0;
+    
+    if (socialInsuranceSettings.useRegionalRates) {
+      // 使用地区费率
+      const rates = socialInsuranceSettings.displayRates;
+      
+      personalTotal = 
+        parseFloat(rates.pension || 0) +
+        parseFloat(rates.medical || 0) +
+        parseFloat(rates.unemployment || 0) +
+        parseFloat(rates.housingFund || 0) +
+        parseFloat(rates.supplementaryHousingFund || 0);
+      
+      companyTotal = 
+        parseFloat(rates.pensionCompany || 0) +
+        parseFloat(rates.medicalCompany || 0) +
+        parseFloat(rates.unemploymentCompany || 0) +
+        parseFloat(rates.workInjury || 0.5) +
+        parseFloat(rates.maternity || 0.8) +
+        parseFloat(rates.housingFundCompany || 0) +
+        parseFloat(rates.supplementaryHousingFundCompany || 0);
+    } else {
+      // 使用自定义费率
+      const customRates = socialInsuranceSettings.customRates;
+      
+      personalTotal = 
+        parseFloat(customRates.pension || 8) +
+        parseFloat(customRates.medical || 2) +
+        parseFloat(customRates.unemployment || 0.2) +
+        parseFloat(customRates.housingFund || 12) +
+        parseFloat(customRates.supplementaryHousingFund || 0);
+      
+      companyTotal = 
+        parseFloat(customRates.pensionCompany || 16) +
+        parseFloat(customRates.medicalCompany || 10) +
+        parseFloat(customRates.unemploymentCompany || 0.8) +
+        parseFloat(customRates.workInjury || 0.5) +
+        parseFloat(customRates.maternity || 0.8) +
+        parseFloat(customRates.housingFundCompany || 12) +
+        parseFloat(customRates.supplementaryHousingFundCompany || 0);
+    }
+    
+    // 更新总费率
     this.setData({
-      'enhancedTaxData.showDeductionHelpModal': true,
-      'enhancedTaxData.selectedDeductionHelp': helpInfo
+      'enhancedTaxData.socialInsuranceSettings.totalPersonalRate': personalTotal.toFixed(1),
+      'enhancedTaxData.socialInsuranceSettings.totalCompanyRate': companyTotal.toFixed(1)
     });
   },
 
-  // 隐藏专项附加扣除帮助说明
-  hideDeductionHelp() {
-    this.setData({
-      'enhancedTaxData.showDeductionHelpModal': false,
-      'enhancedTaxData.selectedDeductionHelp': null
-    });
+  // 防抖计算年度税务
+  debounceCalculateAnnual() {
+    if (this.calculateTimer) {
+      clearTimeout(this.calculateTimer);
+    }
+    
+    this.calculateTimer = setTimeout(() => {
+      this.performanceMonitor.start();
+      this.calculateAnnualTax().finally(() => {
+        this.performanceMonitor.end('年度计算');
+      });
+    }, 300);
+  },
+
+  // 性能监控工具
+  performanceMonitor: {
+    startTime: 0,
+    
+    start() {
+      this.startTime = Date.now();
+    },
+    
+    end(operation) {
+      const duration = Date.now() - this.startTime;
+      console.log(`${operation} 耗时: ${duration}ms`);
+      
+      if (duration > 500) {
+        console.warn(`${operation} 性能警告: 耗时${duration}ms`);
+      }
+    }
   },
 
   // 获取专项附加扣除帮助信息
@@ -1478,7 +2125,7 @@ Page({
           '注：住房公积金政策也按此分类执行'
         ]
       },
-      elderlySupport: {
+      elderCare: {
         title: '赡养老人',
         description: '纳税人赡养一位及以上被赡养人的赡养支出',
         details: [
@@ -1602,12 +2249,7 @@ Page({
     }
   },
 
-  // 切换详情显示
-  toggleSocialInsuranceDetails() {
-    this.setData({
-      'socialInsuranceData.showDetails': !this.data.socialInsuranceData.showDetails
-    });
-  },
+
 
   // 重置五险一金计算器
   resetSocialInsurance() {

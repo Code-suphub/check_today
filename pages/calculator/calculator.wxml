@@ -82,90 +82,61 @@
 
       <!-- 五险一金设置 -->
       <view class="input-section">
-        <view class="section-title">
-          五险一金设置
-          <switch class="region-switch" checked="{{enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" 
-                  bindchange="toggleRegionalRates" />
-          <text class="switch-label">使用地区费率</text>
+        <view class="section-title" bindtap="toggleSocialInsuranceDetails">
+          <view class="title-content">
+            <text class="title-text">五险一金设置</text>
+            <text class="expand-arrow {{enhancedTaxData.showSocialInsuranceDetails ? 'expanded' : ''}}">▼</text>
+          </view>
+          <view class="title-controls">
+            <switch class="region-switch" checked="{{enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" 
+                    bindchange="toggleRegionalRates" catchtap="" />
+            <text class="switch-label">使用地区费率</text>
+          </view>
+        </view>
+        
+        <!-- 收缩状态的简化显示 -->
+        <view wx:if="{{!enhancedTaxData.showSocialInsuranceDetails}}" class="social-insurance-summary">
+          <text class="summary-text">五险一金: 个人{{enhancedTaxData.socialInsuranceSettings.totalPersonalRate || '22.2'}}% 企业{{enhancedTaxData.socialInsuranceSettings.totalCompanyRate || '37.3'}}%</text>
         </view>
 
-        <!-- 地区费率显示 -->
-        <view wx:if="{{enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="regional-rates">
-          <!-- 养老保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">养老保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.pension || '8.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0'}}%</text>
-              </view>
+        <!-- 地区费率显示（紧凑格式） -->
+        <view wx:if="{{enhancedTaxData.showSocialInsuranceDetails && enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="regional-rates-compact">
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">养老保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.pension || '8.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0'}}%</text>
+            </view>
+            <view class="rate-item">
+              <text class="rate-label">医疗保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0'}}%</text>
             </view>
           </view>
-          
-          <!-- 医疗保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">医疗保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0'}}%</text>
-              </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">失业保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8'}}%</text>
+            </view>
+            <view class="rate-item">
+              <text class="rate-label">工伤保险</text>
+              <text class="rate-value">个人0% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.workInjury || '0.5'}}%</text>
             </view>
           </view>
-          
-          <!-- 失业保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">失业保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8'}}%</text>
-              </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">生育保险</text>
+              <text class="rate-value">个人0% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.maternity || '0.8'}}%</text>
+            </view>
+            <view class="rate-item">
+              <text class="rate-label">住房公积金</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0'}}%</text>
             </view>
           </view>
-          
-          <!-- 住房公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">住房公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0'}}%</text>
-              </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">补充公积金</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0'}}%</text>
             </view>
           </view>
-          
-          <!-- 补充公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">补充公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
           <!-- 最低缴纳基数显示 -->
           <view wx:if="{{enhancedTaxData.minBaseAmount}}" class="min-base-info">
             <text class="min-base-label">最低缴纳基数：</text>
@@ -173,342 +144,95 @@
           </view>
         </view>
 
-        <!-- 自定义费率输入 -->
-        <view wx:if="{{!enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="custom-rates">
-          <!-- 养老保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">养老保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="8" 
+        <!-- 自定义费率输入（紧凑格式） -->
+        <view wx:if="{{enhancedTaxData.showSocialInsuranceDetails && !enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="custom-rates-compact">
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">养老保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人8" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.pension}}" 
                        data-type="pension" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="16" 
+                <input class="custom-rate-input" type="number" placeholder="企业16" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.pensionCompany}}" 
                        data-type="pensionCompany" bindinput="setCustomRate" />
               </view>
             </view>
-          </view>
-          
-          <!-- 医疗保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">医疗保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="2" 
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">医疗保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人2" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.medical}}" 
                        data-type="medical" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="10" 
+                <input class="custom-rate-input" type="number" placeholder="企业10" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.medicalCompany}}" 
                        data-type="medicalCompany" bindinput="setCustomRate" />
               </view>
             </view>
           </view>
-          
-          <!-- 失业保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">失业保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0.2" 
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">失业保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0.2" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemployment}}" 
                        data-type="unemployment" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0.8" 
+                <input class="custom-rate-input" type="number" placeholder="企业0.8" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemploymentCompany}}" 
                        data-type="unemploymentCompany" bindinput="setCustomRate" />
               </view>
             </view>
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">工伤保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
+                       value="0" disabled />
+                <input class="custom-rate-input" type="number" placeholder="企业0.5" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.workInjury}}" 
+                       data-type="workInjury" bindinput="setCustomRate" />
+              </view>
+            </view>
           </view>
-          
-          <!-- 住房公积金 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">住房公积金</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="12" 
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">生育保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
+                       value="0" disabled />
+                <input class="custom-rate-input" type="number" placeholder="企业0.8" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.maternity}}" 
+                       data-type="maternity" bindinput="setCustomRate" />
+              </view>
+            </view>
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">住房公积金</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人12" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFund}}" 
                        data-type="housingFund" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="12" 
+                <input class="custom-rate-input" type="number" placeholder="企业12" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFundCompany}}" 
                        data-type="housingFundCompany" bindinput="setCustomRate" />
               </view>
             </view>
           </view>
-          
-          <!-- 补充公积金 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">补充公积金</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0" 
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">补充公积金</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFund}}" 
                        data-type="supplementaryHousingFund" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0" 
+                <input class="custom-rate-input" type="number" placeholder="企业0" 
                        value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFundCompany}}" 
                        data-type="supplementaryHousingFundCompany" bindinput="setCustomRate" />
               </view>
             </view>
-          </view>
-        
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 医疗保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">医疗保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 失业保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">失业保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 住房公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">住房公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 补充公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">补充公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 最低缴纳基数显示 -->
-          <view wx:if="{{enhancedTaxData.minBaseAmount}}" class="min-base-info">
-            <text class="min-base-label">最低缴纳基数：</text>
-            <text class="min-base-value">{{enhancedTaxData.minBaseAmount}}</text>
           </view>
         </view>
+      </view>
 
-        <!-- 自定义费率输入 -->
-        <view wx:if="{{!enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="custom-rates">
-          <!-- 养老保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">养老保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="8" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.pension}}" 
-                       data-type="pension" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="16" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.pensionCompany}}" 
-                       data-type="pensionCompany" bindinput="setCustomRate" />
-              </view>
-            </view>
-          </view>
-          
-          <!-- 医疗保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">医疗保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="2" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.medical}}" 
-                       data-type="medical" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="10" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.medicalCompany}}" 
-                       data-type="medicalCompany" bindinput="setCustomRate" />
-              </view>
-            </view>
-          </view>
-          
-          <!-- 失业保险 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">失业保险</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0.2" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemployment}}" 
-                       data-type="unemployment" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0.8" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemploymentCompany}}" 
-                       data-type="unemploymentCompany" bindinput="setCustomRate" />
-              </view>
-            </view>
-          </view>
-          
-          <!-- 住房公积金 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">住房公积金</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="12" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFund}}" 
-                       data-type="housingFund" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="12" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFundCompany}}" 
-                       data-type="housingFundCompany" bindinput="setCustomRate" />
-              </view>
-            </view>
-          </view>
-          
-          <!-- 补充公积金 -->
-          <view class="custom-rate-item-split">
-            <text class="rate-label-split">补充公积金</text>
-            <view class="custom-rate-split-container">
-              <view class="custom-rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFund}}" 
-                       data-type="supplementaryHousingFund" bindinput="setCustomRate" />
-              </view>
-              <view class="custom-rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <input class="custom-rate-input-split" type="number" placeholder="0" 
-                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFundCompany}}" 
-                       data-type="supplementaryHousingFundCompany" bindinput="setCustomRate" />
-              </view>
-            </view>
-          </view>
-        
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0'}}%</text>
-              </view>
-            </view>
-          
-          
-          <!-- 医疗保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">医疗保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 失业保险 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">失业保险</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 住房公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">住房公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0'}}%</text>
-              </view>
-            </view>
-          </view>
-          
-          <!-- 补充公积金 -->
-          <view class="rate-item-split">
-            <text class="rate-label-split">补充公积金</text>
-            <view class="rate-split-container">
-              <view class="rate-split-left">
-                <text class="rate-split-label">个人</text>
-                <text class="rate-split-value personal">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0'}}%</text>
-              </view>
-              <view class="rate-split-right">
-                <text class="rate-split-label">企业</text>
-                <text class="rate-split-value company">{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0'}}%</text>
-              </view></view></view>
-
-      <!-- 年度专项附加扣除 -->
+      <!-- 专项附加扣除 -->
       <view class="input-section">
         <view class="section-title" bindtap="toggleDeductionDetails">
           <text>专项附加扣除</text>
@@ -533,8 +257,8 @@
                 <view class="param-item">
                   <text class="param-label">子女数量</text>
                   <input class="param-input" type="number" placeholder="1" 
-                         value="{{enhancedTaxData.additionalDeductions.childEducation.childCount}}"
-                         data-type="childEducation" data-param="childCount" bindinput="setDeductionParam" />
+                         value="{{enhancedTaxData.additionalDeductions.childEducation.count}}"
+                         data-type="childEducation" data-param="count" bindinput="setDeductionParam" />
                 </view>
                 <view class="param-note">每个子女1000元/月</view>
               </view>
@@ -553,16 +277,16 @@
               <view wx:if="{{enhancedTaxData.additionalDeductions.continuingEducation.enabled}}" class="deduction-params">
                 <view class="param-item">
                   <text class="param-label">教育类型</text>
-                  <picker range="{{['学历教育', '职业资格教育']}}"
-                          value="{{enhancedTaxData.additionalDeductions.continuingEducation.educationType}}"
-                          data-type="continuingEducation" data-param="educationType" bindchange="setDeductionParam">
-                    <view class="param-picker">
-                      {{enhancedTaxData.additionalDeductions.continuingEducation.educationType === 0 ? '学历教育' : '职业资格教育'}}
+                  <picker range="{{['学历教育', '职业资格']}}" 
+                          value="{{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? 0 : 1}}"
+                          data-type="continuingEducation" data-param="type" bindchange="setDeductionParam">
+                    <view class="picker-text">
+                      {{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? '学历教育' : '职业资格'}}
                     </view>
                   </picker>
                 </view>
                 <view class="param-note">
-                  {{enhancedTaxData.additionalDeductions.continuingEducation.educationType === 0 ? '400元/月' : '3600元/年'}}
+                  {{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? '400元/月' : '3600元/年'}}
                 </view>
               </view>
             </view>
@@ -602,7 +326,7 @@
                 <view class="help-icon" data-type="housingLoanInterest" bindtap="showDeductionHelp">?</view>
               </view>
               <view wx:if="{{enhancedTaxData.additionalDeductions.housingLoanInterest.enabled}}" class="deduction-params">
-                <view class="param-note">首套房贷利息1000元/月</view>
+                <view class="param-note">1000元/月，最长20年</view>
               </view>
             </view>
           </view>
@@ -621,17 +345,18 @@
               </view>
               <view wx:if="{{enhancedTaxData.additionalDeductions.housingRent.enabled}}" class="deduction-params">
                 <view class="param-item">
-                  <text class="param-label">城市等级</text>
-                  <picker range="{{['一线城市', '二线城市', '其他城市']}}" 
-                          value="{{enhancedTaxData.additionalDeductions.housingRent.cityLevel}}"
-                          data-type="housingRent" data-param="cityLevel" bindchange="setDeductionParam">
-                    <view class="param-picker">
-                      {{enhancedTaxData.additionalDeductions.housingRent.cityLevel === 0 ? '一线城市' : enhancedTaxData.additionalDeductions.housingRent.cityLevel === 1 ? '二线城市' : '其他城市'}}
+                  <text class="param-label">城市类型</text>
+                  <picker range="{{['直辖市/省会城市', '其他城市', '县级城市']}}" 
+                          value="{{enhancedTaxData.additionalDeductions.housingRent.cityType}}"
+                          data-type="housingRent" data-param="cityType" bindchange="setDeductionParam">
+                    <view class="picker-text">
+                      {{['直辖市/省会城市', '其他城市', '县级城市'][enhancedTaxData.additionalDeductions.housingRent.cityType]}}
                     </view>
                   </picker>
                 </view>
                 <view class="param-note">
-                  {{enhancedTaxData.additionalDeductions.housingRent.cityLevel === 0 ? '1500元/月' : enhancedTaxData.additionalDeductions.housingRent.cityLevel === 1 ? '1100元/月' : '800元/月'}}
+                  {{enhancedTaxData.additionalDeductions.housingRent.cityType === 0 ? '1500元/月' : 
+                    enhancedTaxData.additionalDeductions.housingRent.cityType === 1 ? '1100元/月' : '800元/月'}}
                 </view>
               </view>
             </view>
@@ -640,26 +365,26 @@
             <view class="deduction-item">
               <view class="deduction-header">
                 <view class="deduction-title">
-                  <switch checked="{{enhancedTaxData.additionalDeductions.elderlySupport.enabled}}"
-                          data-type="elderlySupport" bindchange="toggleDeduction" />
+                  <switch checked="{{enhancedTaxData.additionalDeductions.elderCare.enabled}}" 
+                          data-type="elderCare" bindchange="toggleDeduction" />
                   <text class="deduction-name">赡养老人</text>
                 </view>
-                <view class="help-icon" data-type="elderlySupport" bindtap="showDeductionHelp">?</view>
+                <view class="help-icon" data-type="elderCare" bindtap="showDeductionHelp">?</view>
               </view>
-              <view wx:if="{{enhancedTaxData.additionalDeductions.elderlySupport.enabled}}" class="deduction-params">
+              <view wx:if="{{enhancedTaxData.additionalDeductions.elderCare.enabled}}" class="deduction-params">
                 <view class="param-item">
                   <text class="param-label">是否独生子女</text>
-                  <switch checked="{{enhancedTaxData.additionalDeductions.elderlySupport.isOnlyChild}}"
-                          data-type="elderlySupport" data-param="isOnlyChild" bindchange="setDeductionParam" />
+                  <switch checked="{{enhancedTaxData.additionalDeductions.elderCare.isOnlyChild}}" 
+                          data-type="elderCare" data-param="isOnlyChild" bindchange="setDeductionParam" />
                 </view>
-                <view wx:if="{{!enhancedTaxData.additionalDeductions.elderlySupport.isOnlyChild}}" class="param-item">
+                <view wx:if="{{!enhancedTaxData.additionalDeductions.elderCare.isOnlyChild}}" class="param-item">
                   <text class="param-label">分摊金额（元/月）</text>
-                  <input class="param-input" type="number" placeholder="1000"
-                         value="{{enhancedTaxData.additionalDeductions.elderlySupport.shareAmount}}"
-                         data-type="elderlySupport" data-param="shareAmount" bindinput="setDeductionParam" />
+                  <input class="param-input" type="number" placeholder="1000" 
+                         value="{{enhancedTaxData.additionalDeductions.elderCare.shareAmount}}"
+                         data-type="elderCare" data-param="shareAmount" bindinput="setDeductionParam" />
                 </view>
                 <view class="param-note">
-                  {{enhancedTaxData.additionalDeductions.elderlySupport.isOnlyChild ? '独生子女2000元/月' : '非独生子女分摊，每人不超过1000元/月'}}
+                  {{enhancedTaxData.additionalDeductions.elderCare.isOnlyChild ? '独生子女2000元/月' : '非独生子女分摊，最高1000元/月'}}
                 </view>
               </view>
             </view>
@@ -667,6 +392,501 @@
         </view>
       </view>
 
+      <!-- 计算按钮 -->
+      <view class="calc-tools">
+        <button class="calc-button calc-button--primary" bindtap="calculateEnhancedTax">计算税后收入</button>
+      </view>
+
+      <!-- 计算结果 -->
+      <view wx:if="{{enhancedTaxData.result}}" class="result-section">
+        <view class="section-title">计算结果</view>
+        <view class="result-summary">
+          <view class="result-item primary">
+            <text class="result-label">税后收入</text>
+            <text class="result-value">¥{{enhancedTaxData.result.afterTaxIncomeFormatted}}</text>
+          </view>
+          <view class="result-item">
+            <text class="result-label">应纳税所得额</text>
+            <text class="result-value">¥{{enhancedTaxData.result.taxableIncomeFormatted}}</text>
+          </view>
+          <view class="result-item">
+            <text class="result-label">个人所得税</text>
+            <text class="result-value">¥{{enhancedTaxData.result.taxAmountFormatted}}</text>
+          </view>
+          <view class="result-item clickable" bindtap="showMonthlySocialInsuranceDetail">
+            <text class="result-label">五险一金</text>
+            <text class="result-value">¥{{enhancedTaxData.result.socialInsuranceFormatted}}</text>
+            <text class="detail-arrow">></text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 年度计算 -->
+    <view wx:elif="{{enhancedTaxData.activeTab === 'annual'}}" class="annual-calculator">
+      <!-- 年度收入设置 -->
+      <view class="input-section">
+        <view class="section-title">年度收入设置</view>
+        
+        <!-- 收入模式切换 -->
+        <view class="income-mode-tabs">
+          <view class="mode-tab {{enhancedTaxData.annualIncomeMode === 'unified' ? 'active' : ''}}" 
+                bindtap="switchIncomeMode" data-mode="unified">
+            统一收入
+          </view>
+          <view class="mode-tab {{enhancedTaxData.annualIncomeMode === 'detailed' ? 'active' : ''}}" 
+                bindtap="switchIncomeMode" data-mode="detailed">
+            详细设置
+          </view>
+        </view>
+
+        <!-- 统一收入模式 -->
+        <view wx:if="{{enhancedTaxData.annualIncomeMode === 'unified'}}" class="unified-income">
+          <view class="form-item">
+            <text class="form-label">月收入（元）</text>
+            <input class="form-input" type="number" placeholder="20000" 
+                   value="{{enhancedTaxData.unifiedMonthlyIncome}}" bindinput="onUnifiedIncomeInput" />
+          </view>
+          
+          <!-- 年终奖和其他收入输入 -->
+          <view class="bonus-income-inputs">
+            <view class="form-item">
+              <text class="form-label">年终奖（元）</text>
+              <input class="form-input" type="number" placeholder="100000" 
+                     value="{{enhancedTaxData.yearEndBonus}}" bindinput="onYearEndBonusInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">其他收入（元）</text>
+              <input class="form-input" type="number" placeholder="2000" 
+                     value="{{enhancedTaxData.extraIncome}}" bindinput="onExtraIncomeInput" />
+            </view>
+          </view>
+
+          <!-- 月份标签和拖动按钮区域 -->
+          <view class="month-tabs-container">
+            <!-- 拖动按钮区域 -->
+            <view class="draggable-buttons-area">
+              <!-- 年终奖拖动按钮 -->
+              <view wx:if="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0}}" 
+                    class="draggable-button year-end-bonus-button"
+                    style="left: {{enhancedTaxData.yearEndBonusMonth * 8.33}}%"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="yearEndBonus">
+                <text class="button-text">年终奖</text>
+                <text class="button-amount">¥{{enhancedTaxData.yearEndBonus}}</text>
+              </view>
+              
+              <!-- 其他收入拖动按钮 -->
+              <view wx:if="{{enhancedTaxData.extraIncome && enhancedTaxData.extraIncome > 0}}" 
+                    class="draggable-button extra-income-button"
+                    style="left: {{enhancedTaxData.extraIncomeMonth * 8.33}}%"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="extraIncome">
+                <text class="button-text">其他收入</text>
+                <text class="button-amount">¥{{enhancedTaxData.extraIncome}}</text>
+              </view>
+            </view>
+            
+            <!-- 月份标签 -->
+            <view class="month-tabs">
+              <view wx:for="{{enhancedTaxData.monthOptions}}" wx:key="index" class="month-tab">
+                <text class="month-tab-text">{{item}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 详细设置模式 -->
+        <view wx:if="{{enhancedTaxData.annualIncomeMode === 'detailed'}}" class="detailed-income">
+          <!-- 年终奖和其他收入输入 -->
+          <view class="bonus-income-inputs">
+            <view class="form-item">
+              <text class="form-label">年终奖（元）</text>
+              <input class="form-input" type="number" placeholder="100000" 
+                     value="{{enhancedTaxData.yearEndBonus}}" bindinput="onYearEndBonusInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">其他收入（元）</text>
+              <input class="form-input" type="number" placeholder="2000" 
+                     value="{{enhancedTaxData.extraIncome}}" bindinput="onExtraIncomeInput" />
+            </view>
+          </view>
+
+          <!-- 月份标签和拖动按钮区域 -->
+          <view class="month-tabs-container">
+            <!-- 拖动按钮区域 -->
+            <view class="draggable-buttons-area">
+              <!-- 年终奖拖动按钮 -->
+              <view wx:if="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0}}" 
+                    class="draggable-button year-end-bonus-button"
+                    style="left: {{enhancedTaxData.yearEndBonusMonth * 8.33}}%"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="yearEndBonus">
+                <text class="button-text">年终奖</text>
+                <text class="button-amount">¥{{enhancedTaxData.yearEndBonus}}</text>
+              </view>
+              
+              <!-- 其他收入拖动按钮 -->
+              <view wx:if="{{enhancedTaxData.extraIncome && enhancedTaxData.extraIncome > 0}}" 
+                    class="draggable-button extra-income-button"
+                    style="left: {{enhancedTaxData.extraIncomeMonth * 8.33}}%"
+                    bindtouchstart="onBonusButtonTouchStart"
+                    bindtouchmove="onBonusButtonTouchMove"
+                    bindtouchend="onBonusButtonTouchEnd"
+                    data-type="extraIncome">
+                <text class="button-text">其他收入</text>
+                <text class="button-amount">¥{{enhancedTaxData.extraIncome}}</text>
+              </view>
+            </view>
+            
+            <!-- 月份标签 -->
+            <view class="month-tabs">
+              <view wx:for="{{enhancedTaxData.monthOptions}}" wx:key="index" class="month-tab">
+                <text class="month-tab-text">{{item}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 月收入详细设置 -->
+          <view class="monthly-income-grid">
+            <view wx:for="{{enhancedTaxData.monthlyIncomes}}" wx:key="month" class="month-income-item">
+              <text class="month-label">{{item.monthName}}</text>
+              <input class="month-input" type="number" placeholder="20000" 
+                     value="{{item.income}}" data-month="{{index}}" bindinput="onMonthlyIncomeInput" />
+            </view>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">所在地区</text>
+          <view class="region-selector" bindtap="showRegionPicker">
+            <text class="region-text">
+              {{enhancedTaxData.selectedRegionName || '请选择地区'}}
+            </text>
+            <text class="arrow">></text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 年度五险一金设置 -->
+      <view class="input-section">
+        <view class="section-title" bindtap="toggleSocialInsuranceDetails">
+          <view class="title-content">
+            <text class="title-text">五险一金设置</text>
+            <text class="expand-arrow {{enhancedTaxData.showSocialInsuranceDetails ? 'expanded' : ''}}">▼</text>
+          </view>
+          <view class="title-controls">
+            <switch class="region-switch" checked="{{enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" 
+                    bindchange="toggleRegionalRates" catchtap="" />
+            <text class="switch-label">使用地区费率</text>
+          </view>
+        </view>
+        
+        <!-- 收缩状态的简化显示 -->
+        <view wx:if="{{!enhancedTaxData.showSocialInsuranceDetails}}" class="social-insurance-summary">
+          <text class="summary-text">五险一金: 个人{{enhancedTaxData.socialInsuranceSettings.totalPersonalRate || '22.2'}}% 企业{{enhancedTaxData.socialInsuranceSettings.totalCompanyRate || '37.3'}}%</text>
+        </view>
+
+        <!-- 地区费率显示（紧凑格式） -->
+        <view wx:if="{{enhancedTaxData.showSocialInsuranceDetails && enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="regional-rates-compact">
+          <view class="rate-row">
+            <view class="rate-item" bindtap="showSocialInsuranceHelp" data-type="pension">
+              <text class="rate-label">养老保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.pension || '8.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.pensionCompany || '16.0'}}%</text>
+            </view>
+            <view class="rate-item" bindtap="showSocialInsuranceHelp" data-type="medical">
+              <text class="rate-label">医疗保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.medical || '2.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.medicalCompany || '10.0'}}%</text>
+            </view>
+          </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">失业保险</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.unemployment || '0.2'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.unemploymentCompany || '0.8'}}%</text>
+            </view>
+            <view class="rate-item">
+              <text class="rate-label">工伤保险</text>
+              <text class="rate-value">个人0% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.workInjury || '0.5'}}%</text>
+            </view>
+          </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">生育保险</text>
+              <text class="rate-value">个人0% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.maternity || '0.8'}}%</text>
+            </view>
+            <view class="rate-item">
+              <text class="rate-label">住房公积金</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFund || '12.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.housingFundCompany || '12.0'}}%</text>
+            </view>
+          </view>
+          <view class="rate-row">
+            <view class="rate-item">
+              <text class="rate-label">补充公积金</text>
+              <text class="rate-value">个人{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFund || '0.0'}}% / 企业{{enhancedTaxData.socialInsuranceSettings.displayRates.supplementaryHousingFundCompany || '0.0'}}%</text>
+            </view>
+          </view>
+          <!-- 最低缴纳基数显示 -->
+          <view wx:if="{{enhancedTaxData.minBaseAmount}}" class="min-base-info">
+            <text class="min-base-label">最低缴纳基数：</text>
+            <text class="min-base-value">{{enhancedTaxData.minBaseAmount}}</text>
+          </view>
+        </view>
+
+        <!-- 自定义费率输入（紧凑格式） -->
+        <view wx:if="{{enhancedTaxData.showSocialInsuranceDetails && !enhancedTaxData.socialInsuranceSettings.useRegionalRates}}" class="custom-rates-compact">
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">养老保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人8" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.pension}}" 
+                       data-type="pension" bindinput="setCustomRate" />
+                <input class="custom-rate-input" type="number" placeholder="企业16" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.pensionCompany}}" 
+                       data-type="pensionCompany" bindinput="setCustomRate" />
+              </view>
+            </view>
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">医疗保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人2" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.medical}}" 
+                       data-type="medical" bindinput="setCustomRate" />
+                <input class="custom-rate-input" type="number" placeholder="企业10" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.medicalCompany}}" 
+                       data-type="medicalCompany" bindinput="setCustomRate" />
+              </view>
+            </view>
+          </view>
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">失业保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0.2" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemployment}}" 
+                       data-type="unemployment" bindinput="setCustomRate" />
+                <input class="custom-rate-input" type="number" placeholder="企业0.8" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.unemploymentCompany}}" 
+                       data-type="unemploymentCompany" bindinput="setCustomRate" />
+              </view>
+            </view>
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">工伤保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
+                       value="0" disabled />
+                <input class="custom-rate-input" type="number" placeholder="企业0.5" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.workInjury}}" 
+                       data-type="workInjury" bindinput="setCustomRate" />
+              </view>
+            </view>
+          </view>
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">生育保险</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
+                       value="0" disabled />
+                <input class="custom-rate-input" type="number" placeholder="企业0.8" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.maternity}}" 
+                       data-type="maternity" bindinput="setCustomRate" />
+              </view>
+            </view>
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">住房公积金</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人12" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFund}}" 
+                       data-type="housingFund" bindinput="setCustomRate" />
+                <input class="custom-rate-input" type="number" placeholder="企业12" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.housingFundCompany}}" 
+                       data-type="housingFundCompany" bindinput="setCustomRate" />
+              </view>
+            </view>
+          </view>
+          <view class="custom-rate-row">
+            <view class="custom-rate-item">
+              <text class="custom-rate-label">补充公积金</text>
+              <view class="custom-rate-inputs">
+                <input class="custom-rate-input" type="number" placeholder="个人0" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFund}}" 
+                       data-type="supplementaryHousingFund" bindinput="setCustomRate" />
+                <input class="custom-rate-input" type="number" placeholder="企业0" 
+                       value="{{enhancedTaxData.socialInsuranceSettings.customRates.supplementaryHousingFundCompany}}" 
+                       data-type="supplementaryHousingFundCompany" bindinput="setCustomRate" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 年度专项附加扣除 -->
+      <view class="input-section">
+        <view class="section-title" bindtap="toggleDeductionDetails">
+          <text>专项附加扣除</text>
+          <text class="expand-arrow {{enhancedTaxData.showDeductionDetails ? 'expanded' : ''}}">▼</text>
+        </view>
+        
+        <!-- 专项附加扣除网格布局 -->
+        <view wx:if="{{enhancedTaxData.showDeductionDetails}}" class="deduction-grid">
+          <!-- 第一行：子女教育、继续教育 -->
+          <view class="deduction-row">
+            <!-- 子女教育 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.childEducation.enabled}}" 
+                          data-type="childEducation" bindchange="toggleDeduction" />
+                  <text class="deduction-name">子女教育</text>
+                </view>
+                <view class="help-icon" data-type="childEducation" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.childEducation.enabled}}" class="deduction-params">
+                <view class="param-item">
+                  <text class="param-label">子女数量</text>
+                  <input class="param-input" type="number" placeholder="1" 
+                         value="{{enhancedTaxData.additionalDeductions.childEducation.count}}"
+                         data-type="childEducation" data-param="count" bindinput="setDeductionParam" />
+                </view>
+                <view class="param-note">每个子女1000元/月</view>
+              </view>
+            </view>
+
+            <!-- 继续教育 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.continuingEducation.enabled}}" 
+                          data-type="continuingEducation" bindchange="toggleDeduction" />
+                  <text class="deduction-name">继续教育</text>
+                </view>
+                <view class="help-icon" data-type="continuingEducation" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.continuingEducation.enabled}}" class="deduction-params">
+                <view class="param-item">
+                  <text class="param-label">教育类型</text>
+                  <picker range="{{['学历教育', '职业资格']}}" 
+                          value="{{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? 0 : 1}}"
+                          data-type="continuingEducation" data-param="type" bindchange="setDeductionParam">
+                    <view class="picker-text">
+                      {{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? '学历教育' : '职业资格'}}
+                    </view>
+                  </picker>
+                </view>
+                <view class="param-note">
+                  {{enhancedTaxData.additionalDeductions.continuingEducation.type === 'academic' ? '400元/月' : '3600元/年'}}
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 第二行：大病医疗、住房贷款利息 -->
+          <view class="deduction-row">
+            <!-- 大病医疗 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.seriousIllness.enabled}}" 
+                          data-type="seriousIllness" bindchange="toggleDeduction" />
+                  <text class="deduction-name">大病医疗</text>
+                </view>
+                <view class="help-icon" data-type="seriousIllness" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.seriousIllness.enabled}}" class="deduction-params">
+                <view class="param-item">
+                  <text class="param-label">医疗费用（元）</text>
+                  <input class="param-input" type="number" placeholder="20000" 
+                         value="{{enhancedTaxData.additionalDeductions.seriousIllness.amount}}"
+                         data-type="seriousIllness" data-param="amount" bindinput="setDeductionParam" />
+                </view>
+                <view class="param-note">超过15000元部分，最高80000元</view>
+              </view>
+            </view>
+
+            <!-- 住房贷款利息 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.housingLoanInterest.enabled}}" 
+                          data-type="housingLoanInterest" bindchange="toggleDeduction" />
+                  <text class="deduction-name">住房贷款利息</text>
+                </view>
+                <view class="help-icon" data-type="housingLoanInterest" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.housingLoanInterest.enabled}}" class="deduction-params">
+                <view class="param-note">1000元/月，最长20年</view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 第三行：住房租金、赡养老人 -->
+          <view class="deduction-row">
+            <!-- 住房租金 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.housingRent.enabled}}" 
+                          data-type="housingRent" bindchange="toggleDeduction" />
+                  <text class="deduction-name">住房租金</text>
+                </view>
+                <view class="help-icon" data-type="housingRent" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.housingRent.enabled}}" class="deduction-params">
+                <view class="param-item">
+                  <text class="param-label">城市类型</text>
+                  <picker range="{{['直辖市/省会城市', '其他城市', '县级城市']}}" 
+                          value="{{enhancedTaxData.additionalDeductions.housingRent.cityType}}"
+                          data-type="housingRent" data-param="cityType" bindchange="setDeductionParam">
+                    <view class="picker-text">
+                      {{['直辖市/省会城市', '其他城市', '县级城市'][enhancedTaxData.additionalDeductions.housingRent.cityType]}}
+                    </view>
+                  </picker>
+                </view>
+                <view class="param-note">
+                  {{enhancedTaxData.additionalDeductions.housingRent.cityType === 0 ? '1500元/月' : 
+                    enhancedTaxData.additionalDeductions.housingRent.cityType === 1 ? '1100元/月' : '800元/月'}}
+                </view>
+              </view>
+            </view>
+
+            <!-- 赡养老人 -->
+            <view class="deduction-item">
+              <view class="deduction-header">
+                <view class="deduction-title">
+                  <switch checked="{{enhancedTaxData.additionalDeductions.elderCare.enabled}}" 
+                          data-type="elderCare" bindchange="toggleDeduction" />
+                  <text class="deduction-name">赡养老人</text>
+                </view>
+                <view class="help-icon" data-type="elderCare" bindtap="showDeductionHelp">?</view>
+              </view>
+              <view wx:if="{{enhancedTaxData.additionalDeductions.elderCare.enabled}}" class="deduction-params">
+                <view class="param-item">
+                  <text class="param-label">是否独生子女</text>
+                  <switch checked="{{enhancedTaxData.additionalDeductions.elderCare.isOnlyChild}}" 
+                          data-type="elderCare" data-param="isOnlyChild" bindchange="setDeductionParam" />
+                </view>
+                <view wx:if="{{!enhancedTaxData.additionalDeductions.elderCare.isOnlyChild}}" class="param-item">
+                  <text class="param-label">分摊金额（元/月）</text>
+                  <input class="param-input" type="number" placeholder="1000" 
+                         value="{{enhancedTaxData.additionalDeductions.elderCare.shareAmount}}"
+                         data-type="elderCare" data-param="shareAmount" bindinput="setDeductionParam" />
+                </view>
+                <view class="param-note">
+                  {{enhancedTaxData.additionalDeductions.elderCare.isOnlyChild ? '独生子女2000元/月' : '非独生子女分摊，最高1000元/月'}}
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 年度计算工具 -->
       <view class="annual-tools">
         <button wx:if="{{enhancedTaxData.annualIncomeMode === 'detailed'}}" class="tool-btn" bindtap="fillSameIncome">使用相同收入</button>
         <button class="calc-button calc-button--primary" bindtap="calculateAnnualTax">计算年度税后收入</button>
@@ -683,11 +903,7 @@
           </view>
           <view wx:if="{{enhancedTaxData.yearEndBonus}}" class="summary-item">
             <text class="summary-label">年终奖</text>
-            <text class="summary-value bonus">¥{{enhancedTaxData.yearEndBonus}}</text>
-          </view>
-          <view wx:if="{{enhancedTaxData.extraIncome}}" class="summary-item">
-            <text class="summary-label">额外收益</text>
-            <text class="summary-value extra">¥{{enhancedTaxData.extraIncome}}</text>
+            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.yearEndBonusFormatted}}</text>
           </view>
           <view class="summary-item">
             <text class="summary-label">年度总税额</text>
@@ -709,42 +925,18 @@
                 class="monthly-detail-item" data-month="{{index}}" bindtap="showMonthDetail">
             <view class="month-info">
               <text class="month-name">{{item.monthName}}</text>
-              <text class="month-income">¥{{item.monthlyIncomeFormatted}}</text>
-              
-              <!-- 年终奖显示 -->
-              <view wx:if="{{index === enhancedTaxData.yearEndBonusMonth && enhancedTaxData.yearEndBonus}}" 
-                    class="bonus-indicator" 
-                    data-type="yearEndBonus" 
-                    data-month="{{index}}"
-                    bindtouchstart="startDragBonus"
-                    bindtouchmove="dragBonus"
-                    bindtouchend="endDragBonus"
-                    catchtap="">
-                <text class="bonus-text">年终奖: ¥{{enhancedTaxData.yearEndBonus}}</text>
-                <text class="drag-handle">⋮⋮</text>
-              </view>
-              
-              <!-- 额外收益显示 -->
-              <view wx:if="{{index === enhancedTaxData.extraIncomeMonth && enhancedTaxData.extraIncome}}" 
-                    class="extra-indicator"
-                    data-type="extraIncome" 
-                    data-month="{{index}}"
-                    bindtouchstart="startDragBonus"
-                    bindtouchmove="dragBonus"
-                    bindtouchend="endDragBonus"
-                    catchtap="">
-                <text class="extra-text">额外收益: ¥{{enhancedTaxData.extraIncome}}</text>
-                <text class="drag-handle">⋮⋮</text>
-              </view>
+              <text class="month-income">¥{{item.incomeFormatted}}</text>
             </view>
             <view class="month-result">
-              <text class="month-tax">应缴纳个税: ¥{{item.taxFormatted}}</text>
-              <text class="month-after-tax">税后: ¥{{item.afterTaxIncomeFormatted}}</text>
+              <text class="month-tax">税额: ¥{{item.taxFormatted}}</text>
+              <text class="month-after-tax">税后: ¥{{item.afterTaxFormatted}}</text>
             </view>
           </view>
         </view>
+      </view>
+    </view>
 
-    <!-- 地区选择器 -->
+    <!-- 地区选择弹窗 -->
     <view wx:if="{{enhancedTaxData.showRegionPicker}}" class="region-picker-overlay" bindtap="hideRegionPicker">
       <view class="region-picker" catchtap="">
         <view class="picker-header">
@@ -752,100 +944,11 @@
           <text class="picker-close" bindtap="hideRegionPicker">×</text>
         </view>
         <scroll-view class="region-list" scroll-y>
-          <view wx:for="{{enhancedTaxData.regions}}" wx:key="code" class="region-item" 
+          <view wx:for="{{enhancedTaxData.regionList}}" wx:key="code" 
+                class="region-item {{item.code === enhancedTaxData.selectedRegion ? 'selected' : ''}}"
                 data-code="{{item.code}}" data-name="{{item.name}}" bindtap="selectRegion">
             <text class="region-name">{{item.name}}</text>
-            <text class="region-desc">{{item.description}}</text>
-          </view>
-        </scroll-view>
-      </view>
-    </view>
-
-    <!-- 月度详情弹窗 -->
-    <view wx:if="{{enhancedTaxData.showMonthDetailModal}}" class="month-detail-modal-overlay" bindtap="hideMonthDetailModal">
-      <view class="month-detail-modal" catchtap="">
-        <view class="modal-header">
-          <text class="modal-title">{{enhancedTaxData.selectedMonthDetail.monthName}}详情</text>
-          <text class="modal-close" bindtap="hideMonthDetailModal">×</text>
-        </view>
-        
-        <scroll-view class="modal-content" scroll-y>
-          <!-- 基本信息 -->
-          <view class="detail-section">
-            <view class="detail-title">收入信息</view>
-            <view class="detail-item">
-              <text class="detail-label">月收入</text>
-              <text class="detail-value">¥{{enhancedTaxData.selectedMonthDetail.monthlyIncomeFormatted}}</text>
-            </view>
-            <view class="detail-item">
-              <text class="detail-label">应缴纳个税</text>
-              <text class="detail-value">¥{{enhancedTaxData.selectedMonthDetail.taxFormatted}}</text>
-            </view>
-            <view class="detail-item">
-              <text class="detail-label">本年度当月缴纳总个税</text>
-              <text class="detail-value cumulative">¥{{enhancedTaxData.selectedMonthDetail.cumulativeTaxFormatted}}</text>
-            </view>
-            <view class="detail-item highlight">
-              <text class="detail-label">税后收入</text>
-              <text class="detail-value primary">¥{{enhancedTaxData.selectedMonthDetail.afterTaxIncomeFormatted}}</text>
-            </view>
-            <view class="detail-item">
-              <text class="detail-label">本月结余</text>
-              <text class="detail-value balance">¥{{enhancedTaxData.selectedMonthDetail.monthlyBalanceFormatted}}</text>
-            </view>
-          </view>
-
-          <!-- 五险一金详情 -->
-          <view wx:if="{{enhancedTaxData.selectedMonthDetail.socialInsurance && enhancedTaxData.selectedMonthDetail.socialInsurance.details}}" class="detail-section">
-            <view class="detail-title">五险一金详情</view>
-            
-            <view wx:for="{{enhancedTaxData.selectedMonthDetail.socialInsurance.details}}" wx:for-item="item" wx:key="*this" class="insurance-detail-item">
-              <view class="insurance-name">{{item.name}}</view>
-              
-              <!-- 个人缴费 -->
-              <view class="insurance-payment personal-payment">
-                <text class="payment-label">个人缴费</text>
-                <text class="payment-rate personal-rate">{{item.personalRate}}%</text>
-                <text class="payment-amount personal-amount">¥{{item.personalAmount}}</text>
-              </view>
-              
-              <!-- 企业缴费 -->
-              <view class="insurance-payment company-payment">
-                <text class="payment-label">企业缴费</text>
-                <text class="payment-rate company-rate">{{item.companyRate}}%</text>
-                <text class="payment-amount company-amount">¥{{item.companyAmount}}</text>
-              </view>
-              
-              <!-- 本月结余 -->
-              <view class="insurance-balance">
-                <text class="balance-label">本月结余</text>
-                <text class="balance-amount">¥{{item.cumulativePersonalAmountFormatted}}</text>
-              </view>
-            </view>
-            
-            <!-- 总计对比 -->
-            <view class="insurance-summary">
-              <view class="summary-row">
-                <text class="summary-label">个人缴费总计</text>
-                <text class="summary-amount personal-total">¥{{enhancedTaxData.selectedMonthDetail.socialInsurance.totalAmountFormatted}}</text>
-              </view>
-              <view class="summary-row">
-                <text class="summary-label">企业缴费总计</text>
-                <text class="summary-amount company-total">¥{{enhancedTaxData.selectedMonthDetail.socialInsurance.totalCompanyAmountFormatted}}</text>
-              </view>
-              <view class="summary-row">
-                <text class="summary-label">本年度个人缴费累计</text>
-                <text class="summary-amount cumulative-personal">¥{{enhancedTaxData.selectedMonthDetail.socialInsurance.cumulativePersonalAmountFormatted}}</text>
-              </view>
-              <view class="summary-row">
-                <text class="summary-label">本年度企业缴费累计</text>
-                <text class="summary-amount cumulative-company">¥{{enhancedTaxData.selectedMonthDetail.socialInsurance.cumulativeCompanyAmountFormatted}}</text>
-              </view>
-              <view class="summary-row">
-                <text class="summary-label">五险一金结余总计</text>
-                <text class="summary-amount balance-total">¥{{enhancedTaxData.selectedMonthDetail.socialInsurance.cumulativeTotalAmountFormatted}}</text>
-              </view>
-            </view>
+            <text wx:if="{{item.code === enhancedTaxData.selectedRegion}}" class="region-check">✓</text>
           </view>
         </scroll-view>
       </view>
@@ -854,275 +957,139 @@
     <!-- 专项附加扣除帮助弹窗 -->
     <view wx:if="{{enhancedTaxData.showDeductionHelpModal}}" class="deduction-help-modal-overlay" bindtap="hideDeductionHelp">
       <view class="deduction-help-modal" catchtap="">
-        <view class="modal-header">
-          <text class="modal-title">{{enhancedTaxData.selectedDeductionHelp.title}}</text>
-          <text class="modal-close" bindtap="hideDeductionHelp">×</text>
+        <view class="help-header">
+          <text class="help-title">{{enhancedTaxData.deductionHelpData.title}}</text>
+          <text class="help-close" bindtap="hideDeductionHelp">×</text>
         </view>
-        
-        <scroll-view class="modal-content" scroll-y>
-          <!-- 基本描述 -->
-          <view class="help-section">
-            <view class="help-description">{{enhancedTaxData.selectedDeductionHelp.description}}</view>
-          </view>
-
-          <!-- 详细说明 -->
-          <view class="help-section">
-            <view class="help-section-title">政策详情</view>
-            <view wx:for="{{enhancedTaxData.selectedDeductionHelp.details}}" wx:key="*this" class="help-detail-item">
-              <text class="help-detail-text">• {{item}}</text>
+        <scroll-view class="help-content" scroll-y>
+          <view class="deduction-detail">
+            <text class="help-text">{{enhancedTaxData.deductionHelpData.description}}</text>
+            
+            <view class="deduction-details">
+              <text class="detail-title">扣除详情：</text>
+              <view wx:for="{{enhancedTaxData.deductionHelpData.details}}" wx:key="index" class="detail-item">
+                <text class="detail-text">• {{item}}</text>
+              </view>
             </view>
-          </view>
-
-          <!-- 注意事项 -->
-          <view wx:if="{{enhancedTaxData.selectedDeductionHelp.notes.length > 0}}" class="help-section">
-            <view class="help-section-title">注意事项</view>
-            <view wx:for="{{enhancedTaxData.selectedDeductionHelp.notes}}" wx:key="*this" class="help-note-item">
-              <text class="help-note-text">• {{item}}</text>
+            
+            <view wx:if="{{enhancedTaxData.deductionHelpData.notes && enhancedTaxData.deductionHelpData.notes.length > 0}}" class="deduction-notes">
+              <text class="note-title">注意事项：</text>
+              <view wx:for="{{enhancedTaxData.deductionHelpData.notes}}" wx:key="index" class="note-item">
+                <text class="note-text">• {{item}}</text>
+              </view>
             </view>
           </view>
         </scroll-view>
       </view>
     </view>
-  </view>
 
-  <!-- 房贷计算器 -->
-  <view wx:elif="{{calculatorType === 'finance'}}" class="finance-calculator">
-    <view class="form-container">
-      <view class="form-item">
-        <text class="form-label">贷款金额（万元）</text>
-        <input 
-          class="form-input" 
-          type="number" 
-          placeholder="请输入贷款金额"
-          value="{{formData.loanAmount}}"
-          data-field="loanAmount"
-          bindinput="onFormInput"
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">贷款期限（年）</text>
-        <input 
-          class="form-input" 
-          type="number" 
-          value="{{formData.loanTerm}}"
-          data-field="loanTerm"
-          bindinput="onFormInput"
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">年利率（%）</text>
-        <input 
-          class="form-input" 
-          type="number" 
-          value="{{formData.interestRate}}"
-          data-field="interestRate"
-          bindinput="onFormInput"
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">还款方式</text>
-        <radio-group data-field="paymentType" bindchange="onFormInput">
-          <label class="radio-item">
-            <radio value="equal-payment" checked="{{formData.paymentType === 'equal-payment'}}"/>
-            等额本息
-          </label>
-          <label class="radio-item">
-            <radio value="equal-principal" checked="{{formData.paymentType === 'equal-principal'}}"/>
-            等额本金
-          </label>
-        </radio-group>
-      </view>
-
-      <view class="button-group">
-        <button class="calc-button calc-button--primary" bindtap="onCalculate">计算</button>
-        <button class="calc-button calc-button--secondary" bindtap="onReset">重置</button>
+    <!-- 月度五险一金详情弹窗 -->
+    <view wx:if="{{enhancedTaxData.showSocialInsuranceDetailModal}}" class="social-insurance-detail-modal-overlay" bindtap="hideMonthlySocialInsuranceDetail">
+      <view class="social-insurance-detail-modal" catchtap="">
+        <view class="help-header">
+          <text class="help-title">{{enhancedTaxData.socialInsuranceDetailData.title}}</text>
+          <text class="help-close" bindtap="hideMonthlySocialInsuranceDetail">×</text>
+        </view>
+        <scroll-view class="help-content" scroll-y>
+          <view class="insurance-summary">
+            <text class="summary-label">个人缴费总计</text>
+            <text class="summary-amount">¥{{enhancedTaxData.socialInsuranceDetailData.totalAmountFormatted}}</text>
+          </view>
+          
+          <view class="insurance-details">
+            <view wx:for="{{enhancedTaxData.socialInsuranceDetailData.details}}" wx:key="name" class="insurance-detail-item">
+              <view class="detail-header">
+                <text class="detail-name">{{item.name}}</text>
+              </view>
+              <view class="detail-rates">
+                <view class="rate-info">
+                  <text class="rate-label">个人缴费</text>
+                  <text class="rate-value">{{item.personalRate}}%</text>
+                  <text class="rate-amount">¥{{item.personalAmount}}</text>
+                </view>
+                <view class="rate-info">
+                  <text class="rate-label">企业缴费</text>
+                  <text class="rate-value">{{item.companyRate}}%</text>
+                  <text class="rate-amount">¥{{item.companyAmount}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
       </view>
     </view>
 
-    <!-- 计算结果 -->
-    <view wx:if="{{showResult}}" class="result-container">
-      <view class="result-title">计算结果</view>
-      <view class="result-item">
-        <text class="result-label">贷款金额：</text>
-        <text class="result-value">¥{{result.loanAmount}}</text>
-      </view>
-      <view class="result-item">
-        <text class="result-label">还款方式：</text>
-        <text class="result-value">{{result.paymentType}}</text>
-      </view>
-      <view class="result-item">
-        <text class="result-label">月供：</text>
-        <text class="result-value highlight">¥{{result.monthlyPayment}}</text>
-      </view>
-      <view class="result-item">
-        <text class="result-label">总还款额：</text>
-        <text class="result-value">¥{{result.totalPayment}}</text>
-      </view>
-      <view class="result-item">
-        <text class="result-label">总利息：</text>
-        <text class="result-value">¥{{result.totalInterest}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 五险一金计算器 -->
-  <view wx:elif="{{calculatorType === 'social-insurance'}}" class="social-insurance-calculator">
-    <view class="form-container">
-      <view class="form-item">
-        <text class="form-label">月工资（元）</text>
-        <input 
-          class="form-input" 
-          type="number" 
-          placeholder="请输入月工资"
-          value="{{socialInsuranceData.salary}}"
-          bindinput="onSocialInsuranceSalaryInput"
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">所在地区</text>
-        <picker 
-          range="{{socialInsuranceData.regions}}" 
-          range-key="name"
-          bindchange="onSocialInsuranceRegionChange"
-        >
-          <view class="picker-text">
-            {{socialInsuranceData.selectedRegion === 'beijing' ? '北京' : socialInsuranceData.selectedRegion === 'shanghai' ? '上海' : socialInsuranceData.selectedRegion === 'guangzhou' ? '广州' : socialInsuranceData.selectedRegion === 'shenzhen' ? '深圳' : '请选择地区'}}
+    <!-- 五险一金帮助弹窗 -->
+    <view wx:if="{{enhancedTaxData.showSocialInsuranceHelpModal}}" class="social-insurance-help-modal-overlay" bindtap="hideSocialInsuranceHelp">
+      <view class="social-insurance-help-modal" catchtap="">
+        <view class="help-header">
+          <text class="help-title">{{enhancedTaxData.socialInsuranceHelpData.title}}</text>
+          <text class="help-close" bindtap="hideSocialInsuranceHelp">×</text>
+        </view>
+        <scroll-view class="help-content" scroll-y>
+          <view class="insurance-detail">
+            <text class="help-text">{{enhancedTaxData.socialInsuranceHelpData.content}}</text>
+            
+            <view class="insurance-rates">
+              <view class="rate-detail">
+                <text class="rate-label">个人缴费</text>
+                <text class="rate-value">{{enhancedTaxData.socialInsuranceHelpData.personalRate}}%</text>
+                <text class="rate-amount">¥{{enhancedTaxData.socialInsuranceHelpData.personalAmount}}</text>
+              </view>
+              <view class="rate-detail">
+                <text class="rate-label">企业缴费</text>
+                <text class="rate-value">{{enhancedTaxData.socialInsuranceHelpData.companyRate}}%</text>
+                <text class="rate-amount">¥{{enhancedTaxData.socialInsuranceHelpData.companyAmount}}</text>
+              </view>
+              <view class="rate-detail highlight">
+                <text class="rate-label">本月结余</text>
+                <text class="rate-amount">¥{{enhancedTaxData.socialInsuranceHelpData.monthlyBalance}}</text>
+              </view>
+            </view>
           </view>
-        </picker>
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">缴费基数（元）</text>
-        <input 
-          class="form-input" 
-          type="number" 
-          placeholder="默认等于工资"
-          value="{{socialInsuranceData.baseAmount}}"
-          bindinput="onSocialInsuranceBaseAmountInput"
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">行业风险等级</text>
-        <picker 
-          range="['低风险', '中风险', '高风险']"
-          bindchange="onIndustryRiskChange"
-        >
-          <view class="picker-text">
-            {{socialInsuranceData.industryRisk === 'low' ? '低风险' : socialInsuranceData.industryRisk === 'medium' ? '中风险' : '高风险'}}
-          </view>
-        </picker>
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">公积金费率（%）</text>
-        <slider 
-          min="5" 
-          max="12" 
-          value="{{socialInsuranceData.housingFundRate * 100}}"
-          bindchange="onHousingFundRateChange"
-          show-value
-        />
-      </view>
-
-      <view class="form-item">
-        <text class="form-label">包含大病医疗</text>
-        <switch 
-          checked="{{socialInsuranceData.includeMajorMedical}}"
-          bindchange="onMajorMedicalToggle"
-        />
-      </view>
-
-      <view class="button-group">
-        <button class="calc-button calc-button--primary" bindtap="calculateSocialInsurance">计算</button>
-        <button class="calc-button calc-button--secondary" bindtap="resetSocialInsurance">重置</button>
+        </scroll-view>
       </view>
     </view>
 
-    <!-- 计算结果 -->
-    <view wx:if="{{socialInsuranceData.calculationResult}}" class="result-container">
-      <view class="result-title">计算结果</view>
-      
-      <!-- 结果摘要 -->
-      <view class="result-summary">
-        <view class="result-item main">
-          <text class="result-label">税后收入</text>
-          <text class="result-value primary">¥{{socialInsuranceData.calculationResult.afterDeductionSalary}}</text>
+    <!-- 月度详情弹窗 -->
+    <view wx:if="{{enhancedTaxData.showMonthDetailModal}}" class="month-detail-modal-overlay" bindtap="hideMonthDetail">
+      <view class="month-detail-modal" catchtap="">
+        <view class="detail-header">
+          <text class="detail-title">{{enhancedTaxData.monthDetailData.monthName}}详情</text>
+          <text class="detail-close" bindtap="hideMonthDetail">×</text>
         </view>
-        
-        <view class="result-item">
-          <text class="result-label">个人缴费</text>
-          <text class="result-value">¥{{socialInsuranceData.calculationResult.totalPersonalAmount}}</text>
-        </view>
-        
-        <view class="result-item">
-          <text class="result-label">单位缴费</text>
-          <text class="result-value">¥{{socialInsuranceData.calculationResult.totalCompanyAmount}}</text>
-        </view>
-      </view>
-
-      <!-- 详情切换 -->
-      <view class="detail-toggle" bindtap="toggleSocialInsuranceDetails">
-        <text>{{socialInsuranceData.showDetails ? '收起详情' : '查看详情'}}</text>
-        <text class="arrow {{socialInsuranceData.showDetails ? 'up' : 'down'}}">></text>
-      </view>
-
-      <!-- 详细信息 -->
-      <view wx:if="{{socialInsuranceData.showDetails}}" class="insurance-details">
-        <view class="detail-section">
-          <view class="detail-title">五险详情</view>
-          
+        <view class="detail-content">
           <view class="detail-item">
-            <text class="detail-label">养老保险</text>
-            <text class="detail-value">个人: ¥{{socialInsuranceData.calculationResult.pension.personalAmount}} | 单位: ¥{{socialInsuranceData.calculationResult.pension.companyAmount}}</text>
-          </view>
-          
-          <view class="detail-item">
-            <text class="detail-label">医疗保险</text>
-            <text class="detail-value">个人: ¥{{socialInsuranceData.calculationResult.medical.personalAmount}} | 单位: ¥{{socialInsuranceData.calculationResult.medical.companyAmount}}</text>
-          </view>
-          
-          <view class="detail-item">
-            <text class="detail-label">失业保险</text>
-            <text class="detail-value">个人: ¥{{socialInsuranceData.calculationResult.unemployment.personalAmount}} | 单位: ¥{{socialInsuranceData.calculationResult.unemployment.companyAmount}}</text>
-          </view>
-          
-          <view class="detail-item">
-            <text class="detail-label">工伤保险</text>
-            <text class="detail-value">个人: ¥{{socialInsuranceData.calculationResult.workInjury.personalAmount}} | 单位: ¥{{socialInsuranceData.calculationResult.workInjury.companyAmount}}</text>
-          </view>
-          
-          <view class="detail-item">
-            <text class="detail-label">生育保险</text>
-            <text class="detail-value">
-              {{socialInsuranceData.calculationResult.maternity.mergedIntoMedical ? '已并入医疗保险' : '个人: ¥' + socialInsuranceData.calculationResult.maternity.personalAmount + ' | 单位: ¥' + socialInsuranceData.calculationResult.maternity.companyAmount}}
-            </text>
-          </view>
-        </view>
-
-        <view class="detail-section">
-          <view class="detail-title">住房公积金</view>
-          <view class="detail-item">
-            <text class="detail-label">公积金</text>
-            <text class="detail-value">个人: ¥{{socialInsuranceData.calculationResult.housingFund.personalAmount}} | 单位: ¥{{socialInsuranceData.calculationResult.housingFund.companyAmount}}</text>
-          </view>
-        </view>
-
-        <view class="detail-section">
-          <view class="detail-title">缴费基数信息</view>
-          <view class="detail-item">
-            <text class="detail-label">实际缴费基数</text>
-            <text class="detail-value">¥{{socialInsuranceData.calculationResult.actualBaseAmount}}</text>
+            <text class="detail-label">月收入</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.monthlyIncomeFormatted}}</text>
           </view>
           <view class="detail-item">
-            <text class="detail-label">所在地区</text>
-            <text class="detail-value">{{socialInsuranceData.calculationResult.region}}</text>
+            <text class="detail-label">五险一金</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.socialInsurance ? enhancedTaxData.monthDetailData.socialInsurance.totalAmountFormatted : '0.00'}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">专项附加扣除</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.additionalDeductions ? enhancedTaxData.monthDetailData.additionalDeductions.totalAmountFormatted : '0.00'}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">应纳税所得额</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.taxableIncomeFormatted}}</text>
+          </view>
+          <view class="detail-item">
+            <text class="detail-label">个人所得税</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.taxFormatted}}</text>
+          </view>
+          <view class="detail-item primary">
+            <text class="detail-label">税后收入</text>
+            <text class="detail-value">¥{{enhancedTaxData.monthDetailData.afterTaxIncomeFormatted}}</text>
           </view>
         </view>
       </view>
     </view>
   </view>
+
+  <!-- 其他计算器类型 -->
+  <view wx:else class="other-calculator">
+    <text>其他计算器功能开发中...</text>
+  </view>
+</view>
