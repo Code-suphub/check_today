@@ -3216,15 +3216,16 @@
 }
 
 .medical-insurance-calculator .picker-selector {
-  min-height: 88rpx;
+  height: 88rpx;
   border: none;
   border-radius: 12rpx;
-  padding: 24rpx 20rpx;
+  padding: 0 20rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
   background-color: #f8f9fa;
   transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
 .medical-insurance-calculator .picker-selector:active {
@@ -3235,8 +3236,11 @@
 .medical-insurance-calculator .picker-text {
   font-size: 28rpx;
   color: #333;
-  line-height: 1.2;
+  line-height: 1;
   flex: 1;
+  display: flex;
+  align-items: center;
+  height: 100%;
 }
 
 .medical-insurance-calculator .arrow {
@@ -3661,4 +3665,71 @@
   color: #e65100;
   line-height: 1.4;
   flex: 1;
+}/* 药品报销详情样式 
+*/
+.drug-detail-row {
+  margin-bottom: 20rpx;
+  padding: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border-left: 6rpx solid #e0e0e0;
+}
+
+.drug-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.drug-rate-tag {
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 6rpx;
+  color: white;
+  font-weight: 500;
+}
+
+.drug-rate-tag.category-a {
+  background-color: #4CAF50;
+}
+
+.drug-rate-tag.category-b {
+  background-color: #FF9800;
+}
+
+.drug-rate-tag.category-c {
+  background-color: #F44336;
+}
+
+.drug-detail-amounts {
+  display: flex;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.amount-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12rpx;
+  background-color: white;
+  border-radius: 8rpx;
+}
+
+.amount-label {
+  font-size: 22rpx;
+  color: #666;
+  margin-bottom: 6rpx;
+}
+
+.amount-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.amount-value.personal-payment {
+  color: #F44336;
 }

@@ -1426,17 +1426,53 @@
 
           <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement}}" class="detail-section">
             <text class="section-title">药品报销</text>
-            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amount > 0}}" class="detail-row">
-              <text class="detail-label">甲类药品</text>
-              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amountFormatted}}</text>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amount > 0}}" class="drug-detail-row">
+              <view class="drug-detail-header">
+                <text class="detail-label">甲类药品</text>
+                <text class="drug-rate-tag category-a">100%报销</text>
+              </view>
+              <view class="drug-detail-amounts">
+                <view class="amount-item">
+                  <text class="amount-label">原价</text>
+                  <text class="amount-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amountFormatted}}</text>
+                </view>
+                <view class="amount-item">
+                  <text class="amount-label">个人自费</text>
+                  <text class="amount-value personal-payment">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.personalPaymentFormatted}}</text>
+                </view>
+              </view>
             </view>
-            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amount > 0}}" class="detail-row">
-              <text class="detail-label">乙类药品</text>
-              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amountFormatted}}</text>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amount > 0}}" class="drug-detail-row">
+              <view class="drug-detail-header">
+                <text class="detail-label">乙类药品</text>
+                <text class="drug-rate-tag category-b">先付10%</text>
+              </view>
+              <view class="drug-detail-amounts">
+                <view class="amount-item">
+                  <text class="amount-label">原价</text>
+                  <text class="amount-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amountFormatted}}</text>
+                </view>
+                <view class="amount-item">
+                  <text class="amount-label">个人自费</text>
+                  <text class="amount-value personal-payment">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.personalPaymentFormatted}}</text>
+                </view>
+              </view>
             </view>
-            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amount > 0}}" class="detail-row">
-              <text class="detail-label">丙类药品</text>
-              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amountFormatted}}</text>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amount > 0}}" class="drug-detail-row">
+              <view class="drug-detail-header">
+                <text class="detail-label">丙类药品</text>
+                <text class="drug-rate-tag category-c">完全自费</text>
+              </view>
+              <view class="drug-detail-amounts">
+                <view class="amount-item">
+                  <text class="amount-label">原价</text>
+                  <text class="amount-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amountFormatted}}</text>
+                </view>
+                <view class="amount-item">
+                  <text class="amount-label">个人自费</text>
+                  <text class="amount-value personal-payment">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.personalPaymentFormatted}}</text>
+                </view>
+              </view>
             </view>
           </view>
 

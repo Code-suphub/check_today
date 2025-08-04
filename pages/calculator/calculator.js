@@ -2663,12 +2663,18 @@ Page({
         const drug = formattedResult.drugReimbursement;
         if (drug.categoryA) {
           drug.categoryA.amountFormatted = drug.categoryA.amount.toFixed(2);
+          drug.categoryA.personalPaymentFormatted = (drug.categoryA.personalPayment || 0).toFixed(2);
+          drug.categoryA.reimbursementAmountFormatted = (drug.categoryA.reimbursementAmount || drug.categoryA.amount).toFixed(2);
         }
         if (drug.categoryB) {
           drug.categoryB.amountFormatted = drug.categoryB.amount.toFixed(2);
+          drug.categoryB.personalPaymentFormatted = (drug.categoryB.personalPayment || drug.categoryB.personalPaymentFirst || 0).toFixed(2);
+          drug.categoryB.reimbursementAmountFormatted = (drug.categoryB.reimbursementAmount || drug.categoryB.reimbursableAmount || 0).toFixed(2);
         }
         if (drug.categoryC) {
           drug.categoryC.amountFormatted = drug.categoryC.amount.toFixed(2);
+          drug.categoryC.personalPaymentFormatted = (drug.categoryC.personalPayment || drug.categoryC.amount).toFixed(2);
+          drug.categoryC.reimbursementAmountFormatted = '0.00';
         }
       }
 

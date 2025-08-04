@@ -276,17 +276,25 @@ class MedicalInsuranceCalculator {
       
       switch (type) {
         case 'A':
+          // 甲类药品：100%报销
           result.categoryA.amount += amount;
           result.categoryA.reimbursableAmount += amount;
+          result.categoryA.reimbursementAmount = result.categoryA.reimbursableAmount;
+          result.categoryA.personalPayment = 0;
           break;
         case 'B':
+          // 乙类药品：个人先付10%，剩余部分纳入报销
           result.categoryB.amount += amount;
           result.categoryB.personalPaymentFirst += amount * drugConfig.categoryB.personalPaymentRate;
           result.categoryB.reimbursableAmount += amount * (1 - drugConfig.categoryB.personalPaymentRate);
+          result.categoryB.reimbursementAmount = result.categoryB.reimbursableAmount;
+          result.categoryB.personalPayment = result.categoryB.personalPaymentFirst;
           break;
         case 'C':
+          // 丙类药品：完全自费
           result.categoryC.amount += amount;
           result.categoryC.personalPayment += amount;
+          result.categoryC.reimbursementAmount = 0;
           break;
       }
     });
