@@ -1,0 +1,80 @@
+{
+  "region": "shanghai",
+  "insuranceType": "employee",
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "outpatient": {
+    "deductible": 1500,
+    "maxPaymentLimit": 25000,
+    "reimbursementRates": {
+      "tertiary": 0.65,
+      "secondary": 0.75,
+      "primary": 0.85
+    },
+    "description": "上海职工医保门诊报销政策"
+  },
+  "inpatient": {
+    "deductible": {
+      "tertiary": 1200,
+      "secondary": 700,
+      "primary": 400
+    },
+    "reimbursementRates": {
+      "tertiary": 0.80,
+      "secondary": 0.85,
+      "primary": 0.90
+    },
+    "segmentedRates": {
+      "segments": [
+        {
+          "min": 0,
+          "max": 50000,
+          "rates": {
+            "tertiary": 0.80,
+            "secondary": 0.85,
+            "primary": 0.90
+          }
+        },
+        {
+          "min": 50000,
+          "max": 100000,
+          "rates": {
+            "tertiary": 0.85,
+            "secondary": 0.90,
+            "primary": 0.95
+          }
+        },
+        {
+          "min": 100000,
+          "max": null,
+          "rates": {
+            "tertiary": 0.90,
+            "secondary": 0.95,
+            "primary": 0.95
+          }
+        }
+      ]
+    },
+    "maxPaymentLimit": 600000,
+    "description": "上海职工医保住院报销政策"
+  },
+  "emergency": {
+    "deductible": {
+      "tertiary": 1200,
+      "secondary": 700,
+      "primary": 400
+    },
+    "reimbursementRates": {
+      "tertiary": 0.80,
+      "secondary": 0.85,
+      "primary": 0.90
+    },
+    "description": "上海急诊医疗报销政策"
+  },
+  "remoteReimbursement": {
+    "registeredPenalty": 0.05,
+    "unregisteredPenalty": 0.15,
+    "emergencyException": true,
+    "description": "异地就医报销政策"
+  }
+}

@@ -145,6 +145,14 @@
             </view>
           </button>
           
+          <button class="quick-btn medical-insurance-btn" bindtap="goToMedicalInsurance">
+            <text class="quick-icon">🏥</text>
+            <view class="quick-info">
+              <text class="quick-name">医保报销计算器</text>
+              <text class="quick-desc">职工医保、居民医保门诊住院报销计算</text>
+            </view>
+          </button>
+          
           <button class="quick-btn test-btn" bindtap="goToSocialInsuranceTest">
             <text class="quick-icon">🧪</text>
             <view class="quick-info">

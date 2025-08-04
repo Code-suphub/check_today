@@ -1,4 +1,6 @@
 // 计算器主页面逻辑
+const drugHelpService = require('../../services/drug-help-service');
+
 Page({
   data: {
     calculatorId: '',
@@ -71,6 +73,10 @@ Page({
 
       case 'social-insurance':
         this.initSocialInsuranceCalculator();
+        break;
+
+      case 'medical-reimbursement':
+        this.initMedicalInsuranceCalculator();
         break;
 
       default:
@@ -568,6 +574,96 @@ Page({
       });
     } catch (error) {
       console.error('初始化五险一金计算器失败:', error);
+    }
+  },
+
+  // 初始化医疗保险计算器
+  async initMedicalInsuranceCalculator() {
+    try {
+      const MedicalInsuranceCalculator = require('../../services/calculator-medical-insurance');
+      this.medicalInsuranceCalculator = new MedicalInsuranceCalculator();
+
+      // 加载药品分类帮助数据
+      const drugCategoriesHelp = drugHelpService.getAllCategoriesBrief();
+
+      this.setData({
+        calculatorType: 'medical-insurance',
+        calculatorTitle: '医保报销计算器',
+
+        // 医疗保险计算器数据
+        medicalInsuranceData: {
+          // 基本参数
+          totalCost: '',
+          insuranceType: 'employee', // employee, resident
+          treatmentType: 'outpatient', // outpatient, inpatient, emergency
+          hospitalLevel: 'tertiary', // tertiary, secondary, primary
+          selectedRegion: 'beijing',
+          
+          // 显示名称
+          selectedInsuranceTypeName: '职工医保',
+          selectedTreatmentTypeName: '门诊',
+          selectedHospitalLevelName: '三级医院',
+          selectedRegionName: '北京',
+          
+          // 高级参数
+          yearlyAccumulated: '',
+          yearlyReimbursed: '',
+          yearlyPersonalPayment: '',
+          
+          // 异地就医
+          treatmentRegion: '',
+          isRegistered: false,
+          isEmergency: false,
+          
+          // 药品分类
+          drugCategories: [
+            { type: 'A', amount: '' },
+            { type: 'B', amount: '' },
+            { type: 'C', amount: '' }
+          ],
+          
+          // 选项数据
+          regions: [
+            { code: 'beijing', name: '北京' },
+            { code: 'shanghai', name: '上海' },
+            { code: 'guangzhou', name: '广州' }
+          ],
+          insuranceTypes: [
+            { code: 'employee', name: '职工医保' },
+            { code: 'resident', name: '居民医保' }
+          ],
+          treatmentTypes: [
+            { code: 'outpatient', name: '门诊' },
+            { code: 'inpatient', name: '住院' },
+            { code: 'emergency', name: '急诊' }
+          ],
+          hospitalLevels: [
+            { code: 'tertiary', name: '三级医院' },
+            { code: 'secondary', name: '二级医院' },
+            { code: 'primary', name: '一级医院' }
+          ],
+          
+          // 计算结果
+          calculationResult: null,
+          
+          // UI状态
+          showRegionPicker: false,
+          showInsuranceTypePicker: false,
+          showTreatmentTypePicker: false,
+          showHospitalLevelPicker: false,
+          showAdvancedOptions: false,
+          showDrugCategories: false,
+          showRemoteOptions: false,
+          showDetails: false,
+          
+          // 帮助相关状态
+          showDrugHelp: false,
+          currentDrugHelpCategory: null,
+          drugCategoriesHelp: drugCategoriesHelp
+        }
+      });
+    } catch (error) {
+      console.error('初始化医疗保险计算器失败:', error);
     }
   },
 
@@ -2330,6 +2426,339 @@ Page({
       'socialInsuranceData.baseAmount': '',
       'socialInsuranceData.calculationResult': null,
       showResult: false
+    });
+  },
+
+  // 医疗保险计算器方法
+  onMedicalTotalCostInput(e) {
+    this.setData({
+      'medicalInsuranceData.totalCost': e.detail.value
+    });
+  },
+
+  onMedicalYearlyAccumulatedInput(e) {
+    this.setData({
+      'medicalInsuranceData.yearlyAccumulated': e.detail.value
+    });
+  },
+
+  onMedicalYearlyReimbursedInput(e) {
+    this.setData({
+      'medicalInsuranceData.yearlyReimbursed': e.detail.value
+    });
+  },
+
+  onMedicalYearlyPersonalPaymentInput(e) {
+    this.setData({
+      'medicalInsuranceData.yearlyPersonalPayment': e.detail.value
+    });
+  },
+
+  onMedicalTreatmentRegionInput(e) {
+    this.setData({
+      'medicalInsuranceData.treatmentRegion': e.detail.value
+    });
+  },
+
+  onMedicalDrugAmountInput(e) {
+    const { type } = e.currentTarget.dataset;
+    const value = e.detail.value;
+    const drugCategories = this.data.medicalInsuranceData.drugCategories;
+    
+    const updatedCategories = drugCategories.map(category => {
+      if (category.type === type) {
+        return { ...category, amount: value };
+      }
+      return category;
+    });
+
+    this.setData({
+      'medicalInsuranceData.drugCategories': updatedCategories
+    });
+  },
+
+  onMedicalRegionChange(e) {
+    const regionIndex = e.currentTarget.dataset.index;
+    const selectedRegion = this.data.medicalInsuranceData.regions[regionIndex];
+    this.setData({
+      'medicalInsuranceData.selectedRegion': selectedRegion.code,
+      'medicalInsuranceData.selectedRegionName': selectedRegion.name,
+      'medicalInsuranceData.showRegionPicker': false
+    });
+  },
+
+  onMedicalInsuranceTypeChange(e) {
+    const typeIndex = e.currentTarget.dataset.index;
+    const selectedType = this.data.medicalInsuranceData.insuranceTypes[typeIndex];
+    this.setData({
+      'medicalInsuranceData.insuranceType': selectedType.code,
+      'medicalInsuranceData.selectedInsuranceTypeName': selectedType.name,
+      'medicalInsuranceData.showInsuranceTypePicker': false
+    });
+  },
+
+  onMedicalTreatmentTypeChange(e) {
+    const typeIndex = e.currentTarget.dataset.index;
+    const selectedType = this.data.medicalInsuranceData.treatmentTypes[typeIndex];
+    this.setData({
+      'medicalInsuranceData.treatmentType': selectedType.code,
+      'medicalInsuranceData.selectedTreatmentTypeName': selectedType.name,
+      'medicalInsuranceData.showTreatmentTypePicker': false
+    });
+  },
+
+  onMedicalHospitalLevelChange(e) {
+    const levelIndex = e.currentTarget.dataset.index;
+    const selectedLevel = this.data.medicalInsuranceData.hospitalLevels[levelIndex];
+    this.setData({
+      'medicalInsuranceData.hospitalLevel': selectedLevel.code,
+      'medicalInsuranceData.selectedHospitalLevelName': selectedLevel.name,
+      'medicalInsuranceData.showHospitalLevelPicker': false
+    });
+  },
+
+  showMedicalRegionPicker() {
+    this.setData({
+      'medicalInsuranceData.showRegionPicker': true
+    });
+  },
+
+  hideMedicalRegionPicker() {
+    this.setData({
+      'medicalInsuranceData.showRegionPicker': false
+    });
+  },
+
+  showMedicalInsuranceTypePicker() {
+    this.setData({
+      'medicalInsuranceData.showInsuranceTypePicker': true
+    });
+  },
+
+  hideMedicalInsuranceTypePicker() {
+    this.setData({
+      'medicalInsuranceData.showInsuranceTypePicker': false
+    });
+  },
+
+  showMedicalTreatmentTypePicker() {
+    this.setData({
+      'medicalInsuranceData.showTreatmentTypePicker': true
+    });
+  },
+
+  hideMedicalTreatmentTypePicker() {
+    this.setData({
+      'medicalInsuranceData.showTreatmentTypePicker': false
+    });
+  },
+
+  showMedicalHospitalLevelPicker() {
+    this.setData({
+      'medicalInsuranceData.showHospitalLevelPicker': true
+    });
+  },
+
+  hideMedicalHospitalLevelPicker() {
+    this.setData({
+      'medicalInsuranceData.showHospitalLevelPicker': false
+    });
+  },
+
+  toggleMedicalAdvancedOptions() {
+    this.setData({
+      'medicalInsuranceData.showAdvancedOptions': !this.data.medicalInsuranceData.showAdvancedOptions
+    });
+  },
+
+  toggleMedicalDrugCategories() {
+    this.setData({
+      'medicalInsuranceData.showDrugCategories': !this.data.medicalInsuranceData.showDrugCategories
+    });
+  },
+
+  toggleMedicalRemoteOptions() {
+    this.setData({
+      'medicalInsuranceData.showRemoteOptions': !this.data.medicalInsuranceData.showRemoteOptions
+    });
+  },
+
+  onMedicalRegisteredToggle(e) {
+    this.setData({
+      'medicalInsuranceData.isRegistered': e.detail.value
+    });
+  },
+
+  onMedicalEmergencyToggle(e) {
+    this.setData({
+      'medicalInsuranceData.isEmergency': e.detail.value
+    });
+  },
+
+  // 计算医疗保险报销
+  calculateMedicalInsurance() {
+    const data = this.data.medicalInsuranceData;
+    
+    if (!data.totalCost || data.totalCost <= 0) {
+      wx.showToast({
+        title: '请输入有效的医疗费用',
+        icon: 'error'
+      });
+      return;
+    }
+
+    try {
+      // 准备计算参数
+      const params = {
+        insuranceType: data.insuranceType,
+        treatmentType: data.treatmentType,
+        totalCost: parseFloat(data.totalCost),
+        region: data.selectedRegion,
+        hospitalLevel: data.hospitalLevel
+      };
+
+      // 添加可选参数
+      if (data.yearlyAccumulated) {
+        params.yearlyAccumulated = parseFloat(data.yearlyAccumulated);
+      }
+      if (data.yearlyReimbursed) {
+        params.yearlyReimbursed = parseFloat(data.yearlyReimbursed);
+      }
+      if (data.yearlyPersonalPayment) {
+        params.yearlyPersonalPayment = parseFloat(data.yearlyPersonalPayment);
+      }
+      if (data.treatmentRegion) {
+        params.treatmentRegion = data.treatmentRegion;
+        params.isRegistered = data.isRegistered;
+        params.isEmergency = data.isEmergency;
+      }
+
+      // 添加药品分类
+      const drugCategories = data.drugCategories.filter(category => 
+        category.amount && parseFloat(category.amount) > 0
+      ).map(category => ({
+        type: category.type,
+        amount: parseFloat(category.amount)
+      }));
+      
+      if (drugCategories.length > 0) {
+        params.drugCategories = drugCategories;
+      }
+
+      const result = this.medicalInsuranceCalculator.calculateReimbursement(params);
+
+      // 格式化结果数据
+      const formattedResult = {
+        ...result,
+        reimbursementAmountFormatted: result.reimbursementAmount.toFixed(2),
+        personalPaymentFormatted: result.personalPayment.toFixed(2),
+        reimbursementRateFormatted: (result.reimbursementRate * 100).toFixed(1),
+        deductibleFormatted: result.deductible.toFixed(2),
+        totalCostFormatted: result.totalCost.toFixed(2),
+        reimbursableAmountFormatted: result.reimbursableAmount ? result.reimbursableAmount.toFixed(2) : '0.00'
+      };
+
+      // 格式化药品报销数据
+      if (formattedResult.drugReimbursement) {
+        const drug = formattedResult.drugReimbursement;
+        if (drug.categoryA) {
+          drug.categoryA.amountFormatted = drug.categoryA.amount.toFixed(2);
+        }
+        if (drug.categoryB) {
+          drug.categoryB.amountFormatted = drug.categoryB.amount.toFixed(2);
+        }
+        if (drug.categoryC) {
+          drug.categoryC.amountFormatted = drug.categoryC.amount.toFixed(2);
+        }
+      }
+
+      // 格式化大病保险数据
+      if (formattedResult.catastrophicInsurance && formattedResult.catastrophicInsurance.eligible) {
+        const catastrophic = formattedResult.catastrophicInsurance;
+        catastrophic.deductibleFormatted = catastrophic.deductible.toFixed(2);
+        catastrophic.reimbursementAmountFormatted = catastrophic.reimbursementAmount.toFixed(2);
+        catastrophic.reimbursementRateFormatted = (catastrophic.reimbursementRate * 100).toFixed(1);
+      }
+
+      // 格式化异地就医数据
+      if (formattedResult.remoteReimbursement) {
+        const remote = formattedResult.remoteReimbursement;
+        remote.reimbursementRateFormatted = (remote.reimbursementRate * 100).toFixed(1);
+      }
+
+      this.setData({
+        'medicalInsuranceData.calculationResult': formattedResult,
+        showResult: true
+      });
+
+      // 保存到历史记录
+      this.saveToHistory('医保报销计算', {
+        totalCost: parseFloat(data.totalCost),
+        insuranceType: data.insuranceType,
+        treatmentType: data.treatmentType,
+        region: data.selectedRegion,
+        reimbursementAmount: result.reimbursementAmount,
+        personalPayment: result.personalPayment,
+        reimbursementRate: result.reimbursementRate
+      });
+
+    } catch (error) {
+      console.error('计算医疗保险报销失败:', error);
+      wx.showToast({
+        title: error.message || '计算失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 重置医疗保险计算器
+  resetMedicalInsurance() {
+    this.setData({
+      'medicalInsuranceData.totalCost': '',
+      'medicalInsuranceData.yearlyAccumulated': '',
+      'medicalInsuranceData.yearlyReimbursed': '',
+      'medicalInsuranceData.yearlyPersonalPayment': '',
+      'medicalInsuranceData.treatmentRegion': '',
+      'medicalInsuranceData.drugCategories': [
+        { type: 'A', amount: '' },
+        { type: 'B', amount: '' },
+        { type: 'C', amount: '' }
+      ],
+      'medicalInsuranceData.calculationResult': null,
+      showResult: false
+    });
+  },
+
+  // 显示医疗保险详情
+  showMedicalInsuranceDetails() {
+    this.setData({
+      'medicalInsuranceData.showDetails': true
+    });
+  },
+
+  // 隐藏医疗保险详情
+  hideMedicalInsuranceDetails() {
+    this.setData({
+      'medicalInsuranceData.showDetails': false
+    });
+  },
+
+  // 显示药品分类帮助
+  showDrugHelp(e) {
+    const { category } = e.currentTarget.dataset;
+    const helpData = drugHelpService.getCategoryHelp(category);
+    
+    this.setData({
+      'medicalInsuranceData.showDrugHelp': true,
+      'medicalInsuranceData.currentDrugHelpCategory': helpData
+    });
+  },
+
+  // 隐藏药品分类帮助
+  hideDrugHelp() {
+    this.setData({
+      'medicalInsuranceData.showDrugHelp': false,
+      'medicalInsuranceData.currentDrugHelpCategory': null
     });
   }
 });

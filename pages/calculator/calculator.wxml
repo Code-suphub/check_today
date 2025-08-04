@@ -1179,6 +1179,335 @@
     </view>
   </view>
 
+  <!-- 医疗保险计算器 -->
+  <view wx:elif="{{calculatorType === 'medical-insurance'}}" class="medical-insurance-calculator">
+    <!-- 基本参数输入 -->
+    <view class="input-section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="form-item">
+        <text class="form-label">医疗费用总额（元）</text>
+        <input class="form-input" type="number" placeholder="请输入医疗费用" 
+               value="{{medicalInsuranceData.totalCost}}" bindinput="onMedicalTotalCostInput" />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">保险类型</text>
+        <view class="picker-selector" bindtap="showMedicalInsuranceTypePicker">
+          <text class="picker-text">
+            {{medicalInsuranceData.selectedInsuranceTypeName || '职工医保'}}
+          </text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">就医类型</text>
+        <view class="picker-selector" bindtap="showMedicalTreatmentTypePicker">
+          <text class="picker-text">
+            {{medicalInsuranceData.selectedTreatmentTypeName || '门诊'}}
+          </text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">医院级别</text>
+        <view class="picker-selector" bindtap="showMedicalHospitalLevelPicker">
+          <text class="picker-text">
+            {{medicalInsuranceData.selectedHospitalLevelName || '三级医院'}}
+          </text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">所在地区</text>
+        <view class="picker-selector" bindtap="showMedicalRegionPicker">
+          <text class="picker-text">
+            {{medicalInsuranceData.selectedRegionName || '北京'}}
+          </text>
+          <text class="arrow">></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 高级选项 -->
+    <view class="input-section">
+      <view class="section-title" bindtap="toggleMedicalAdvancedOptions">
+        <text>高级选项</text>
+        <text class="expand-arrow {{medicalInsuranceData.showAdvancedOptions ? 'expanded' : ''}}">▼</text>
+      </view>
+      
+      <view wx:if="{{medicalInsuranceData.showAdvancedOptions}}" class="advanced-options">
+        <view class="form-item">
+          <text class="form-label">年度累计费用（元）</text>
+          <input class="form-input" type="number" placeholder="可选，用于门诊累计计算" 
+                 value="{{medicalInsuranceData.yearlyAccumulated}}" bindinput="onMedicalYearlyAccumulatedInput" />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">年度已报销金额（元）</text>
+          <input class="form-input" type="number" placeholder="可选，用于限额计算" 
+                 value="{{medicalInsuranceData.yearlyReimbursed}}" bindinput="onMedicalYearlyReimbursedInput" />
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">年度个人支付（元）</text>
+          <input class="form-input" type="number" placeholder="可选，用于大病保险计算" 
+                 value="{{medicalInsuranceData.yearlyPersonalPayment}}" bindinput="onMedicalYearlyPersonalPaymentInput" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 药品分类 -->
+    <view class="input-section">
+      <view class="section-title" bindtap="toggleMedicalDrugCategories">
+        <text>药品分类费用</text>
+        <text class="expand-arrow {{medicalInsuranceData.showDrugCategories ? 'expanded' : ''}}">▼</text>
+      </view>
+      
+      <view wx:if="{{medicalInsuranceData.showDrugCategories}}" class="drug-categories">
+        <view wx:for="{{medicalInsuranceData.drugCategories}}" wx:key="type" class="form-item drug-category-item">
+          <view class="form-label-with-help">
+            <text class="form-label">{{item.type}}类药品（元）</text>
+            <view class="help-button" data-category="{{item.type}}" bindtap="showDrugHelp">
+              <text class="help-icon">?</text>
+            </view>
+          </view>
+          <input class="form-input" type="number" placeholder="{{item.type === 'A' ? '甲类药品' : item.type === 'B' ? '乙类药品' : '丙类药品'}}" 
+                 value="{{item.amount}}" data-type="{{item.type}}" bindinput="onMedicalDrugAmountInput" />
+          <text class="form-note-enhanced">
+            {{item.type === 'A' ? '100%纳入报销，个人无需承担' : item.type === 'B' ? '个人先付5-20%，余额按比例报销' : '不纳入医保，完全个人承担'}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 异地就医 -->
+    <view class="input-section">
+      <view class="section-title" bindtap="toggleMedicalRemoteOptions">
+        <text>异地就医</text>
+        <text class="expand-arrow {{medicalInsuranceData.showRemoteOptions ? 'expanded' : ''}}">▼</text>
+      </view>
+      
+      <view wx:if="{{medicalInsuranceData.showRemoteOptions}}" class="remote-options">
+        <view class="form-item">
+          <text class="form-label">就医地区</text>
+          <input class="form-input" type="text" placeholder="如：上海、广州等" 
+                 value="{{medicalInsuranceData.treatmentRegion}}" bindinput="onMedicalTreatmentRegionInput" />
+        </view>
+
+        <view class="form-item">
+          <view class="switch-item">
+            <text class="switch-label">是否已备案</text>
+            <switch checked="{{medicalInsuranceData.isRegistered}}" bindchange="onMedicalRegisteredToggle" />
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="switch-item">
+            <text class="switch-label">是否急诊</text>
+            <switch checked="{{medicalInsuranceData.isEmergency}}" bindchange="onMedicalEmergencyToggle" />
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="calc-tools">
+      <button class="calc-button calc-button--primary" bindtap="calculateMedicalInsurance">计算报销金额</button>
+      <button class="calc-button calc-button--secondary" bindtap="resetMedicalInsurance">重置</button>
+    </view>
+
+    <!-- 计算结果 -->
+    <view wx:if="{{medicalInsuranceData.calculationResult}}" class="result-section">
+      <view class="section-title">计算结果</view>
+      <view class="result-summary">
+        <view class="result-item primary">
+          <text class="result-label">报销金额</text>
+          <text class="result-value">¥{{medicalInsuranceData.calculationResult.reimbursementAmountFormatted}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">个人支付</text>
+          <text class="result-value">¥{{medicalInsuranceData.calculationResult.personalPaymentFormatted}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">报销比例</text>
+          <text class="result-value">{{medicalInsuranceData.calculationResult.reimbursementRateFormatted}}%</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">起付线</text>
+          <text class="result-value">¥{{medicalInsuranceData.calculationResult.deductibleFormatted}}</text>
+        </view>
+      </view>
+
+      <!-- 详细信息 -->
+      <view class="result-details">
+        <view class="detail-item" bindtap="showMedicalInsuranceDetails">
+          <text class="detail-label">查看详细信息</text>
+          <text class="detail-arrow">></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择器弹窗 -->
+    <!-- 地区选择器 -->
+    <view wx:if="{{medicalInsuranceData.showRegionPicker}}" class="picker-overlay" bindtap="hideMedicalRegionPicker">
+      <view class="picker-content" catchtap="">
+        <view wx:for="{{medicalInsuranceData.regions}}" wx:key="code" 
+              class="picker-item {{medicalInsuranceData.selectedRegion === item.code ? 'selected' : ''}}"
+              data-index="{{index}}" bindtap="onMedicalRegionChange">
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 保险类型选择器 -->
+    <view wx:if="{{medicalInsuranceData.showInsuranceTypePicker}}" class="picker-overlay" bindtap="hideMedicalInsuranceTypePicker">
+      <view class="picker-content" catchtap="">
+        <view wx:for="{{medicalInsuranceData.insuranceTypes}}" wx:key="code" 
+              class="picker-item {{medicalInsuranceData.insuranceType === item.code ? 'selected' : ''}}"
+              data-index="{{index}}" bindtap="onMedicalInsuranceTypeChange">
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 就医类型选择器 -->
+    <view wx:if="{{medicalInsuranceData.showTreatmentTypePicker}}" class="picker-overlay" bindtap="hideMedicalTreatmentTypePicker">
+      <view class="picker-content" catchtap="">
+        <view wx:for="{{medicalInsuranceData.treatmentTypes}}" wx:key="code" 
+              class="picker-item {{medicalInsuranceData.treatmentType === item.code ? 'selected' : ''}}"
+              data-index="{{index}}" bindtap="onMedicalTreatmentTypeChange">
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 医院级别选择器 -->
+    <view wx:if="{{medicalInsuranceData.showHospitalLevelPicker}}" class="picker-overlay" bindtap="hideMedicalHospitalLevelPicker">
+      <view class="picker-content" catchtap="">
+        <view wx:for="{{medicalInsuranceData.hospitalLevels}}" wx:key="code" 
+              class="picker-item {{medicalInsuranceData.hospitalLevel === item.code ? 'selected' : ''}}"
+              data-index="{{index}}" bindtap="onMedicalHospitalLevelChange">
+          {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 详情弹窗 -->
+    <view wx:if="{{medicalInsuranceData.showDetails}}" class="detail-modal-overlay" bindtap="hideMedicalInsuranceDetails">
+      <view class="detail-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">报销详情</text>
+          <text class="modal-close" bindtap="hideMedicalInsuranceDetails">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="detail-section">
+            <text class="section-title">基础报销</text>
+            <view class="detail-row">
+              <text class="detail-label">总费用</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.totalCostFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">起付线</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.deductibleFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">可报销金额</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.reimbursableAmountFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">报销比例</text>
+              <text class="detail-value">{{medicalInsuranceData.calculationResult.reimbursementRateFormatted}}%</text>
+            </view>
+          </view>
+
+          <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement}}" class="detail-section">
+            <text class="section-title">药品报销</text>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amount > 0}}" class="detail-row">
+              <text class="detail-label">甲类药品</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryA.amountFormatted}}</text>
+            </view>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amount > 0}}" class="detail-row">
+              <text class="detail-label">乙类药品</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryB.amountFormatted}}</text>
+            </view>
+            <view wx:if="{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amount > 0}}" class="detail-row">
+              <text class="detail-label">丙类药品</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.drugReimbursement.categoryC.amountFormatted}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{medicalInsuranceData.calculationResult.catastrophicInsurance && medicalInsuranceData.calculationResult.catastrophicInsurance.eligible}}" class="detail-section">
+            <text class="section-title">大病保险</text>
+            <view class="detail-row">
+              <text class="detail-label">大病起付线</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.catastrophicInsurance.deductibleFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">大病报销金额</text>
+              <text class="detail-value">¥{{medicalInsuranceData.calculationResult.catastrophicInsurance.reimbursementAmountFormatted}}</text>
+            </view>
+          </view>
+
+          <view wx:if="{{medicalInsuranceData.calculationResult.remoteReimbursement}}" class="detail-section">
+            <text class="section-title">异地就医</text>
+            <view class="detail-row">
+              <text class="detail-label">是否备案</text>
+              <text class="detail-value">{{medicalInsuranceData.calculationResult.remoteReimbursement.isRegistered ? '是' : '否'}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">报销比例调整</text>
+              <text class="detail-value">{{medicalInsuranceData.calculationResult.remoteReimbursement.reimbursementRateFormatted}}%</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 药品分类帮助弹窗 -->
+    <view wx:if="{{medicalInsuranceData.showDrugHelp}}" class="drug-help-modal-overlay" bindtap="hideDrugHelp">
+      <view class="drug-help-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">{{medicalInsuranceData.currentDrugHelpCategory.name}}说明</text>
+          <text class="modal-close" bindtap="hideDrugHelp">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="help-section">
+            <view class="help-item">
+              <text class="help-label">定义</text>
+              <text class="help-text">{{medicalInsuranceData.currentDrugHelpCategory.description}}</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">报销比例</text>
+              <text class="help-text help-rate">{{medicalInsuranceData.currentDrugHelpCategory.reimbursementRate}}</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">个人承担</text>
+              <text class="help-text">{{medicalInsuranceData.currentDrugHelpCategory.personalPaymentRate}}</text>
+            </view>
+            <view wx:if="{{medicalInsuranceData.currentDrugHelpCategory.examples}}" class="help-item">
+              <text class="help-label">常见示例</text>
+              <view class="help-examples">
+                <text wx:for="{{medicalInsuranceData.currentDrugHelpCategory.examples}}" wx:key="*this" class="example-item">{{item}}</text>
+              </view>
+            </view>
+            <view wx:if="{{medicalInsuranceData.currentDrugHelpCategory.paymentExample}}" class="help-item">
+              <text class="help-label">费用示例</text>
+              <text class="help-text">{{medicalInsuranceData.currentDrugHelpCategory.paymentExample.description}}</text>
+            </view>
+          </view>
+          <view class="help-note">
+            <text class="note-icon">💡</text>
+            <text class="note-text">{{medicalInsuranceData.currentDrugHelpCategory.note}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 其他计算器类型 -->
   <view wx:else class="other-calculator">
     <text>其他计算器功能开发中...</text>

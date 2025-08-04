@@ -1,0 +1,74 @@
+{
+  "region": "guangzhou",
+  "insuranceType": "employee",
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "outpatient": {
+    "deductible": 1600,
+    "maxPaymentLimit": 22000,
+    "reimbursementRates": {
+      "tertiary": 0.68,
+      "secondary": 0.78,
+      "primary": 0.88
+    },
+    "description": "广州职工医保门诊报销政策"
+  },
+  "inpatient": {
+    "deductible": {
+      "tertiary": 1100,
+      "secondary": 750,
+      "primary": 450
+    },
+    "reimbursementRates": {
+      "tertiary": 0.82,
+      "secondary": 0.86,
+      "primary": 0.91
+    },
+    "segmentedRates": {
+      "segments": [
+        {
+          "min": 0,
+          "max": 40000,
+          "rates": {
+            "tertiary": 0.82,
+            "secondary": 0.86,
+            "primary": 0.91
+          }
+        },
+        {
+          "min": 40000,
+          "max": 80000,
+          "rates": {
+            "tertiary": 0.87,
+            "secondary": 0.91,
+            "primary": 0.94
+          }
+        },
+        {
+          "min": 80000,
+          "max": null,
+          "rates": {
+            "tertiary": 0.92,
+            "secondary": 0.94,
+            "primary": 0.96
+          }
+        }
+      ]
+    },
+    "maxPaymentLimit": 550000,
+    "description": "广州职工医保住院报销政策"
+  },
+  "emergency": {
+    "deductible": {
+      "tertiary": 1100,
+      "secondary": 750,
+      "primary": 450
+    },
+    "reimbursementRates": {
+      "tertiary": 0.82,
+      "secondary": 0.86,
+      "primary": 0.91
+    },
+    "description": "广州急诊医疗报销政策"
+  }
+}

@@ -1,0 +1,67 @@
+<!--分类页面-->
+<view class="category-page">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{error}}" class="error-container">
+    <text class="error-text">{{error}}</text>
+    <button class="retry-button" bindtap="onLoad">重试</button>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="main-content">
+    <!-- 分类头部 -->
+    <view wx:if="{{categoryInfo}}" class="category-header">
+      <text class="category-icon">{{categoryInfo.icon}}</text>
+      <view class="category-info">
+        <text class="category-name">{{categoryInfo.name}}</text>
+        <text class="category-desc">{{categoryInfo.description}}</text>
+        <text class="category-count">共{{calculators.length}}个工具</text>
+      </view>
+    </view>
+
+    <!-- 计算器列表 -->
+    <view class="calculators-section">
+      <view wx:if="{{calculators.length === 0}}" class="empty-state">
+        <text class="empty-text">暂无计算器</text>
+      </view>
+      <view wx:else class="calculator-list">
+        <view 
+          wx:for="{{calculators}}" 
+          wx:key="id" 
+          class="calculator-item"
+          data-calculator-id="{{item.id}}"
+          bindtap="onCalculatorTap"
+        >
+          <text class="calculator-icon">{{item.icon}}</text>
+          <view class="calculator-info">
+            <text class="calculator-name">{{item.name}}</text>
+            <text class="calculator-desc">{{item.description}}</text>
+            <view wx:if="{{item.popular}}" class="popular-tag">热门</view>
+            <view wx:if="{{item.tags && item.tags.length > 0}}" class="calculator-tags">
+              <text 
+                wx:for="{{item.tags}}" 
+                wx:for-item="tag" 
+                wx:key="*this" 
+                class="tag"
+              >
+                {{tag}}
+              </text>
+            </view>
+          </view>
+          <view 
+            class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
+            data-calculator-id="{{item.id}}"
+            catchtap="onToggleFavorite"
+          >
+            <icon type="{{favorites.includes(item.id) ? 'success' : 'success_no_circle'}}" size="20"></icon>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

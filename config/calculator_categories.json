@@ -10,7 +10,16 @@
         "name": "个人所得税计算器",
         "description": "计算工资薪金、劳务报酬、稿酬、特许权使用费等个人所得税，支持年度汇算清缴",
         "icon": "/images/calculators/personal-tax.png",
-        "tags": ["税务", "个人", "工资", "薪金", "劳务", "稿酬", "特许权", "汇算清缴"],
+        "tags": [
+          "税务",
+          "个人",
+          "工资",
+          "薪金",
+          "劳务",
+          "稿酬",
+          "特许权",
+          "汇算清缴"
+        ],
         "popular": true,
         "features": [
           "工资薪金所得计算",
@@ -34,21 +43,29 @@
             "name": "劳务报酬所得",
             "description": "兼职、咨询等劳务收入",
             "taxMethod": "预扣预缴",
-            "rates": ["20%", "30%", "40%"]
+            "rates": [
+              "20%",
+              "30%",
+              "40%"
+            ]
           },
           {
             "id": "royalty",
             "name": "稿酬所得",
             "description": "稿费、版税等收入",
             "taxMethod": "减按70%计税",
-            "rates": ["20%"]
+            "rates": [
+              "20%"
+            ]
           },
           {
             "id": "licenseFee",
             "name": "特许权使用费所得",
             "description": "专利、商标使用费等",
             "taxMethod": "预扣预缴",
-            "rates": ["20%"]
+            "rates": [
+              "20%"
+            ]
           }
         ],
         "additionalDeductions": [
@@ -95,7 +112,12 @@
         "name": "企业所得税计算器",
         "description": "计算企业所得税，支持小微企业优惠政策",
         "icon": "/images/calculators/enterprise-tax.png",
-        "tags": ["税务", "企业", "小微企业", "优惠"],
+        "tags": [
+          "税务",
+          "企业",
+          "小微企业",
+          "优惠"
+        ],
         "popular": false
       },
       {
@@ -103,7 +125,12 @@
         "name": "增值税计算器",
         "description": "一般纳税人和小规模纳税人增值税计算",
         "icon": "/images/calculators/vat.png",
-        "tags": ["税务", "增值税", "一般纳税人", "小规模"],
+        "tags": [
+          "税务",
+          "增值税",
+          "一般纳税人",
+          "小规模"
+        ],
         "popular": true
       }
     ]
@@ -119,7 +146,17 @@
         "name": "五险一金计算器",
         "description": "计算养老、医疗、失业、工伤、生育保险和公积金，支持北京、上海、广州、深圳等主要城市",
         "icon": "/images/calculators/social-insurance.png",
-        "tags": ["社保", "五险一金", "养老", "医疗", "公积金", "北京", "上海", "广州", "深圳"],
+        "tags": [
+          "社保",
+          "五险一金",
+          "养老",
+          "医疗",
+          "公积金",
+          "北京",
+          "上海",
+          "广州",
+          "深圳"
+        ],
         "popular": true,
         "features": [
           "各地区缴费比例计算",
@@ -203,17 +240,129 @@
       {
         "id": "medical-reimbursement",
         "name": "医保报销计算器",
-        "description": "职工医保、居民医保报销比例计算",
+        "description": "职工医保、居民医保门诊住院报销计算，支持药品目录、大病保险、异地就医",
         "icon": "/images/calculators/medical.png",
-        "tags": ["医保", "报销", "职工", "居民"],
-        "popular": false
+        "tags": [
+          "医保",
+          "报销",
+          "职工",
+          "居民",
+          "门诊",
+          "住院",
+          "药品目录",
+          "大病保险",
+          "异地就医"
+        ],
+        "popular": true,
+        "features": [
+          "职工医保门诊报销（起付线1800元，报销比例70%-90%）",
+          "职工医保住院报销（分段报销，最高97%）",
+          "居民医保门诊住院报销",
+          "药品目录报销（甲乙丙类药品）",
+          "大病保险报销（起付线2万元，分段报销60%-80%）",
+          "异地就医报销（已备案/未备案差异化政策）",
+          "急诊医疗报销",
+          "年度累计费用计算",
+          "个人负担费用统计"
+        ],
+        "insuranceTypes": [
+          {
+            "id": "employee",
+            "name": "职工医保",
+            "description": "在职职工基本医疗保险",
+            "outpatient": {
+              "deductible": "1800元/年",
+              "reimbursementRate": "70%-90%（按医院级别）",
+              "maxLimit": "2万元/年"
+            },
+            "inpatient": {
+              "deductible": "500-1300元（按医院级别）",
+              "reimbursementRate": "85%-97%（分段报销）",
+              "maxLimit": "50万元/年"
+            }
+          },
+          {
+            "id": "resident",
+            "name": "居民医保",
+            "description": "城乡居民基本医疗保险",
+            "outpatient": {
+              "deductible": "100元/年",
+              "reimbursementRate": "50%-70%（按医院级别）",
+              "maxLimit": "3000元/年"
+            },
+            "inpatient": {
+              "deductible": "200-800元（按医院级别）",
+              "reimbursementRate": "70%-85%（分段报销）",
+              "maxLimit": "20万元/年"
+            }
+          }
+        ],
+        "treatmentTypes": [
+          {
+            "id": "outpatient",
+            "name": "门诊",
+            "description": "门诊就医费用报销"
+          },
+          {
+            "id": "inpatient",
+            "name": "住院",
+            "description": "住院医疗费用报销"
+          },
+          {
+            "id": "emergency",
+            "name": "急诊",
+            "description": "急诊医疗费用报销"
+          }
+        ],
+        "drugCategories": [
+          {
+            "id": "categoryA",
+            "name": "甲类药品",
+            "description": "100%纳入报销范围",
+            "personalPaymentRate": "0%"
+          },
+          {
+            "id": "categoryB",
+            "name": "乙类药品",
+            "description": "个人先付5%-20%后纳入报销",
+            "personalPaymentRate": "5%-20%"
+          },
+          {
+            "id": "categoryC",
+            "name": "丙类药品",
+            "description": "不纳入医保报销范围",
+            "personalPaymentRate": "100%"
+          }
+        ],
+        "supportedRegions": [
+          {
+            "code": "beijing",
+            "name": "北京",
+            "description": "2024年最新医保政策"
+          },
+          {
+            "code": "shanghai",
+            "name": "上海",
+            "description": "门诊起付线1500元"
+          },
+          {
+            "code": "guangzhou",
+            "name": "广州",
+            "description": "门诊起付线1600元"
+          }
+        ]
       },
       {
         "id": "pension-calculator",
         "name": "退休金计算器",
         "description": "基础养老金和个人账户养老金计算",
         "icon": "/images/calculators/pension.png",
-        "tags": ["退休金", "养老金", "基础", "个人账户"],
+        "tags": [
+          "退休金",
+          "养老金",
+          "基础",
+          "个人账户"
+        ],
         "popular": true
       }
     ]
@@ -229,7 +378,12 @@
         "name": "房贷计算器",
         "description": "等额本息、等额本金房贷计算",
         "icon": "/images/calculators/mortgage.png",
-        "tags": ["房贷", "等额本息", "等额本金", "利息"],
+        "tags": [
+          "房贷",
+          "等额本息",
+          "等额本金",
+          "利息"
+        ],
         "popular": true
       },
       {
@@ -237,7 +391,13 @@
         "name": "投资收益计算器",
         "description": "股票、基金、债券等投资收益计算",
         "icon": "/images/calculators/investment.png",
-        "tags": ["投资", "股票", "基金", "债券", "收益"],
+        "tags": [
+          "投资",
+          "股票",
+          "基金",
+          "债券",
+          "收益"
+        ],
         "popular": true
       },
       {
@@ -245,7 +405,12 @@
         "name": "存款利息计算器",
         "description": "活期、定期存款利息计算",
         "icon": "/images/calculators/deposit.png",
-        "tags": ["存款", "利息", "活期", "定期"],
+        "tags": [
+          "存款",
+          "利息",
+          "活期",
+          "定期"
+        ],
         "popular": false
       },
       {
@@ -253,7 +418,12 @@
         "name": "复利计算器",
         "description": "复利增长和投资规划计算",
         "icon": "/images/calculators/compound.png",
-        "tags": ["复利", "投资", "规划", "增长"],
+        "tags": [
+          "复利",
+          "投资",
+          "规划",
+          "增长"
+        ],
         "popular": false
       }
     ]
@@ -269,7 +439,12 @@
         "name": "电费计算器",
         "description": "居民阶梯电价、峰谷电价计算",
         "icon": "/images/calculators/electricity.png",
-        "tags": ["电费", "阶梯电价", "峰谷", "居民"],
+        "tags": [
+          "电费",
+          "阶梯电价",
+          "峰谷",
+          "居民"
+        ],
         "popular": true
       },
       {
@@ -277,7 +452,12 @@
         "name": "油耗计算器",
         "description": "百公里油耗和油费计算",
         "icon": "/images/calculators/fuel.png",
-        "tags": ["油耗", "百公里", "油费", "汽车"],
+        "tags": [
+          "油耗",
+          "百公里",
+          "油费",
+          "汽车"
+        ],
         "popular": true
       },
       {
@@ -285,7 +465,12 @@
         "name": "BMI计算器",
         "description": "身体质量指数和健康建议",
         "icon": "/images/calculators/bmi.png",
-        "tags": ["BMI", "健康", "体重", "身高"],
+        "tags": [
+          "BMI",
+          "健康",
+          "体重",
+          "身高"
+        ],
         "popular": true
       },
       {
@@ -293,7 +478,12 @@
         "name": "减肥计算器",
         "description": "科学减肥方案和热量计算",
         "icon": "/images/calculators/weight-loss.png",
-        "tags": ["减肥", "热量", "方案", "健康"],
+        "tags": [
+          "减肥",
+          "热量",
+          "方案",
+          "健康"
+        ],
         "popular": false
       }
     ]
@@ -309,7 +499,12 @@
         "name": "进制转换器",
         "description": "二进制、八进制、十进制、十六进制转换",
         "icon": "/images/calculators/base.png",
-        "tags": ["进制", "转换", "二进制", "十六进制"],
+        "tags": [
+          "进制",
+          "转换",
+          "二进制",
+          "十六进制"
+        ],
         "popular": true
       },
       {
@@ -317,7 +512,13 @@
         "name": "单位转换器",
         "description": "长度、重量、面积、体积等单位转换",
         "icon": "/images/calculators/unit.png",
-        "tags": ["单位", "转换", "长度", "重量", "面积"],
+        "tags": [
+          "单位",
+          "转换",
+          "长度",
+          "重量",
+          "面积"
+        ],
         "popular": true
       },
       {
@@ -325,7 +526,12 @@
         "name": "科学计算器",
         "description": "三角函数、对数、指数等科学计算",
         "icon": "/images/calculators/scientific.png",
-        "tags": ["科学", "三角函数", "对数", "指数"],
+        "tags": [
+          "科学",
+          "三角函数",
+          "对数",
+          "指数"
+        ],
         "popular": false
       }
     ]
@@ -341,7 +547,11 @@
         "name": "工作日计算器",
         "description": "排除节假日的工作日天数计算",
         "icon": "/images/calculators/workday.png",
-        "tags": ["工作日", "节假日", "天数"],
+        "tags": [
+          "工作日",
+          "节假日",
+          "天数"
+        ],
         "popular": true
       },
       {
@@ -349,7 +559,11 @@
         "name": "年龄计算器",
         "description": "精确到天的年龄计算",
         "icon": "/images/calculators/age.png",
-        "tags": ["年龄", "生日", "天数"],
+        "tags": [
+          "年龄",
+          "生日",
+          "天数"
+        ],
         "popular": false
       },
       {
@@ -357,7 +571,11 @@
         "name": "倒计时计算器",
         "description": "重要日期倒计时",
         "icon": "/images/calculators/countdown.png",
-        "tags": ["倒计时", "日期", "纪念日"],
+        "tags": [
+          "倒计时",
+          "日期",
+          "纪念日"
+        ],
         "popular": false
       }
     ]

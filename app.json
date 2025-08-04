@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/calculator/calculator",
+    "pages/category/category",
     "pages/history/history",
     "pages/settings/settings",
     "pages/test-social-insurance/test-social-insurance"

@@ -1,0 +1,688 @@
+{
+  "version": "2024.1",
+  "lastUpdated": "2024-08-02",
+  "description": "全国主要城市医疗保险政策配置",
+  "groups": [
+    {
+      "name": "直辖市",
+      "regions": [
+        {
+          "code": "beijing",
+          "name": "北京",
+          "employee": {
+            "outpatient": {
+              "deductible": 1800,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 20000
+            },
+            "inpatient": {
+              "deductible": 1300,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.85 },
+                { "min": 30000, "max": 40000, "rate": 0.90 },
+                { "min": 40000, "max": 999999999, "rate": 0.95 }
+              ],
+              "maxLimit": 500000
+            },
+            "emergency": {
+              "deductible": 1300,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 20000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 100,
+              "reimbursementRates": {
+                "tertiary": 0.55,
+                "secondary": 0.65,
+                "primary": 0.75
+              },
+              "maxLimit": 3000
+            },
+            "inpatient": {
+              "deductible": 800,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.75 },
+                { "min": 30000, "max": 999999999, "rate": 0.80 }
+              ],
+              "maxLimit": 200000
+            }
+          }
+        },
+        {
+          "code": "shanghai",
+          "name": "上海",
+          "employee": {
+            "outpatient": {
+              "deductible": 1500,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 20000
+            },
+            "inpatient": {
+              "deductible": 1200,
+              "reimbursementRates": [
+                { "min": 0, "max": 50000, "rate": 0.85 },
+                { "min": 50000, "max": 100000, "rate": 0.90 },
+                { "min": 100000, "max": 999999999, "rate": 0.95 }
+              ],
+              "maxLimit": 500000
+            },
+            "emergency": {
+              "deductible": 1200,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 20000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 300,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 3000
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 50000, "rate": 0.70 },
+                { "min": 50000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 180000
+            }
+          }
+        },
+        {
+          "code": "tianjin",
+          "name": "天津",
+          "employee": {
+            "outpatient": {
+              "deductible": 1600,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 18000
+            },
+            "inpatient": {
+              "deductible": 1000,
+              "reimbursementRates": [
+                { "min": 0, "max": 40000, "rate": 0.85 },
+                { "min": 40000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 450000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2500
+            },
+            "inpatient": {
+              "deductible": 600,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.70 },
+                { "min": 30000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 150000
+            }
+          }
+        },
+        {
+          "code": "chongqing",
+          "name": "重庆",
+          "employee": {
+            "outpatient": {
+              "deductible": 1400,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 16000
+            },
+            "inpatient": {
+              "deductible": 800,
+              "reimbursementRates": [
+                { "min": 0, "max": 35000, "rate": 0.85 },
+                { "min": 35000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 400000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 150,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2000
+            },
+            "inpatient": {
+              "deductible": 400,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.70 },
+                { "min": 25000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 120000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "省会城市",
+      "regions": [
+        {
+          "code": "guangzhou",
+          "name": "广州",
+          "employee": {
+            "outpatient": {
+              "deductible": 1600,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 18000
+            },
+            "inpatient": {
+              "deductible": 1000,
+              "reimbursementRates": [
+                { "min": 0, "max": 40000, "rate": 0.85 },
+                { "min": 40000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 450000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2500
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.70 },
+                { "min": 30000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 150000
+            }
+          }
+        },
+        {
+          "code": "shenzhen",
+          "name": "深圳",
+          "employee": {
+            "outpatient": {
+              "deductible": 1600,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 18000
+            },
+            "inpatient": {
+              "deductible": 1000,
+              "reimbursementRates": [
+                { "min": 0, "max": 40000, "rate": 0.85 },
+                { "min": 40000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 450000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2500
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.70 },
+                { "min": 30000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 150000
+            }
+          }
+        },
+        {
+          "code": "hangzhou",
+          "name": "杭州",
+          "employee": {
+            "outpatient": {
+              "deductible": 1500,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 17000
+            },
+            "inpatient": {
+              "deductible": 900,
+              "reimbursementRates": [
+                { "min": 0, "max": 35000, "rate": 0.85 },
+                { "min": 35000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 420000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 300,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2200
+            },
+            "inpatient": {
+              "deductible": 600,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.70 },
+                { "min": 25000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 130000
+            }
+          }
+        },
+        {
+          "code": "nanjing",
+          "name": "南京",
+          "employee": {
+            "outpatient": {
+              "deductible": 1500,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 17000
+            },
+            "inpatient": {
+              "deductible": 900,
+              "reimbursementRates": [
+                { "min": 0, "max": 35000, "rate": 0.85 },
+                { "min": 35000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 420000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 250,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2200
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.70 },
+                { "min": 25000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 130000
+            }
+          }
+        },
+        {
+          "code": "chengdu",
+          "name": "成都",
+          "employee": {
+            "outpatient": {
+              "deductible": 1400,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 16000
+            },
+            "inpatient": {
+              "deductible": 800,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.85 },
+                { "min": 30000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 380000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2000
+            },
+            "inpatient": {
+              "deductible": 400,
+              "reimbursementRates": [
+                { "min": 0, "max": 20000, "rate": 0.70 },
+                { "min": 20000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 110000
+            }
+          }
+        },
+        {
+          "code": "wuhan",
+          "name": "武汉",
+          "employee": {
+            "outpatient": {
+              "deductible": 1400,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 16000
+            },
+            "inpatient": {
+              "deductible": 800,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.85 },
+                { "min": 30000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 380000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2000
+            },
+            "inpatient": {
+              "deductible": 400,
+              "reimbursementRates": [
+                { "min": 0, "max": 20000, "rate": 0.70 },
+                { "min": 20000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 110000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "重要城市",
+      "regions": [
+        {
+          "code": "suzhou",
+          "name": "苏州",
+          "employee": {
+            "outpatient": {
+              "deductible": 1500,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 17000
+            },
+            "inpatient": {
+              "deductible": 900,
+              "reimbursementRates": [
+                { "min": 0, "max": 35000, "rate": 0.85 },
+                { "min": 35000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 420000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 250,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2200
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.70 },
+                { "min": 25000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 130000
+            }
+          }
+        },
+        {
+          "code": "xiamen",
+          "name": "厦门",
+          "employee": {
+            "outpatient": {
+              "deductible": 1400,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 16000
+            },
+            "inpatient": {
+              "deductible": 800,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.85 },
+                { "min": 30000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 380000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2000
+            },
+            "inpatient": {
+              "deductible": 400,
+              "reimbursementRates": [
+                { "min": 0, "max": 20000, "rate": 0.70 },
+                { "min": 20000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 110000
+            }
+          }
+        },
+        {
+          "code": "qingdao",
+          "name": "青岛",
+          "employee": {
+            "outpatient": {
+              "deductible": 1300,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 15000
+            },
+            "inpatient": {
+              "deductible": 700,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.85 },
+                { "min": 25000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 350000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 150,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 1800
+            },
+            "inpatient": {
+              "deductible": 300,
+              "reimbursementRates": [
+                { "min": 0, "max": 18000, "rate": 0.70 },
+                { "min": 18000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 100000
+            }
+          }
+        },
+        {
+          "code": "dalian",
+          "name": "大连",
+          "employee": {
+            "outpatient": {
+              "deductible": 1300,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 15000
+            },
+            "inpatient": {
+              "deductible": 700,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.85 },
+                { "min": 25000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 350000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 150,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 1800
+            },
+            "inpatient": {
+              "deductible": 300,
+              "reimbursementRates": [
+                { "min": 0, "max": 18000, "rate": 0.70 },
+                { "min": 18000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 100000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "其他地区",
+      "regions": [
+        {
+          "code": "other",
+          "name": "其他地区",
+          "isDefault": true,
+          "note": "使用全国通用医保政策标准",
+          "employee": {
+            "outpatient": {
+              "deductible": 1500,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 18000
+            },
+            "inpatient": {
+              "deductible": 1000,
+              "reimbursementRates": [
+                { "min": 0, "max": 30000, "rate": 0.85 },
+                { "min": 30000, "max": 999999999, "rate": 0.90 }
+              ],
+              "maxLimit": 400000
+            },
+            "emergency": {
+              "deductible": 1000,
+              "reimbursementRates": {
+                "tertiary": 0.70,
+                "secondary": 0.80,
+                "primary": 0.90
+              },
+              "maxLimit": 18000
+            }
+          },
+          "resident": {
+            "outpatient": {
+              "deductible": 200,
+              "reimbursementRates": {
+                "tertiary": 0.50,
+                "secondary": 0.60,
+                "primary": 0.70
+              },
+              "maxLimit": 2500
+            },
+            "inpatient": {
+              "deductible": 500,
+              "reimbursementRates": [
+                { "min": 0, "max": 25000, "rate": 0.70 },
+                { "min": 25000, "max": 999999999, "rate": 0.75 }
+              ],
+              "maxLimit": 150000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

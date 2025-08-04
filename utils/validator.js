@@ -299,6 +299,50 @@ function isMortgageRate(value) {
   return isNumber(value) && isInRange(value, 1, 10);
 }
 
+/**
+ * 验证必需参数
+ * @param {Object} params - 参数对象
+ * @param {Array} requiredFields - 必需字段数组
+ * @param {string} message - 错误消息
+ * @throws {Error} 当缺少必需参数时抛出错误
+ */
+function validateRequired(params, requiredFields, message = '缺少必需参数') {
+  if (!params || typeof params !== 'object') {
+    throw new Error(message);
+  }
+  
+  for (const field of requiredFields) {
+    if (params[field] === undefined || params[field] === null) {
+      throw new Error(`${message}: ${field}`);
+    }
+  }
+}
+
+/**
+ * 验证正数
+ * @param {any} value - 待验证的值
+ * @param {string} message - 错误消息
+ * @throws {Error} 当值不是正数时抛出错误
+ */
+function validatePositiveNumber(value, message = '必须是正数') {
+  if (!isNumber(value) || Number(value) <= 0) {
+    throw new Error(message);
+  }
+}
+
+/**
+ * 验证枚举值
+ * @param {any} value - 待验证的值
+ * @param {Array} validValues - 有效值数组
+ * @param {string} message - 错误消息
+ * @throws {Error} 当值不在有效范围内时抛出错误
+ */
+function validateEnum(value, validValues, message = '无效的枚举值') {
+  if (!validValues.includes(value)) {
+    throw new Error(`${message}: ${value}`);
+  }
+}
+
 // 导出所有验证函数
 module.exports = {
   // 类型验证
@@ -326,5 +370,10 @@ module.exports = {
   isValidAge,
   isValidSalary,
   isValidSocialInsuranceBase,
-  isMortgageRate
+  isMortgageRate,
+  
+  // 验证函数
+  validateRequired,
+  validatePositiveNumber,
+  validateEnum
 };

@@ -13,6 +13,100 @@ class ConfigManager {
     
     // 预定义的配置数据
     this.predefinedConfigs = {
+      // 医疗保险配置
+      'insurance/medical_insurance/beijing/employee_medical.json': () => {
+        return {
+          "region": "beijing",
+          "insuranceType": "employee",
+          "version": "2024.1",
+          "updateTime": "2024-01-01",
+          "outpatient": {
+            "deductible": 1800,
+            "maxPaymentLimit": 20000,
+            "reimbursementRates": {
+              "tertiary": 0.70,
+              "secondary": 0.80,
+              "primary": 0.90
+            }
+          },
+          "inpatient": {
+            "deductible": {
+              "tertiary": 1300,
+              "secondary": 800,
+              "primary": 500
+            },
+            "reimbursementRates": {
+              "tertiary": 0.85,
+              "secondary": 0.87,
+              "primary": 0.90
+            }
+          }
+        };
+      },
+      'insurance/medical_insurance/shanghai/employee_medical.json': () => {
+        return {
+          "region": "shanghai",
+          "insuranceType": "employee",
+          "outpatient": {
+            "deductible": 1500,
+            "maxPaymentLimit": 25000
+          },
+          "inpatient": {
+            "deductible": {
+              "tertiary": 1200,
+              "secondary": 700,
+              "primary": 400
+            }
+          }
+        };
+      },
+      'insurance/medical_insurance/beijing/drug_catalog.json': () => {
+        return {
+          "region": "beijing",
+          "version": "2024.1",
+          "categoryA": {
+            "name": "甲类药品",
+            "personalPaymentRate": 0,
+            "reimbursable": true
+          },
+          "categoryB": {
+            "name": "乙类药品",
+            "personalPaymentRate": 0.1,
+            "reimbursable": true
+          },
+          "categoryC": {
+            "name": "丙类药品",
+            "personalPaymentRate": 1.0,
+            "reimbursable": false
+          }
+        };
+      },
+      'insurance/medical_insurance/beijing/catastrophic_insurance.json': () => {
+        return {
+          "region": "beijing",
+          "version": "2024.1",
+          "deductible": 20000,
+          "reimbursementRates": {
+            "segments": [
+              {
+                "min": 20000,
+                "max": 50000,
+                "rate": 0.60
+              },
+              {
+                "min": 50000,
+                "max": 100000,
+                "rate": 0.70
+              },
+              {
+                "min": 100000,
+                "max": null,
+                "rate": 0.80
+              }
+            ]
+          }
+        };
+      },
       'tax_brackets': () => {
         return {
           "version": "2024",
@@ -259,6 +353,52 @@ class ConfigManager {
             ]
           }
         ];
+      },
+      
+      'medical/drug_category_help': () => {
+        return {
+          "version": "2024.1",
+          "lastUpdated": "2024-08-02",
+          "description": "医保药品分类详细说明",
+          "categories": {
+            "A": {
+              "name": "甲类药品",
+              "shortName": "甲类",
+              "description": "临床治疗必需、使用广泛、疗效确切、同类药品中价格较低的药品",
+              "reimbursementRate": "100%",
+              "personalPaymentRate": "0%",
+              "examples": ["阿司匹林", "青霉素", "胰岛素"],
+              "note": "甲类药品完全由医保基金支付，个人无需承担费用",
+              "shortDescription": "100%纳入报销，个人无需承担",
+              "icon": "💊",
+              "color": "#4CAF50"
+            },
+            "B": {
+              "name": "乙类药品",
+              "shortName": "乙类",
+              "description": "临床治疗必需、疗效确切，但价格相对较高或有更便宜替代品的药品",
+              "reimbursementRate": "80-95%",
+              "personalPaymentRate": "5-20%",
+              "examples": ["头孢类抗生素", "洛伐他汀", "奥美拉唑"],
+              "note": "乙类药品需要个人先承担一定比例，具体比例因地区和药品而异",
+              "shortDescription": "个人先付5-20%，余额按比例报销",
+              "icon": "💉",
+              "color": "#FF9800"
+            },
+            "C": {
+              "name": "丙类药品",
+              "shortName": "丙类",
+              "description": "不在医保目录内的药品，包括营养滋补类、美容类等非治疗必需药品",
+              "reimbursementRate": "0%",
+              "personalPaymentRate": "100%",
+              "examples": ["保健品", "美容药品", "减肥药物"],
+              "note": "丙类药品完全不在医保报销范围内，所有费用均由个人承担",
+              "shortDescription": "不纳入医保，完全个人承担",
+              "icon": "🚫",
+              "color": "#F44336"
+            }
+          }
+        };
       }
     };
   }

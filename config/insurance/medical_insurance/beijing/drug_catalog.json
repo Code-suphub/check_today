@@ -1,0 +1,55 @@
+{
+  "region": "beijing",
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "categoryA": {
+    "name": "甲类药品",
+    "description": "100%纳入报销范围的药品",
+    "personalPaymentRate": 0,
+    "reimbursable": true,
+    "examples": [
+      "基本药物目录中的药品",
+      "临床必需、安全有效、价格合理的药品"
+    ]
+  },
+  "categoryB": {
+    "name": "乙类药品",
+    "description": "个人先付一定比例后纳入报销的药品",
+    "personalPaymentRate": 0.10,
+    "reimbursable": true,
+    "personalPaymentRateRange": {
+      "min": 0.05,
+      "max": 0.20
+    },
+    "examples": [
+      "临床必需但价格相对较高的药品",
+      "可替代性较强的药品"
+    ]
+  },
+  "categoryC": {
+    "name": "丙类药品",
+    "description": "不纳入医保报销范围的药品",
+    "personalPaymentRate": 1.0,
+    "reimbursable": false,
+    "examples": [
+      "营养滋补类药品",
+      "美容减肥类药品",
+      "预防保健类药品",
+      "进口药品中的高价药品"
+    ]
+  },
+  "specialRules": {
+    "chronicDisease": {
+      "description": "慢性病用药特殊政策",
+      "categoryB": {
+        "personalPaymentRate": 0.05
+      }
+    },
+    "rareDisease": {
+      "description": "罕见病用药特殊政策",
+      "categoryB": {
+        "personalPaymentRate": 0.02
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "region": "beijing",
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "name": "大病保险",
+  "description": "对个人负担较重的医疗费用给予进一步保障",
+  "deductible": 20000,
+  "reimbursementRates": {
+    "segments": [
+      {
+        "min": 20000,
+        "max": 50000,
+        "rate": 0.60,
+        "description": "2万-5万元部分报销60%"
+      },
+      {
+        "min": 50000,
+        "max": 100000,
+        "rate": 0.70,
+        "description": "5万-10万元部分报销70%"
+      },
+      {
+        "min": 100000,
+        "max": null,
+        "rate": 0.80,
+        "description": "10万元以上部分报销80%"
+      }
+    ]
+  },
+  "maxPaymentLimit": 300000,
+  "eligibility": {
+    "employee": {
+      "enabled": true,
+      "description": "职工医保参保人员"
+    },
+    "resident": {
+      "enabled": true,
+      "description": "居民医保参保人员"
+    }
+  },
+  "calculationBasis": "年度个人负担医疗费用累计金额",
+  "paymentMethod": "按年度结算",
+  "specialCases": {
+    "rareDisease": {
+      "deductible": 10000,
+      "additionalRate": 0.10,
+      "description": "罕见病患者起付线降低，报销比例提高10%"
+    },
+    "chronicDisease": {
+      "deductible": 15000,
+      "additionalRate": 0.05,
+      "description": "慢性病患者起付线降低，报销比例提高5%"
+    }
+  }
+}

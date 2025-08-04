@@ -1,0 +1,74 @@
+{
+  "region": "beijing",
+  "insuranceType": "resident",
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "outpatient": {
+    "deductible": 100,
+    "maxPaymentLimit": 3000,
+    "reimbursementRates": {
+      "tertiary": 0.50,
+      "secondary": 0.60,
+      "primary": 0.70
+    },
+    "description": "居民医保门诊报销政策"
+  },
+  "inpatient": {
+    "deductible": {
+      "tertiary": 800,
+      "secondary": 400,
+      "primary": 200
+    },
+    "reimbursementRates": {
+      "tertiary": 0.70,
+      "secondary": 0.75,
+      "primary": 0.80
+    },
+    "segmentedRates": {
+      "segments": [
+        {
+          "min": 0,
+          "max": 30000,
+          "rates": {
+            "tertiary": 0.70,
+            "secondary": 0.75,
+            "primary": 0.80
+          }
+        },
+        {
+          "min": 30000,
+          "max": 100000,
+          "rates": {
+            "tertiary": 0.75,
+            "secondary": 0.80,
+            "primary": 0.85
+          }
+        },
+        {
+          "min": 100000,
+          "max": null,
+          "rates": {
+            "tertiary": 0.80,
+            "secondary": 0.85,
+            "primary": 0.90
+          }
+        }
+      ]
+    },
+    "maxPaymentLimit": 200000,
+    "description": "居民医保住院报销政策"
+  },
+  "emergency": {
+    "deductible": {
+      "tertiary": 800,
+      "secondary": 400,
+      "primary": 200
+    },
+    "reimbursementRates": {
+      "tertiary": 0.70,
+      "secondary": 0.75,
+      "primary": 0.80
+    },
+    "description": "居民医保急诊报销政策"
+  }
+}

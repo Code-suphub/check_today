@@ -368,7 +368,14 @@ Page({
   // 跳转到五险一金计算器
   goToSocialInsurance() {
     wx.navigateTo({
-      url: '/pages/calculator/calculator?id=social-insurance'
+      url: '/pages/calculator/calculator?calculatorId=social-insurance'
+    });
+  },
+
+  // 跳转到医保报销计算器
+  goToMedicalInsurance() {
+    wx.navigateTo({
+      url: '/pages/calculator/calculator?calculatorId=medical-reimbursement'
     });
   },
 
@@ -484,6 +491,27 @@ if (typeof module !== 'undefined' && module.exports) {
         console.error('加载用户数据失败:', error);
         // 用户数据加载失败不应该阻止页面加载，只记录错误
       }
+    },
+
+    // 跳转到五险一金计算器
+    goToSocialInsurance() {
+      wx.navigateTo({
+        url: '/pages/calculator/calculator?calculatorId=social-insurance'
+      });
+    },
+
+    // 跳转到医保报销计算器
+    goToMedicalInsurance() {
+      wx.navigateTo({
+        url: '/pages/calculator/calculator?calculatorId=medical-reimbursement'
+      });
+    },
+
+    // 跳转到五险一金测试页面
+    goToSocialInsuranceTest() {
+      wx.navigateTo({
+        url: '/pages/test-social-insurance/test-social-insurance'
+      });
     },
 
     // 加载最近使用记录
