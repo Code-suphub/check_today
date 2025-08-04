@@ -79,6 +79,10 @@ Page({
         this.initMedicalInsuranceCalculator();
         break;
 
+      case 'pension-calculator':
+        this.initPensionCalculator();
+        break;
+
       default:
         this.setData({
           calculatorType: 'basic',
@@ -664,6 +668,92 @@ Page({
       });
     } catch (error) {
       console.error('初始化医疗保险计算器失败:', error);
+    }
+  },
+
+  // 初始化退休金计算器
+  async initPensionCalculator() {
+    try {
+      const PensionCalculator = require('../../services/calculator-pension');
+      this.pensionCalculator = new PensionCalculator();
+
+      this.setData({
+        calculatorType: 'pension-calculator',
+        calculatorTitle: '退休金计算器',
+
+        // 退休金计算器数据
+        pensionData: {
+          // 基本参数
+          currentAge: '',
+          retirementAge: 60,
+          paymentYears: '',
+          currentSalary: '',
+          averageIndexedSalary: '',
+          socialAverageSalary: '',
+          personalAccountBalance: '',
+          
+          // 地区选择
+          selectedRegion: 'beijing',
+          regionIndex: 0,
+          regions: [
+            { code: 'national', name: '全国平均', description: '适用于未列出的其他地区' },
+            { code: 'beijing', name: '北京市', description: '一线城市，高收入水平' },
+            { code: 'shanghai', name: '上海市', description: '一线城市，高收入水平' },
+            { code: 'guangzhou', name: '广州市', description: '一线城市，中高收入水平' },
+            { code: 'shenzhen', name: '深圳市', description: '一线城市，最高收入水平' },
+            { code: 'hangzhou', name: '杭州市', description: '新一线城市，中高收入水平' },
+            { code: 'nanjing', name: '南京市', description: '新一线城市，中等收入水平' },
+            { code: 'wuhan', name: '武汉市', description: '新一线城市，中等收入水平' },
+            { code: 'chengdu', name: '成都市', description: '新一线城市，中等收入水平' },
+            { code: 'xian', name: '西安市', description: '新一线城市，中等收入水平' },
+            { code: 'suzhou', name: '苏州市', description: '新一线城市，中高收入水平' }
+          ],
+          
+          // 缴费策略
+          paymentStrategy: 'average',
+          strategyIndex: 1,
+          paymentStrategies: [
+            { code: 'minimum', name: '最低基数缴费' },
+            { code: 'average', name: '平均工资缴费' },
+            { code: 'maximum', name: '最高基数缴费' }
+          ],
+          
+          // 预测参数
+          salaryGrowthRate: 0.05,
+          salaryGrowthRateDisplay: '5.0',
+          inflationRate: 0.025,
+          inflationRateDisplay: '2.5',
+          
+          // 计算结果
+          calculationResult: null,
+          predictionResult: null,
+          
+          // UI状态
+          showRegionPicker: false,
+          showStrategyPicker: false,
+          showRetirementAgePicker: false,
+          showAdvancedOptions: false,
+          showPredictionOptions: false,
+          showDetails: false,
+          
+          // 退休年龄选项
+          retirementAgeIndex: 2,
+          retirementAges: [
+            { value: 50, label: '50岁（女工人）' },
+            { value: 55, label: '55岁（女干部）' },
+            { value: 60, label: '60岁（男性）' },
+            { value: 65, label: '65岁（延迟退休）' }
+          ],
+          
+          // 帮助弹窗状态
+          showIndexedSalaryHelp: false,
+          showSocialSalaryHelp: false,
+          showPaymentStrategyHelp: false,
+          showInflationRateHelp: false
+        }
+      });
+    } catch (error) {
+      console.error('初始化退休金计算器失败:', error);
     }
   },
 
@@ -2765,6 +2855,323 @@ Page({
     this.setData({
       'medicalInsuranceData.showDrugHelp': false,
       'medicalInsuranceData.currentDrugHelpCategory': null
+    });
+  },
+
+  // 退休金计算器相关方法
+  
+  // 当前年龄输入
+  onPensionCurrentAgeInput(e) {
+    this.setData({
+      'pensionData.currentAge': e.detail.value
+    });
+  },
+
+  // 缴费年限输入
+  onPensionPaymentYearsInput(e) {
+    this.setData({
+      'pensionData.paymentYears': e.detail.value
+    });
+  },
+
+  // 当前月薪输入
+  onPensionCurrentSalaryInput(e) {
+    this.setData({
+      'pensionData.currentSalary': e.detail.value
+    });
+  },
+
+  // 本人指数化月平均缴费工资输入
+  onPensionAverageIndexedSalaryInput(e) {
+    this.setData({
+      'pensionData.averageIndexedSalary': e.detail.value
+    });
+  },
+
+  // 社会平均工资输入
+  onPensionSocialAverageSalaryInput(e) {
+    this.setData({
+      'pensionData.socialAverageSalary': e.detail.value
+    });
+  },
+
+  // 个人账户余额输入
+  onPensionPersonalAccountBalanceInput(e) {
+    this.setData({
+      'pensionData.personalAccountBalance': e.detail.value
+    });
+  },
+
+  // 工资增长率变化
+  onPensionSalaryGrowthRateChange(e) {
+    const rate = e.detail.value / 100;
+    this.setData({
+      'pensionData.salaryGrowthRate': rate,
+      'pensionData.salaryGrowthRateDisplay': (e.detail.value).toFixed(1)
+    });
+  },
+
+  // 通胀率变化
+  onPensionInflationRateChange(e) {
+    const rate = e.detail.value / 100;
+    this.setData({
+      'pensionData.inflationRate': rate,
+      'pensionData.inflationRateDisplay': (e.detail.value).toFixed(1)
+    });
+  },
+
+
+
+  // 地区选择变化
+  onPensionRegionChange(e) {
+    const regionIndex = e.detail.value;
+    const selectedRegion = this.data.pensionData.regions[regionIndex];
+    this.setData({
+      'pensionData.regionIndex': regionIndex,
+      'pensionData.selectedRegion': selectedRegion.code
+    });
+  },
+
+
+
+  // 退休年龄选择变化
+  onPensionRetirementAgeChange(e) {
+    const ageIndex = e.detail.value;
+    const selectedAge = this.data.pensionData.retirementAges[ageIndex];
+    this.setData({
+      'pensionData.retirementAgeIndex': ageIndex,
+      'pensionData.retirementAge': selectedAge.value
+    });
+  },
+
+  // 帮助弹窗方法
+  
+  // 显示本人指数化工资帮助
+  showIndexedSalaryHelp() {
+    this.setData({
+      'pensionData.showIndexedSalaryHelp': true
+    });
+  },
+
+  // 隐藏本人指数化工资帮助
+  hideIndexedSalaryHelp() {
+    this.setData({
+      'pensionData.showIndexedSalaryHelp': false
+    });
+  },
+
+  // 显示社会平均工资帮助
+  showSocialSalaryHelp() {
+    this.setData({
+      'pensionData.showSocialSalaryHelp': true
+    });
+  },
+
+  // 隐藏社会平均工资帮助
+  hideSocialSalaryHelp() {
+    this.setData({
+      'pensionData.showSocialSalaryHelp': false
+    });
+  },
+
+  // 显示缴费策略帮助
+  showPaymentStrategyHelp() {
+    this.setData({
+      'pensionData.showPaymentStrategyHelp': true
+    });
+  },
+
+  // 隐藏缴费策略帮助
+  hidePaymentStrategyHelp() {
+    this.setData({
+      'pensionData.showPaymentStrategyHelp': false
+    });
+  },
+
+  // 显示通胀率帮助
+  showInflationRateHelp() {
+    this.setData({
+      'pensionData.showInflationRateHelp': true
+    });
+  },
+
+  // 隐藏通胀率帮助
+  hideInflationRateHelp() {
+    this.setData({
+      'pensionData.showInflationRateHelp': false
+    });
+  },
+
+  // 缴费策略选择变化
+  onPensionStrategyChange(e) {
+    const strategyIndex = e.detail.value;
+    const selectedStrategy = this.data.pensionData.paymentStrategies[strategyIndex];
+    this.setData({
+      'pensionData.strategyIndex': strategyIndex,
+      'pensionData.paymentStrategy': selectedStrategy.code
+    });
+  },
+
+  // 切换预测选项
+  togglePensionPredictionOptions() {
+    this.setData({
+      'pensionData.showPredictionOptions': !this.data.pensionData.showPredictionOptions
+    });
+  },
+
+  // 计算退休金
+  async calculatePension() {
+    const { pensionData } = this.data;
+    
+    if (!pensionData.paymentYears) {
+      wx.showToast({
+        title: '请输入缴费年限',
+        icon: 'error'
+      });
+      return;
+    }
+
+    try {
+      wx.showLoading({
+        title: '计算中...'
+      });
+
+      const params = {
+        retirementAge: pensionData.retirementAge,
+        paymentYears: parseInt(pensionData.paymentYears),
+        averageIndexedSalary: parseFloat(pensionData.averageIndexedSalary) || undefined,
+        socialAverageSalary: parseFloat(pensionData.socialAverageSalary) || undefined,
+        personalAccountBalance: parseFloat(pensionData.personalAccountBalance) || undefined,
+        region: pensionData.selectedRegion,
+        paymentBaseType: pensionData.paymentStrategy,
+        // 添加当前年龄和月薪参数，用于智能计算
+        currentAge: pensionData.currentAge ? parseInt(pensionData.currentAge) : undefined,
+        currentSalary: pensionData.currentSalary ? parseFloat(pensionData.currentSalary) : undefined
+      };
+
+      const result = await this.pensionCalculator.calculateTotalPension(params);
+      
+      // 格式化结果，确保数值有效
+      const safeFormat = (value, defaultValue = 0) => {
+        const num = Number(value);
+        return isNaN(num) ? defaultValue.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) 
+                          : num.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+
+      const formattedResult = {
+        ...result,
+        totalPensionFormatted: safeFormat(result.totalPension),
+        basicPensionFormatted: safeFormat(result.basicPension),
+        personalAccountPensionFormatted: safeFormat(result.personalAccountPension),
+        socialAverageSalaryFormatted: safeFormat(result.regionalData?.social_average_salary?.['2023']),
+        averageIndexedSalaryFormatted: safeFormat(params.averageIndexedSalary),
+        personalAccountBalanceFormatted: safeFormat(params.personalAccountBalance),
+        costBenefitAnalysis: result.costBenefitAnalysis ? {
+          ...result.costBenefitAnalysis,
+          totalContributionFormatted: safeFormat(result.costBenefitAnalysis.totalContribution)
+        } : null
+      };
+
+      this.setData({
+        'pensionData.calculationResult': formattedResult
+      });
+
+      wx.hideLoading();
+      wx.showToast({
+        title: '计算完成',
+        icon: 'success'
+      });
+
+    } catch (error) {
+      wx.hideLoading();
+      console.error('退休金计算失败:', error);
+      wx.showToast({
+        title: '计算失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 预测退休金
+  async predictPension() {
+    const { pensionData } = this.data;
+    
+    if (!pensionData.currentAge || !pensionData.currentSalary) {
+      wx.showToast({
+        title: '请输入当前年龄和月薪',
+        icon: 'error'
+      });
+      return;
+    }
+
+    try {
+      wx.showLoading({
+        title: '预测中...'
+      });
+
+      const params = {
+        currentAge: parseInt(pensionData.currentAge),
+        retirementAge: pensionData.retirementAge,
+        currentSalary: parseFloat(pensionData.currentSalary),
+        salaryGrowthRate: pensionData.salaryGrowthRate,
+        inflationRate: pensionData.inflationRate,
+        region: pensionData.selectedRegion
+      };
+
+      const result = await this.pensionCalculator.predictRetirementPension(params);
+      
+      // 格式化结果
+      const formattedResult = {
+        ...result,
+        predictedTotalPensionFormatted: result.predictedTotalPension.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        realPurchasingPowerFormatted: result.realPurchasingPower.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      };
+
+      this.setData({
+        'pensionData.predictionResult': formattedResult
+      });
+
+      wx.hideLoading();
+      wx.showToast({
+        title: '预测完成',
+        icon: 'success'
+      });
+
+    } catch (error) {
+      wx.hideLoading();
+      console.error('退休金预测失败:', error);
+      
+      // 根据错误类型提供不同的提示
+      let errorMessage = '预测失败，请检查输入参数';
+      if (error.message.includes('缺少必要参数')) {
+        errorMessage = '请填写完整的预测参数';
+      } else if (error.message.includes('年龄')) {
+        errorMessage = '请检查年龄设置是否合理';
+      } else if (error.message.includes('月薪')) {
+        errorMessage = '请输入有效的月薪金额';
+      } else if (error.message.includes('地区')) {
+        errorMessage = '请选择支持的地区';
+      }
+      
+      wx.showToast({
+        title: errorMessage,
+        icon: 'none',
+        duration: 3000
+      });
+    }
+  },
+
+  // 显示退休金详情
+  showPensionDetails() {
+    this.setData({
+      'pensionData.showDetails': true
+    });
+  },
+
+  // 隐藏退休金详情
+  hidePensionDetails() {
+    this.setData({
+      'pensionData.showDetails': false
     });
   }
 });

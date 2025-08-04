@@ -379,6 +379,13 @@ Page({
     });
   },
 
+  // 跳转到退休金计算器
+  goToPensionCalculator() {
+    wx.navigateTo({
+      url: '/pages/calculator/calculator?calculatorId=pension-calculator'
+    });
+  },
+
   // 跳转到五险一金测试页面
   goToSocialInsuranceTest() {
     wx.navigateTo({
@@ -504,6 +511,13 @@ if (typeof module !== 'undefined' && module.exports) {
     goToMedicalInsurance() {
       wx.navigateTo({
         url: '/pages/calculator/calculator?calculatorId=medical-reimbursement'
+      });
+    },
+
+    // 跳转到退休金计算器
+    goToPensionCalculator() {
+      wx.navigateTo({
+        url: '/pages/calculator/calculator?calculatorId=pension-calculator'
       });
     },
 

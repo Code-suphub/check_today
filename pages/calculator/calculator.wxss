@@ -3733,3 +3733,493 @@
 .amount-value.personal-payment {
   color: #F44336;
 }
+/* 退休金
+计算器样式 */
+.pension-calculator {
+  padding: 20rpx;
+}
+
+.pension-calculator .input-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.pension-calculator .section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pension-calculator .expand-arrow {
+  font-size: 24rpx;
+  color: #666;
+  transition: transform 0.3s ease;
+}
+
+.pension-calculator .expand-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.pension-calculator .form-item {
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.pension-calculator .form-input {
+  width: 100%;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  background-color: #fafafa;
+}
+
+.pension-calculator .form-input:focus {
+  border-color: #1976d2;
+  background-color: #fff;
+}
+
+.pension-calculator .picker-selector {
+  height: 88rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20rpx;
+  transition: all 0.2s ease;
+}
+
+.pension-calculator .picker-selector:active {
+  background-color: #e9ecef;
+  transform: scale(0.98);
+}
+
+.pension-calculator .picker-text {
+  font-size: 28rpx;
+  color: #333;
+  flex: 1;
+}
+
+.pension-calculator .arrow {
+  font-size: 24rpx;
+  color: #666;
+  transition: transform 0.2s ease;
+}
+
+.pension-calculator .picker-selector:active .arrow {
+  transform: rotate(180deg);
+}
+
+.pension-calculator .slider-container {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.pension-calculator .form-slider {
+  flex: 1;
+}
+
+.pension-calculator .slider-value {
+  font-size: 28rpx;
+  color: #1976d2;
+  font-weight: 600;
+  min-width: 80rpx;
+  text-align: right;
+}
+
+.pension-calculator .prediction-options {
+  margin-top: 20rpx;
+}
+
+.pension-calculator .button-section {
+  padding: 0 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.pension-calculator .calculate-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(255, 154, 158, 0.3);
+}
+
+.pension-calculator .predict-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  color: #333;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(168, 237, 234, 0.3);
+}
+
+.pension-calculator .result-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin: 0 20rpx 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.pension-calculator .result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .result-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.pension-calculator .detail-btn {
+  background-color: #e3f2fd;
+  color: #1976d2;
+  border: none;
+  border-radius: 20rpx;
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+}
+
+.pension-calculator .result-summary {
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .total-pension {
+  text-align: center;
+  padding: 30rpx;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+  border-radius: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .total-label {
+  display: block;
+  font-size: 28rpx;
+  color: white;
+  opacity: 0.9;
+  margin-bottom: 12rpx;
+}
+
+.pension-calculator .total-amount {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 700;
+  color: white;
+}
+
+.pension-calculator .pension-breakdown {
+  display: flex;
+  gap: 20rpx;
+}
+
+.pension-calculator .breakdown-item {
+  flex: 1;
+  text-align: center;
+  padding: 24rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid #e9ecef;
+}
+
+.pension-calculator .breakdown-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.pension-calculator .breakdown-amount {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+.pension-calculator .warnings {
+  margin-top: 30rpx;
+}
+
+.pension-calculator .warning-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 20rpx;
+  background-color: #fff3e0;
+  border-radius: 12rpx;
+  border-left: 6rpx solid #ff9800;
+  margin-bottom: 16rpx;
+}
+
+.pension-calculator .warning-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.pension-calculator .warning-text {
+  font-size: 26rpx;
+  color: #e65100;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.pension-calculator .suggestions {
+  margin-top: 30rpx;
+}
+
+.pension-calculator .suggestion-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 20rpx;
+  background-color: #e8f5e8;
+  border-radius: 12rpx;
+  border-left: 6rpx solid #4caf50;
+  margin-bottom: 16rpx;
+}
+
+.pension-calculator .suggestion-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.pension-calculator .suggestion-text {
+  font-size: 26rpx;
+  color: #2e7d32;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.pension-calculator .prediction-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin: 0 20rpx 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.pension-calculator .prediction-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.pension-calculator .prediction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid #e9ecef;
+}
+
+.pension-calculator .prediction-label {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.pension-calculator .prediction-amount {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1976d2;
+}
+
+/* 详情弹窗样式 */
+.pension-calculator .detail-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.pension-calculator .detail-modal {
+  width: 90%;
+  max-width: 600rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.pension-calculator .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.pension-calculator .modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.pension-calculator .modal-close {
+  font-size: 40rpx;
+  color: #666;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pension-calculator .modal-content {
+  padding: 30rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.pension-calculator .detail-section {
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .detail-section:last-child {
+  margin-bottom: 0;
+}
+
+.pension-calculator .detail-section .section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.pension-calculator .detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f8f9fa;
+}
+
+.pension-calculator .detail-row:last-child {
+  border-bottom: none;
+}
+
+.pension-calculator .detail-label {
+  font-size: 26rpx;
+  color: #666;
+  flex: 1;
+}
+
+.pension-calculator .detail-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  text-align: right;
+  max-width: 60%;
+  word-break: break-all;
+}
+
+/* 帮助相关样式 */
+.pension-calculator .form-label-with-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.pension-calculator .help-button {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: #1976d2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 12rpx;
+}
+
+.pension-calculator .help-icon {
+  color: white;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+
+/* 帮助弹窗样式 */
+.pension-calculator .help-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+}
+
+.pension-calculator .help-modal {
+  width: 90%;
+  max-width: 600rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+  max-height: 80vh;
+  overflow: hidden;
+}
+
+.pension-calculator .help-section {
+  margin-bottom: 30rpx;
+}
+
+.pension-calculator .help-item {
+  margin-bottom: 24rpx;
+}
+
+.pension-calculator .help-item:last-child {
+  margin-bottom: 0;
+}
+
+.pension-calculator .help-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1976d2;
+  margin-bottom: 8rpx;
+}
+
+.pension-calculator .help-text {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+}

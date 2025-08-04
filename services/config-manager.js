@@ -337,6 +337,38 @@ class ConfigManager {
             ]
           },
           {
+            "id": "insurance",
+            "name": "社保医保",
+            "icon": "🏥",
+            "description": "五险一金、医保报销、退休金等社保计算工具",
+            "calculators": [
+              {
+                "id": "social-insurance",
+                "name": "五险一金计算器",
+                "description": "计算养老、医疗、失业、工伤、生育保险和公积金",
+                "icon": "💰",
+                "tags": ["社保", "五险一金", "养老", "医疗", "公积金"],
+                "popular": true
+              },
+              {
+                "id": "medical-reimbursement",
+                "name": "医保报销计算器",
+                "description": "职工医保、居民医保门诊住院报销计算",
+                "icon": "🏥",
+                "tags": ["医保", "报销", "职工", "居民", "门诊", "住院"],
+                "popular": true
+              },
+              {
+                "id": "pension-calculator",
+                "name": "退休金计算器",
+                "description": "基础养老金和个人账户养老金计算，支持多地区差异化计算和预测功能",
+                "icon": "🏦",
+                "tags": ["退休金", "养老金", "基础养老金", "个人账户", "地区差异", "预测"],
+                "popular": true
+              }
+            ]
+          },
+          {
             "id": "finance",
             "name": "金融理财",
             "icon": "🏦",
@@ -396,6 +428,254 @@ class ConfigManager {
               "shortDescription": "不纳入医保，完全个人承担",
               "icon": "🚫",
               "color": "#F44336"
+            }
+          }
+        };
+      },
+      
+      // 退休金计算配置
+      'pension_calculation/regional_parameters': () => {
+        return {
+          "id": "REGIONAL_PENSION_PARAMETERS_2024",
+          "version": "2024.1",
+          "updateTime": 1704067200000,
+          "source": "各地人力资源和社会保障局",
+          "validUntil": 1735689600000,
+          "data": {
+            "beijing": {
+              "region_name": "北京市",
+              "region_code": "BJ",
+              "social_average_salary": {
+                "2023": 11518,
+                "2022": 11082,
+                "2021": 10629,
+                "2020": 10178
+              },
+              "payment_base_limits": {
+                "2024": {
+                  "minimum": 5869,
+                  "maximum": 34554
+                },
+                "2023": {
+                  "minimum": 5644,
+                  "maximum": 33372
+                }
+              },
+              "salary_growth_rate": {
+                "historical_average": 0.045,
+                "recent_5_years": 0.042,
+                "projection": 0.04
+              },
+              "regional_subsidies": {
+                "description": "北京市地方补贴政策",
+                "elderly_subsidy": 100,
+                "cost_of_living_adjustment": 1.15
+              },
+              "special_policies": [
+                "北京市户籍人员可享受地方补贴",
+                "在京工作满15年非京籍人员可享受部分补贴"
+              ]
+            },
+            "shanghai": {
+              "region_name": "上海市",
+              "region_code": "SH",
+              "social_average_salary": {
+                "2023": 12183,
+                "2022": 11396,
+                "2021": 10338,
+                "2020": 9580
+              },
+              "payment_base_limits": {
+                "2024": {
+                  "minimum": 7310,
+                  "maximum": 36549
+                },
+                "2023": {
+                  "minimum": 6520,
+                  "maximum": 34188
+                }
+              },
+              "salary_growth_rate": {
+                "historical_average": 0.055,
+                "recent_5_years": 0.052,
+                "projection": 0.045
+              },
+              "regional_subsidies": {
+                "description": "上海市地方补贴政策",
+                "elderly_subsidy": 120,
+                "cost_of_living_adjustment": 1.18
+              },
+              "special_policies": [
+                "上海市户籍人员享受地方养老金",
+                "居住证持有人满足条件可享受同等待遇"
+              ]
+            },
+            "guangzhou": {
+              "region_name": "广州市",
+              "region_code": "GZ",
+              "social_average_salary": {
+                "2023": 9974,
+                "2022": 9416,
+                "2021": 8912,
+                "2020": 8464
+              },
+              "payment_base_limits": {
+                "2024": {
+                  "minimum": 5986,
+                  "maximum": 29922
+                },
+                "2023": {
+                  "minimum": 5649,
+                  "maximum": 28248
+                }
+              },
+              "salary_growth_rate": {
+                "historical_average": 0.048,
+                "recent_5_years": 0.045,
+                "projection": 0.042
+              },
+              "regional_subsidies": {
+                "description": "广州市地方补贴政策",
+                "elderly_subsidy": 80,
+                "cost_of_living_adjustment": 1.08
+              },
+              "special_policies": [
+                "广州市户籍人员享受地方补贴",
+                "积分入户人员享受同等养老待遇"
+              ]
+            },
+            "shenzhen": {
+              "region_name": "深圳市",
+              "region_code": "SZ",
+              "social_average_salary": {
+                "2023": 12964,
+                "2022": 12165,
+                "2021": 11620,
+                "2020": 10646
+              },
+              "payment_base_limits": {
+                "2024": {
+                  "minimum": 7778,
+                  "maximum": 38892
+                },
+                "2023": {
+                  "minimum": 7299,
+                  "maximum": 36495
+                }
+              },
+              "salary_growth_rate": {
+                "historical_average": 0.058,
+                "recent_5_years": 0.055,
+                "projection": 0.048
+              },
+              "regional_subsidies": {
+                "description": "深圳市地方补贴政策",
+                "elderly_subsidy": 150,
+                "cost_of_living_adjustment": 1.22
+              },
+              "special_policies": [
+                "深圳户籍与非户籍人员差异化政策",
+                "特区补贴政策",
+                "高层次人才养老保障"
+              ],
+              "household_registration_difference": {
+                "local_resident_bonus": 0.1,
+                "non_local_resident_penalty": 0.05
+              }
+            }
+          },
+          "inflation_assumptions": {
+            "historical_average": 0.025,
+            "recent_10_years": 0.022,
+            "projection": 0.025
+          },
+          "economic_growth_assumptions": {
+            "gdp_growth_rate": 0.055,
+            "wage_growth_correlation": 0.85
+          }
+        };
+      },
+      
+      'pension_calculation/national_standards': () => {
+        return {
+          "id": "NATIONAL_PENSION_STANDARDS_2024",
+          "version": "2024.1",
+          "updateTime": 1704067200000,
+          "source": "人力资源和社会保障部",
+          "validUntil": 1735689600000,
+          "data": {
+            "calculation_months": {
+              "description": "不同退休年龄对应的计发月数",
+              "table": {
+                "50": 195,
+                "51": 190,
+                "52": 185,
+                "53": 180,
+                "54": 175,
+                "55": 170,
+                "56": 164,
+                "57": 158,
+                "58": 152,
+                "59": 145,
+                "60": 139,
+                "61": 132,
+                "62": 125,
+                "63": 117,
+                "64": 109,
+                "65": 101,
+                "66": 93,
+                "67": 84,
+                "68": 75,
+                "69": 65,
+                "70": 56
+              }
+            },
+            "personal_account_interest_rates": {
+              "description": "个人账户历年记账利率",
+              "historical_rates": [
+                { "year": 2016, "rate": 0.0831 },
+                { "year": 2017, "rate": 0.0712 },
+                { "year": 2018, "rate": 0.0829 },
+                { "year": 2019, "rate": 0.0775 },
+                { "year": 2020, "rate": 0.0668 },
+                { "year": 2021, "rate": 0.0668 },
+                { "year": 2022, "rate": 0.06 },
+                { "year": 2023, "rate": 0.06 },
+                { "year": 2024, "rate": 0.06 }
+              ],
+              "default_rate": 0.06,
+              "projection_rate": 0.055
+            },
+            "basic_pension_formula": {
+              "description": "基础养老金计算公式",
+              "formula": "(社会平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%",
+              "minimum_payment_years": 15,
+              "maximum_payment_years": 45
+            },
+            "personal_account_formula": {
+              "description": "个人账户养老金计算公式",
+              "formula": "个人账户储存额 ÷ 计发月数",
+              "contribution_rate": 0.08
+            },
+            "delay_retirement_bonus": {
+              "description": "延迟退休激励机制",
+              "bonus_rate_per_year": 0.08,
+              "maximum_delay_years": 5
+            },
+            "early_retirement_penalty": {
+              "description": "提前退休减发机制",
+              "penalty_rate_per_year": 0.05,
+              "special_occupations": [
+                "井下作业",
+                "高温作业",
+                "高空作业",
+                "特别繁重体力劳动"
+              ]
+            },
+            "minimum_pension_guarantee": {
+              "description": "最低养老金保障",
+              "urban_minimum": 800,
+              "rural_minimum": 600
             }
           }
         };

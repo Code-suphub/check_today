@@ -1,0 +1,376 @@
+{
+  "id": "REGIONAL_PENSION_PARAMETERS_2024",
+  "version": "2024.1",
+  "updateTime": 1704067200000,
+  "source": "各地人力资源和社会保障局",
+  "validUntil": 1735689600000,
+  "data": {
+    "beijing": {
+      "region_name": "北京市",
+      "region_code": "BJ",
+      "social_average_salary": {
+        "2023": 11518,
+        "2022": 11082,
+        "2021": 10629,
+        "2020": 10178
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5869,
+          "maximum": 34554
+        },
+        "2023": {
+          "minimum": 5644,
+          "maximum": 33372
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.045,
+        "recent_5_years": 0.042,
+        "projection": 0.04
+      },
+      "regional_subsidies": {
+        "description": "北京市地方补贴政策",
+        "elderly_subsidy": 100,
+        "cost_of_living_adjustment": 1.15
+      },
+      "special_policies": [
+        "北京市户籍人员可享受地方补贴",
+        "在京工作满15年非京籍人员可享受部分补贴"
+      ]
+    },
+    "shanghai": {
+      "region_name": "上海市",
+      "region_code": "SH",
+      "social_average_salary": {
+        "2023": 12183,
+        "2022": 11396,
+        "2021": 10338,
+        "2020": 9580
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 7310,
+          "maximum": 36549
+        },
+        "2023": {
+          "minimum": 6520,
+          "maximum": 34188
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.055,
+        "recent_5_years": 0.052,
+        "projection": 0.045
+      },
+      "regional_subsidies": {
+        "description": "上海市地方补贴政策",
+        "elderly_subsidy": 120,
+        "cost_of_living_adjustment": 1.18
+      },
+      "special_policies": [
+        "上海市户籍人员享受地方养老金",
+        "居住证持有人满足条件可享受同等待遇"
+      ]
+    },
+    "guangzhou": {
+      "region_name": "广州市",
+      "region_code": "GZ",
+      "social_average_salary": {
+        "2023": 9974,
+        "2022": 9416,
+        "2021": 8912,
+        "2020": 8464
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5986,
+          "maximum": 29922
+        },
+        "2023": {
+          "minimum": 5649,
+          "maximum": 28248
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.048,
+        "recent_5_years": 0.045,
+        "projection": 0.042
+      },
+      "regional_subsidies": {
+        "description": "广州市地方补贴政策",
+        "elderly_subsidy": 80,
+        "cost_of_living_adjustment": 1.08
+      },
+      "special_policies": [
+        "广州市户籍人员享受地方补贴",
+        "积分入户人员享受同等养老待遇"
+      ]
+    },
+    "shenzhen": {
+      "region_name": "深圳市",
+      "region_code": "SZ",
+      "social_average_salary": {
+        "2023": 12964,
+        "2022": 12165,
+        "2021": 11620,
+        "2020": 10646
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 7778,
+          "maximum": 38892
+        },
+        "2023": {
+          "minimum": 7299,
+          "maximum": 36495
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.058,
+        "recent_5_years": 0.055,
+        "projection": 0.048
+      },
+      "regional_subsidies": {
+        "description": "深圳市地方补贴政策",
+        "elderly_subsidy": 150,
+        "cost_of_living_adjustment": 1.22
+      },
+      "special_policies": [
+        "深圳户籍与非户籍人员差异化政策",
+        "特区补贴政策",
+        "高层次人才养老保障"
+      ],
+      "household_registration_difference": {
+        "local_resident_bonus": 0.1,
+        "non_local_resident_penalty": 0.05
+      }
+    },
+    "hangzhou": {
+      "region_name": "杭州市",
+      "region_code": "HZ",
+      "social_average_salary": {
+        "2023": 10500,
+        "2022": 9800,
+        "2021": 9200,
+        "2020": 8600
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 6300,
+          "maximum": 31500
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.050,
+        "recent_5_years": 0.048,
+        "projection": 0.045
+      },
+      "regional_subsidies": {
+        "description": "杭州市地方补贴政策",
+        "elderly_subsidy": 90,
+        "cost_of_living_adjustment": 1.12
+      },
+      "special_policies": [
+        "杭州市户籍人员享受地方补贴",
+        "人才引进政策优惠"
+      ],
+      "minimum_pension": 900
+    },
+    "nanjing": {
+      "region_name": "南京市",
+      "region_code": "NJ",
+      "social_average_salary": {
+        "2023": 9800,
+        "2022": 9200,
+        "2021": 8700,
+        "2020": 8200
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5880,
+          "maximum": 29400
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.048,
+        "recent_5_years": 0.046,
+        "projection": 0.043
+      },
+      "regional_subsidies": {
+        "description": "南京市地方补贴政策",
+        "elderly_subsidy": 85,
+        "cost_of_living_adjustment": 1.10
+      },
+      "special_policies": [
+        "南京市户籍人员享受地方补贴",
+        "省会城市补贴政策"
+      ],
+      "minimum_pension": 850
+    },
+    "wuhan": {
+      "region_name": "武汉市",
+      "region_code": "WH",
+      "social_average_salary": {
+        "2023": 8500,
+        "2022": 8000,
+        "2021": 7600,
+        "2020": 7200
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5100,
+          "maximum": 25500
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.045,
+        "recent_5_years": 0.043,
+        "projection": 0.040
+      },
+      "regional_subsidies": {
+        "description": "武汉市地方补贴政策",
+        "elderly_subsidy": 70,
+        "cost_of_living_adjustment": 1.05
+      },
+      "special_policies": [
+        "武汉市户籍人员享受地方补贴",
+        "中部地区发展政策支持"
+      ],
+      "minimum_pension": 800
+    },
+    "chengdu": {
+      "region_name": "成都市",
+      "region_code": "CD",
+      "social_average_salary": {
+        "2023": 8200,
+        "2022": 7800,
+        "2021": 7400,
+        "2020": 7000
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 4920,
+          "maximum": 24600
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.043,
+        "recent_5_years": 0.041,
+        "projection": 0.038
+      },
+      "regional_subsidies": {
+        "description": "成都市地方补贴政策",
+        "elderly_subsidy": 75,
+        "cost_of_living_adjustment": 1.06
+      },
+      "special_policies": [
+        "成都市户籍人员享受地方补贴",
+        "西部大开发政策支持"
+      ],
+      "minimum_pension": 800
+    },
+    "xian": {
+      "region_name": "西安市",
+      "region_code": "XA",
+      "social_average_salary": {
+        "2023": 7800,
+        "2022": 7400,
+        "2021": 7000,
+        "2020": 6600
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 4680,
+          "maximum": 23400
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.042,
+        "recent_5_years": 0.040,
+        "projection": 0.037
+      },
+      "regional_subsidies": {
+        "description": "西安市地方补贴政策",
+        "elderly_subsidy": 65,
+        "cost_of_living_adjustment": 1.04
+      },
+      "special_policies": [
+        "西安市户籍人员享受地方补贴",
+        "古都文化城市补贴"
+      ],
+      "minimum_pension": 780
+    },
+    "suzhou": {
+      "region_name": "苏州市",
+      "region_code": "SZ_JS",
+      "social_average_salary": {
+        "2023": 9200,
+        "2022": 8700,
+        "2021": 8200,
+        "2020": 7800
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5520,
+          "maximum": 27600
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.047,
+        "recent_5_years": 0.045,
+        "projection": 0.042
+      },
+      "regional_subsidies": {
+        "description": "苏州市地方补贴政策",
+        "elderly_subsidy": 80,
+        "cost_of_living_adjustment": 1.08
+      },
+      "special_policies": [
+        "苏州市户籍人员享受地方补贴",
+        "长三角一体化政策支持"
+      ],
+      "minimum_pension": 820
+    },
+    "national": {
+      "region_name": "全国平均",
+      "region_code": "CN",
+      "social_average_salary": {
+        "2023": 8500,
+        "2022": 8000,
+        "2021": 7600,
+        "2020": 7200
+      },
+      "payment_base_limits": {
+        "2024": {
+          "minimum": 5100,
+          "maximum": 25500
+        }
+      },
+      "salary_growth_rate": {
+        "historical_average": 0.045,
+        "recent_5_years": 0.043,
+        "projection": 0.040
+      },
+      "regional_subsidies": {
+        "description": "全国平均标准",
+        "elderly_subsidy": 0,
+        "cost_of_living_adjustment": 1.0
+      },
+      "special_policies": [
+        "适用于未单独列出的其他地区",
+        "按照全国统一标准执行"
+      ],
+      "minimum_pension": 800
+    }
+  },
+  "inflation_assumptions": {
+    "historical_average": 0.025,
+    "recent_10_years": 0.022,
+    "projection": 0.025
+  },
+  "economic_growth_assumptions": {
+    "gdp_growth_rate": 0.055,
+    "wage_growth_correlation": 0.85
+  }
+}

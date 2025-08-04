@@ -1544,6 +1544,386 @@
     </view>
   </view>
 
+  <!-- 退休金计算器 -->
+  <view wx:elif="{{calculatorType === 'pension-calculator'}}" class="pension-calculator">
+    <!-- 基本参数输入 -->
+    <view class="input-section">
+      <view class="section-title">基本信息</view>
+      
+      <view class="form-item">
+        <text class="form-label">当前年龄</text>
+        <input class="form-input" type="number" placeholder="请输入当前年龄" 
+               value="{{pensionData.currentAge}}" bindinput="onPensionCurrentAgeInput" />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">退休年龄</text>
+        <picker range="{{pensionData.retirementAges}}" range-key="label" value="{{pensionData.retirementAgeIndex}}" bindchange="onPensionRetirementAgeChange">
+          <view class="picker-selector">
+            <text class="picker-text">{{pensionData.retirementAges[pensionData.retirementAgeIndex].label}}</text>
+            <text class="arrow">></text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">缴费年限（年）</text>
+        <input class="form-input" type="number" placeholder="请输入缴费年限" 
+               value="{{pensionData.paymentYears}}" bindinput="onPensionPaymentYearsInput" />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">所在地区</text>
+        <picker range="{{pensionData.regions}}" range-key="name" value="{{pensionData.regionIndex}}" bindchange="onPensionRegionChange">
+          <view class="picker-selector">
+            <text class="picker-text">{{pensionData.regions[pensionData.regionIndex].name}}</text>
+            <text class="arrow">></text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 工资信息 -->
+    <view class="input-section">
+      <view class="section-title">工资信息</view>
+      
+      <view class="form-item">
+        <text class="form-label">当前月薪（元）</text>
+        <input class="form-input" type="number" placeholder="请输入当前月薪" 
+               value="{{pensionData.currentSalary}}" bindinput="onPensionCurrentSalaryInput" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label-with-help">
+          <text class="form-label">本人指数化月平均缴费工资（元）</text>
+          <view class="help-button" bindtap="showIndexedSalaryHelp">
+            <text class="help-icon">?</text>
+          </view>
+        </view>
+        <input class="form-input" type="number" placeholder="可选，用于精确计算" 
+               value="{{pensionData.averageIndexedSalary}}" bindinput="onPensionAverageIndexedSalaryInput" />
+      </view>
+
+      <view class="form-item">
+        <view class="form-label-with-help">
+          <text class="form-label">社会平均工资（元）</text>
+          <view class="help-button" bindtap="showSocialSalaryHelp">
+            <text class="help-icon">?</text>
+          </view>
+        </view>
+        <input class="form-input" type="number" placeholder="可选，系统会自动获取" 
+               value="{{pensionData.socialAverageSalary}}" bindinput="onPensionSocialAverageSalaryInput" />
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">个人账户余额（元）</text>
+        <input class="form-input" type="number" placeholder="可选，用于个人账户养老金计算" 
+               value="{{pensionData.personalAccountBalance}}" bindinput="onPensionPersonalAccountBalanceInput" />
+      </view>
+    </view>
+
+    <!-- 缴费策略 -->
+    <view class="input-section">
+      <view class="section-title">缴费策略</view>
+      
+      <view class="form-item">
+        <view class="form-label-with-help">
+          <text class="form-label">缴费基数选择</text>
+          <view class="help-button" bindtap="showPaymentStrategyHelp">
+            <text class="help-icon">?</text>
+          </view>
+        </view>
+        <picker range="{{pensionData.paymentStrategies}}" range-key="name" value="{{pensionData.strategyIndex}}" bindchange="onPensionStrategyChange">
+          <view class="picker-selector">
+            <text class="picker-text">{{pensionData.paymentStrategies[pensionData.strategyIndex].name}}</text>
+            <text class="arrow">></text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 预测参数 -->
+    <view class="input-section">
+      <view class="section-title" bindtap="togglePensionPredictionOptions">
+        <text>预测参数</text>
+        <text class="expand-arrow {{pensionData.showPredictionOptions ? 'expanded' : ''}}">▼</text>
+      </view>
+      
+      <view wx:if="{{pensionData.showPredictionOptions}}" class="prediction-options">
+        <view class="form-item">
+          <text class="form-label">工资年增长率</text>
+          <view class="slider-container">
+            <slider class="form-slider" min="0" max="10" step="0.1" 
+                    value="{{pensionData.salaryGrowthRate * 100}}" 
+                    bindchange="onPensionSalaryGrowthRateChange" />
+            <text class="slider-value">{{pensionData.salaryGrowthRateDisplay}}%</text>
+          </view>
+        </view>
+
+        <view class="form-item">
+          <view class="form-label-with-help">
+            <text class="form-label">通胀率</text>
+            <view class="help-button" bindtap="showInflationRateHelp">
+              <text class="help-icon">?</text>
+            </view>
+          </view>
+          <view class="slider-container">
+            <slider class="form-slider" min="0" max="5" step="0.1" 
+                    value="{{pensionData.inflationRate * 100}}" 
+                    bindchange="onPensionInflationRateChange" />
+            <text class="slider-value">{{pensionData.inflationRateDisplay}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="button-section">
+      <button class="calculate-btn" bindtap="calculatePension">计算退休金</button>
+      <button wx:if="{{pensionData.currentAge}}" class="predict-btn" bindtap="predictPension">预测退休金</button>
+    </view>
+
+    <!-- 计算结果 -->
+    <view wx:if="{{pensionData.calculationResult}}" class="result-section">
+      <view class="result-header">
+        <text class="result-title">计算结果</text>
+        <button class="detail-btn" bindtap="showPensionDetails">查看详情</button>
+      </view>
+      
+      <view class="result-summary">
+        <view class="total-pension">
+          <text class="total-label">预计月退休金</text>
+          <text class="total-amount">¥{{pensionData.calculationResult.totalPensionFormatted}}</text>
+        </view>
+        
+        <view class="pension-breakdown">
+          <view class="breakdown-item">
+            <text class="breakdown-label">基础养老金</text>
+            <text class="breakdown-amount">¥{{pensionData.calculationResult.basicPensionFormatted}}</text>
+          </view>
+          <view class="breakdown-item">
+            <text class="breakdown-label">个人账户养老金</text>
+            <text class="breakdown-amount">¥{{pensionData.calculationResult.personalAccountPensionFormatted}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{pensionData.calculationResult.warnings && pensionData.calculationResult.warnings.length > 0}}" class="warnings">
+        <view wx:for="{{pensionData.calculationResult.warnings}}" wx:key="*this" class="warning-item">
+          <text class="warning-icon">⚠️</text>
+          <text class="warning-text">{{item}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{pensionData.calculationResult.suggestions && pensionData.calculationResult.suggestions.length > 0}}" class="suggestions">
+        <view wx:for="{{pensionData.calculationResult.suggestions}}" wx:key="*this" class="suggestion-item">
+          <text class="suggestion-icon">💡</text>
+          <text class="suggestion-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 预测结果 -->
+    <view wx:if="{{pensionData.predictionResult}}" class="prediction-section">
+      <view class="result-header">
+        <text class="result-title">预测结果</text>
+      </view>
+      
+      <view class="prediction-summary">
+        <view class="prediction-item">
+          <text class="prediction-label">预测退休金（名义值）</text>
+          <text class="prediction-amount">¥{{pensionData.predictionResult.predictedTotalPensionFormatted}}</text>
+        </view>
+        <view class="prediction-item">
+          <text class="prediction-label">实际购买力（现值）</text>
+          <text class="prediction-amount">¥{{pensionData.predictionResult.realPurchasingPowerFormatted}}</text>
+        </view>
+      </view>
+    </view>
+
+
+
+    <!-- 详情弹窗 -->
+    <view wx:if="{{pensionData.showDetails}}" class="detail-modal-overlay" bindtap="hidePensionDetails">
+      <view class="detail-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">退休金详情</text>
+          <text class="modal-close" bindtap="hidePensionDetails">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="detail-section">
+            <text class="section-title">基础养老金计算</text>
+            <view class="detail-row">
+              <text class="detail-label">计算公式</text>
+              <text class="detail-value">{{pensionData.calculationResult.formula}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">社会平均工资</text>
+              <text class="detail-value">¥{{pensionData.calculationResult.socialAverageSalaryFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">本人指数化工资</text>
+              <text class="detail-value">¥{{pensionData.calculationResult.averageIndexedSalaryFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">缴费年限</text>
+              <text class="detail-value">{{pensionData.calculationResult.paymentYears}}年</text>
+            </view>
+          </view>
+
+          <view wx:if="{{pensionData.calculationResult.personalAccountPension > 0}}" class="detail-section">
+            <text class="section-title">个人账户养老金</text>
+            <view class="detail-row">
+              <text class="detail-label">个人账户余额</text>
+              <text class="detail-value">¥{{pensionData.calculationResult.personalAccountBalanceFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">计发月数</text>
+              <text class="detail-value">{{pensionData.calculationResult.calculationMonths}}个月</text>
+            </view>
+          </view>
+
+          <view wx:if="{{pensionData.calculationResult.costBenefitAnalysis}}" class="detail-section">
+            <text class="section-title">投入产出分析</text>
+            <view class="detail-row">
+              <text class="detail-label">总缴费金额</text>
+              <text class="detail-value">¥{{pensionData.calculationResult.costBenefitAnalysis.totalContributionFormatted}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">投资回报率</text>
+              <text class="detail-value">{{pensionData.calculationResult.costBenefitAnalysis.roi}}</text>
+            </view>
+            <view class="detail-row">
+              <text class="detail-label">回本期</text>
+              <text class="detail-value">{{pensionData.calculationResult.costBenefitAnalysis.paybackPeriod}}年</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 帮助弹窗 -->
+    <!-- 本人指数化工资帮助 -->
+    <view wx:if="{{pensionData.showIndexedSalaryHelp}}" class="help-modal-overlay" bindtap="hideIndexedSalaryHelp">
+      <view class="help-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">本人指数化月平均缴费工资说明</text>
+          <text class="modal-close" bindtap="hideIndexedSalaryHelp">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="help-section">
+            <view class="help-item">
+              <text class="help-label">定义</text>
+              <text class="help-text">本人指数化月平均缴费工资是指参保人员退休时，其历年缴费工资经过指数化处理后的平均值。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">计算方法</text>
+              <text class="help-text">本人指数化月平均缴费工资 = 退休时上年度在岗职工月平均工资 × 本人平均缴费工资指数</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">缴费工资指数</text>
+              <text class="help-text">缴费工资指数 = 本人当年缴费工资 ÷ 当年在岗职工平均工资</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">使用说明</text>
+              <text class="help-text">如果不填写，系统将根据您的当前月薪和地区平均工资自动估算。填写此项可以获得更精确的计算结果。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 社会平均工资帮助 -->
+    <view wx:if="{{pensionData.showSocialSalaryHelp}}" class="help-modal-overlay" bindtap="hideSocialSalaryHelp">
+      <view class="help-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">社会平均工资说明</text>
+          <text class="modal-close" bindtap="hideSocialSalaryHelp">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="help-section">
+            <view class="help-item">
+              <text class="help-label">定义</text>
+              <text class="help-text">社会平均工资是指退休时上年度在岗职工月平均工资，是计算基础养老金的重要参数。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">数据来源</text>
+              <text class="help-text">由各地统计局和人社部门每年发布，通常在次年上半年公布上年度数据。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">地区差异</text>
+              <text class="help-text">不同地区的社会平均工资差异较大，一线城市普遍高于二三线城市。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">使用说明</text>
+              <text class="help-text">如果不填写，系统将自动使用您所选地区的最新社会平均工资数据。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 缴费策略帮助 -->
+    <view wx:if="{{pensionData.showPaymentStrategyHelp}}" class="help-modal-overlay" bindtap="hidePaymentStrategyHelp">
+      <view class="help-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">缴费基数选择说明</text>
+          <text class="modal-close" bindtap="hidePaymentStrategyHelp">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="help-section">
+            <view class="help-item">
+              <text class="help-label">最低基数缴费</text>
+              <text class="help-text">按照当地最低缴费基数缴费，通常为社会平均工资的60%。缴费负担轻，但退休金水平较低。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">平均工资缴费</text>
+              <text class="help-text">按照社会平均工资缴费，投入产出比较为合理，是大多数人的选择。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">最高基数缴费</text>
+              <text class="help-text">按照最高缴费基数缴费，通常为社会平均工资的300%。缴费负担重，但退休金水平高。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">建议</text>
+              <text class="help-text">建议根据个人经济能力选择合适的缴费基数，在保障基本生活的前提下，适当提高缴费水平。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 通胀率帮助 -->
+    <view wx:if="{{pensionData.showInflationRateHelp}}" class="help-modal-overlay" bindtap="hideInflationRateHelp">
+      <view class="help-modal" catchtap="">
+        <view class="modal-header">
+          <text class="modal-title">通胀率说明</text>
+          <text class="modal-close" bindtap="hideInflationRateHelp">×</text>
+        </view>
+        <view class="modal-content">
+          <view class="help-section">
+            <view class="help-item">
+              <text class="help-label">定义</text>
+              <text class="help-text">通胀率是指货币购买力下降的速度，影响退休金的实际购买力。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">历史数据</text>
+              <text class="help-text">中国近10年平均通胀率约为2.2%，近5年约为2.5%。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">影响</text>
+              <text class="help-text">通胀率越高，同样金额的退休金在未来的购买力越低。预测时需要考虑通胀因素。</text>
+            </view>
+            <view class="help-item">
+              <text class="help-label">建议设置</text>
+              <text class="help-text">建议设置为2.0%-3.0%之间，可以参考央行的通胀目标和历史数据。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 其他计算器类型 -->
   <view wx:else class="other-calculator">
     <text>其他计算器功能开发中...</text>

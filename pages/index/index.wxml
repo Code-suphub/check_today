@@ -153,6 +153,14 @@
             </view>
           </button>
           
+          <button class="quick-btn pension-btn" bindtap="goToPensionCalculator">
+            <text class="quick-icon">🏦</text>
+            <view class="quick-info">
+              <text class="quick-name">退休金计算器</text>
+              <text class="quick-desc">基础养老金和个人账户养老金计算，支持多地区差异化计算</text>
+            </view>
+          </button>
+          
           <button class="quick-btn test-btn" bindtap="goToSocialInsuranceTest">
             <text class="quick-icon">🧪</text>
             <view class="quick-info">

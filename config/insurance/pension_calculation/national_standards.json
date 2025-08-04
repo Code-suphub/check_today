@@ -1,0 +1,82 @@
+{
+  "id": "NATIONAL_PENSION_STANDARDS_2024",
+  "version": "2024.1",
+  "updateTime": 1704067200000,
+  "source": "人力资源和社会保障部",
+  "validUntil": 1735689600000,
+  "data": {
+    "calculation_months": {
+      "description": "不同退休年龄对应的计发月数",
+      "table": {
+        "50": 195,
+        "51": 190,
+        "52": 185,
+        "53": 180,
+        "54": 175,
+        "55": 170,
+        "56": 164,
+        "57": 158,
+        "58": 152,
+        "59": 145,
+        "60": 139,
+        "61": 132,
+        "62": 125,
+        "63": 117,
+        "64": 109,
+        "65": 101,
+        "66": 93,
+        "67": 84,
+        "68": 75,
+        "69": 65,
+        "70": 56
+      }
+    },
+    "personal_account_interest_rates": {
+      "description": "个人账户历年记账利率",
+      "historical_rates": [
+        { "year": 2016, "rate": 0.0831 },
+        { "year": 2017, "rate": 0.0712 },
+        { "year": 2018, "rate": 0.0829 },
+        { "year": 2019, "rate": 0.0775 },
+        { "year": 2020, "rate": 0.0668 },
+        { "year": 2021, "rate": 0.0668 },
+        { "year": 2022, "rate": 0.06 },
+        { "year": 2023, "rate": 0.06 },
+        { "year": 2024, "rate": 0.06 }
+      ],
+      "default_rate": 0.06,
+      "projection_rate": 0.055
+    },
+    "basic_pension_formula": {
+      "description": "基础养老金计算公式",
+      "formula": "(社会平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%",
+      "minimum_payment_years": 15,
+      "maximum_payment_years": 45
+    },
+    "personal_account_formula": {
+      "description": "个人账户养老金计算公式",
+      "formula": "个人账户储存额 ÷ 计发月数",
+      "contribution_rate": 0.08
+    },
+    "delay_retirement_bonus": {
+      "description": "延迟退休激励机制",
+      "bonus_rate_per_year": 0.08,
+      "maximum_delay_years": 5
+    },
+    "early_retirement_penalty": {
+      "description": "提前退休减发机制",
+      "penalty_rate_per_year": 0.05,
+      "special_occupations": [
+        "井下作业",
+        "高温作业",
+        "高空作业",
+        "特别繁重体力劳动"
+      ]
+    },
+    "minimum_pension_guarantee": {
+      "description": "最低养老金保障",
+      "urban_minimum": 800,
+      "rural_minimum": 600
+    }
+  }
+}

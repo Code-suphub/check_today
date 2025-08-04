@@ -355,15 +355,194 @@
       {
         "id": "pension-calculator",
         "name": "退休金计算器",
-        "description": "基础养老金和个人账户养老金计算",
+        "description": "基础养老金和个人账户养老金计算，支持多地区差异化计算和预测功能",
         "icon": "/images/calculators/pension.png",
         "tags": [
           "退休金",
           "养老金",
-          "基础",
-          "个人账户"
+          "基础养老金",
+          "个人账户",
+          "缴费年限",
+          "退休年龄",
+          "地区差异",
+          "预测",
+          "北京",
+          "上海",
+          "广州",
+          "深圳"
         ],
-        "popular": true
+        "popular": true,
+        "features": [
+          "基础养老金计算（社会平均工资+本人指数化工资）÷2×缴费年限×1%",
+          "个人账户养老金计算（个人账户储存额÷计发月数）",
+          "各地区差异化计算（北京、上海、广州、深圳）",
+          "缴费年限影响分析（最低15年，每增加1年增加1%）",
+          "退休年龄影响计算（延迟退休奖励8%/年，提前退休减发5%/年）",
+          "缴费基数选择分析（最低、平均、最高基数投入产出比）",
+          "预测功能（考虑工资增长率、通胀等因素）",
+          "个人账户余额累积计算",
+          "退休规划建议和风险评估"
+        ],
+        "calculationTypes": [
+          {
+            "id": "basic",
+            "name": "基础养老金",
+            "description": "根据缴费年限和工资水平计算",
+            "formula": "(社会平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%",
+            "minimumYears": 15
+          },
+          {
+            "id": "personal",
+            "name": "个人账户养老金",
+            "description": "根据个人账户余额和计发月数计算",
+            "formula": "个人账户储存额 ÷ 计发月数",
+            "contributionRate": "8%"
+          },
+          {
+            "id": "total",
+            "name": "总退休金",
+            "description": "基础养老金 + 个人账户养老金 + 地区调整",
+            "includes": ["基础养老金", "个人账户养老金", "延迟退休奖励", "地区补贴"]
+          }
+        ],
+        "supportedRegions": [
+          {
+            "code": "beijing",
+            "name": "北京市",
+            "description": "2023年社会平均工资11518元/月",
+            "socialAverageSalary": 11518,
+            "paymentBaseLimits": {
+              "minimum": 5869,
+              "maximum": 34554
+            },
+            "specialPolicies": [
+              "北京市户籍人员可享受地方补贴",
+              "在京工作满15年非京籍人员可享受部分补贴"
+            ]
+          },
+          {
+            "code": "shanghai",
+            "name": "上海市",
+            "description": "2023年社会平均工资12183元/月",
+            "socialAverageSalary": 12183,
+            "paymentBaseLimits": {
+              "minimum": 7310,
+              "maximum": 36549
+            },
+            "specialPolicies": [
+              "上海市户籍人员享受地方养老金",
+              "居住证持有人满足条件可享受同等待遇"
+            ]
+          },
+          {
+            "code": "guangzhou",
+            "name": "广州市",
+            "description": "2023年社会平均工资9974元/月",
+            "socialAverageSalary": 9974,
+            "paymentBaseLimits": {
+              "minimum": 5986,
+              "maximum": 29922
+            },
+            "specialPolicies": [
+              "广州市户籍人员享受地方补贴",
+              "积分入户人员享受同等养老待遇"
+            ]
+          },
+          {
+            "code": "shenzhen",
+            "name": "深圳市",
+            "description": "2023年社会平均工资12964元/月",
+            "socialAverageSalary": 12964,
+            "paymentBaseLimits": {
+              "minimum": 7778,
+              "maximum": 38892
+            },
+            "specialPolicies": [
+              "深圳户籍与非户籍人员差异化政策",
+              "特区补贴政策",
+              "高层次人才养老保障"
+            ]
+          }
+        ],
+        "paymentStrategies": [
+          {
+            "id": "minimum",
+            "name": "最低基数缴费",
+            "description": "保障基本，退休金较低",
+            "pros": ["缴费负担轻", "适合收入较低人群"],
+            "cons": ["退休金水平较低", "生活保障不足"]
+          },
+          {
+            "id": "average",
+            "name": "平均工资缴费",
+            "description": "中等水平，性价比较高",
+            "pros": ["投入产出比合理", "退休金中等水平"],
+            "cons": ["缴费负担适中"]
+          },
+          {
+            "id": "maximum",
+            "name": "最高基数缴费",
+            "description": "缴费多，退休金高",
+            "pros": ["退休金水平高", "生活保障充足"],
+            "cons": ["缴费负担重", "投入产出比递减"]
+          }
+        ],
+        "retirementAges": [
+          {
+            "gender": "male",
+            "standardAge": 60,
+            "description": "男性法定退休年龄60岁"
+          },
+          {
+            "gender": "female_cadre",
+            "standardAge": 55,
+            "description": "女干部法定退休年龄55岁"
+          },
+          {
+            "gender": "female_worker",
+            "standardAge": 50,
+            "description": "女工人法定退休年龄50岁"
+          }
+        ],
+        "calculationMonths": {
+          "description": "不同退休年龄对应的计发月数",
+          "table": {
+            "50": 195,
+            "55": 170,
+            "60": 139,
+            "65": 101
+          }
+        },
+        "predictionFactors": [
+          {
+            "id": "salaryGrowth",
+            "name": "工资增长率",
+            "description": "个人工资年增长率",
+            "defaultValue": "5%",
+            "range": "3%-8%"
+          },
+          {
+            "id": "socialSalaryGrowth",
+            "name": "社会平均工资增长率",
+            "description": "社会平均工资年增长率",
+            "defaultValue": "3%",
+            "range": "2%-5%"
+          },
+          {
+            "id": "inflation",
+            "name": "通胀率",
+            "description": "年通胀率对购买力的影响",
+            "defaultValue": "2.5%",
+            "range": "1%-4%"
+          },
+          {
+            "id": "interestRate",
+            "name": "个人账户利率",
+            "description": "个人账户记账利率",
+            "defaultValue": "6%",
+            "range": "4%-8%"
+          }
+        ]
       }
     ]
   },
