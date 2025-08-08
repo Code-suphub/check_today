@@ -679,6 +679,154 @@ class ConfigManager {
             }
           }
         };
+      },
+      
+      // 退休金计算相关配置
+      'insurance/pension_calculation/region_help.json': () => {
+        return {
+          "id": "PENSION_REGION_HELP_2024",
+          "version": "2024.1",
+          "title": "地区选择帮助",
+          "description": "详细解释不同地区对退休金计算的影响和选择建议",
+          "sections": {
+            "overview": {
+              "title": "地区选择概述",
+              "content": "不同地区的社会平均工资、缴费基数上下限、计发月数等参数存在差异，直接影响退休金计算结果。选择正确的地区对准确预测退休保障水平至关重要。",
+              "keyPoints": [
+                "地区影响社会平均工资水平",
+                "不同地区缴费基数上下限不同",
+                "个人账户计发月数可能有地区差异",
+                "应选择实际缴费或退休地区"
+              ]
+            },
+            "regionalDifferences": {
+              "title": "地区差异分析",
+              "content": "各地区在退休金计算中的主要差异体现在社会平均工资、缴费基数上下限、计发月数和地方补贴等方面。"
+            },
+            "selectionGuide": {
+              "title": "地区选择指南",
+              "content": "建议选择实际缴费时间最长的地区，或明确的退休居住地区。"
+            }
+          },
+          "updateTime": "2024年1月"
+        };
+      },
+      
+      'insurance/pension_calculation/salary_impact_help.json': () => {
+        return {
+          "id": "PENSION_SALARY_IMPACT_HELP_2024",
+          "version": "2024.1",
+          "title": "工资信息对退休金计算的影响说明",
+          "description": "详细解释工资水平如何影响退休金计算，以及个人账户余额在不同情况下的作用",
+          "sections": {
+            "overview": {
+              "title": "工资与退休金的关系",
+              "content": "工资水平是决定退休金数额的核心因素。退休金由基础养老金和个人账户养老金两部分组成，工资水平直接影响这两部分的计算。",
+              "keyPoints": [
+                "工资越高，基础养老金越多",
+                "工资影响个人账户积累",
+                "存在缴费基数上下限",
+                "个人账户余额直接影响退休金"
+              ]
+            },
+            "salaryImpactAnalysis": {
+              "title": "工资水平影响分析",
+              "content": "高工资情况下缴费基数可能达到上限，个人账户积累较多；中等工资情况下两部分养老金比例均衡；低工资情况下基础养老金占比较大。"
+            },
+            "accountBalanceExplanation": {
+              "title": "个人账户余额的作用机制",
+              "content": "个人账户余额在退休金计算中的作用会根据工资水平的不同而发生变化。当前月薪较低时，个人账户余额对退休金计算影响较大。"
+            }
+          },
+          "updateTime": "2024年1月"
+        };
+      },
+      
+      'insurance/pension_calculation/investment_return_help.json': () => {
+        return {
+          "id": "PENSION_INVESTMENT_RETURN_HELP_2024",
+          "version": "2024.1",
+          "title": "投资回报率说明",
+          "description": "解释投资回报率对退休金预测的影响",
+          "sections": {
+            "overview": {
+              "title": "投资回报率概述",
+              "content": "投资回报率影响个人账户资金的增长速度，通常建议使用3-6%的年化收益率进行预测。",
+              "keyPoints": [
+                "影响个人账户余额增长",
+                "建议使用保守估计",
+                "可参考历史平均收益率",
+                "考虑通胀因素"
+              ]
+            }
+          },
+          "updateTime": "2024年1月"
+        };
+      },
+      
+      'insurance/pension_calculation/prediction_results_help.json': () => {
+        return {
+          "id": "PENSION_PREDICTION_RESULTS_HELP_2024",
+          "version": "2024.1",
+          "title": "预测结果说明",
+          "description": "解释退休金预测结果的含义和注意事项",
+          "sections": {
+            "overview": {
+              "title": "预测结果说明",
+              "content": "预测结果基于当前政策和输入参数计算，实际退休金可能因政策调整而有所不同。",
+              "keyPoints": [
+                "结果仅供参考",
+                "政策可能调整",
+                "建议定期更新预测",
+                "考虑通胀影响"
+              ]
+            }
+          },
+          "updateTime": "2024年1月"
+        };
+      },
+
+      // 名义值帮助文档
+      'insurance/pension_calculation/nominal_value_help.json': () => {
+        return {
+          "id": "PENSION_NOMINAL_VALUE_HELP_2024",
+          "version": "2024.1",
+          "title": "预测退休金（名义值）说明",
+          "content": {
+            "definition": "预测退休金（名义值）是指按照当前政策和参数计算出的、您退休时每月可以领取的养老金金额，以未来货币价值表示。",
+            "characteristics": [
+              "以未来货币价值计算",
+              "不考虑通胀因素的影响",
+              "基于现行政策框架",
+              "反映制度设计的保障水平"
+            ],
+            "calculation": "基础养老金 + 个人账户养老金",
+            "useCase": "用于了解制度设计的保障水平，与当前收入进行对比分析。",
+            "note": "此数值未考虑通胀影响，实际购买力请参考\"实际购买力（现值）\"指标。"
+          }
+        };
+      },
+
+      // 现值帮助文档
+      'insurance/pension_calculation/real_value_help.json': () => {
+        return {
+          "id": "PENSION_REAL_VALUE_HELP_2024",
+          "version": "2024.1",
+          "title": "实际购买力（现值）说明",
+          "content": {
+            "definition": "实际购买力（现值）是指预测退休金经过通胀调整后，相当于当前货币价值的实际金额，反映退休金的真实保障能力。",
+            "characteristics": [
+              "考虑通胀因素影响",
+              "以当前购买力为基准",
+              "反映真实生活保障水平",
+              "更贴近实际生活体验"
+            ],
+            "calculation": "预测退休金 ÷ (1 + 通胀率)^退休年数",
+            "example": "假设30年后退休金5000元，通胀率3%，则实际购买力 = 5000 ÷ (1.03)^30 ≈ 2058元",
+            "useCase": "用于评估退休后的真实生活水平，制定补充养老保险计划。",
+            "note": "此数值基于通胀率假设计算，实际通胀率可能有所不同。"
+          }
+        };
       }
     };
   }

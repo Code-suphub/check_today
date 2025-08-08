@@ -1,0 +1,303 @@
+{
+  "id": "PENSION_PREDICTION_RESULTS_HELP_2024",
+  "version": "2024.1",
+  "title": "退休金预测结果说明",
+  "description": "详细解释预测退休金和实际购买力两个指标的含义、计算方法和实际意义",
+  "sections": {
+    "overview": {
+      "title": "预测结果概述",
+      "content": "退休金计算器提供两个关键预测指标：预测退休金和实际购买力。这两个指标从不同角度帮助您了解未来的退休保障水平。",
+      "importance": "理解这两个指标的区别对于制定合理的退休规划至关重要。"
+    },
+    "predictedPension": {
+      "title": "预测退休金",
+      "definition": "预测退休金是指按照当前政策和参数计算出的、您退休时每月可以领取的养老金名义金额。",
+      "characteristics": [
+        "以当前货币价值计算",
+        "不考虑通胀因素",
+        "基于现行政策框架",
+        "反映制度设计的保障水平"
+      ],
+      "calculationMethod": {
+        "components": [
+          {
+            "name": "基础养老金",
+            "formula": "(社会平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%",
+            "description": "基于社会统筹的部分，体现社会保障的互助性"
+          },
+          {
+            "name": "个人账户养老金",
+            "formula": "个人账户累计储存额 ÷ 计发月数",
+            "description": "基于个人积累的部分，体现个人缴费的对应关系"
+          }
+        ],
+        "totalFormula": "预测退休金 = 基础养老金 + 个人账户养老金"
+      },
+      "useScenarios": [
+        "了解制度设计的保障水平",
+        "与当前收入进行对比",
+        "评估缴费策略的效果",
+        "进行不同方案的比较"
+      ],
+      "limitations": [
+        "未考虑通胀影响",
+        "基于当前政策，未来可能调整",
+        "社会平均工资增长率假设可能不准确",
+        "不反映实际生活成本变化"
+      ]
+    },
+    "realPurchasingPower": {
+      "title": "实际购买力",
+      "definition": "实际购买力是指预测退休金经过通胀调整后，相当于当前货币价值的实际金额，反映退休金的真实保障能力。",
+      "characteristics": [
+        "考虑通胀因素影响",
+        "以当前购买力为基准",
+        "反映真实生活保障水平",
+        "更贴近实际生活体验"
+      ],
+      "calculationMethod": {
+        "formula": "实际购买力 = 预测退休金 ÷ (1 + 通胀率)^退休年数",
+        "parameters": [
+          {
+            "name": "通胀率",
+            "description": "通常采用3%的年通胀率假设",
+            "note": "基于历史数据和经济预期"
+          },
+          {
+            "name": "退休年数",
+            "description": "从当前到退休的年数",
+            "note": "影响通胀累积效应"
+          }
+        ],
+        "example": {
+          "scenario": "30年后退休，预测退休金5000元，通胀率3%",
+          "calculation": "实际购买力 = 5000 ÷ (1.03)^30 ≈ 2058元",
+          "interpretation": "30年后的5000元退休金，相当于现在的2058元购买力"
+        }
+      },
+      "useScenarios": [
+        "评估退休后的真实生活水平",
+        "制定补充养老保险计划",
+        "进行长期财务规划",
+        "了解通胀对退休保障的影响"
+      ],
+      "advantages": [
+        "更贴近实际生活体验",
+        "有助于理性规划",
+        "便于与当前生活水平对比",
+        "提醒通胀风险"
+      ]
+    },
+    "comparisonAnalysis": {
+      "title": "两个指标的对比分析",
+      "differences": [
+        {
+          "aspect": "计算基础",
+          "predictedPension": "当前货币价值",
+          "realPurchasingPower": "通胀调整后的价值"
+        },
+        {
+          "aspect": "时间因素",
+          "predictedPension": "不考虑时间价值",
+          "realPurchasingPower": "充分考虑时间价值"
+        },
+        {
+          "aspect": "实用性",
+          "predictedPension": "便于制度理解和比较",
+          "realPurchasingPower": "便于生活规划和决策"
+        },
+        {
+          "aspect": "准确性",
+          "predictedPension": "基于当前政策相对准确",
+          "realPurchasingPower": "依赖通胀率假设"
+        }
+      ],
+      "relationshipAnalysis": {
+        "title": "两者关系分析",
+        "content": "实际购买力总是小于或等于预测退休金（零通胀情况下相等）。差距大小取决于通胀率和退休年数。",
+        "factors": [
+          {
+            "factor": "通胀率",
+            "impact": "通胀率越高，实际购买力相对预测退休金的折扣越大"
+          },
+          {
+            "factor": "退休年数",
+            "impact": "距离退休时间越长，通胀累积效应越明显"
+          },
+          {
+            "factor": "政策调整",
+            "impact": "养老金调整机制可能部分抵消通胀影响"
+          }
+        ]
+      }
+    },
+    "practicalExamples": {
+      "title": "实际案例解析",
+      "cases": [
+        {
+          "title": "案例1：年轻人规划（距退休30年）",
+          "scenario": {
+            "age": "30岁",
+            "retirementAge": "60岁",
+            "predictedPension": "8000元/月",
+            "inflationRate": "3%"
+          },
+          "calculation": {
+            "realPurchasingPower": "8000 ÷ (1.03)^30 ≈ 3293元",
+            "interpretation": "30年后的8000元退休金，购买力相当于现在的3293元"
+          },
+          "insights": [
+            "通胀对长期规划影响巨大",
+            "需要考虑补充养老保险",
+            "投资增值的重要性凸显"
+          ]
+        },
+        {
+          "title": "案例2：中年人规划（距退休15年）",
+          "scenario": {
+            "age": "45岁",
+            "retirementAge": "60岁",
+            "predictedPension": "6000元/月",
+            "inflationRate": "3%"
+          },
+          "calculation": {
+            "realPurchasingPower": "6000 ÷ (1.03)^15 ≈ 3838元",
+            "interpretation": "15年后的6000元退休金，购买力相当于现在的3838元"
+          },
+          "insights": [
+            "通胀影响相对较小",
+            "规划调整空间有限",
+            "需要重点关注缴费策略"
+          ]
+        },
+        {
+          "title": "案例3：临近退休（距退休5年）",
+          "scenario": {
+            "age": "55岁",
+            "retirementAge": "60岁",
+            "predictedPension": "4500元/月",
+            "inflationRate": "3%"
+          },
+          "calculation": {
+            "realPurchasingPower": "4500 ÷ (1.03)^5 ≈ 3883元",
+            "interpretation": "5年后的4500元退休金，购买力相当于现在的3883元"
+          },
+          "insights": [
+            "通胀影响较小",
+            "预测相对准确",
+            "重点关注退休后规划"
+          ]
+        }
+      ]
+    },
+    "interpretationGuide": {
+      "title": "结果解读指南",
+      "guidelines": [
+        {
+          "indicator": "预测退休金",
+          "interpretationSteps": [
+            "与当前收入对比，了解替代率",
+            "评估是否满足基本生活需求",
+            "考虑是否需要补充保障",
+            "了解制度设计的保障水平"
+          ]
+        },
+        {
+          "indicator": "实际购买力",
+          "interpretationSteps": [
+            "与当前生活成本对比",
+            "评估真实生活保障水平",
+            "制定通胀对冲策略",
+            "调整退休规划预期"
+          ]
+        }
+      ],
+      "decisionSupport": {
+        "title": "决策支持建议",
+        "scenarios": [
+          {
+            "condition": "实际购买力明显低于预期",
+            "actions": [
+              "考虑提高缴费档次",
+              "延长工作年限",
+              "增加补充养老保险",
+              "进行投资理财规划"
+            ]
+          },
+          {
+            "condition": "实际购买力基本满足需求",
+            "actions": [
+              "维持当前缴费策略",
+              "适度补充商业保险",
+              "关注政策变化",
+              "做好退休后规划"
+            ]
+          },
+          {
+            "condition": "实际购买力超出预期",
+            "actions": [
+              "可考虑降低缴费档次",
+              "增加其他投资配置",
+              "提前退休规划",
+              "考虑家庭整体规划"
+            ]
+          }
+        ]
+      }
+    },
+    "limitations": {
+      "title": "预测局限性说明",
+      "factors": [
+        {
+          "factor": "政策变化",
+          "description": "养老保险政策可能调整，影响计算结果",
+          "impact": "可能导致实际退休金与预测有差异"
+        },
+        {
+          "factor": "通胀率假设",
+          "description": "实际通胀率可能与假设不符",
+          "impact": "影响实际购买力的准确性"
+        },
+        {
+          "factor": "工资增长",
+          "description": "社会平均工资增长率存在不确定性",
+          "impact": "影响基础养老金的计算"
+        },
+        {
+          "factor": "个人情况变化",
+          "description": "个人工作、缴费情况可能发生变化",
+          "impact": "需要定期更新计算参数"
+        }
+      ],
+      "recommendations": [
+        "定期重新计算和评估",
+        "关注政策变化和调整",
+        "将预测结果作为参考而非绝对标准",
+        "结合其他退休规划工具综合考虑"
+      ]
+    },
+    "actionableInsights": {
+      "title": "可行性建议",
+      "shortTerm": [
+        "了解当前缴费情况是否合理",
+        "评估是否需要调整缴费档次",
+        "关注个人账户余额增长",
+        "了解当地最新政策变化"
+      ],
+      "longTerm": [
+        "制定补充养老保险计划",
+        "进行多元化投资配置",
+        "考虑延迟退休的可能性",
+        "规划退休后的生活方式"
+      ],
+      "monitoring": [
+        "每年重新计算一次",
+        "关注通胀率变化",
+        "跟踪政策调整影响",
+        "评估规划执行效果"
+      ]
+    }
+  },
+  "updateTime": "2024年1月",
+  "disclaimer": "本预测结果仅供参考，实际退休金以社保部门核定为准。通胀率等假设参数可能与实际情况有差异，建议结合其他规划工具综合考虑。"
+}

@@ -1573,7 +1573,12 @@
       </view>
 
       <view class="form-item">
-        <text class="form-label">所在地区</text>
+        <view class="form-label-with-help">
+          <text class="form-label">所在地区</text>
+          <view class="help-button" bindtap="onShowHelp" data-type="region">
+            <text class="help-icon">?</text>
+          </view>
+        </view>
         <picker range="{{pensionData.regions}}" range-key="name" value="{{pensionData.regionIndex}}" bindchange="onPensionRegionChange">
           <view class="picker-selector">
             <text class="picker-text">{{pensionData.regions[pensionData.regionIndex].name}}</text>
@@ -1585,7 +1590,12 @@
 
     <!-- 工资信息 -->
     <view class="input-section">
-      <view class="section-title">工资信息</view>
+      <view class="section-title-with-help">
+        <text class="section-title">工资信息</text>
+        <view class="help-button" bindtap="onShowHelp" data-type="salary">
+          <text class="help-icon">?</text>
+        </view>
+      </view>
       
       <view class="form-item">
         <text class="form-label">当前月薪（元）</text>
@@ -1927,5 +1937,31 @@
   <!-- 其他计算器类型 -->
   <view wx:else class="other-calculator">
     <text>其他计算器功能开发中...</text>
+  </view>
+  
+  <!-- 通用帮助弹窗 -->
+  <view wx:if="{{showHelp}}" class="help-modal-overlay" bindtap="onHideHelp">
+    <view class="help-modal" catchtap="">
+      <view class="modal-header">
+        <text class="modal-title">{{helpTitle}}</text>
+        <button class="modal-close" bindtap="onHideHelp">×</button>
+      </view>
+      
+      <scroll-view scroll-y class="help-modal-body">
+        <view wx:if="{{helpContent.sections}}" class="help-content">
+          <!-- 概述 -->
+          <view wx:if="{{helpContent.sections.overview}}" class="help-section">
+            <text class="help-section-title">{{helpContent.sections.overview.title}}</text>
+            <text class="help-section-content">{{helpContent.sections.overview.content}}</text>
+            <view wx:if="{{helpContent.sections.overview.keyPoints}}" class="help-key-points">
+              <text class="help-subtitle">关键要点：</text>
+              <view wx:for="{{helpContent.sections.overview.keyPoints}}" wx:key="*this" class="help-point">
+                <text class="help-point-text">• {{item}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
   </view>
 </view>

@@ -730,6 +730,130 @@ class CalculatorPension {
   }
 
   /**
+   * 计算退休金（简化版本，用于新的退休金计算器页面）
+   * @param {Object} params - 计算参数
+   * @param {number} params.currentAge - 当前年龄
+   * @param {number} params.retirementAge - 退休年龄
+   * @param {number} params.currentSalary - 当前月薪
+   * @param {number} params.accountBalance - 个人账户余额
+   * @param {number} params.contributionYears - 缴费年限
+   * @param {string} params.region - 地区
+   * @param {number} params.investmentReturn - 投资回报率
+   * @param {number} params.inflationRate - 通胀率
+   * @param {number} params.salaryGrowthRate - 工资增长率
+   * @returns {Object} 计算结果
+   */
+  async calculatePension(params) {
+    try {
+      // 验证必要参数
+      if (!params.currentAge || params.currentAge < 16 || params.currentAge > 65) {
+        throw new Error('请输入有效的当前年龄（16-65岁）');
+      }
+      
+      if (!params.retirementAge || params.retirementAge < 50 || params.retirementAge > 70) {
+        throw new Error('请输入有效的退休年龄（50-70岁）');
+      }
+      
+      if (params.currentAge >= params.retirementAge) {
+        throw new Error('当前年龄不能大于或等于退休年龄');
+      }
+      
+      // 计算缴费年限（如果没有提供）
+      const contributionYears = params.contributionYears || (params.retirementAge - params.currentAge);
+      
+      // 获取地区数据
+      const regionalData = await this._getRegionalData(params.region);
+      const socialAverageSalary = regionalData?.social_average_salary?.['2023'] || 8000;
+      
+      // 计算基础养老金
+      const currentSalary = params.currentSalary || 0;
+      const indexedSalary = currentSalary || socialAverageSalary;
+      const basicPension = (socialAverageSalary + indexedSalary) / 2 * contributionYears * 0.01;
+      
+      // 计算个人账户养老金
+      const accountBalance = params.accountBalance || 0;
+      const monthsForCalculation = this._getCalculationMonths(params.retirementAge);
+      const personalAccountPension = accountBalance / monthsForCalculation;
+      
+      // 计算总退休金
+      const monthlyPension = basicPension + personalAccountPension;
+      
+      // 考虑通胀影响的实际购买力
+      const yearsToRetirement = params.retirementAge - params.currentAge;
+      const inflationRate = params.inflationRate || 0.03;
+      const realPurchasingPower = monthlyPension / Math.pow(1 + inflationRate, yearsToRetirement);
+      
+      return {
+        monthlyPension: monthlyPension.toFixed(2),
+        realPurchasingPower: realPurchasingPower.toFixed(2),
+        basicPension: basicPension.toFixed(2),
+        personalAccountPension: personalAccountPension.toFixed(2),
+        contributionYears: contributionYears,
+        socialAverageSalary: socialAverageSalary.toFixed(2),
+        details: {
+          indexedSalary: indexedSalary.toFixed(2),
+          accountBalance: accountBalance.toFixed(2),
+          monthsForCalculation: monthsForCalculation,
+          yearsToRetirement: yearsToRetirement,
+          inflationAdjustment: (1 / Math.pow(1 + inflationRate, yearsToRetirement)).toFixed(4)
+        }
+      };
+    } catch (error) {
+      console.error('退休金计算失败:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * 获取计发月数
+   * @param {number} retirementAge - 退休年龄
+   * @returns {number} 计发月数
+   */
+  _getCalculationMonths(retirementAge) {
+    // 根据退休年龄确定计发月数
+    const monthsMap = {
+      50: 195,
+      51: 190,
+      52: 185,
+      53: 180,
+      54: 175,
+      55: 170,
+      56: 164,
+      57: 158,
+      58: 152,
+      59: 145,
+      60: 139,
+      61: 132,
+      62: 125,
+      63: 117,
+      64: 109,
+      65: 101
+    };
+    
+    return monthsMap[retirementAge] || 139; // 默认60岁退休的计发月数
+  }
+
+  /**
+   * 获取地区数据
+   * @param {string} region - 地区代码
+   * @returns {Object} 地区数据
+   */
+  async _getRegionalData(region) {
+    try {
+      const regionalData = await this.configManager.getConfig('pension_calculation/regional_parameters');
+      return regionalData.data[region] || regionalData.data['beijing']; // 默认使用北京数据
+    } catch (error) {
+      console.error('获取地区数据失败:', error);
+      // 返回默认数据
+      return {
+        social_average_salary: {
+          '2023': 8000
+        }
+      };
+    }
+  }
+
+  /**
    * 获取标准退休年龄
    */
   _getStandardRetirementAge(gender) {

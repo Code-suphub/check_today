@@ -1,5 +1,6 @@
 // 计算器主页面逻辑
 const drugHelpService = require('../../services/drug-help-service');
+const configManager = require('../../services/config-manager');
 
 Page({
   data: {
@@ -17,7 +18,12 @@ Page({
     // 专门计算器数据
     formData: {},
     result: null,
-    showResult: false
+    showResult: false,
+    
+    // 帮助弹窗状态
+    showHelp: false,
+    helpContent: '',
+    helpTitle: ''
   },
 
   onLoad(options) {
@@ -3066,6 +3072,8 @@ Page({
         socialAverageSalaryFormatted: safeFormat(result.regionalData?.social_average_salary?.['2023']),
         averageIndexedSalaryFormatted: safeFormat(params.averageIndexedSalary),
         personalAccountBalanceFormatted: safeFormat(params.personalAccountBalance),
+        paymentYears: params.paymentYears, // 确保缴费年限正确传递
+        retirementAge: params.retirementAge, // 确保退休年龄正确传递
         costBenefitAnalysis: result.costBenefitAnalysis ? {
           ...result.costBenefitAnalysis,
           totalContributionFormatted: safeFormat(result.costBenefitAnalysis.totalContribution)
@@ -3096,9 +3104,21 @@ Page({
   async predictPension() {
     const { pensionData } = this.data;
     
-    if (!pensionData.currentAge || !pensionData.currentSalary) {
+    // 更严格的参数验证
+    const currentAge = parseInt(pensionData.currentAge);
+    const currentSalary = parseFloat(pensionData.currentSalary);
+    
+    if (!pensionData.currentAge || isNaN(currentAge) || currentAge <= 0) {
       wx.showToast({
-        title: '请输入当前年龄和月薪',
+        title: '请输入有效的当前年龄',
+        icon: 'error'
+      });
+      return;
+    }
+    
+    if (!pensionData.currentSalary || isNaN(currentSalary) || currentSalary <= 0) {
+      wx.showToast({
+        title: '请输入有效的当前月薪',
         icon: 'error'
       });
       return;
@@ -3173,5 +3193,53 @@ Page({
     this.setData({
       'pensionData.showDetails': false
     });
+  },
+
+  // 显示帮助文档
+  async onShowHelp(e) {
+    const type = e.currentTarget.dataset.type;
+    try {
+      let helpContent = '';
+      let helpTitle = '';
+      
+      switch(type) {
+        case 'region':
+          helpContent = await configManager.getConfig('insurance/pension_calculation/region_help.json');
+          helpTitle = '地区选择帮助';
+          break;
+        case 'salary':
+          helpContent = await configManager.getConfig('insurance/pension_calculation/salary_impact_help.json');
+          helpTitle = '工资信息影响说明';
+          break;
+        case 'investment':
+          helpContent = await configManager.getConfig('insurance/pension_calculation/investment_return_help.json');
+          helpTitle = '投资回报率说明';
+          break;
+        case 'prediction':
+          helpContent = await configManager.getConfig('insurance/pension_calculation/prediction_results_help.json');
+          helpTitle = '预测结果说明';
+          break;
+        default:
+          helpContent = { sections: { overview: { content: '暂无帮助信息' } } };
+          helpTitle = '帮助信息';
+      }
+      
+      this.setData({
+        showHelp: true,
+        helpContent: helpContent,
+        helpTitle: helpTitle
+      });
+    } catch (error) {
+      console.error('加载帮助文档失败:', error);
+      wx.showToast({
+        title: '加载帮助信息失败',
+        icon: 'none'
+      });
+    }
+  },
+  
+  // 隐藏帮助
+  onHideHelp() {
+    this.setData({ showHelp: false });
   }
 });

@@ -14,178 +14,151 @@
 
   <!-- 主要内容 -->
   <view wx:else class="main-content">
-    <!-- 搜索栏 -->
-    <view class="search-container">
-      <view class="search-box">
-        <icon class="search-icon" type="search" size="16"></icon>
-        <input 
-          class="search-input" 
-          placeholder="搜索计算器..." 
-          value="{{searchKeyword}}"
-          bindinput="onSearchInput"
-          bindconfirm="onSearchConfirm"
-        />
-        <view wx:if="{{searchKeyword}}" class="search-clear" bindtap="onSearchClear">
-          <icon type="clear" size="14"></icon>
+    <!-- 顶部搜索栏 -->
+    <view class="top-search-container">
+      <view class="search-wrapper">
+        <view class="search-box">
+          <view class="search-icon">🔍</view>
+          <input 
+            class="search-input" 
+            placeholder="搜索你需要的计算器..." 
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+            bindconfirm="onSearchConfirm"
+            bindfocus="onSearchFocus"
+            bindblur="onSearchBlur"
+          />
+          <view wx:if="{{searchKeyword}}" class="search-clear" bindtap="onSearchClear">
+            <text class="clear-icon">✕</text>
+          </view>
         </view>
       </view>
     </view>
 
     <!-- 搜索结果 -->
-    <view wx:if="{{showSearchResult}}" class="search-results">
-      <view class="section-title">搜索结果</view>
+    <view wx:if="{{showSearchResult}}" class="search-results-container">
+      <view class="search-results-header">
+        <text class="results-title">搜索结果</text>
+        <text class="results-count">共找到 {{searchResults.length}} 个计算器</text>
+      </view>
+      
       <view wx:if="{{searchResults.length === 0}}" class="empty-result">
-        <text>未找到相关计算器</text>
+        <view class="empty-icon">🔍</view>
+        <text class="empty-text">未找到相关计算器</text>
+        <text class="empty-tip">试试其他关键词吧</text>
       </view>
-      <view wx:else class="calculator-grid">
-        <view 
-          wx:for="{{searchResults}}" 
-          wx:key="id" 
-          class="calculator-item"
-          data-calculator-id="{{item.id}}"
-          bindtap="onCalculatorTap"
-        >
-          <text class="calculator-icon">{{item.icon}}</text>
-          <view class="calculator-info">
-            <text class="calculator-name">{{item.name}}</text>
-            <text class="calculator-category">{{item.categoryName}}</text>
-            <text class="calculator-desc">{{item.description}}</text>
-          </view>
+      
+      <scroll-view wx:else scroll-y class="search-results-scroll">
+        <view class="search-calculator-grid">
           <view 
-            class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
-            data-calculator-id="{{item.id}}"
-            catchtap="onToggleFavorite"
-          >
-            <icon type="{{favorites.includes(item.id) ? 'success' : 'success_no_circle'}}" size="16"></icon>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 正常内容 -->
-    <scroll-view wx:else scroll-y class="content-scroll" enable-back-to-top>
-      <!-- 最近使用 -->
-      <view wx:if="{{recentUsed.length > 0}}" class="section">
-        <view class="section-header">
-          <text class="section-title">最近使用</text>
-          <text class="section-action" bindtap="onClearRecentUsed">清空</text>
-        </view>
-        <scroll-view scroll-x class="recent-scroll">
-          <view class="recent-list">
-            <view 
-              wx:for="{{recentUsed}}" 
-              wx:key="id" 
-              class="recent-item"
-              data-calculator-id="{{item.id}}"
-              bindtap="onRecentUsedTap"
-            >
-              <text class="recent-icon">{{item.icon}}</text>
-              <text class="recent-name">{{item.name}}</text>
-            </view>
-          </view>
-        </scroll-view>
-      </view>
-
-      <!-- 计算器分类 -->
-      <view class="section">
-        <view class="section-title">计算器分类</view>
-        <view class="category-grid">
-          <view 
-            wx:for="{{calculatorCategories}}" 
+            wx:for="{{searchResults}}" 
             wx:key="id" 
-            class="category-item"
-            data-category-id="{{item.id}}"
-            bindtap="onCategoryTap"
-          >
-            <text class="category-icon">{{item.icon}}</text>
-            <text class="category-name">{{item.name}}</text>
-            <text class="category-desc">{{item.description}}</text>
-            <text class="category-count">{{item.calculators.length}}个工具</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 热门推荐 -->
-      <view wx:if="{{recommendedCalculators.length > 0}}" class="section">
-        <view class="section-title">热门推荐</view>
-        <view class="calculator-grid">
-          <view 
-            wx:for="{{recommendedCalculators}}" 
-            wx:key="id" 
-            class="calculator-item"
+            class="search-calculator-item"
             data-calculator-id="{{item.id}}"
             bindtap="onCalculatorTap"
           >
-            <text class="calculator-icon">{{item.icon}}</text>
+            <view class="calculator-icon-wrapper">
+              <text class="calculator-icon">{{item.icon || '📱'}}</text>
+            </view>
             <view class="calculator-info">
               <text class="calculator-name">{{item.name}}</text>
+              <text class="calculator-category">{{item.categoryName}}</text>
               <text class="calculator-desc">{{item.description}}</text>
-              <view wx:if="{{item.popular}}" class="popular-tag">热门</view>
             </view>
             <view 
               class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
               data-calculator-id="{{item.id}}"
               catchtap="onToggleFavorite"
             >
-              <icon type="{{favorites.includes(item.id) ? 'success' : 'success_no_circle'}}" size="16"></icon>
+              <text class="favorite-icon">{{favorites.includes(item.id) ? '❤️' : '🤍'}}</text>
             </view>
           </view>
         </view>
-      </view>
+      </scroll-view>
+    </view>
 
-      <!-- 快速访问 -->
-      <view class="section">
-        <view class="section-title">🚀 新功能体验</view>
-        <view class="quick-access">
-          <button class="quick-btn social-insurance-btn" bindtap="goToSocialInsurance">
-            <text class="quick-icon">💰</text>
-            <view class="quick-info">
-              <text class="quick-name">五险一金计算器</text>
-              <text class="quick-desc">支持北京、上海、广州、深圳等主要城市</text>
-            </view>
-          </button>
-          
-          <button class="quick-btn medical-insurance-btn" bindtap="goToMedicalInsurance">
-            <text class="quick-icon">🏥</text>
-            <view class="quick-info">
-              <text class="quick-name">医保报销计算器</text>
-              <text class="quick-desc">职工医保、居民医保门诊住院报销计算</text>
-            </view>
-          </button>
-          
-          <button class="quick-btn pension-btn" bindtap="goToPensionCalculator">
-            <text class="quick-icon">🏦</text>
-            <view class="quick-info">
-              <text class="quick-name">退休金计算器</text>
-              <text class="quick-desc">基础养老金和个人账户养老金计算，支持多地区差异化计算</text>
-            </view>
-          </button>
-          
-          <button class="quick-btn test-btn" bindtap="goToSocialInsuranceTest">
-            <text class="quick-icon">🧪</text>
-            <view class="quick-info">
-              <text class="quick-name">功能测试</text>
-              <text class="quick-desc">测试五险一金计算器各地区计算结果</text>
-            </view>
-          </button>
+    <!-- 主界面内容 -->
+    <view wx:else class="main-interface">
+      <!-- 左侧分类栏 -->
+      <view class="category-sidebar {{categoryCollapsed ? 'collapsed' : ''}}">
+        <view class="collapse-btn" bindtap="toggleCategoryCollapse">
+          <text class="collapse-icon">{{categoryCollapsed ? '▶️' : '◀️'}}</text>
         </view>
-      </view>
-
-      <!-- 搜索历史 -->
-      <view wx:if="{{searchHistory.length > 0 && !showSearchResult}}" class="section">
-        <view class="section-title">搜索历史</view>
-        <view class="search-history">
-          <text 
-            wx:for="{{searchHistory}}" 
-            wx:key="*this" 
-            class="history-tag"
-            bindtap="onSearchInput"
-            data-value="{{item}}"
+        
+        <scroll-view scroll-y class="category-list">
+          <view 
+            wx:for="{{categoryList}}" 
+            wx:key="id" 
+            class="category-item {{selectedCategoryId === item.id ? 'active' : ''}}"
+            data-category-id="{{item.id}}"
+            bindtap="onCategorySelect"
           >
-            {{item}}
-          </text>
-        </view>
+            <view class="category-icon-wrapper">
+              <text class="category-icon">{{item.icon}}</text>
+            </view>
+            <view wx:if="{{!categoryCollapsed}}" class="category-text">
+              <text class="category-name">{{item.name}}</text>
+              <text wx:if="{{item.count}}" class="category-count">{{item.count}}</text>
+            </view>
+          </view>
+        </scroll-view>
       </view>
-    </scroll-view>
+      
+      <!-- 右侧内容区域 -->
+      <view class="content-area">
+        <!-- 分类标题 - 简化版本 -->
+        <view class="content-header">
+          <text class="content-title">分类标题</text>
+        </view>
+        
+        <!-- 计算器网格 -->
+        <scroll-view scroll-y class="calculators-scroll" enable-back-to-top>
+          <view wx:if="{{filteredCalculators.length === 0}}" class="empty-calculators">
+            <view class="empty-icon">📱</view>
+            <text class="empty-text">暂无计算器</text>
+            <text class="empty-tip">敬请期待更多功能</text>
+          </view>
+          
+          <view wx:else class="calculators-grid">
+            <view 
+              wx:for="{{filteredCalculators}}" 
+              wx:key="id" 
+              class="calculator-card"
+              data-calculator-id="{{item.id}}"
+              bindtap="onCalculatorTap"
+            >
+              <view class="card-header">
+                <view class="calculator-icon-wrapper">
+                  <text class="calculator-icon">{{item.icon || '📱'}}</text>
+                </view>
+                <view 
+                  class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"
+                  data-calculator-id="{{item.id}}"
+                  catchtap="onToggleFavorite"
+                >
+                  <text class="favorite-icon">{{favorites.includes(item.id) ? '❤️' : '🤍'}}</text>
+                </view>
+              </view>
+              
+              <view class="card-content">
+                <text class="calculator-name">{{item.name}}</text>
+                <text class="calculator-desc">{{item.description}}</text>
+                <view wx:if="{{item.popular}}" class="popular-badge">
+                  <text class="badge-text">热门</text>
+                </view>
+              </view>
+              
+              <view class="card-footer">
+                <text wx:if="{{item.categoryName}}" class="category-tag">{{item.categoryName}}</text>
+                <view class="action-btn">
+                  <text class="action-text">使用</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+
   </view>
 </view>

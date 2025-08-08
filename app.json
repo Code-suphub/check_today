@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/calculator/calculator",
+    "pages/pension-calculator/pension-calculator",
     "pages/category/category",
     "pages/history/history",
     "pages/settings/settings",
@@ -17,27 +18,21 @@
   },
   "tabBar": {
     "color": "#666666",
-    "selectedColor": "#2196F3",
+    "selectedColor": "#667eea",
     "backgroundColor": "#FFFFFF",
-    "borderStyle": "black",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "计算器",
-        "iconPath": "images/calculator.png",
-        "selectedIconPath": "images/calculator-active.png"
+        "text": "🧮 计算器"
       },
       {
         "pagePath": "pages/history/history",
-        "text": "历史记录",
-        "iconPath": "images/history.png",
-        "selectedIconPath": "images/history-active.png"
+        "text": "📋 历史记录"
       },
       {
         "pagePath": "pages/settings/settings",
-        "text": "设置",
-        "iconPath": "images/settings.png",
-        "selectedIconPath": "images/settings-active.png"
+        "text": "⚙️ 设置"
       }
     ]
   },

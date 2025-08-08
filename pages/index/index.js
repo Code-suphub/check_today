@@ -2,6 +2,7 @@
 const configManager = require('../../services/config-manager');
 const userModel = require('../../models/user-model');
 const historyModel = require('../../models/history-model');
+const searchHistoryService = require('../../services/search-history-service');
 
 Page({
   data: {
@@ -10,18 +11,29 @@ Page({
     showSearchResult: false,
     searchResults: [],
     searchHistory: [],
+    searchSuggestions: [],
+    showSearchSuggestions: false,
     
     // 计算器分类
     calculatorCategories: [],
+    filteredCalculators: [],
     
     // 用户数据
     recentUsed: [],
     favorites: [],
-    recommendedCalculators: [],
+    hotCalculators: [],
     
-    // 页面状态
+    // 界面状态
     isLoading: true,
-    error: null
+    error: null,
+    categoryCollapsed: false, // 分类是否收缩
+    selectedCategoryId: 'recent', // 当前选中的分类
+    
+    // 分类列表（包含特殊分类）
+    categoryList: [
+      { id: 'recent', name: '最近使用', icon: '🕒', special: true },
+      { id: 'hot', name: '热门推荐', icon: '🔥', special: true }
+    ]
   },
 
   async onLoad() {
@@ -29,7 +41,10 @@ Page({
     try {
       await this.loadCalculatorCategories();
       await this.loadUserData();
-      await this.loadRecommendations();
+      await this.loadHotCalculators();
+      this.initCategoryList();
+      this.loadSearchHistory();
+      this.selectCategory('recent'); // 默认选择最近使用
       
       this.setData({
         isLoading: false
@@ -120,47 +135,87 @@ Page({
   // 加载搜索历史
   loadSearchHistory() {
     try {
-      const searchHistory = wx.getStorageSync('search_history') || [];
+      const searchHistory = searchHistoryService.getRecentSearchKeywords(10);
       this.setData({
-        searchHistory: searchHistory.slice(0, 10) // 最多显示10条
+        searchHistory
       });
     } catch (error) {
       console.error('加载搜索历史失败:', error);
     }
   },
 
-  // 加载推荐计算器
-  async loadRecommendations() {
+  // 初始化分类列表
+  initCategoryList() {
+    const { calculatorCategories } = this.data;
+    const categoryList = [
+      { id: 'recent', name: '最近使用', icon: '🕒', special: true },
+      { id: 'hot', name: '热门推荐', icon: '🔥', special: true },
+      ...calculatorCategories.map(cat => ({
+        id: cat.id,
+        name: cat.name,
+        icon: cat.icon || '📱',
+        special: false,
+        count: cat.calculators.length
+      }))
+    ];
+    
+    this.setData({
+      categoryList
+    });
+  },
+
+  // 加载热门计算器
+  async loadHotCalculators() {
     try {
-      // 基于最近使用和收藏推荐
-      const { recentUsed, favorites, calculatorCategories } = this.data;
       const allCalculators = this.getAllCalculators();
+      const hotCalculators = allCalculators
+        .filter(calc => calc.popular)
+        .slice(0, 8); // 最多8个热门计算器
       
-      // 推荐热门计算器
-      const popularCalculators = allCalculators.filter(calc => calc.popular);
-      
-      // 推荐相关计算器（基于最近使用的分类）
-      const recentCategories = new Set();
-      recentUsed.forEach(calc => {
-        const category = this.getCategoryByCalculatorId(calc.id);
-        if (category) recentCategories.add(category.id);
-      });
-      
-      const relatedCalculators = allCalculators.filter(calc => {
-        const category = this.getCategoryByCalculatorId(calc.id);
-        return category && recentCategories.has(category.id) && !recentUsed.find(r => r.id === calc.id);
-      });
-
-      const recommended = [...popularCalculators, ...relatedCalculators]
-        .slice(0, 6) // 最多推荐6个
-        .filter((calc, index, arr) => arr.findIndex(c => c.id === calc.id) === index); // 去重
-
       this.setData({
-        recommendedCalculators: recommended
+        hotCalculators
       });
     } catch (error) {
-      console.error('加载推荐失败:', error);
+      console.error('加载热门计算器失败:', error);
     }
+  },
+
+  // 选择分类
+  selectCategory(categoryId) {
+    let filteredCalculators = [];
+    
+    if (categoryId === 'recent') {
+      filteredCalculators = this.data.recentUsed;
+    } else if (categoryId === 'hot') {
+      filteredCalculators = this.data.hotCalculators;
+    } else {
+      const category = this.data.calculatorCategories.find(cat => cat.id === categoryId);
+      if (category) {
+        filteredCalculators = category.calculators.map(calc => ({
+          ...calc,
+          categoryName: category.name
+        }));
+      }
+    }
+    
+    // 一次性更新所有数据，避免多次渲染
+    this.setData({
+      selectedCategoryId: categoryId,
+      filteredCalculators: filteredCalculators
+    });
+  },
+
+  // 切换分类收缩状态
+  toggleCategoryCollapse() {
+    this.setData({
+      categoryCollapsed: !this.data.categoryCollapsed
+    });
+  },
+
+  // 点击分类
+  onCategorySelect(e) {
+    const { categoryId } = e.currentTarget.dataset;
+    this.selectCategory(categoryId);
   },
 
   // 搜索输入处理
@@ -170,15 +225,40 @@ Page({
       searchKeyword: keyword
     });
     
-    // 实时搜索
+    // 实时搜索和建议
     if (keyword.trim()) {
       this.performSearch();
+      this.generateSearchSuggestions(keyword);
     } else {
       this.setData({
         showSearchResult: false,
-        searchResults: []
+        searchResults: [],
+        showSearchSuggestions: false,
+        searchSuggestions: []
       });
     }
+  },
+
+  // 生成搜索建议
+  generateSearchSuggestions(keyword) {
+    const allCalculators = this.getAllCalculators();
+    const suggestions = searchHistoryService.generateSuggestions(keyword, allCalculators);
+    
+    this.setData({
+      searchSuggestions: suggestions,
+      showSearchSuggestions: suggestions.length > 0
+    });
+  },
+
+  // 选择搜索建议
+  onSelectSuggestion(e) {
+    const { suggestion } = e.currentTarget.dataset;
+    this.setData({
+      searchKeyword: suggestion,
+      showSearchSuggestions: false
+    });
+    this.performSearch();
+    this.saveSearchHistory(suggestion);
   },
 
   // 搜索确认
@@ -186,7 +266,10 @@ Page({
     const { searchKeyword } = this.data;
     if (searchKeyword.trim()) {
       this.performSearch();
-      this.saveSearchHistory(searchKeyword);
+      this.saveSearchHistory(searchKeyword.trim());
+      this.setData({
+        showSearchSuggestions: false
+      });
     }
   },
 
@@ -240,21 +323,9 @@ Page({
   // 保存搜索历史
   saveSearchHistory(keyword) {
     try {
-      let searchHistory = wx.getStorageSync('search_history') || [];
-      
-      // 移除重复项
-      searchHistory = searchHistory.filter(item => item !== keyword);
-      
-      // 添加到开头
-      searchHistory.unshift(keyword);
-      
-      // 限制数量
-      searchHistory = searchHistory.slice(0, 20);
-      
-      wx.setStorageSync('search_history', searchHistory);
-      this.setData({
-        searchHistory: searchHistory.slice(0, 10)
-      });
+      searchHistoryService.addSearchRecord(keyword);
+      // 重新加载搜索历史
+      this.loadSearchHistory();
     } catch (error) {
       console.error('保存搜索历史失败:', error);
     }
@@ -382,7 +453,7 @@ Page({
   // 跳转到退休金计算器
   goToPensionCalculator() {
     wx.navigateTo({
-      url: '/pages/calculator/calculator?calculatorId=pension-calculator'
+      url: '/pages/pension-calculator/pension-calculator'
     });
   },
 
@@ -391,6 +462,21 @@ Page({
     wx.navigateTo({
       url: '/pages/test-social-insurance/test-social-insurance'
     });
+  },
+
+  // 搜索焦点事件
+  onSearchFocus() {
+    // 可以在这里添加搜索焦点时的逻辑
+  },
+
+  // 搜索失焦事件
+  onSearchBlur() {
+    // 延迟隐藏搜索建议，给用户点击时间
+    setTimeout(() => {
+      this.setData({
+        showSearchSuggestions: false
+      });
+    }, 200);
   },
 
   // 分享功能
@@ -517,7 +603,7 @@ if (typeof module !== 'undefined' && module.exports) {
     // 跳转到退休金计算器
     goToPensionCalculator() {
       wx.navigateTo({
-        url: '/pages/calculator/calculator?calculatorId=pension-calculator'
+        url: '/pages/pension-calculator/pension-calculator'
       });
     },
 
