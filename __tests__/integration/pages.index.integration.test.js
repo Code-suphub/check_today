@@ -25,7 +25,7 @@ describe('首页集成测试', () => {
 
     // 加载真实模块
     configManager = require('../../services/config-manager');
-    userModel = require('../../models/user-model');
+    userModel = require('../../models/user-model-wrapper');
     historyModel = require('../../models/history-model');
 
     // 创建页面实例

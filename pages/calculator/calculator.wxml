@@ -886,85 +886,31 @@
         </view>
       </view>
 
-      <!-- 年度计算工具 -->
-      <view class="annual-tools">
-        <button wx:if="{{enhancedTaxData.annualIncomeMode === 'detailed'}}" class="tool-btn" bindtap="fillSameIncome">使用相同收入</button>
-        <button class="calc-button calc-button--primary" bindtap="calculateAnnualTax">计算年度税后收入</button>
+      <!-- 计算按钮 -->
+      <view class="calc-tools">
+        <button class="calc-button calc-button--primary" bindtap="calculateEnhancedTax">计算税后收入</button>
       </view>
 
-      <!-- 年度计算结果 -->
-      <view wx:if="{{enhancedTaxData.annualResult}}" class="annual-result">
-        <view class="section-title">年度汇总</view>
-        
-        <view class="annual-summary">
-          <view class="summary-item">
-            <text class="summary-label">年度总收入</text>
-            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.totalIncomeFormatted}}</text>
+      <!-- 计算结果 -->
+      <view wx:if="{{enhancedTaxData.result}}" class="result-section">
+        <view class="section-title">计算结果</view>
+        <view class="result-summary">
+          <view class="result-item primary">
+            <text class="result-label">税后收入</text>
+            <text class="result-value">¥{{enhancedTaxData.result.afterTaxIncomeFormatted}}</text>
           </view>
-          <view wx:if="{{enhancedTaxData.yearEndBonus}}" class="summary-item">
-            <text class="summary-label">年终奖</text>
-            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.yearEndBonusFormatted}}</text>
+          <view class="result-item">
+            <text class="result-label">应纳税所得额</text>
+            <text class="result-value">¥{{enhancedTaxData.result.taxableIncomeFormatted}}</text>
           </view>
-          <view class="summary-item">
-            <text class="summary-label">年度总税额</text>
-            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.totalTaxFormatted}}</text>
+          <view class="result-item">
+            <text class="result-label">个人所得税</text>
+            <text class="result-value">¥{{enhancedTaxData.result.taxAmountFormatted}}</text>
           </view>
-          <view class="summary-item primary">
-            <text class="summary-label">年度税后收入</text>
-            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.totalAfterTaxFormatted}}</text>
-          </view>
-          <view class="summary-item">
-            <text class="summary-label">平均月税后收入</text>
-            <text class="summary-value">¥{{enhancedTaxData.annualResult.summary.averageAfterTaxIncomeFormatted}}</text>
-          </view>
-        </view>
-
-        <view class="section-title">月度明细</view>
-        
-        <!-- 月份标签区域 -->
-        <view class="month-tabs-container">
-          <!-- 月份标签 -->
-          <view class="month-tabs">
-            <view wx:for="{{enhancedTaxData.monthOptions}}" wx:key="index" class="month-tab" data-month="{{index}}">
-              <!-- 年终奖按钮 -->
-              <view wx:if="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0 && enhancedTaxData.yearEndBonusMonth === index}}" 
-                    class="month-bonus-button year-end-bonus-button"
-                    bindtouchstart="onBonusButtonTouchStart"
-                    bindtouchmove="onBonusButtonTouchMove"
-                    bindtouchend="onBonusButtonTouchEnd"
-                    data-type="yearEndBonus">
-                <text class="bonus-button-text">年终奖</text>
-                <text class="bonus-button-amount">¥{{enhancedTaxData.yearEndBonus}}</text>
-              </view>
-              
-              <!-- 其他收入按钮 -->
-              <view wx:if="{{enhancedTaxData.extraIncome && enhancedTaxData.extraIncome > 0 && enhancedTaxData.extraIncomeMonth === index}}" 
-                    class="month-bonus-button extra-income-button"
-                    style="{{enhancedTaxData.yearEndBonus && enhancedTaxData.yearEndBonus > 0 && enhancedTaxData.yearEndBonusMonth === index ? 'top: -140rpx;' : 'top: -80rpx;'}}"
-                    bindtouchstart="onBonusButtonTouchStart"
-                    bindtouchmove="onBonusButtonTouchMove"
-                    bindtouchend="onBonusButtonTouchEnd"
-                    data-type="extraIncome">
-                <text class="bonus-button-text">其他收入</text>
-                <text class="bonus-button-amount">¥{{enhancedTaxData.extraIncome}}</text>
-              </view>
-              
-              <text class="month-tab-text">{{item}}</text>
-            </view>
-          </view>
-        </view>
-        
-        <view class="monthly-details">
-          <view wx:for="{{enhancedTaxData.annualResult.monthlyDetails}}" wx:key="month" 
-                class="monthly-detail-item" data-month="{{index}}" bindtap="showMonthDetail">
-            <view class="month-info">
-              <text class="month-name">{{item.monthName}}</text>
-              <text class="month-income">¥{{item.monthlyIncomeFormatted}}</text>
-            </view>
-            <view class="month-result">
-              <text class="month-tax">税额: ¥{{item.taxFormatted}}</text>
-              <text class="month-after-tax">税后: ¥{{item.afterTaxIncomeFormatted}}</text>
-            </view>
+          <view class="result-item clickable" bindtap="showMonthlySocialInsuranceDetail">
+            <text class="result-label">五险一金</text>
+            <text class="result-value">¥{{enhancedTaxData.result.socialInsuranceFormatted}}</text>
+            <text class="detail-arrow">></text>
           </view>
         </view>
       </view>
@@ -1929,6 +1875,261 @@
               <text class="help-text">建议设置为2.0%-3.0%之间，可以参考央行的通胀目标和历史数据。</text>
             </view>
           </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生活实用计算器 -->
+  <view wx:elif="{{calculatorType === 'lifestyle'}}" class="lifestyle-calculator">
+    <!-- 表单输入区域 -->
+    <view class="input-section">
+      <view class="section-title">{{calculatorTitle}}</view>
+      
+      <!-- 电费计算器 -->
+      <view wx:if="{{calculatorId === 'electricity-calculator'}}">
+        <view class="form-item">
+          <text class="form-label">月用电量（度）</text>
+          <input class="form-input" type="number" placeholder="请输入月用电量" 
+                 value="{{formData.monthlyUsage}}" bindinput="onFormInput" data-field="monthlyUsage" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">所在地区</text>
+          <picker range="{{['北京', '上海', '广州', '深圳']}}" value="0" bindchange="onRegionChange">
+            <view class="picker-selector">
+              <text class="picker-text">{{formData.region || '北京'}}</text>
+              <text class="arrow">></text>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 空调用电计算器 -->
+      <view wx:elif="{{calculatorId === 'air-conditioner-calculator'}}">
+        <!-- 顶部类型切换：定频/变频 -->
+        <view class="ac-type-tabs">
+          <view class="ac-type-tab {{formData.acType !== 'inverter' ? 'active' : ''}}" data-type="fixed" bindtap="switchAcType">定频空调</view>
+          <view class="ac-type-tab {{formData.acType === 'inverter' ? 'active' : ''}}" data-type="inverter" bindtap="switchAcType">变频空调</view>
+        </view>
+
+        <!-- 制冷/制热 切换 -->
+        <view class="form-item">
+          <text class="form-label">模式</text>
+          <picker mode="selector" range="{{['制冷','制热']}}" bindchange="onAcModeChange">
+            <view class="picker-selector">
+              <text class="picker-text">{{formData.mode === 'heating' ? '制热' : '制冷'}}</text>
+              <text class="arrow">></text>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">功率（W）</text>
+          <block wx:if="{{formData.acType !== 'inverter'}}">
+            <input class="form-input" type="number" placeholder="请输入额定功率（W）" 
+                   value="{{formData.power}}" bindinput="onAcPowerInput" />
+          </block>
+          <block wx:else>
+            <view class="range-row">
+              <input class="form-input" type="number" placeholder="最小功率（W）" 
+                     value="{{formData.powerMin}}" bindinput="onAcMinPowerInput" />
+              <text class="range-sep">~</text>
+              <input class="form-input" type="number" placeholder="最大功率（W）" 
+                     value="{{formData.powerMax}}" bindinput="onAcMaxPowerInput" />
+            </view>
+          </block>
+        </view>
+        <view class="form-item">
+          <text class="form-label">能效值（如3.5/4.0）</text>
+          <input class="form-input" type="digit" placeholder="请输入能效值" 
+                 value="{{formData.efficiency}}" bindinput="onAcEfficiencyInput" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">每日使用时间（小时）</text>
+          <input class="form-input" type="number" placeholder="请输入每日使用时间" 
+                 value="{{formData.hoursPerDay}}" bindinput="onAcHoursInput" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">电价（元/度）</text>
+          <input class="form-input" type="digit" placeholder="请输入电价" 
+                 value="{{formData.electricityRate}}" bindinput="onAcRateInput" />
+        </view>
+
+        <!-- 高级选项（可折叠） -->
+        <view class="input-section">
+          <view class="section-title" bindtap="toggleAcAdvanced">
+            <text>高级选项</text>
+            <text class="expand-arrow {{formData.showAcAdvanced ? 'expanded' : ''}}">▼</text>
+          </view>
+          <view wx:if="{{formData.showAcAdvanced}}">
+            <view class="form-item">
+              <text class="form-label">房间面积（㎡）</text>
+              <input class="form-input" type="digit" placeholder="如：20" 
+                     value="{{formData.roomSize}}" bindinput="onAcRoomSizeInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">设定温度（℃）</text>
+              <input class="form-input" type="number" placeholder="如：26" 
+                     value="{{formData.setTemp}}" bindinput="onAcSetTempInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">室外温度（℃）</text>
+              <input class="form-input" type="number" placeholder="如：33" 
+                     value="{{formData.outdoorTemp}}" bindinput="onAcOutdoorTempInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">保温等级</text>
+              <picker mode="selector" range="{{['差','普通','好']}}" bindchange="onAcInsulationChange">
+                <view class="picker-selector">
+                  <text class="picker-text">{{formData.insulation === 'poor' ? '差' : (formData.insulation === 'good' ? '好' : '普通')}}</text>
+                  <text class="arrow">></text>
+                </view>
+              </picker>
+            </view>
+          </view>
+        </view>
+
+        <view class="ac-toolbar">
+          <text class="ac-help-link" bindtap="showAcHelp">空调用电说明</text>
+        </view>
+        <!-- 空调帮助弹窗 -->
+        <view wx:if="{{acHelp && acHelp.show}}" class="help-modal-overlay" bindtap="hideAcHelp">
+          <view class="help-modal" catchtap="">
+            <view class="modal-header modal-header--closable">
+              <text class="modal-title">{{acHelp.title}}</text>
+              <button class="modal-close" bindtap="hideAcHelp">×</button>
+            </view>
+            <scroll-view scroll-y class="help-modal-body">
+              <text class="help-section-content">{{acHelp.content}}</text>
+            </scroll-view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 油耗计算器 -->
+      <view wx:elif="{{calculatorId === 'fuel-consumption-calculator'}}">
+        <view class="form-item">
+          <text class="form-label">加油量（升）</text>
+          <input class="form-input" type="digit" placeholder="请输入加油量" 
+                 value="{{formData.fuelAdded}}" bindinput="onFormInput" data-field="fuelAdded" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">行驶里程（公里）</text>
+          <input class="form-input" type="number" placeholder="请输入行驶里程" 
+                 value="{{formData.distanceTraveled}}" bindinput="onFormInput" data-field="distanceTraveled" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">油价（元/升）</text>
+          <input class="form-input" type="digit" placeholder="请输入油价" 
+                 value="{{formData.fuelPrice}}" bindinput="onFormInput" data-field="fuelPrice" />
+        </view>
+      </view>
+
+      <!-- 健康计算器 -->
+      <view wx:elif="{{calculatorId === 'health-calculator'}}">
+        <view class="form-item">
+          <text class="form-label">体重（公斤）</text>
+          <input class="form-input" type="digit" placeholder="请输入体重" 
+                 value="{{formData.weight}}" bindinput="onFormInput" data-field="weight" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">身高（厘米）</text>
+          <input class="form-input" type="number" placeholder="请输入身高" 
+                 value="{{formData.height}}" bindinput="onFormInput" data-field="height" />
+        </view>
+      </view>
+
+      <!-- 其他生活实用计算器的表单 -->
+      <view wx:else>
+        <view class="form-item">
+          <text class="form-text">{{calculatorTitle}}功能开发中...</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="button-section">
+      <button class="calculate-button" bindtap="onCalculate">开始计算</button>
+    </view>
+
+    <!-- 计算结果 -->
+    <view wx:if="{{showResult && result}}" class="result-section">
+      <view class="section-title">计算结果</view>
+      
+      <!-- 电费计算结果 -->
+      <view wx:if="{{calculatorId === 'electricity-calculator'}}" class="result-content">
+        <view class="result-item">
+          <text class="result-label">总电费</text>
+          <text class="result-value">{{result.totalCost}}元</text>
+        </view>
+        <view wx:if="{{result.breakdown}}" class="result-breakdown">
+          <text class="breakdown-title">费用明细</text>
+          <view wx:for="{{result.breakdown}}" wx:key="tier" class="breakdown-item">
+            <text class="breakdown-text">第{{item.tier}}档：{{item.usage}}度 × {{item.rate}}元 = {{item.cost}}元</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空调用电结果 -->
+      <view wx:elif="{{calculatorId === 'air-conditioner-calculator'}}" class="result-content">
+        <view class="result-item">
+          <text class="result-label">月用电量</text>
+          <text class="result-value">{{result.monthlyUsage}}度</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">月电费</text>
+          <text class="result-value">{{result.monthlyCost}}元</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">日电费</text>
+          <text class="result-value">{{result.dailyCost}}元</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">模式</text>
+          <text class="result-value">{{result.mode === 'heating' ? '制热' : '制冷'}}</text>
+        </view>
+        <view wx:if="{{result.savingPercent !== undefined}}" class="result-item">
+          <text class="result-label">节能提示</text>
+          <text class="result-value">{{result.acType === 'inverter' ? '相对定频预计节能约 ' + result.savingPercent + '%' : '定频估算，无节能修正'}} </text>
+        </view>
+      </view>
+
+      <!-- 油耗计算结果 -->
+      <view wx:elif="{{calculatorId === 'fuel-consumption-calculator'}}" class="result-content">
+        <view class="result-item">
+          <text class="result-label">百公里油耗</text>
+          <text class="result-value">{{result.fuelConsumption}}升</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">百公里油费</text>
+          <text class="result-value">{{result.costPer100km}}元</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">总油费</text>
+          <text class="result-value">{{result.totalCost}}元</text>
+        </view>
+      </view>
+
+      <!-- 健康计算结果 -->
+      <view wx:elif="{{calculatorId === 'health-calculator'}}" class="result-content">
+        <view class="result-item">
+          <text class="result-label">BMI指数</text>
+          <text class="result-value">{{result.bmi}}</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">健康状况</text>
+          <text class="result-value">{{result.category}}</text>
+        </view>
+        <view wx:if="{{result.healthyWeightRange}}" class="result-item">
+          <text class="result-label">健康体重范围</text>
+          <text class="result-value">{{result.healthyWeightRange.min}} - {{result.healthyWeightRange.max}}公斤</text>
+        </view>
+      </view>
+
+      <!-- 其他计算器结果 -->
+      <view wx:else class="result-content">
+        <view class="result-item">
+          <text class="result-text">计算完成，结果已显示</text>
         </view>
       </view>
     </view>

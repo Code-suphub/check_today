@@ -13,6 +13,134 @@ class ConfigManager {
     
     // 预定义的配置数据
     this.predefinedConfigs = {
+      // 生活实用计算器配置
+      'lifestyle/electricity': () => {
+        return {
+          "regions": {
+            "beijing": {
+              "tiered": {
+                "tiers": [
+                  { "min": 0, "max": 240, "price": 0.4883 },
+                  { "min": 241, "max": 400, "price": 0.5383 },
+                  { "min": 401, "max": null, "price": 0.7883 }
+                ]
+              },
+              "peak_valley": {
+                "peak": { "price": 0.5683, "hours": "8:00-22:00" },
+                "valley": { "price": 0.2883, "hours": "22:00-8:00" }
+              }
+            },
+            "shanghai": {
+              "tiered": {
+                "tiers": [
+                  { "min": 0, "max": 312, "price": 0.617 },
+                  { "min": 313, "max": 480, "price": 0.677 },
+                  { "min": 481, "max": null, "price": 0.977 }
+                ]
+              },
+              "peak_valley": {
+                "peak": { "price": 0.717, "hours": "8:00-22:00" },
+                "valley": { "price": 0.317, "hours": "22:00-8:00" }
+              }
+            }
+          }
+        };
+      },
+      'lifestyle/health': () => {
+        return {
+          "bmr": {
+            "activityFactors": {
+              "sedentary": 1.2,
+              "lightly_active": 1.375,
+              "moderately_active": 1.55,
+              "very_active": 1.725,
+              "extremely_active": 1.9
+            }
+          },
+          "bmi": {
+            "categories": [
+              { "min": 0, "max": 18.5, "name": "偏瘦", "risk": "低" },
+              { "min": 18.5, "max": 24, "name": "正常", "risk": "低" },
+              { "min": 24, "max": 28, "name": "超重", "risk": "中" },
+              { "min": 28, "max": null, "name": "肥胖", "risk": "高" }
+            ]
+          },
+          "bodyFat": {
+            "male": [
+              { "min": 0, "max": 6, "name": "必需脂肪", "risk": "低" },
+              { "min": 6, "max": 14, "name": "运动员", "risk": "低" },
+              { "min": 14, "max": 18, "name": "健康", "risk": "低" },
+              { "min": 18, "max": 25, "name": "可接受", "risk": "中" },
+              { "min": 25, "max": null, "name": "肥胖", "risk": "高" }
+            ],
+            "female": [
+              { "min": 0, "max": 14, "name": "必需脂肪", "risk": "低" },
+              { "min": 14, "max": 21, "name": "运动员", "risk": "低" },
+              { "min": 21, "max": 25, "name": "健康", "risk": "低" },
+              { "min": 25, "max": 32, "name": "可接受", "risk": "中" },
+              { "min": 32, "max": null, "name": "肥胖", "risk": "高" }
+            ]
+          }
+        };
+      },
+      'lifestyle/renovation': () => {
+        return {
+          "materials": {
+            "tile": {
+              "wastage": 0.05,
+              "grout": 0.02,
+              "adhesive": 0.15
+            },
+            "paint": {
+              "coverage": 12,
+              "coats": 2
+            },
+            "flooring": {
+              "wastage": 0.08
+            }
+          },
+          "labor": {
+            "basic": 80,
+            "standard": 120,
+            "luxury": 200
+          }
+        };
+      },
+      'lifestyle/education': () => {
+        return {
+          "stages": {
+            "primary": {
+              "public": { "annual": 5000 },
+              "private": { "annual": 30000 },
+              "international": { "annual": 80000 }
+            },
+            "middle": {
+              "public": { "annual": 8000 },
+              "private": { "annual": 40000 },
+              "international": { "annual": 100000 }
+            },
+            "high": {
+              "public": { "annual": 10000 },
+              "private": { "annual": 50000 },
+              "international": { "annual": 120000 }
+            }
+          }
+        };
+      },
+      'lifestyle/fuel': () => {
+        return {
+          "gasoline": {
+            "92": 7.5,
+            "95": 8.0,
+            "98": 8.5
+          },
+          "diesel": {
+            "0": 7.0,
+            "-10": 7.2,
+            "-20": 7.4
+          }
+        };
+      },
       // 医疗保险配置
       'insurance/medical_insurance/beijing/employee_medical.json': () => {
         return {
@@ -383,6 +511,126 @@ class ConfigManager {
                 "popular": true
               }
             ]
+          },
+          {
+            "id": "lifestyle",
+            "name": "生活实用",
+            "icon": "🏠",
+            "description": "电费、健康、装修、教育等生活实用计算工具",
+            "calculators": [
+              {
+                "id": "electricity-calculator",
+                "name": "电费计算器",
+                "description": "计算居民阶梯电价、峰谷电价等",
+                "icon": "⚡",
+                "tags": ["电费", "阶梯电价", "峰谷电价"],
+                "popular": true
+              },
+              {
+                "id": "air-conditioner-calculator",
+                "name": "空调用电计算器",
+                "description": "计算空调制冷制热用电量和费用",
+                "icon": "❄️",
+                "tags": ["空调", "用电量", "能效比"],
+                "popular": true
+              },
+              {
+                "id": "fuel-consumption-calculator",
+                "name": "油耗计算器",
+                "description": "计算百公里油耗和油费",
+                "icon": "⛽",
+                "tags": ["油耗", "油费", "百公里油耗"],
+                "popular": true
+              },
+              {
+                "id": "renovation-calculator",
+                "name": "装修计算器",
+                "description": "计算装修材料用量和预算",
+                "icon": "🔨",
+                "tags": ["装修", "材料", "预算"],
+                "popular": true
+              },
+              {
+                "id": "health-calculator",
+                "name": "健康计算器",
+                "description": "BMI、BMR、体脂率等健康指标计算",
+                "icon": "💪",
+                "tags": ["健康", "BMI", "BMR", "体脂率"],
+                "popular": true
+              },
+              {
+                "id": "weight-loss-calculator",
+                "name": "减肥计算器",
+                "description": "科学减肥方案和热量需求计算",
+                "icon": "🏃",
+                "tags": ["减肥", "热量", "运动"],
+                "popular": true
+              },
+              {
+                "id": "house-area-calculator",
+                "name": "房屋面积计算器",
+                "description": "计算建筑面积和公摊面积",
+                "icon": "📐",
+                "tags": ["房屋", "面积", "公摊"],
+                "popular": false
+              },
+              {
+                "id": "education-cost-calculator",
+                "name": "教育费用计算器",
+                "description": "计算学费和培训费用",
+                "icon": "🎓",
+                "tags": ["教育", "学费", "培训"],
+                "popular": true
+              },
+              {
+                "id": "wedding-cost-calculator",
+                "name": "婚庆费用计算器",
+                "description": "计算婚庆总费用和各项支出",
+                "icon": "💒",
+                "tags": ["婚庆", "费用", "预算"],
+                "popular": false
+              },
+              {
+                "id": "retirement-planning-calculator",
+                "name": "养老规划计算器",
+                "description": "计算养老需求和储蓄计划",
+                "icon": "👴",
+                "tags": ["养老", "规划", "储蓄"],
+                "popular": false
+              },
+              {
+                "id": "childcare-cost-calculator",
+                "name": "育儿费用计算器",
+                "description": "计算0-18岁育儿费用",
+                "icon": "👶",
+                "tags": ["育儿", "费用", "教育"],
+                "popular": true
+              },
+              {
+                "id": "pet-cost-calculator",
+                "name": "宠物费用计算器",
+                "description": "计算养宠物费用",
+                "icon": "🐕",
+                "tags": ["宠物", "费用", "养宠"],
+                "popular": false
+              },
+              {
+                "id": "travel-cost-calculator",
+                "name": "旅行费用计算器",
+                "description": "计算旅行总费用",
+                "icon": "✈️",
+                "tags": ["旅行", "费用", "预算"],
+                "popular": true
+              },
+              {
+                "id": "carbon-footprint-calculator",
+                "name": "环保节能计算器",
+                "description": "计算碳排放量和节能效果",
+                "icon": "🌱",
+                "tags": ["环保", "碳排放", "节能"],
+                "popular": false
+              }
+            ]
           }
         ];
       },
@@ -681,6 +929,147 @@ class ConfigManager {
         };
       },
       
+      // 生活实用计算器配置
+      'lifestyle/electricity': () => {
+        return {
+          "regions": {
+            "beijing": {
+              "residential": {
+                "tiers": [
+                  { "min": 0, "max": 240, "price": 0.4883 },
+                  { "min": 241, "max": 400, "price": 0.5383 },
+                  { "min": 401, "max": null, "price": 0.7883 }
+                ],
+                "peak_valley": {
+                  "peak": { "hours": "8:00-22:00", "price": 0.4883 },
+                  "valley": { "hours": "22:00-8:00", "price": 0.3000 }
+                }
+              },
+              "commercial": {
+                "price": 0.8745
+              }
+            },
+            "shanghai": {
+              "residential": {
+                "tiers": [
+                  { "min": 0, "max": 312, "price": 0.6170 },
+                  { "min": 313, "max": 480, "price": 0.6770 },
+                  { "min": 481, "max": null, "price": 0.9770 }
+                ]
+              }
+            }
+          }
+        };
+      },
+      
+      'lifestyle/health': () => {
+        return {
+          "bmi": {
+            "categories": [
+              { "min": 0, "max": 18.5, "category": "偏瘦", "risk": "低" },
+              { "min": 18.5, "max": 24.0, "category": "正常", "risk": "低" },
+              { "min": 24.0, "max": 28.0, "category": "超重", "risk": "中" },
+              { "min": 28.0, "max": null, "category": "肥胖", "risk": "高" }
+            ]
+          },
+          "bmr": {
+            "activityFactors": {
+              "sedentary": 1.2,
+              "lightly_active": 1.375,
+              "moderately_active": 1.55,
+              "very_active": 1.725,
+              "extremely_active": 1.9
+            }
+          }
+        };
+      },
+      
+      'lifestyle/renovation': () => {
+        return {
+          "materials": {
+            "tile": {
+              "waste_factor": 0.1,
+              "unit_price": 80
+            },
+            "paint": {
+              "coverage_per_liter": 12,
+              "coats": 2,
+              "unit_price": 45
+            }
+          },
+          "budgets": {
+            "basic": {
+              "basic": 800,
+              "materials": 600,
+              "labor": 400
+            },
+            "standard": {
+              "basic": 1200,
+              "materials": 900,
+              "labor": 600
+            },
+            "luxury": {
+              "basic": 2000,
+              "materials": 1500,
+              "labor": 1000
+            }
+          },
+          "laborCosts": {
+            "electrician": 150,
+            "plumber": 120,
+            "carpenter": 100,
+            "painter": 80
+          }
+        };
+      },
+      
+      'lifestyle/education': () => {
+        return {
+          "stages": {
+            "kindergarten": {
+              "public": { "annual": 5000, "monthly": 500 },
+              "private": { "annual": 15000, "monthly": 1500 }
+            },
+            "primary": {
+              "public": { "annual": 2000, "monthly": 200 },
+              "private": { "annual": 30000, "monthly": 3000 }
+            },
+            "middle": {
+              "public": { "annual": 3000, "monthly": 300 },
+              "private": { "annual": 40000, "monthly": 4000 }
+            },
+            "high": {
+              "public": { "annual": 4000, "monthly": 400 },
+              "private": { "annual": 50000, "monthly": 5000 }
+            },
+            "university": {
+              "public": { "annual": 8000, "monthly": 800 },
+              "private": { "annual": 20000, "monthly": 2000 }
+            }
+          },
+          "studyAbroad": {
+            "usa": { "annual": 300000, "monthly": 25000 },
+            "uk": { "annual": 250000, "monthly": 20000 },
+            "australia": { "annual": 200000, "monthly": 17000 }
+          }
+        };
+      },
+      
+      'lifestyle/fuel': () => {
+        return {
+          "gasoline": {
+            "92": 7.5,
+            "95": 8.0,
+            "98": 8.5
+          },
+          "diesel": {
+            "0": 7.0,
+            "-10": 7.2,
+            "-20": 7.4
+          }
+        };
+      },
+      
       // 退休金计算相关配置
       'insurance/pension_calculation/region_help.json': () => {
         return {
@@ -904,6 +1293,14 @@ class ConfigManager {
       this.cache.clear();
       // 清理所有配置相关的本地存储比较复杂，这里只清理内存缓存
     }
+  }
+
+  /**
+   * 清理配置（别名方法，保持向后兼容）
+   * @param {string} configId - 配置ID，如果不提供则清理所有配置
+   */
+  clearConfig(configId = null) {
+    return this.clearCache(configId);
   }
 }
 

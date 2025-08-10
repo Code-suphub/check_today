@@ -202,5 +202,8 @@ const mockWxAPI = () => {
   return global.mockWx;
 };
 
-// Export the mock directly for easier use
-module.exports = mockWxAPI();
+// Export both the function and the instance
+module.exports = {
+  mockWxAPI,
+  mockWx: mockWxAPI()
+};

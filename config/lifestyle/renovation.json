@@ -1,0 +1,154 @@
+{
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "description": "装修计算配置文件",
+  "materials": {
+    "tile": {
+      "coverage": 0.64,
+      "wastage": 0.03,
+      "sizes": {
+        "300x300": { "area": 0.09, "price_range": { "min": 20, "max": 100 } },
+        "600x600": { "area": 0.36, "price_range": { "min": 30, "max": 150 } },
+        "800x800": { "area": 0.64, "price_range": { "min": 50, "max": 200 } }
+      }
+    },
+    "flooring": {
+      "laminate": {
+        "coverage": 1.0,
+        "wastage": 0.05,
+        "price_range": { "min": 80, "max": 300 }
+      },
+      "hardwood": {
+        "coverage": 1.0,
+        "wastage": 0.08,
+        "price_range": { "min": 200, "max": 800 }
+      },
+      "vinyl": {
+        "coverage": 1.0,
+        "wastage": 0.03,
+        "price_range": { "min": 50, "max": 200 }
+      }
+    },
+    "paint": {
+      "coverage": 10,
+      "coats": 2,
+      "wastage": 0.1,
+      "price_per_liter": { "min": 30, "max": 150 }
+    },
+    "wallpaper": {
+      "coverage": 5.2,
+      "wastage": 0.1,
+      "price_per_roll": { "min": 50, "max": 300 }
+    }
+  },
+  "budgets": {
+    "basic": {
+      "basic": 500,
+      "materials": 800,
+      "appliances": 300,
+      "description": "简装"
+    },
+    "mid": {
+      "basic": 800,
+      "materials": 1200,
+      "appliances": 500,
+      "description": "中档装修"
+    },
+    "high": {
+      "basic": 1200,
+      "materials": 2000,
+      "appliances": 800,
+      "description": "高档装修"
+    },
+    "luxury": {
+      "basic": 2000,
+      "materials": 3500,
+      "appliances": 1500,
+      "description": "豪华装修"
+    }
+  },
+  "laborCosts": {
+    "regions": {
+      "beijing": {
+        "electrician": 80,
+        "plumber": 85,
+        "painter": 60,
+        "tiler": 70,
+        "carpenter": 90
+      },
+      "shanghai": {
+        "electrician": 85,
+        "plumber": 90,
+        "painter": 65,
+        "tiler": 75,
+        "carpenter": 95
+      },
+      "guangzhou": {
+        "electrician": 70,
+        "plumber": 75,
+        "painter": 55,
+        "tiler": 65,
+        "carpenter": 80
+      },
+      "default": {
+        "electrician": 60,
+        "plumber": 65,
+        "painter": 45,
+        "tiler": 55,
+        "carpenter": 70
+      }
+    }
+  },
+  "roomTypes": {
+    "living_room": {
+      "typical_size": 25,
+      "height": 2.8,
+      "features": ["ceiling", "flooring", "walls", "lighting"]
+    },
+    "bedroom": {
+      "typical_size": 15,
+      "height": 2.8,
+      "features": ["flooring", "walls", "lighting", "closet"]
+    },
+    "kitchen": {
+      "typical_size": 8,
+      "height": 2.8,
+      "features": ["cabinets", "countertop", "backsplash", "appliances"]
+    },
+    "bathroom": {
+      "typical_size": 5,
+      "height": 2.8,
+      "features": ["tiles", "fixtures", "ventilation", "waterproofing"]
+    }
+  },
+  "phases": {
+    "demolition": {
+      "duration": 3,
+      "cost_per_sqm": 50
+    },
+    "structural": {
+      "duration": 7,
+      "cost_per_sqm": 200
+    },
+    "electrical": {
+      "duration": 5,
+      "cost_per_sqm": 150
+    },
+    "plumbing": {
+      "duration": 5,
+      "cost_per_sqm": 120
+    },
+    "flooring": {
+      "duration": 7,
+      "cost_per_sqm": 300
+    },
+    "painting": {
+      "duration": 5,
+      "cost_per_sqm": 80
+    },
+    "finishing": {
+      "duration": 10,
+      "cost_per_sqm": 400
+    }
+  }
+}

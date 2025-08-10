@@ -1,0 +1,227 @@
+{
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "description": "健康计算配置文件",
+  "bmi": {
+    "categories": [
+      {
+        "name": "偏瘦",
+        "min": 0,
+        "max": 18.5,
+        "color": "#3498db",
+        "advice": "建议适当增重，均衡营养"
+      },
+      {
+        "name": "正常",
+        "min": 18.5,
+        "max": 24,
+        "color": "#2ecc71",
+        "advice": "保持良好的生活习惯"
+      },
+      {
+        "name": "超重",
+        "min": 24,
+        "max": 28,
+        "color": "#f39c12",
+        "advice": "建议控制饮食，增加运动"
+      },
+      {
+        "name": "肥胖",
+        "min": 28,
+        "max": 100,
+        "color": "#e74c3c",
+        "advice": "建议咨询医生，制定减重计划"
+      }
+    ]
+  },
+  "bmr": {
+    "formulas": {
+      "harris_benedict": {
+        "male": {
+          "base": 88.362,
+          "weight_factor": 13.397,
+          "height_factor": 4.799,
+          "age_factor": -5.677
+        },
+        "female": {
+          "base": 447.593,
+          "weight_factor": 9.247,
+          "height_factor": 3.098,
+          "age_factor": -4.330
+        }
+      },
+      "mifflin_st_jeor": {
+        "male": {
+          "base": 5,
+          "weight_factor": 10,
+          "height_factor": 6.25,
+          "age_factor": -5
+        },
+        "female": {
+          "base": -161,
+          "weight_factor": 10,
+          "height_factor": 6.25,
+          "age_factor": -5
+        }
+      }
+    },
+    "activityFactors": {
+      "sedentary": 1.2,
+      "light": 1.375,
+      "moderate": 1.55,
+      "active": 1.725,
+      "veryActive": 1.9
+    }
+  },
+  "bodyFat": {
+    "categories": {
+      "male": [
+        {
+          "name": "必需脂肪",
+          "min": 2,
+          "max": 5,
+          "color": "#3498db"
+        },
+        {
+          "name": "运动员",
+          "min": 6,
+          "max": 13,
+          "color": "#2ecc71"
+        },
+        {
+          "name": "健康",
+          "min": 14,
+          "max": 17,
+          "color": "#27ae60"
+        },
+        {
+          "name": "可接受",
+          "min": 18,
+          "max": 24,
+          "color": "#f39c12"
+        },
+        {
+          "name": "肥胖",
+          "min": 25,
+          "max": 100,
+          "color": "#e74c3c"
+        }
+      ],
+      "female": [
+        {
+          "name": "必需脂肪",
+          "min": 10,
+          "max": 13,
+          "color": "#3498db"
+        },
+        {
+          "name": "运动员",
+          "min": 14,
+          "max": 20,
+          "color": "#2ecc71"
+        },
+        {
+          "name": "健康",
+          "min": 21,
+          "max": 24,
+          "color": "#27ae60"
+        },
+        {
+          "name": "可接受",
+          "min": 25,
+          "max": 31,
+          "color": "#f39c12"
+        },
+        {
+          "name": "肥胖",
+          "min": 32,
+          "max": 100,
+          "color": "#e74c3c"
+        }
+      ]
+    }
+  },
+  "weightLoss": {
+    "safeWeeklyLoss": {
+      "min": 0.25,
+      "max": 1.0,
+      "recommended": 0.5
+    },
+    "caloriesPerKg": 7700,
+    "nutritionRatios": {
+      "balanced": {
+        "protein": 0.30,
+        "carbohydrates": 0.45,
+        "fat": 0.25
+      },
+      "lowCarb": {
+        "protein": 0.35,
+        "carbohydrates": 0.25,
+        "fat": 0.40
+      },
+      "highProtein": {
+        "protein": 0.40,
+        "carbohydrates": 0.35,
+        "fat": 0.25
+      }
+    },
+    "exerciseCalories": {
+      "walking": 3.5,
+      "jogging": 7.0,
+      "running": 11.0,
+      "cycling": 8.0,
+      "swimming": 10.0,
+      "strength_training": 6.0,
+      "yoga": 3.0,
+      "dancing": 5.0
+    }
+  },
+  "heartRate": {
+    "maxFormula": {
+      "simple": 220,
+      "tanaka": {
+        "base": 208,
+        "age_factor": 0.7
+      }
+    },
+    "zones": {
+      "resting": { "min": 0.5, "max": 0.6 },
+      "fat_burn": { "min": 0.6, "max": 0.7 },
+      "aerobic": { "min": 0.7, "max": 0.8 },
+      "anaerobic": { "min": 0.8, "max": 0.9 },
+      "maximum": { "min": 0.9, "max": 1.0 }
+    }
+  },
+  "nutrition": {
+    "dailyRequirements": {
+      "fiber": {
+        "male": 38,
+        "female": 25
+      },
+      "water": {
+        "base": 35,
+        "unit": "ml/kg"
+      },
+      "protein": {
+        "sedentary": 0.8,
+        "active": 1.2,
+        "athlete": 1.6,
+        "unit": "g/kg"
+      }
+    },
+    "macronutrients": {
+      "protein": {
+        "calories_per_gram": 4,
+        "recommended_percentage": { "min": 10, "max": 35 }
+      },
+      "carbohydrates": {
+        "calories_per_gram": 4,
+        "recommended_percentage": { "min": 45, "max": 65 }
+      },
+      "fat": {
+        "calories_per_gram": 9,
+        "recommended_percentage": { "min": 20, "max": 35 }
+      }
+    }
+  }
+}

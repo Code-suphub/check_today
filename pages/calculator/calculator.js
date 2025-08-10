@@ -89,6 +89,63 @@ Page({
         this.initPensionCalculator();
         break;
 
+      // 生活实用计算器
+      case 'electricity-calculator':
+        this.initElectricityCalculator();
+        break;
+
+      case 'air-conditioner-calculator':
+        this.initAirConditionerCalculator();
+        break;
+
+      case 'fuel-consumption-calculator':
+        this.initFuelConsumptionCalculator();
+        break;
+
+      case 'renovation-calculator':
+        this.initRenovationCalculator();
+        break;
+
+      case 'health-calculator':
+        this.initHealthCalculator();
+        break;
+
+      case 'weight-loss-calculator':
+        this.initWeightLossCalculator();
+        break;
+
+      case 'house-area-calculator':
+        this.initHouseAreaCalculator();
+        break;
+
+      case 'education-cost-calculator':
+        this.initEducationCostCalculator();
+        break;
+
+      case 'wedding-cost-calculator':
+        this.initWeddingCostCalculator();
+        break;
+
+      case 'retirement-planning-calculator':
+        this.initRetirementPlanningCalculator();
+        break;
+
+      case 'childcare-cost-calculator':
+        this.initChildcareCostCalculator();
+        break;
+
+      case 'pet-cost-calculator':
+        this.initPetCostCalculator();
+        break;
+
+      case 'travel-cost-calculator':
+        this.initTravelCostCalculator();
+        break;
+
+      case 'carbon-footprint-calculator':
+        this.initCarbonFootprintCalculator();
+        break;
+
       default:
         this.setData({
           calculatorType: 'basic',
@@ -227,13 +284,18 @@ Page({
   },
 
   // 保存到历史记录
-  saveToHistory(calculation) {
+  saveToHistory(calculation, details = null) {
     const history = this.data.history;
-    const newHistory = [{
+    const newHistoryItem = {
       id: Date.now(),
       calculation: calculation,
       timestamp: new Date().toLocaleString()
-    }, ...history.slice(0, 99)]; // 最多保存100条记录
+    };
+    if (details && typeof details === 'object') {
+      newHistoryItem.details = details;
+    }
+
+    const newHistory = [newHistoryItem, ...history.slice(0, 99)]; // 最多保存100条记录
 
     this.setData({
       history: newHistory
@@ -241,6 +303,11 @@ Page({
 
     // 保存到本地存储
     wx.setStorageSync('calculator_history', newHistory);
+  },
+
+  // 兼容旧调用：addToHistory(title, result)
+  addToHistory(title, result) {
+    this.saveToHistory(title, result);
   },
 
   // 加载历史记录
@@ -385,7 +452,7 @@ Page({
 
   // 执行计算
   onCalculate() {
-    const { calculatorType } = this.data;
+    const { calculatorType, calculatorId } = this.data;
 
     switch (calculatorType) {
       case 'tax':
@@ -394,8 +461,86 @@ Page({
       case 'finance':
         this.calculateMortgage();
         break;
+      case 'lifestyle':
+        this.calculateLifestyle();
+        break;
       default:
         break;
+    }
+  },
+
+  // 计算生活实用计算器
+  async calculateLifestyle() {
+    const { calculatorId, formData } = this.data;
+    
+    try {
+      const CalculatorLifestyle = require('../../services/calculator-lifestyle');
+      const calculator = new CalculatorLifestyle();
+      
+      let result = null;
+      
+      switch (calculatorId) {
+        case 'electricity-calculator':
+          result = await calculator.calculateElectricityBill(formData);
+          break;
+        case 'air-conditioner-calculator':
+          result = await calculator.calculateAirConditioningCost(formData);
+          break;
+        case 'fuel-consumption-calculator':
+          result = await calculator.calculateFuelConsumption(formData);
+          break;
+        case 'renovation-calculator':
+          result = await calculator.calculateRenovationBudget(formData);
+          break;
+        case 'health-calculator':
+          result = await calculator.calculateBMI(formData);
+          break;
+        case 'weight-loss-calculator':
+          result = await calculator.createWeightLossPlan(formData);
+          break;
+        case 'house-area-calculator':
+          result = await calculator.calculateHouseArea(formData);
+          break;
+        case 'education-cost-calculator':
+          result = await calculator.calculateEducationCosts(formData);
+          break;
+        case 'wedding-cost-calculator':
+          result = await calculator.calculateWeddingCosts(formData);
+          break;
+        case 'retirement-planning-calculator':
+          result = await calculator.calculateRetirementPlanning(formData);
+          break;
+        case 'childcare-cost-calculator':
+          result = await calculator.calculateTotalChildcareCost(formData);
+          break;
+        case 'pet-cost-calculator':
+          result = await calculator.calculatePetPurchaseCost(formData);
+          break;
+        case 'travel-cost-calculator':
+          result = await calculator.calculateDomesticTravelCost(formData);
+          break;
+        case 'carbon-footprint-calculator':
+          result = await calculator.calculateCarbonFootprint(formData);
+          break;
+        default:
+          throw new Error('未知的计算器类型');
+      }
+      
+      if (result) {
+        this.setData({
+          result: result,
+          showResult: true
+        });
+        
+        // 添加到历史记录
+        this.addToHistory(`${this.data.calculatorTitle}计算结果`, result);
+      }
+    } catch (error) {
+      console.error('生活实用计算器计算失败:', error);
+      wx.showToast({
+        title: error.message || '计算失败',
+        icon: 'error'
+      });
     }
   },
 
@@ -3241,5 +3386,295 @@ Page({
   // 隐藏帮助
   onHideHelp() {
     this.setData({ showHelp: false });
+  },
+
+  // 生活实用计算器初始化方法
+  initElectricityCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '电费计算器',
+      formData: {
+        monthlyUsage: '',
+        region: 'beijing',
+        priceType: 'tiered'
+      }
+    });
+  },
+
+  initAirConditionerCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '空调用电计算器',
+      formData: {
+        power: '',
+        powerMin: '',
+        powerMax: '',
+        efficiency: 3.5,
+        acType: 'fixed', // fixed定频, inverter变频
+        mode: 'cooling',
+        hoursPerDay: 8,
+        daysPerMonth: 30,
+        electricityRate: 0.5,
+        showAcAdvanced: false,
+        roomSize: '',
+        setTemp: 26,
+        outdoorTemp: 33,
+        insulation: 'normal'
+      },
+      // 空调帮助弹窗
+      acHelp: {
+        show: false,
+        title: '空调用电说明',
+        content: ''
+      }
+    });
+  },
+
+  initFuelConsumptionCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '油耗计算器',
+      formData: {
+        fuelAdded: '',
+        distanceTraveled: '',
+        fuelPrice: 7.5
+      }
+    });
+  },
+
+  initRenovationCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '装修计算器',
+      formData: {
+        area: '',
+        renovationLevel: 'mid',
+        includeAppliances: true
+      }
+    });
+  },
+
+  initHealthCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '健康计算器',
+      formData: {
+        weight: '',
+        height: '',
+        age: '',
+        gender: 'male'
+      }
+    });
+  },
+
+  initWeightLossCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '减肥计算器',
+      formData: {
+        currentWeight: '',
+        targetWeight: '',
+        height: '',
+        age: '',
+        gender: 'male',
+        activityLevel: 'moderate',
+        targetTimeWeeks: 20
+      }
+    });
+  },
+
+  initHouseAreaCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '房屋面积计算器',
+      formData: {
+        buildingArea: '',
+        poolArea: '',
+        balconyArea: ''
+      }
+    });
+  },
+
+  initEducationCostCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '教育费用计算器',
+      formData: {
+        stages: ['kindergarten', 'primary', 'middle', 'high', 'university'],
+        region: 'beijing',
+        schoolType: 'public'
+      }
+    });
+  },
+
+  initWeddingCostCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '婚庆费用计算器',
+      formData: {
+        guestCount: '',
+        venueType: 'hotel',
+        weddingLevel: 'mid',
+        region: 'beijing'
+      }
+    });
+  },
+
+  initRetirementPlanningCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '养老规划计算器',
+      formData: {
+        currentAge: '',
+        retirementAge: 60,
+        currentSalary: '',
+        expectedRetirementIncome: '',
+        inflationRate: 0.03,
+        investmentReturn: 0.06
+      }
+    });
+  },
+
+  initChildcareCostCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '育儿费用计算器',
+      formData: {
+        childAge: '',
+        includeEducation: true,
+        includeMedical: true,
+        includeClothing: true,
+        region: 'beijing'
+      }
+    });
+  },
+
+  initPetCostCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '宠物费用计算器',
+      formData: {
+        petType: 'dog',
+        breed: 'golden_retriever',
+        source: 'breeder',
+        weight: '',
+        age: '',
+        foodQuality: 'premium'
+      }
+    });
+  },
+
+  initTravelCostCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '旅行费用计算器',
+      formData: {
+        destination: '',
+        duration: '',
+        travelers: '',
+        travelStyle: 'comfort',
+        season: 'normal'
+      }
+    });
+  },
+
+  initCarbonFootprintCalculator() {
+    this.setData({
+      calculatorType: 'lifestyle',
+      calculatorTitle: '环保节能计算器',
+      formData: {
+        electricity: '',
+        gas: '',
+        carMileage: '',
+        flights: 0,
+        diet: 'mixed'
+      }
+    });
+  },
+
+  // 空调表单交互
+  onAcTypeChange(e) {
+    const types = ['fixed', 'inverter'];
+    const index = Array.isArray(e.detail.value) ? e.detail.value[0] : e.detail.value;
+    this.setData({ 'formData.acType': types[index] || 'fixed' });
+  },
+
+  onAcPowerInput(e) {
+    this.setData({ 'formData.power': Number(e.detail.value) || '' });
+  },
+
+  onAcEfficiencyInput(e) {
+    this.setData({ 'formData.efficiency': Number(e.detail.value) || '' });
+  },
+
+  onAcHoursInput(e) {
+    this.setData({ 'formData.hoursPerDay': Number(e.detail.value) || 0 });
+  },
+
+  onAcDaysInput(e) {
+    this.setData({ 'formData.daysPerMonth': Number(e.detail.value) || 0 });
+  },
+
+  onAcRateInput(e) {
+    this.setData({ 'formData.electricityRate': Number(e.detail.value) || 0 });
+  },
+
+  // 空调帮助
+  showAcHelp() {
+    const content =
+      '• 定频空调：以额定功率运行，通过启停控制温度，功率波动小，启停频繁时能耗相对更高。\n' +
+      '• 变频空调：通过调速稳定维持温度，部分负载更省电；常见功率呈区间(最小~最大)。\n' +
+      '• 能效值：制冷(季节)能效比 EER/SEER、制热 COP，数值越高，同等冷热量下耗电越低。\n' +
+      '• 计算模型：考虑"启动阶段(快速降/升温)"与"保温阶段(稳态)"两阶段；房间面积、设定温度/室外温度差、保温等级会影响负载。\n' +
+      '• 推荐设置：制冷常见设定 26℃、夏天室外 33℃；保温等级分为 差/普通/好，可按房屋新旧与墙体保温大致选择。\n' +
+      '• 结果说明：展示日/月电费、估算节能比例(变频相对定频基线)与内部假设参数；仅供参考，实际与室外气候、开门次数等有关。';
+    this.setData({ acHelp: { show: true, title: '空调用电说明', content } });
+  },
+
+  hideAcHelp() {
+    this.setData({ 'acHelp.show': false });
+  },
+
+  // 空调表单交互
+  switchAcType(e) {
+    const type = e.currentTarget.dataset.type === 'inverter' ? 'inverter' : 'fixed';
+    this.setData({ 'formData.acType': type });
+  },
+
+  onAcModeChange(e) {
+    const modes = ['cooling', 'heating'];
+    const index = Array.isArray(e.detail.value) ? e.detail.value[0] : e.detail.value;
+    this.setData({ 'formData.mode': modes[index] || 'cooling' });
+  },
+
+  onAcMinPowerInput(e) {
+    this.setData({ 'formData.powerMin': Number(e.detail.value) || '' });
+  },
+
+  onAcMaxPowerInput(e) {
+    this.setData({ 'formData.powerMax': Number(e.detail.value) || '' });
+  },
+
+  toggleAcAdvanced() {
+    const show = !!(this.data.formData && this.data.formData.showAcAdvanced);
+    this.setData({ 'formData.showAcAdvanced': !show });
+  },
+
+  onAcRoomSizeInput(e) {
+    this.setData({ 'formData.roomSize': Number(e.detail.value) || '' });
+  },
+
+  onAcSetTempInput(e) {
+    this.setData({ 'formData.setTemp': Number(e.detail.value) || '' });
+  },
+
+  onAcOutdoorTempInput(e) {
+    this.setData({ 'formData.outdoorTemp': Number(e.detail.value) || '' });
+  },
+
+  onAcInsulationChange(e) {
+    const options = ['poor', 'normal', 'good'];
+    const index = Array.isArray(e.detail.value) ? e.detail.value[0] : e.detail.value;
+    this.setData({ 'formData.insulation': options[index] || 'normal' });
   }
 });

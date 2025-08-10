@@ -1,0 +1,142 @@
+{
+  "id": "PENSION_NOMINAL_VALUE_HELP_2024",
+  "version": "2024.1",
+  "title": "预测退休金（名义值）说明",
+  "description": "详细解释预测退休金名义值的含义、计算方法和实际意义",
+  "sections": {
+    "overview": {
+      "title": "名义值的基本概念",
+      "content": "预测退休金的名义值是指按照当前货币价值计算的未来退休金数额，不考虑通胀因素的影响。这是基于现有政策和参数预测的退休时能够领取的退休金金额。",
+      "keyPoints": [
+        "按当前货币价值计算",
+        "未考虑通胀影响",
+        "基于现有政策预测",
+        "反映绝对金额数值"
+      ]
+    },
+    "calculationBasis": {
+      "title": "计算依据",
+      "content": "名义值的计算基于以下因素：",
+      "factors": [
+        {
+          "name": "当前工资水平",
+          "description": "以当前月薪作为基础进行未来工资增长预测"
+        },
+        {
+          "name": "工资增长率",
+          "description": "假设的年工资增长率，通常为3-8%"
+        },
+        {
+          "name": "社会平均工资增长",
+          "description": "社会平均工资的预期增长率"
+        },
+        {
+          "name": "个人账户投资收益",
+          "description": "个人账户资金的预期投资回报率"
+        },
+        {
+          "name": "现行政策参数",
+          "description": "基于当前的养老保险政策和计算公式"
+        }
+      ]
+    },
+    "practicalMeaning": {
+      "title": "实际意义",
+      "content": "名义值帮助您了解：",
+      "meanings": [
+        {
+          "aspect": "退休金规模",
+          "description": "预测退休时能够领取的退休金绝对数额"
+        },
+        {
+          "aspect": "政策效果",
+          "description": "在现有政策框架下的退休保障水平"
+        },
+        {
+          "aspect": "缴费效果",
+          "description": "当前缴费策略在未来的收益体现"
+        },
+        {
+          "aspect": "规划参考",
+          "description": "为退休财务规划提供数值参考"
+        }
+      ]
+    },
+    "limitations": {
+      "title": "局限性说明",
+      "content": "名义值存在以下局限性：",
+      "limitations": [
+        {
+          "limitation": "不考虑通胀",
+          "impact": "实际购买力可能低于名义值",
+          "example": "如果年通胀率为3%，30年后1万元的购买力相当于现在的4100元"
+        },
+        {
+          "limitation": "政策变化风险",
+          "impact": "未来政策调整可能影响实际结果",
+          "example": "退休年龄延迟、计算公式调整等"
+        },
+        {
+          "limitation": "经济环境变化",
+          "impact": "经济增长、利率变化等因素的影响",
+          "example": "经济衰退可能影响工资增长和投资收益"
+        },
+        {
+          "limitation": "个人情况变化",
+          "impact": "职业发展、收入变化等个人因素",
+          "example": "职业转换、失业、提前退休等"
+        }
+      ]
+    },
+    "comparisonWithRealValue": {
+      "title": "与实际购买力的对比",
+      "content": "名义值与实际购买力（现值）的主要区别：",
+      "differences": [
+        {
+          "aspect": "计算方法",
+          "nominalValue": "不调整通胀影响",
+          "realValue": "扣除通胀影响后的价值"
+        },
+        {
+          "aspect": "数值大小",
+          "nominalValue": "通常较大",
+          "realValue": "通常较小"
+        },
+        {
+          "aspect": "实用性",
+          "nominalValue": "便于理解绝对数额",
+          "realValue": "更能反映实际生活水平"
+        },
+        {
+          "aspect": "规划意义",
+          "nominalValue": "了解退休金规模",
+          "realValue": "评估生活保障水平"
+        }
+      ]
+    },
+    "usageGuidance": {
+      "title": "使用指导",
+      "content": "如何正确使用名义值信息：",
+      "guidelines": [
+        {
+          "principle": "结合现值分析",
+          "description": "同时关注名义值和实际购买力，全面评估退休保障"
+        },
+        {
+          "principle": "定期更新预测",
+          "description": "随着收入变化和政策调整，定期更新预测结果"
+        },
+        {
+          "principle": "保守估计",
+          "description": "在制定退休规划时，建议采用相对保守的估计"
+        },
+        {
+          "principle": "多元化保障",
+          "description": "不要完全依赖基本养老保险，考虑补充保障"
+        }
+      ]
+    }
+  },
+  "updateTime": "2024年1月",
+  "note": "本说明基于现行养老保险制度和经济预测模型，实际结果可能因多种因素而有所不同"
+}

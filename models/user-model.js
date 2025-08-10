@@ -49,6 +49,25 @@ class UserModel {
   }
 
   /**
+   * 兼容获取全局 wx 对象（Node/Jest 与 小程序环境）
+   */
+  getWx() {
+    if (typeof global !== 'undefined' && global.mockWx) {
+      return global.mockWx;
+    }
+    if (typeof globalThis !== 'undefined' && globalThis.wx) {
+      return globalThis.wx;
+    }
+    if (typeof global !== 'undefined' && global.wx) {
+      return global.wx;
+    }
+    if (typeof wx !== 'undefined') {
+      return wx;
+    }
+    return null;
+  }
+
+  /**
    * 创建默认用户数据结构
    * @param {string} openId - 用户OpenID
    * @returns {Object} 默认用户数据
@@ -862,12 +881,22 @@ class UserModel {
 
   /**
    * 反序列化用户数据
-   * @param {string} serializedData - 序列化的数据
+   * @param {string|Object} serializedData - 序列化的数据
    * @returns {Object} 用户数据对象
    */
   deserializeUserData(serializedData) {
     try {
-      return JSON.parse(serializedData);
+      if (serializedData == null) {
+        return null;
+      }
+      if (typeof serializedData === 'string') {
+        return JSON.parse(serializedData);
+      }
+      if (typeof serializedData === 'object') {
+        // 已经是对象，直接返回
+        return serializedData;
+      }
+      throw new Error('Unsupported data type');
     } catch (error) {
       throw new UserModelError('Failed to deserialize user data', 'DESERIALIZE_ERROR', error.message);
     }
@@ -887,11 +916,9 @@ class UserModel {
       const serializedData = this.serializeUserData(userData);
       const storageKey = `user_data_${openId}`;
       
-      // 优先使用全局的mockWx（测试环境）
-      if (global.mockWx && global.mockWx.setStorageSync) {
-        global.mockWx.setStorageSync(storageKey, serializedData);
-      } else if (typeof wx !== 'undefined' && wx.setStorageSync) {
-        wx.setStorageSync(storageKey, serializedData);
+      const wxApi = this.getWx();
+      if (wxApi && wxApi.setStorageSync) {
+        wxApi.setStorageSync(storageKey, serializedData);
       }
     } catch (error) {
       if (error.code === 'STORAGE_QUOTA_EXCEEDED') {
@@ -914,20 +941,29 @@ class UserModel {
       const storageKey = `user_data_${openId}`;
       let serializedData;
       
-      // 优先使用全局的mockWx（测试环境）
-      if (global.mockWx && global.mockWx.getStorageSync) {
-        serializedData = global.mockWx.getStorageSync(storageKey);
-      } else if (typeof wx !== 'undefined' && wx.getStorageSync) {
-        serializedData = wx.getStorageSync(storageKey);
+      const wxApi = this.getWx();
+      if (wxApi && wxApi.getStorageSync) {
+        try {
+          serializedData = wxApi.getStorageSync(storageKey);
+        } catch (e) {
+          // 读取失败时视为无数据
+          return null;
+        }
       }
       
       if (!serializedData) {
         return null;
       }
       
-      return this.deserializeUserData(serializedData);
+      try {
+        return this.deserializeUserData(serializedData);
+      } catch (e) {
+        // 反序列化失败时视为无数据
+        return null;
+      }
     } catch (error) {
-      throw new UserModelError('Failed to load user data from storage', 'STORAGE_LOAD_ERROR', error.message);
+      // 兜底：任何异常都不抛出，返回空
+      return null;
     }
   }
 
@@ -938,11 +974,9 @@ class UserModel {
   async removeFromStorage(openId) {
     const storageKey = `user_data_${openId}`;
     
-    // 优先使用全局的mockWx（测试环境）
-    if (global.mockWx && global.mockWx.removeStorageSync) {
-      global.mockWx.removeStorageSync(storageKey);
-    } else if (typeof wx !== 'undefined' && wx.removeStorageSync) {
-      wx.removeStorageSync(storageKey);
+    const wxApi = this.getWx();
+    if (wxApi && wxApi.removeStorageSync) {
+      wxApi.removeStorageSync(storageKey);
     }
   }
 
@@ -1101,10 +1135,8 @@ class UserModel {
     const serializedData = this.serializeUserData(userData);
     
     // 优先使用全局的mockWx（测试环境）
-    if (global.mockWx && global.mockWx.setStorageSync) {
-      global.mockWx.setStorageSync(backupKey, serializedData);
-    } else if (typeof wx !== 'undefined' && wx.setStorageSync) {
-      wx.setStorageSync(backupKey, serializedData);
+    if (this.getWx() && this.getWx().setStorageSync) {
+      this.getWx().setStorageSync(backupKey, serializedData);
     }
   }
 
@@ -1119,10 +1151,8 @@ class UserModel {
     let serializedData;
     
     // 优先使用全局的mockWx（测试环境）
-    if (global.mockWx && global.mockWx.getStorageSync) {
-      serializedData = global.mockWx.getStorageSync(backupKey);
-    } else if (typeof wx !== 'undefined' && wx.getStorageSync) {
-      serializedData = wx.getStorageSync(backupKey);
+    if (this.getWx() && this.getWx().getStorageSync) {
+      serializedData = this.getWx().getStorageSync(backupKey);
     }
     
     if (!serializedData) {
@@ -1419,98 +1449,7 @@ class UserModel {
     // 清除事务状态
     this.transactions.delete(openId);
   }
-  /**
-   * 获取最近使用的计算器列表（简化版本，不需要openId）
-   * @returns {Promise<Array>} 最近使用的计算器ID列表
-   */
-  async getRecentUsed() {
-    try {
-      const recentUsed = wx.getStorageSync('recent_used') || [];
-      return recentUsed;
-    } catch (error) {
-      console.error('获取最近使用记录失败:', error);
-      return [];
-    }
-  }
-
-  /**
-   * 添加到最近使用列表（简化版本，不需要openId）
-   * @param {string} calculatorId - 计算器ID
-   * @returns {Promise<void>}
-   */
-  async addRecentUsed(calculatorId) {
-    try {
-      let recentUsed = wx.getStorageSync('recent_used') || [];
-      
-      // 移除重复项
-      recentUsed = recentUsed.filter(id => id !== calculatorId);
-      
-      // 添加到开头
-      recentUsed.unshift(calculatorId);
-      
-      // 限制数量（最多保存20个）
-      recentUsed = recentUsed.slice(0, 20);
-      
-      wx.setStorageSync('recent_used', recentUsed);
-    } catch (error) {
-      console.error('添加最近使用记录失败:', error);
-    }
-  }
-
-  /**
-   * 清空最近使用记录（简化版本，不需要openId）
-   * @returns {Promise<void>}
-   */
-  async clearRecentUsed() {
-    try {
-      wx.removeStorageSync('recent_used');
-    } catch (error) {
-      console.error('清空最近使用记录失败:', error);
-    }
-  }
-
-  /**
-   * 获取收藏列表（简化版本，不需要openId）
-   * @returns {Promise<Array>} 收藏的计算器ID列表
-   */
-  async getFavorites() {
-    try {
-      const favorites = wx.getStorageSync('favorites') || [];
-      return favorites;
-    } catch (error) {
-      console.error('获取收藏列表失败:', error);
-      return [];
-    }
-  }
-
-  /**
-   * 切换收藏状态（简化版本，不需要openId）
-   * @param {string} calculatorId - 计算器ID
-   * @returns {Promise<boolean>} 是否已收藏
-   */
-  async toggleFavorite(calculatorId) {
-    try {
-      let favorites = wx.getStorageSync('favorites') || [];
-      
-      const index = favorites.indexOf(calculatorId);
-      if (index > -1) {
-        // 已收藏，移除
-        favorites.splice(index, 1);
-      } else {
-        // 未收藏，添加
-        favorites.push(calculatorId);
-      }
-      
-      wx.setStorageSync('favorites', favorites);
-      return favorites.includes(calculatorId);
-    } catch (error) {
-      console.error('切换收藏状态失败:', error);
-      return false;
-    }
-  }
 }
 
-// 创建单例实例
-const userModel = new UserModel();
-
-module.exports = userModel;
+// 导出类而不是实例，这样测试文件可以创建新实例
+module.exports = UserModel;

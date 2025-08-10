@@ -11,7 +11,7 @@ jest.mock('../../services/config-manager', () => ({
   loadConfig: jest.fn()
 }));
 
-jest.mock('../../models/user-model', () => ({
+jest.mock('../../models/user-model-wrapper', () => ({
   getRecentUsed: jest.fn(),
   addRecentUsed: jest.fn(),
   getFavorites: jest.fn()
@@ -41,7 +41,7 @@ describe('首页页面测试', () => {
 
     // 获取mock模块
     configManager = require('../../services/config-manager');
-    userModel = require('../../models/user-model');
+    userModel = require('../../models/user-model-wrapper');
     historyModel = require('../../models/history-model');
 
     // 模拟页面对象

@@ -936,4 +936,149 @@ describe('UserModel - 用户收藏功能测试', () => {
       expect(favorites).toContain('tax-calculator');
     });
   });
+
+  describe('收藏功能调试测试', () => {
+    test('应该能够正确保存和获取收藏数据', async () => {
+      const openId = 'debug-user-1';
+      await userModel.initializeUser(openId);
+      
+      // 检查初始化后的状态
+      let userData = userModel.userCache.get(openId);
+      
+      // 添加第一个收藏
+      await userModel.addFavorite(openId, 'tax-calculator');
+      
+      // 检查添加后的状态
+      userData = userModel.userCache.get(openId);
+      
+      // 验证收藏是否正确保存
+      expect(userData.favorites).toContain('tax-calculator');
+      expect(userData.favorites).toHaveLength(1);
+      
+      // 添加第二个收藏
+      await userModel.addFavorite(openId, 'loan-calculator');
+      
+      // 检查添加后的状态
+      userData = userModel.userCache.get(openId);
+      
+      // 验证两个收藏都存在
+      expect(userData.favorites).toContain('tax-calculator');
+      expect(userData.favorites).toContain('loan-calculator');
+      expect(userData.favorites).toHaveLength(2);
+      
+      // 通过getFavorites获取收藏
+      const favorites = await userModel.getFavorites(openId);
+      expect(favorites).toEqual(userData.favorites);
+      
+      // 通过getUserData获取
+      const userDataFromMethod = await userModel.getUserData(openId);
+      expect(userDataFromMethod.favorites).toEqual(userData.favorites);
+      expect(userDataFromMethod.favorites).toHaveLength(2);
+    });
+ 
+    test('应该能够直接测试getUserData方法', async () => {
+      const openId = 'debug-user-2';
+      await userModel.initializeUser(openId);
+      
+      // 添加收藏
+      await userModel.addFavorite(openId, 'test-calculator');
+      
+      // 通过getUserData获取
+      const userDataFromMethod = await userModel.getUserData(openId);
+      expect(userDataFromMethod).toBeDefined();
+      expect(userDataFromMethod.favorites).toContain('test-calculator');
+       
+      // 再添加一个收藏
+      await userModel.addFavorite(openId, 'another-calculator');
+       
+      // 通过getUserData再次获取
+      const userData = await userModel.getUserData(openId);
+      expect(userData.favorites).toContain('test-calculator');
+      expect(userData.favorites).toContain('another-calculator');
+      expect(userData.favorites).toHaveLength(2);
+    });
+ 
+    test('应该能够测试存储和加载方法', async () => {
+      const openId = 'debug-user-3';
+      await userModel.initializeUser(openId);
+      
+      // 添加收藏
+      await userModel.addFavorite(openId, 'storage-test-calculator');
+      
+      // 从缓存获取
+      const userDataFromCache = userModel.userCache.get(openId);
+      
+      // 检查存储中是否已经有数据
+      const existingData = await userModel.loadFromStorage(openId);
+      
+      // 测试保存到存储
+      await userModel.saveToStorage(openId);
+      
+      // 检查存储键
+      const storageKey = `user_data_${openId}`;
+      
+      // 直接从mockWx获取数据
+      const directStorageData = global.mockWx.getStorageSync(storageKey);
+      
+      // 测试从存储加载
+      const userDataFromStorage = await userModel.loadFromStorage(openId);
+      
+      // 比较数据
+      if (userDataFromStorage) {
+        expect(userDataFromStorage.favorites).toEqual(userDataFromCache.favorites);
+        expect(userDataFromStorage.favorites).toHaveLength(1);
+        expect(userDataFromStorage.favorites).toContain('storage-test-calculator');
+      } else {
+        throw new Error('从存储加载的数据为空');
+      }
+    });
+ 
+    test('应该能够直接测试getUserData方法在添加收藏后的行为', async () => {
+      const openId = 'debug-user-4';
+      await userModel.initializeUser(openId);
+      
+      // 直接从缓存获取初始数据
+      let userDataFromCache = userModel.userCache.get(openId);
+      
+      // 添加收藏
+      await userModel.addFavorite(openId, 'test-calculator-1');
+      
+      // 再次从缓存获取
+      userDataFromCache = userModel.userCache.get(openId);
+      
+      // 通过getUserData获取
+      const userDataFromMethod = await userModel.getUserData(openId);
+      
+      // 比较两个数据是否一致
+      expect(userDataFromMethod.favorites).toEqual(userDataFromCache.favorites);
+      expect(userDataFromMethod.favorites).toHaveLength(1);
+    });
+ 
+    test('应该能够逐步调试收藏问题', async () => {
+      const openId = 'debug-user-5';
+      
+      // 步骤1: 初始化用户
+      await userModel.initializeUser(openId);
+      
+      // 步骤2: 检查初始状态
+      const userData = userModel.userCache.get(openId);
+      expect(userData.favorites).toEqual([]);
+      
+      // 步骤3: 添加第一个收藏
+      await userModel.addFavorite(openId, 'test-calc-1');
+      
+      // 步骤4: 检查添加后的状态
+      const updatedUserData = userModel.userCache.get(openId);
+      expect(updatedUserData.favorites).toHaveLength(1);
+      expect(updatedUserData.favorites).toContain('test-calc-1');
+      
+      // 步骤5: 验证缓存中的数据
+      const userDataFromCache = userModel.userCache.get(openId);
+      expect(userDataFromCache.favorites).toEqual(updatedUserData.favorites);
+      
+      // 步骤6: 测试getFavorites方法
+      const favorites = await userModel.getFavorites(openId);
+      expect(favorites).toEqual(updatedUserData.favorites);
+    });
+  });
 });

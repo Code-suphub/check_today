@@ -1,0 +1,170 @@
+{
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "description": "电费计算配置文件",
+  "regions": {
+    "beijing": {
+      "name": "北京",
+      "residential": {
+        "tiers": [
+          {
+            "tier": 1,
+            "limit": 210,
+            "rate": 0.4883,
+            "description": "第一档：0-210度"
+          },
+          {
+            "tier": 2,
+            "limit": 190,
+            "rate": 0.5383,
+            "description": "第二档：210-400度"
+          },
+          {
+            "tier": 3,
+            "limit": null,
+            "rate": 0.7883,
+            "description": "第三档：400度以上"
+          }
+        ],
+        "peak_valley": {
+          "peak": 0.617,
+          "valley": 0.307,
+          "peak_hours": "8:00-22:00",
+          "valley_hours": "22:00-8:00"
+        }
+      },
+      "commercial": {
+        "general": 0.8595,
+        "large_industrial": 0.6950
+      }
+    },
+    "shanghai": {
+      "name": "上海",
+      "residential": {
+        "tiers": [
+          {
+            "tier": 1,
+            "limit": 260,
+            "rate": 0.617,
+            "description": "第一档：0-260度"
+          },
+          {
+            "tier": 2,
+            "limit": 140,
+            "rate": 0.667,
+            "description": "第二档：260-400度"
+          },
+          {
+            "tier": 3,
+            "limit": null,
+            "rate": 0.917,
+            "description": "第三档：400度以上"
+          }
+        ],
+        "peak_valley": {
+          "peak": 0.617,
+          "valley": 0.307,
+          "peak_hours": "6:00-22:00",
+          "valley_hours": "22:00-6:00"
+        }
+      },
+      "commercial": {
+        "general": 0.8595,
+        "large_industrial": 0.6950
+      }
+    },
+    "guangzhou": {
+      "name": "广州",
+      "residential": {
+        "tiers": [
+          {
+            "tier": 1,
+            "limit": 200,
+            "rate": 0.61,
+            "description": "第一档：0-200度"
+          },
+          {
+            "tier": 2,
+            "limit": 100,
+            "rate": 0.66,
+            "description": "第二档：200-300度"
+          },
+          {
+            "tier": 3,
+            "limit": null,
+            "rate": 0.91,
+            "description": "第三档：300度以上"
+          }
+        ],
+        "peak_valley": {
+          "peak": 0.68,
+          "valley": 0.38,
+          "peak_hours": "8:00-23:00",
+          "valley_hours": "23:00-8:00"
+        }
+      }
+    },
+    "default": {
+      "name": "默认",
+      "residential": {
+        "tiers": [
+          {
+            "tier": 1,
+            "limit": 200,
+            "rate": 0.50,
+            "description": "第一档：0-200度"
+          },
+          {
+            "tier": 2,
+            "limit": 200,
+            "rate": 0.55,
+            "description": "第二档：200-400度"
+          },
+          {
+            "tier": 3,
+            "limit": null,
+            "rate": 0.80,
+            "description": "第三档：400度以上"
+          }
+        ],
+        "peak_valley": {
+          "peak": 0.60,
+          "valley": 0.30,
+          "peak_hours": "8:00-22:00",
+          "valley_hours": "22:00-8:00"
+        }
+      }
+    }
+  },
+  "appliances": {
+    "air_conditioner": {
+      "efficiency_ratings": {
+        "level_1": { "min": 3.4, "description": "一级能效" },
+        "level_2": { "min": 3.2, "description": "二级能效" },
+        "level_3": { "min": 3.0, "description": "三级能效" },
+        "level_4": { "min": 2.8, "description": "四级能效" },
+        "level_5": { "min": 0, "description": "五级能效" }
+      },
+      "typical_power": {
+        "1p": 735,
+        "1.5p": 1100,
+        "2p": 1470,
+        "3p": 2200
+      }
+    },
+    "refrigerator": {
+      "daily_consumption": {
+        "small": 0.8,
+        "medium": 1.2,
+        "large": 1.8
+      }
+    },
+    "washing_machine": {
+      "per_cycle": {
+        "standard": 0.5,
+        "eco": 0.3,
+        "quick": 0.4
+      }
+    }
+  }
+}

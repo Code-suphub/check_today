@@ -711,7 +711,5 @@ class HistoryModel {
   }
 }
 
-// 创建单例实例
-const historyModel = new HistoryModel();
-
-module.exports = historyModel;
+// 导出类而不是实例，这样测试文件可以创建新实例
+module.exports = HistoryModel;

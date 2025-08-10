@@ -4325,3 +4325,340 @@
   color: #666;
   line-height: 1.5;
 }
+
+.form-label-with-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.section-title-with-help {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.help-button {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background-color: #1976d2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 12rpx;
+  transition: all 0.2s ease;
+}
+
+.help-button:active {
+  transform: scale(0.9);
+  background-color: #1565c0;
+}
+
+.help-icon {
+  color: white;
+  font-size: 24rpx;
+  font-weight: bold;
+}
+/*
+ 生活实用计算器样式 */
+.lifestyle-calculator {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: calc(100vh - 120rpx);
+}
+
+.lifestyle-calculator .input-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.lifestyle-calculator .section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.lifestyle-calculator .form-item {
+  margin-bottom: 30rpx;
+}
+
+.lifestyle-calculator .form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.lifestyle-calculator .form-input {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  color: #333;
+  background-color: #fff;
+  box-sizing: border-box;
+}
+
+.lifestyle-calculator .form-input:focus {
+  border-color: #1976d2;
+}
+
+.lifestyle-calculator .picker-selector {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fff;
+  box-sizing: border-box;
+}
+
+.lifestyle-calculator .picker-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.lifestyle-calculator .arrow {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.lifestyle-calculator .button-section {
+  padding: 0 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.lifestyle-calculator .calculate-button {
+  width: 100%;
+  height: 88rpx;
+  background-color: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lifestyle-calculator .calculate-button:active {
+  background-color: #1565c0;
+}
+
+.lifestyle-calculator .result-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin: 0 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.lifestyle-calculator .result-content {
+  margin-top: 20rpx;
+}
+
+.lifestyle-calculator .result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.lifestyle-calculator .result-item:last-child {
+  border-bottom: none;
+}
+
+.lifestyle-calculator .result-label {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.lifestyle-calculator .result-value {
+  font-size: 32rpx;
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.lifestyle-calculator .result-breakdown {
+  margin-top: 30rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.lifestyle-calculator .breakdown-title {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.lifestyle-calculator .breakdown-item {
+  padding: 12rpx 0;
+}
+
+.lifestyle-calculator .breakdown-text {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.4;
+}
+
+.lifestyle-calculator .form-text {
+  font-size: 28rpx;
+  color: #999;
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.lifestyle-calculator .result-text {
+  font-size: 28rpx;
+  color: #333;
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+/* 空调用电 - 额外样式 */
+.help-row {
+  margin-top: 16rpx;
+  display: flex;
+  justify-content: flex-end;
+}
+.help-button {
+  padding: 8rpx 20rpx;
+}
+.picker-selector {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  background: #fff;
+  border: 1rpx solid #e5e5e5;
+  border-radius: 8rpx;
+}
+.picker-text {
+  color: #333;
+}
+.arrow {
+  color: #999;
+}
+/* 简易弹窗复用通用样式 */
+.help-modal-overlay {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+.help-modal {
+  width: 86%;
+  max-height: 70vh;
+  background: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.modal-title { font-weight: 600; color: #333; }
+.modal-close { background: transparent; border: none; }
+.help-modal-body {
+  padding: 24rpx;
+  max-height: 56vh;
+}
+.help-section-content { color: #555; line-height: 1.6; }
+
+/* 顶部定频/变频切换 */
+.ac-type-tabs {
+  display: flex;
+  margin: 12rpx 0 20rpx;
+  background: #f7f7f7;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+.ac-type-tab {
+  flex: 1;
+  text-align: center;
+  padding: 18rpx 0;
+  color: #666;
+}
+.ac-type-tab.active {
+  background: #ffffff;
+  color: #1677ff;
+  font-weight: 600;
+}
+
+/* 范围输入 */
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.range-sep {
+  color: #999;
+}
+
+/* 高级选项 */
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+}
+.expand-arrow {
+  transition: transform 0.2s ease;
+}
+.expand-arrow.expanded {
+  transform: rotate(180deg);
+}
+
+.ac-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8rpx;
+}
+.ac-help-link {
+  color: #1677ff;
+  font-size: 26rpx;
+  padding: 8rpx 0;
+}
+.ac-help-link:active {
+  opacity: 0.7;
+}
+
+.help-modal .modal-header.modal-header--closable {
+  position: relative;
+}
+.help-modal .modal-header .modal-close {
+  position: absolute;
+  right: 16rpx;
+  top: 12rpx;
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  font-size: 36rpx;
+  color: #666;
+}

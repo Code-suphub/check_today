@@ -1,0 +1,79 @@
+{
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "description": "燃油价格配置文件",
+  "prices": {
+    "beijing": {
+      "92": 7.45,
+      "95": 7.8,
+      "98": 8.75,
+      "diesel": 7.15
+    },
+    "shanghai": {
+      "92": 7.42,
+      "95": 7.85,
+      "98": 8.8,
+      "diesel": 7.12
+    },
+    "guangzhou": {
+      "92": 7.48,
+      "95": 7.88,
+      "98": 8.85,
+      "diesel": 7.18
+    },
+    "shenzhen": {
+      "92": 7.46,
+      "95": 7.86,
+      "98": 8.82,
+      "diesel": 7.16
+    },
+    "default": {
+      "92": 7.40,
+      "95": 7.75,
+      "98": 8.70,
+      "diesel": 7.10
+    }
+  },
+  "fuelTypes": {
+    "92": {
+      "name": "92号汽油",
+      "octane": 92,
+      "type": "gasoline"
+    },
+    "95": {
+      "name": "95号汽油",
+      "octane": 95,
+      "type": "gasoline"
+    },
+    "98": {
+      "name": "98号汽油",
+      "octane": 98,
+      "type": "gasoline"
+    },
+    "diesel": {
+      "name": "0号柴油",
+      "type": "diesel"
+    }
+  },
+  "consumptionStandards": {
+    "compact": { "min": 5.5, "max": 7.5, "average": 6.5 },
+    "midsize": { "min": 7.0, "max": 9.5, "average": 8.0 },
+    "fullsize": { "min": 9.0, "max": 12.0, "average": 10.5 },
+    "suv": { "min": 8.5, "max": 15.0, "average": 11.0 },
+    "truck": { "min": 10.0, "max": 18.0, "average": 14.0 },
+    "hybrid": { "min": 3.5, "max": 5.5, "average": 4.5 },
+    "electric": { "consumption": 0, "efficiency": "15-20kWh/100km" }
+  },
+  "carbonEmissions": {
+    "gasoline": 2.31,
+    "diesel": 2.68,
+    "unit": "kg CO2/liter"
+  },
+  "priceHistory": {
+    "2024": {
+      "january": { "92": 7.30, "95": 7.65, "98": 8.60, "diesel": 7.00 },
+      "february": { "92": 7.35, "95": 7.70, "98": 8.65, "diesel": 7.05 },
+      "march": { "92": 7.40, "95": 7.75, "98": 8.70, "diesel": 7.10 }
+    }
+  }
+}

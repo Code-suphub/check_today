@@ -1,6 +1,6 @@
 // 分类页面逻辑
 const configManager = require('../../services/config-manager');
-const userModel = require('../../models/user-model');
+const userModel = require('../../models/user-model-wrapper');
 
 Page({
   data: {

@@ -1,0 +1,255 @@
+{
+  "version": "2024.1",
+  "updateTime": "2024-01-01",
+  "description": "教育费用配置文件",
+  "stages": {
+    "kindergarten": {
+      "duration": 3,
+      "age_range": "3-6",
+      "regions": {
+        "beijing": {
+          "public": { "tuition": 12000, "miscFees": 3000 },
+          "private": { "tuition": 30000, "miscFees": 5000 }
+        },
+        "shanghai": {
+          "public": { "tuition": 10000, "miscFees": 2500 },
+          "private": { "tuition": 35000, "miscFees": 6000 }
+        },
+        "guangzhou": {
+          "public": { "tuition": 8000, "miscFees": 2000 },
+          "private": { "tuition": 25000, "miscFees": 4000 }
+        },
+        "default": {
+          "public": { "tuition": 6000, "miscFees": 1500 },
+          "private": { "tuition": 20000, "miscFees": 3000 }
+        }
+      }
+    },
+    "primary": {
+      "duration": 6,
+      "age_range": "6-12",
+      "regions": {
+        "beijing": {
+          "public": { "tuition": 0, "miscFees": 2000 },
+          "private": { "tuition": 50000, "miscFees": 8000 }
+        },
+        "shanghai": {
+          "public": { "tuition": 0, "miscFees": 1800 },
+          "private": { "tuition": 60000, "miscFees": 10000 }
+        },
+        "guangzhou": {
+          "public": { "tuition": 0, "miscFees": 1500 },
+          "private": { "tuition": 40000, "miscFees": 6000 }
+        },
+        "default": {
+          "public": { "tuition": 0, "miscFees": 1000 },
+          "private": { "tuition": 30000, "miscFees": 5000 }
+        }
+      }
+    },
+    "middle": {
+      "duration": 3,
+      "age_range": "12-15",
+      "regions": {
+        "beijing": {
+          "public": { "tuition": 0, "miscFees": 3000 },
+          "private": { "tuition": 80000, "miscFees": 12000 }
+        },
+        "shanghai": {
+          "public": { "tuition": 0, "miscFees": 2800 },
+          "private": { "tuition": 90000, "miscFees": 15000 }
+        },
+        "guangzhou": {
+          "public": { "tuition": 0, "miscFees": 2500 },
+          "private": { "tuition": 70000, "miscFees": 10000 }
+        },
+        "default": {
+          "public": { "tuition": 0, "miscFees": 2000 },
+          "private": { "tuition": 50000, "miscFees": 8000 }
+        }
+      }
+    },
+    "high": {
+      "duration": 3,
+      "age_range": "15-18",
+      "regions": {
+        "beijing": {
+          "public": { "tuition": 0, "miscFees": 4000 },
+          "private": { "tuition": 100000, "miscFees": 15000 }
+        },
+        "shanghai": {
+          "public": { "tuition": 0, "miscFees": 3800 },
+          "private": { "tuition": 120000, "miscFees": 18000 }
+        },
+        "guangzhou": {
+          "public": { "tuition": 0, "miscFees": 3500 },
+          "private": { "tuition": 90000, "miscFees": 12000 }
+        },
+        "default": {
+          "public": { "tuition": 0, "miscFees": 3000 },
+          "private": { "tuition": 70000, "miscFees": 10000 }
+        }
+      }
+    },
+    "university": {
+      "duration": 4,
+      "age_range": "18-22",
+      "regions": {
+        "beijing": {
+          "public": { "tuition": 6000, "miscFees": 15000 },
+          "private": { "tuition": 30000, "miscFees": 20000 }
+        },
+        "shanghai": {
+          "public": { "tuition": 5500, "miscFees": 18000 },
+          "private": { "tuition": 35000, "miscFees": 25000 }
+        },
+        "guangzhou": {
+          "public": { "tuition": 5000, "miscFees": 12000 },
+          "private": { "tuition": 25000, "miscFees": 15000 }
+        },
+        "default": {
+          "public": { "tuition": 4500, "miscFees": 10000 },
+          "private": { "tuition": 20000, "miscFees": 12000 }
+        }
+      }
+    }
+  },
+  "studyAbroad": {
+    "usa": {
+      "exchangeRate": 7.2,
+      "bachelor": {
+        "tuition": {
+          "general": 35000,
+          "business": 45000,
+          "engineering": 40000,
+          "medicine": 55000
+        },
+        "livingCost": 15000,
+        "applicationFee": 500,
+        "visaFee": 160
+      },
+      "master": {
+        "tuition": {
+          "general": 40000,
+          "business": 60000,
+          "engineering": 45000,
+          "medicine": 65000
+        },
+        "livingCost": 18000,
+        "applicationFee": 800,
+        "visaFee": 160
+      }
+    },
+    "uk": {
+      "exchangeRate": 9.1,
+      "bachelor": {
+        "tuition": {
+          "general": 20000,
+          "business": 25000,
+          "engineering": 22000,
+          "medicine": 35000
+        },
+        "livingCost": 12000,
+        "applicationFee": 300,
+        "visaFee": 348
+      },
+      "master": {
+        "tuition": {
+          "general": 22000,
+          "business": 30000,
+          "engineering": 25000,
+          "medicine": 40000
+        },
+        "livingCost": 15000,
+        "applicationFee": 500,
+        "visaFee": 348
+      }
+    },
+    "canada": {
+      "exchangeRate": 5.3,
+      "bachelor": {
+        "tuition": {
+          "general": 25000,
+          "business": 30000,
+          "engineering": 28000,
+          "medicine": 45000
+        },
+        "livingCost": 12000,
+        "applicationFee": 200,
+        "visaFee": 150
+      },
+      "master": {
+        "tuition": {
+          "general": 28000,
+          "business": 35000,
+          "engineering": 30000,
+          "medicine": 50000
+        },
+        "livingCost": 15000,
+        "applicationFee": 300,
+        "visaFee": 150
+      }
+    },
+    "australia": {
+      "exchangeRate": 4.8,
+      "bachelor": {
+        "tuition": {
+          "general": 30000,
+          "business": 35000,
+          "engineering": 32000,
+          "medicine": 50000
+        },
+        "livingCost": 18000,
+        "applicationFee": 400,
+        "visaFee": 620
+      },
+      "master": {
+        "tuition": {
+          "general": 32000,
+          "business": 40000,
+          "engineering": 35000,
+          "medicine": 55000
+        },
+        "livingCost": 20000,
+        "applicationFee": 600,
+        "visaFee": 620
+      }
+    }
+  },
+  "extraCurricular": {
+    "music": {
+      "instrument_lessons": { "min": 200, "max": 500 },
+      "group_classes": { "min": 100, "max": 300 }
+    },
+    "sports": {
+      "swimming": { "min": 150, "max": 400 },
+      "tennis": { "min": 200, "max": 600 },
+      "football": { "min": 100, "max": 300 }
+    },
+    "language": {
+      "english": { "min": 200, "max": 800 },
+      "other_languages": { "min": 150, "max": 600 }
+    },
+    "art": {
+      "drawing": { "min": 150, "max": 400 },
+      "dance": { "min": 200, "max": 500 }
+    }
+  },
+  "tutoring": {
+    "one_on_one": {
+      "primary": { "min": 100, "max": 300 },
+      "middle": { "min": 150, "max": 400 },
+      "high": { "min": 200, "max": 600 }
+    },
+    "small_group": {
+      "primary": { "min": 60, "max": 150 },
+      "middle": { "min": 80, "max": 200 },
+      "high": { "min": 100, "max": 300 }
+    },
+    "online": {
+      "primary": { "min": 50, "max": 120 },
+      "middle": { "min": 70, "max": 150 },
+      "high": { "min": 80, "max": 200 }
+    }
+  }
+}

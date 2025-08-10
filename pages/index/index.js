@@ -1,6 +1,6 @@
 // 首页逻辑
 const configManager = require('../../services/config-manager');
-const userModel = require('../../models/user-model');
+const userModel = require('../../models/user-model-wrapper');
 const historyModel = require('../../models/history-model');
 const searchHistoryService = require('../../services/search-history-service');
 

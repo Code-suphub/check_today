@@ -24,7 +24,7 @@
       <view class="input-group">
         <view class="input-label">所在地区</view>
         <view class="region-selector" bindtap="showRegionPicker">
-          <text class="region-text">{{selectedRegion === 'default' ? '全国默认' : regions.find(r => r.code === selectedRegion).name}}</text>
+          <text class="region-text">{{selectedRegionName}}</text>
           <text class="arrow">></text>
         </view>
       </view>
@@ -101,16 +101,16 @@
         <view wx:if="{{additionalDeductions.continuingEducation.enabled}}" class="deduction-params">
           <view class="param-item">
             <text class="param-label">教育类型</text>
-            <picker range="['学历教育', '职业资格']" range-key="name" 
-                    value="{{additionalDeductions.continuingEducation.type === 'academic' ? 0 : 1}}"
+            <picker range="['学历教育', '职业资格']" 
+                    value="{{continuingEducationTypeIndex}}"
                     data-type="continuingEducation" data-param="type" bindchange="setDeductionParam">
               <view class="picker-text">
-                {{additionalDeductions.continuingEducation.type === 'academic' ? '学历教育' : '职业资格'}}
+                {{continuingEducationTypeText}}
               </view>
             </picker>
           </view>
           <view class="param-note">
-            {{additionalDeductions.continuingEducation.type === 'academic' ? '400元/月' : '3600元/年'}}
+            {{continuingEducationAmount}}
           </view>
         </view>
       </view>
@@ -156,15 +156,15 @@
           <view class="param-item">
             <text class="param-label">城市等级</text>
             <picker range="['一线城市', '二线城市', '其他城市']" 
-                    value="{{additionalDeductions.housingRent.cityTier === 'tier1' ? 0 : additionalDeductions.housingRent.cityTier === 'tier2' ? 1 : 2}}"
+                    value="{{housingRentCityTierIndex}}"
                     data-type="housingRent" data-param="cityTier" bindchange="setDeductionParam">
               <view class="picker-text">
-                {{additionalDeductions.housingRent.cityTier === 'tier1' ? '一线城市' : additionalDeductions.housingRent.cityTier === 'tier2' ? '二线城市' : '其他城市'}}
+                {{housingRentCityTierText}}
               </view>
             </picker>
           </view>
           <view class="param-note">
-            {{additionalDeductions.housingRent.cityTier === 'tier1' ? '1500元/月' : additionalDeductions.housingRent.cityTier === 'tier2' ? '1100元/月' : '800元/月'}}
+            {{housingRentAmount}}
           </view>
         </view>
       </view>
@@ -189,7 +189,7 @@
                    data-type="elderlySupport" data-param="shareAmount" bindinput="setDeductionParam" />
           </view>
           <view class="param-note">
-            {{additionalDeductions.elderlySupport.isOnlyChild ? '独生子女2000元/月' : '非独生子女分摊，每人不超过1000元/月'}}
+            {{elderlySupportText}}
           </view>
         </view>
       </view>
@@ -208,15 +208,15 @@
       <view class="result-summary">
         <view class="result-item main">
           <text class="result-label">税后收入</text>
-          <text class="result-value primary">¥{{calculationResult.afterTaxIncome.toFixed(2)}}</text>
+          <text class="result-value primary">¥{{formattedResult.afterTaxIncome}}</text>
         </view>
         <view class="result-item">
           <text class="result-label">应纳税额</text>
-          <text class="result-value">¥{{calculationResult.tax.toFixed(2)}}</text>
+          <text class="result-value">¥{{formattedResult.tax}}</text>
         </view>
         <view class="result-item">
           <text class="result-label">有效税率</text>
-          <text class="result-value">{{(calculationResult.effectiveRate * 100).toFixed(2)}}%</text>
+          <text class="result-value">{{formattedResult.effectiveRate}}%</text>
         </view>
       </view>
 
@@ -231,7 +231,7 @@
           <view class="detail-title">收入构成</view>
           <view class="detail-item">
             <text class="detail-label">月收入</text>
-            <text class="detail-value">¥{{calculationResult.monthlyIncome.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.monthlyIncome}}</text>
           </view>
         </view>
 
@@ -239,29 +239,29 @@
           <view class="detail-title">扣除项目</view>
           <view class="detail-item">
             <text class="detail-label">基本减除费用</text>
-            <text class="detail-value">¥{{calculationResult.deductionDetails.basicDeduction.amount.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.basicDeduction}}</text>
           </view>
           
           <view class="detail-item expandable">
             <text class="detail-label">五险一金</text>
-            <text class="detail-value">¥{{calculationResult.socialInsurance.totalAmount.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.socialInsuranceTotal}}</text>
           </view>
           <view class="sub-details">
-            <view wx:for="{{calculationResult.socialInsurance.details}}" wx:key="index" class="sub-detail-item">
+            <view wx:for="{{formattedResult.socialInsuranceDetails}}" wx:key="index" class="sub-detail-item">
               <text class="sub-label">{{item.name}}</text>
-              <text class="sub-rate">{{(item.rate * 100).toFixed(2)}}%</text>
-              <text class="sub-value">¥{{item.amount.toFixed(2)}}</text>
+              <text class="sub-rate">{{item.rate}}%</text>
+              <text class="sub-value">¥{{item.amount}}</text>
             </view>
           </view>
 
-          <view wx:if="{{calculationResult.additionalDeductions.totalMonthlyAmount > 0}}" class="detail-item expandable">
+          <view wx:if="{{formattedResult.additionalDeductionsTotal > 0}}" class="detail-item expandable">
             <text class="detail-label">专项附加扣除</text>
-            <text class="detail-value">¥{{calculationResult.additionalDeductions.totalMonthlyAmount.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.additionalDeductionsTotal}}</text>
           </view>
-          <view wx:if="{{calculationResult.additionalDeductions.totalMonthlyAmount > 0}}" class="sub-details">
-            <view wx:for="{{calculationResult.additionalDeductions.summary}}" wx:key="index" class="sub-detail-item">
+          <view wx:if="{{formattedResult.additionalDeductionsTotal > 0}}" class="sub-details">
+            <view wx:for="{{formattedResult.additionalDeductionsSummary}}" wx:key="index" class="sub-detail-item">
               <text class="sub-label">{{item.name}}</text>
-              <text class="sub-value">¥{{item.monthlyAmount.toFixed(2)}}</text>
+              <text class="sub-value">¥{{item.monthlyAmount}}</text>
             </view>
           </view>
         </view>
@@ -270,15 +270,15 @@
           <view class="detail-title">税款计算</view>
           <view class="detail-item">
             <text class="detail-label">应纳税所得额</text>
-            <text class="detail-value">¥{{calculationResult.taxableIncome.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.taxableIncome}}</text>
           </view>
           <view class="detail-item">
             <text class="detail-label">适用税率</text>
-            <text class="detail-value">{{(calculationResult.marginalRate * 100).toFixed(0)}}%</text>
+            <text class="detail-value">{{formattedResult.marginalRate}}%</text>
           </view>
           <view class="detail-item">
             <text class="detail-label">应纳税额</text>
-            <text class="detail-value">¥{{calculationResult.tax.toFixed(2)}}</text>
+            <text class="detail-value">¥{{formattedResult.tax}}</text>
           </view>
         </view>
       </view>
@@ -309,33 +309,33 @@
       <view class="annual-summary">
         <view class="summary-item">
           <text class="summary-label">年度总收入</text>
-          <text class="summary-value">¥{{annualResult.summary.totalIncome.toFixed(2)}}</text>
+          <text class="summary-value">¥{{formattedAnnualResult.totalIncome}}</text>
         </view>
         <view class="summary-item">
           <text class="summary-label">年度总税额</text>
-          <text class="summary-value">¥{{annualResult.summary.totalTax.toFixed(2)}}</text>
+          <text class="summary-value">¥{{formattedAnnualResult.totalTax}}</text>
         </view>
         <view class="summary-item primary">
           <text class="summary-label">年度税后收入</text>
-          <text class="summary-value">¥{{annualResult.summary.totalAfterTax.toFixed(2)}}</text>
+          <text class="summary-value">¥{{formattedAnnualResult.totalAfterTax}}</text>
         </view>
         <view class="summary-item">
           <text class="summary-label">平均月税后收入</text>
-          <text class="summary-value">¥{{annualResult.summary.averageAfterTaxIncome.toFixed(2)}}</text>
+          <text class="summary-value">¥{{formattedAnnualResult.averageAfterTaxIncome}}</text>
         </view>
       </view>
 
       <view class="section-title">月度明细</view>
       <view class="monthly-details">
-        <view wx:for="{{annualResult.monthlyDetails}}" wx:key="month" 
+        <view wx:for="{{formattedAnnualResult.monthlyDetails}}" wx:key="month" 
               class="monthly-detail-item" data-month="{{index}}" bindtap="showMonthDetail">
           <view class="month-info">
             <text class="month-name">{{item.monthName}}</text>
-            <text class="month-income">¥{{item.monthlyIncome.toFixed(2)}}</text>
+            <text class="month-income">¥{{item.monthlyIncome}}</text>
           </view>
           <view class="month-result">
-            <text class="month-tax">税额: ¥{{item.tax.toFixed(2)}}</text>
-            <text class="month-after-tax">税后: ¥{{item.afterTaxIncome.toFixed(2)}}</text>
+            <text class="month-tax">税额: ¥{{item.tax}}</text>
+            <text class="month-after-tax">税后: ¥{{item.afterTaxIncome}}</text>
           </view>
         </view>
       </view>

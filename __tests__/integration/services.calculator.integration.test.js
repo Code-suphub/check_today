@@ -1,18 +1,16 @@
 /**
  * 计算器服务集成测试
- * 测试计算器与配置系统的集成
+ * 测试与配置系统、缓存系统的集成
  */
 
 const Calculator = require('../../services/calculator');
-const ConfigManager = require('../../services/config-manager');
+const configManager = require('../../services/config-manager');
 
 describe('计算器服务集成测试', () => {
   let calculator;
-  let configManager;
 
   beforeEach(() => {
     calculator = new Calculator();
-    configManager = new ConfigManager();
   });
 
   describe('与配置系统集成测试', () => {

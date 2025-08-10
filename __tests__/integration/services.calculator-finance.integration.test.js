@@ -4,17 +4,15 @@
  */
 
 const CalculatorFinance = require('../../services/calculator-finance');
-const ConfigManager = require('../../services/config-manager');
+const configManager = require('../../services/config-manager');
 const Calculator = require('../../services/calculator');
 
 describe('CalculatorFinance Integration Tests', () => {
   let calculator;
-  let configManager;
   let mainCalculator;
 
   beforeEach(() => {
     calculator = new CalculatorFinance();
-    configManager = new ConfigManager();
     mainCalculator = new Calculator();
   });
 

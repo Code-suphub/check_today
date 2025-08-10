@@ -3,11 +3,11 @@
  * 为首页提供简化的用户数据接口
  */
 
-const userModel = require('./user-model');
+const UserModel = require('./user-model');
 
 class UserModelWrapper {
   constructor() {
-    this.userModel = userModel;
+    this.userModel = new UserModel();
     // 使用固定的用户ID，因为这是单用户应用
     this.defaultOpenId = 'default_user';
   }

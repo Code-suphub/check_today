@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "计算器",
+  "usingComponents": {
+    "enhanced-tax-calculator": "../../components/enhanced-tax-calculator/enhanced-tax-calculator"
+  }
+}

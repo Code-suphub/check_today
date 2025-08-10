@@ -747,15 +747,21 @@ class CalculatorPension {
     try {
       // 验证必要参数
       if (!params.currentAge || params.currentAge < 16 || params.currentAge > 65) {
-        throw new Error('请输入有效的当前年龄（16-65岁）');
+        return {
+          error: '请输入有效的当前年龄（16-65岁）'
+        };
       }
       
       if (!params.retirementAge || params.retirementAge < 50 || params.retirementAge > 70) {
-        throw new Error('请输入有效的退休年龄（50-70岁）');
+        return {
+          error: '请输入有效的退休年龄（50-70岁）'
+        };
       }
       
       if (params.currentAge >= params.retirementAge) {
-        throw new Error('当前年龄不能大于或等于退休年龄');
+        return {
+          error: '当前年龄不能大于或等于退休年龄'
+        };
       }
       
       // 计算缴费年限（如果没有提供）
@@ -800,7 +806,9 @@ class CalculatorPension {
       };
     } catch (error) {
       console.error('退休金计算失败:', error);
-      throw error;
+      return {
+        error: '计算失败，请检查输入参数'
+      };
     }
   }
 
