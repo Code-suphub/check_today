@@ -1,0 +1,101 @@
+{
+  "version": "1.0.0",
+  "updateTime": 1703980800000,
+  "description": "数学常数配置文件",
+  "constants": {
+    "PI": {
+      "value": 3.141592653589793,
+      "symbol": "π",
+      "description": "圆周率",
+      "precision": 15
+    },
+    "E": {
+      "value": 2.718281828459045,
+      "symbol": "e",
+      "description": "自然常数",
+      "precision": 15
+    },
+    "GOLDEN_RATIO": {
+      "value": 1.618033988749895,
+      "symbol": "φ",
+      "description": "黄金比例",
+      "precision": 15
+    },
+    "SQRT_2": {
+      "value": 1.4142135623730951,
+      "symbol": "√2",
+      "description": "根号2",
+      "precision": 15
+    },
+    "SQRT_3": {
+      "value": 1.7320508075688772,
+      "symbol": "√3",
+      "description": "根号3",
+      "precision": 15
+    },
+    "LN_2": {
+      "value": 0.6931471805599453,
+      "symbol": "ln(2)",
+      "description": "2的自然对数",
+      "precision": 15
+    },
+    "LN_10": {
+      "value": 2.302585092994046,
+      "symbol": "ln(10)",
+      "description": "10的自然对数",
+      "precision": 15
+    },
+    "LOG10_E": {
+      "value": 0.4342944819032518,
+      "symbol": "log₁₀(e)",
+      "description": "e的常用对数",
+      "precision": 15
+    },
+    "LOG2_E": {
+      "value": 1.4426950408889634,
+      "symbol": "log₂(e)",
+      "description": "e的二进制对数",
+      "precision": 15
+    },
+    "EULER_GAMMA": {
+      "value": 0.5772156649015329,
+      "symbol": "γ",
+      "description": "欧拉常数",
+      "precision": 15
+    },
+    "CATALAN": {
+      "value": 0.9159655941772190,
+      "symbol": "G",
+      "description": "卡塔兰常数",
+      "precision": 15
+    },
+    "APERY": {
+      "value": 1.2020569031595943,
+      "symbol": "ζ(3)",
+      "description": "阿培里常数",
+      "precision": 15
+    }
+  },
+  "derived_constants": {
+    "TWO_PI": {
+      "formula": "2 * PI",
+      "description": "2π"
+    },
+    "PI_OVER_2": {
+      "formula": "PI / 2",
+      "description": "π/2"
+    },
+    "PI_OVER_4": {
+      "formula": "PI / 4",
+      "description": "π/4"
+    },
+    "SQRT_PI": {
+      "formula": "sqrt(PI)",
+      "description": "√π"
+    },
+    "E_SQUARED": {
+      "formula": "E * E",
+      "description": "e²"
+    }
+  }
+}

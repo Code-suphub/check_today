@@ -2646,7 +2646,7 @@
   </view>
 
   <!-- 其他计算器类型 -->
-  <view wx:else class="other-calculator">
+  <view wx:elif="{{calculatorType !== 'basic' && calculatorType !== 'tax' && calculatorType !== 'medical-insurance' && calculatorType !== 'pension-calculator' && calculatorType !== 'lifestyle' && calculatorType !== 'datetime' && calculatorType !== 'math'}}" class="other-calculator">
     <text>其他计算器功能开发中...</text>
   </view>
   
@@ -2924,6 +2924,363 @@
           <text class="help-section-content">{{ageHelp.content}}</text>
         </view>
       </scroll-view>
+    </view>
+  </view>
+
+  <!-- 数学工具计算器 -->
+  <view wx:elif="{{calculatorType === 'math'}}" class="math-calculator">
+    <!-- 进制转换器 -->
+    <view wx:if="{{mathType === 'base-converter'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">输入数值</text>
+          <input class="input-field" type="text" placeholder="请输入要转换的数值" 
+                 value="{{formData.inputValue}}" bindinput="onInputChange" data-field="inputValue"/>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">源进制</text>
+          <picker class="picker-field" mode="selector" range="{{['2进制','8进制','10进制','16进制']}}" 
+                  value="{{formData.fromBaseIndex}}" bindchange="onFromBaseChange">
+            <view class="picker-text">{{formData.fromBase}}进制</view>
+          </picker>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">目标进制</text>
+          <picker class="picker-field" mode="selector" range="{{['2进制','8进制','10进制','16进制']}}" 
+                  value="{{formData.toBaseIndex}}" bindchange="onToBaseChange">
+            <view class="picker-text">{{formData.toBase}}进制</view>
+          </picker>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">转换</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view class="result-item">
+          <text class="result-label">转换结果</text>
+          <text class="result-value">{{formData.result}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 单位转换器 -->
+    <view wx:elif="{{mathType === 'unit-converter'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">输入数值</text>
+          <input class="input-field" type="number" placeholder="请输入要转换的数值" 
+                 value="{{formData.inputValue}}" bindinput="onInputChange" data-field="inputValue"/>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">单位类型</text>
+          <picker class="picker-field" mode="selector" range="{{['长度','重量','面积','体积','温度']}}" 
+                  value="{{formData.unitType}}" bindchange="onUnitTypeChange">
+            <view class="picker-text">{{formData.unitType}}</view>
+          </picker>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">源单位</text>
+          <picker class="picker-field" mode="selector" range="{{availableUnits}}" 
+                  value="{{formData.fromUnit}}" bindchange="onPickerChange" data-field="fromUnit">
+            <view class="picker-text">{{formData.fromUnit}}</view>
+          </picker>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">目标单位</text>
+          <picker class="picker-field" mode="selector" range="{{availableUnits}}" 
+                  value="{{formData.toUnit}}" bindchange="onPickerChange" data-field="toUnit">
+            <view class="picker-text">{{formData.toUnit}}</view>
+          </picker>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">转换</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view class="result-item">
+          <text class="result-label">转换结果</text>
+          <text class="result-value">{{formData.result}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 百分比计算器 -->
+    <view wx:elif="{{mathType === 'percentage'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">计算类型</text>
+          <picker class="picker-field" mode="selector" range="{{['百分比','增长率','折扣价']}}" 
+                  value="{{formData.calculationTypeIndex}}" bindchange="onPercentageTypeChange">
+            <view class="picker-text">{{formData.calculationTypeDisplay}}</view>
+          </picker>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">数值1</text>
+          <input class="input-field" type="number" placeholder="请输入第一个数值" 
+                 value="{{formData.value1}}" bindinput="onInputChange" data-field="value1"/>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">数值2</text>
+          <input class="input-field" type="number" placeholder="请输入第二个数值" 
+                 value="{{formData.value2}}" bindinput="onInputChange" data-field="value2"/>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">计算</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view class="result-item">
+          <text class="result-label">计算结果</text>
+          <text class="result-value">{{formData.result}}%</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 科学计算器 -->
+    <view wx:elif="{{mathType === 'scientific'}}" class="form-container">
+      <view class="calculator-display">
+        <text class="display-text">{{formData.display}}</text>
+      </view>
+      
+      <view class="scientific-keypad">
+        <!-- 科学函数按键 -->
+        <view class="keypad-row">
+          <button class="sci-key" bindtap="onScientificFunction" data-func="sin">sin</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="cos">cos</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="tan">tan</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="log">log</button>
+        </view>
+        
+        <view class="keypad-row">
+          <button class="sci-key" bindtap="onScientificFunction" data-func="ln">ln</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="sqrt">√</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="pow">x²</button>
+          <button class="sci-key" bindtap="onScientificFunction" data-func="pi">π</button>
+        </view>
+        
+        <!-- 基础数字键盘 -->
+        <view class="keypad-row">
+          <button class="num-key" bindtap="onNumber" data-number="7">7</button>
+          <button class="num-key" bindtap="onNumber" data-number="8">8</button>
+          <button class="num-key" bindtap="onNumber" data-number="9">9</button>
+          <button class="op-key" bindtap="onOperator" data-operator="÷">÷</button>
+        </view>
+        
+        <view class="keypad-row">
+          <button class="num-key" bindtap="onNumber" data-number="4">4</button>
+          <button class="num-key" bindtap="onNumber" data-number="5">5</button>
+          <button class="num-key" bindtap="onNumber" data-number="6">6</button>
+          <button class="op-key" bindtap="onOperator" data-operator="×">×</button>
+        </view>
+        
+        <view class="keypad-row">
+          <button class="num-key" bindtap="onNumber" data-number="1">1</button>
+          <button class="num-key" bindtap="onNumber" data-number="2">2</button>
+          <button class="num-key" bindtap="onNumber" data-number="3">3</button>
+          <button class="op-key" bindtap="onOperator" data-operator="-">-</button>
+        </view>
+        
+        <view class="keypad-row">
+          <button class="num-key" bindtap="onNumber" data-number="0">0</button>
+          <button class="num-key" bindtap="onDecimal">.</button>
+          <button class="op-key" bindtap="onEquals">=</button>
+          <button class="op-key" bindtap="onOperator" data-operator="+">+</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 几何计算器 -->
+    <view wx:elif="{{mathType === 'geometry'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">图形类型</text>
+          <picker class="picker-field" mode="selector" range="{{['圆形','矩形','三角形','球体','圆柱体']}}" 
+                  value="{{formData.shapeTypeIndex}}" bindchange="onShapeTypeChange">
+            <view class="picker-text">{{formData.shapeTypeDisplay}}</view>
+          </picker>
+        </view>
+        
+        <!-- 圆形参数 -->
+        <view wx:if="{{formData.shapeType === 'circle'}}" class="input-group">
+          <text class="input-label">半径</text>
+          <input class="input-field" type="number" placeholder="请输入半径" 
+                 value="{{formData.parameters.radius}}" bindinput="onParameterChange" data-param="radius"/>
+        </view>
+        
+        <!-- 矩形参数 -->
+        <view wx:elif="{{formData.shapeType === 'rectangle'}}">
+          <view class="input-group">
+            <text class="input-label">长度</text>
+            <input class="input-field" type="number" placeholder="请输入长度" 
+                   value="{{formData.parameters.length}}" bindinput="onParameterChange" data-param="length"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">宽度</text>
+            <input class="input-field" type="number" placeholder="请输入宽度" 
+                   value="{{formData.parameters.width}}" bindinput="onParameterChange" data-param="width"/>
+          </view>
+        </view>
+        
+        <!-- 三角形参数 -->
+        <view wx:elif="{{formData.shapeType === 'triangle'}}">
+          <view class="input-group">
+            <text class="input-label">底边</text>
+            <input class="input-field" type="number" placeholder="请输入底边长度" 
+                   value="{{formData.parameters.base}}" bindinput="onParameterChange" data-param="base"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">高</text>
+            <input class="input-field" type="number" placeholder="请输入高度" 
+                   value="{{formData.parameters.height}}" bindinput="onParameterChange" data-param="height"/>
+          </view>
+        </view>
+        
+        <!-- 球体参数 -->
+        <view wx:elif="{{formData.shapeType === 'sphere'}}">
+          <view class="input-group">
+            <text class="input-label">半径</text>
+            <input class="input-field" type="number" placeholder="请输入半径" 
+                   value="{{formData.parameters.radius}}" bindinput="onParameterChange" data-param="radius"/>
+          </view>
+        </view>
+        
+        <!-- 圆柱体参数 -->
+        <view wx:elif="{{formData.shapeType === 'cylinder'}}">
+          <view class="input-group">
+            <text class="input-label">半径</text>
+            <input class="input-field" type="number" placeholder="请输入底面半径" 
+                   value="{{formData.parameters.radius}}" bindinput="onParameterChange" data-param="radius"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">高度</text>
+            <input class="input-field" type="number" placeholder="请输入高度" 
+                   value="{{formData.parameters.height}}" bindinput="onParameterChange" data-param="height"/>
+          </view>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">计算</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view wx:if="{{formData.result.area}}" class="result-item">
+          <text class="result-label">面积</text>
+          <text class="result-value">{{formData.result.area}}</text>
+        </view>
+        <view wx:if="{{formData.result.perimeter}}" class="result-item">
+          <text class="result-label">周长</text>
+          <text class="result-value">{{formData.result.perimeter}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 数列计算器 -->
+    <view wx:elif="{{mathType === 'sequence'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">数列类型</text>
+          <picker class="picker-field" mode="selector" range="{{['等差数列','等比数列','斐波那契数列']}}" 
+                  value="{{formData.sequenceTypeIndex}}" bindchange="onSequenceTypeChange">
+            <view class="picker-text">{{formData.sequenceTypeDisplay}}</view>
+          </picker>
+        </view>
+        
+        <!-- 等差数列参数 -->
+        <view wx:if="{{formData.sequenceType === 'arithmetic'}}">
+          <view class="input-group">
+            <text class="input-label">首项</text>
+            <input class="input-field" type="number" placeholder="请输入首项" 
+                   value="{{formData.parameters.firstTerm}}" bindinput="onParameterChange" data-param="firstTerm"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">公差</text>
+            <input class="input-field" type="number" placeholder="请输入公差" 
+                   value="{{formData.parameters.commonDiff}}" bindinput="onParameterChange" data-param="commonDiff"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">项数</text>
+            <input class="input-field" type="number" placeholder="请输入项数" 
+                   value="{{formData.parameters.n}}" bindinput="onParameterChange" data-param="n"/>
+          </view>
+        </view>
+        
+        <!-- 等比数列参数 -->
+        <view wx:elif="{{formData.sequenceType === 'geometric'}}">
+          <view class="input-group">
+            <text class="input-label">首项</text>
+            <input class="input-field" type="number" placeholder="请输入首项" 
+                   value="{{formData.parameters.firstTerm}}" bindinput="onParameterChange" data-param="firstTerm"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">公比</text>
+            <input class="input-field" type="number" placeholder="请输入公比" 
+                   value="{{formData.parameters.commonRatio}}" bindinput="onParameterChange" data-param="commonRatio"/>
+          </view>
+          <view class="input-group">
+            <text class="input-label">项数</text>
+            <input class="input-field" type="number" placeholder="请输入项数" 
+                   value="{{formData.parameters.n}}" bindinput="onParameterChange" data-param="n"/>
+          </view>
+        </view>
+        
+        <!-- 斐波那契数列参数 -->
+        <view wx:elif="{{formData.sequenceType === 'fibonacci'}}" class="input-group">
+          <text class="input-label">项数</text>
+          <input class="input-field" type="number" placeholder="请输入项数" 
+                 value="{{formData.parameters.n}}" bindinput="onParameterChange" data-param="n"/>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">计算</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view wx:if="{{formData.result.term}}" class="result-item">
+          <text class="result-label">第{{formData.parameters.n}}项</text>
+          <text class="result-value">{{formData.result.term}}</text>
+        </view>
+        <view wx:if="{{formData.result.sum}}" class="result-item">
+          <text class="result-label">前{{formData.parameters.n}}项和</text>
+          <text class="result-value">{{formData.result.sum}}</text>
+        </view>
+        <view wx:if="{{formData.result && !formData.result.term && !formData.result.sum}}" class="result-item">
+          <text class="result-label">第{{formData.parameters.n}}项</text>
+          <text class="result-value">{{formData.result}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 概率统计计算器 -->
+    <view wx:elif="{{mathType === 'statistics'}}" class="form-container">
+      <view class="input-section">
+        <view class="input-group">
+          <text class="input-label">计算类型</text>
+          <picker class="picker-field" mode="selector" range="{{['平均值','中位数','众数','标准差']}}" 
+                  value="{{formData.calculationTypeIndex}}" bindchange="onStatisticsTypeChange">
+            <view class="picker-text">{{formData.calculationTypeDisplay}}</view>
+          </picker>
+        </view>
+        
+        <view class="input-group">
+          <text class="input-label">数据（用逗号分隔）</text>
+          <textarea class="textarea-field" placeholder="请输入数据，用逗号分隔，如：1,2,3,4,5" 
+                    value="{{dataInput}}" bindinput="onDataInput"/>
+        </view>
+      </view>
+      
+      <button class="calculate-btn" bindtap="calculateMath">计算</button>
+      
+      <view wx:if="{{showResult && formData.result}}" class="result-section">
+        <view class="result-item">
+          <text class="result-label">{{formData.calculationType}}</text>
+          <text class="result-value">{{formData.result}}</text>
+        </view>
+      </view>
     </view>
   </view>
 

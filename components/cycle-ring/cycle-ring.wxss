@@ -1,0 +1,6 @@
+.ring-wrapper{position:relative;width:520rpx;height:520rpx;margin:0 auto}
+.ring-canvas{width:520rpx;height:520rpx}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:#fff;width:60%}
+.center-title{font-size:34rpx;font-weight:700}
+.center-sub{font-size:28rpx;margin-top:6rpx}
+.center-info{font-size:24rpx;opacity:.9;margin-top:4rpx} 

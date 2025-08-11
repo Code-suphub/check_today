@@ -6,7 +6,8 @@
     "pages/category/category",
     "pages/history/history",
     "pages/settings/settings",
-    "pages/test-social-insurance/test-social-insurance"
+    "pages/test-social-insurance/test-social-insurance",
+    "pages/cycle-tracker/cycle-tracker"
   ],
   "window": {
     "navigationBarTitleText": "计算器",

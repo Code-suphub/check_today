@@ -1,0 +1,378 @@
+{
+  "version": "1.0.0",
+  "updateTime": 1703980800000,
+  "description": "单位转换系数配置文件",
+  "length": {
+    "base_unit": "m",
+    "units": {
+      "mm": {
+        "factor": 0.001,
+        "name": "毫米",
+        "symbol": "mm",
+        "type": "metric"
+      },
+      "cm": {
+        "factor": 0.01,
+        "name": "厘米",
+        "symbol": "cm",
+        "type": "metric"
+      },
+      "dm": {
+        "factor": 0.1,
+        "name": "分米",
+        "symbol": "dm",
+        "type": "metric"
+      },
+      "m": {
+        "factor": 1,
+        "name": "米",
+        "symbol": "m",
+        "type": "metric"
+      },
+      "km": {
+        "factor": 1000,
+        "name": "千米",
+        "symbol": "km",
+        "type": "metric"
+      },
+      "inch": {
+        "factor": 0.0254,
+        "name": "英寸",
+        "symbol": "in",
+        "type": "imperial"
+      },
+      "ft": {
+        "factor": 0.3048,
+        "name": "英尺",
+        "symbol": "ft",
+        "type": "imperial"
+      },
+      "yard": {
+        "factor": 0.9144,
+        "name": "码",
+        "symbol": "yd",
+        "type": "imperial"
+      },
+      "mile": {
+        "factor": 1609.344,
+        "name": "英里",
+        "symbol": "mi",
+        "type": "imperial"
+      },
+      "nautical_mile": {
+        "factor": 1852,
+        "name": "海里",
+        "symbol": "nmi",
+        "type": "nautical"
+      },
+      "light_year": {
+        "factor": 9.461e15,
+        "name": "光年",
+        "symbol": "ly",
+        "type": "astronomical"
+      },
+      "au": {
+        "factor": 1.496e11,
+        "name": "天文单位",
+        "symbol": "AU",
+        "type": "astronomical"
+      }
+    }
+  },
+  "weight": {
+    "base_unit": "kg",
+    "units": {
+      "mg": {
+        "factor": 0.000001,
+        "name": "毫克",
+        "symbol": "mg",
+        "type": "metric"
+      },
+      "g": {
+        "factor": 0.001,
+        "name": "克",
+        "symbol": "g",
+        "type": "metric"
+      },
+      "kg": {
+        "factor": 1,
+        "name": "千克",
+        "symbol": "kg",
+        "type": "metric"
+      },
+      "t": {
+        "factor": 1000,
+        "name": "吨",
+        "symbol": "t",
+        "type": "metric"
+      },
+      "oz": {
+        "factor": 0.0283495,
+        "name": "盎司",
+        "symbol": "oz",
+        "type": "imperial"
+      },
+      "lb": {
+        "factor": 0.453592,
+        "name": "磅",
+        "symbol": "lb",
+        "type": "imperial"
+      },
+      "ton": {
+        "factor": 907.185,
+        "name": "短吨",
+        "symbol": "ton",
+        "type": "imperial"
+      },
+      "jin": {
+        "factor": 0.5,
+        "name": "斤",
+        "symbol": "斤",
+        "type": "chinese"
+      },
+      "liang": {
+        "factor": 0.05,
+        "name": "两",
+        "symbol": "两",
+        "type": "chinese"
+      }
+    }
+  },
+  "area": {
+    "base_unit": "m2",
+    "units": {
+      "mm2": {
+        "factor": 0.000001,
+        "name": "平方毫米",
+        "symbol": "mm²",
+        "type": "metric"
+      },
+      "cm2": {
+        "factor": 0.0001,
+        "name": "平方厘米",
+        "symbol": "cm²",
+        "type": "metric"
+      },
+      "m2": {
+        "factor": 1,
+        "name": "平方米",
+        "symbol": "m²",
+        "type": "metric"
+      },
+      "km2": {
+        "factor": 1000000,
+        "name": "平方千米",
+        "symbol": "km²",
+        "type": "metric"
+      },
+      "hectare": {
+        "factor": 10000,
+        "name": "公顷",
+        "symbol": "ha",
+        "type": "metric"
+      },
+      "sq_inch": {
+        "factor": 0.00064516,
+        "name": "平方英寸",
+        "symbol": "in²",
+        "type": "imperial"
+      },
+      "sq_ft": {
+        "factor": 0.092903,
+        "name": "平方英尺",
+        "symbol": "ft²",
+        "type": "imperial"
+      },
+      "sq_yard": {
+        "factor": 0.836127,
+        "name": "平方码",
+        "symbol": "yd²",
+        "type": "imperial"
+      },
+      "acre": {
+        "factor": 4046.86,
+        "name": "英亩",
+        "symbol": "ac",
+        "type": "imperial"
+      },
+      "mu": {
+        "factor": 666.67,
+        "name": "亩",
+        "symbol": "亩",
+        "type": "chinese"
+      }
+    }
+  },
+  "volume": {
+    "base_unit": "m3",
+    "units": {
+      "ml": {
+        "factor": 0.000001,
+        "name": "毫升",
+        "symbol": "ml",
+        "type": "metric"
+      },
+      "l": {
+        "factor": 0.001,
+        "name": "升",
+        "symbol": "l",
+        "type": "metric"
+      },
+      "m3": {
+        "factor": 1,
+        "name": "立方米",
+        "symbol": "m³",
+        "type": "metric"
+      },
+      "cm3": {
+        "factor": 0.000001,
+        "name": "立方厘米",
+        "symbol": "cm³",
+        "type": "metric"
+      },
+      "fl_oz": {
+        "factor": 0.0000295735,
+        "name": "液体盎司",
+        "symbol": "fl oz",
+        "type": "imperial"
+      },
+      "cup": {
+        "factor": 0.000236588,
+        "name": "杯",
+        "symbol": "cup",
+        "type": "imperial"
+      },
+      "pint": {
+        "factor": 0.000473176,
+        "name": "品脱",
+        "symbol": "pt",
+        "type": "imperial"
+      },
+      "quart": {
+        "factor": 0.000946353,
+        "name": "夸脱",
+        "symbol": "qt",
+        "type": "imperial"
+      },
+      "gallon": {
+        "factor": 0.00378541,
+        "name": "加仑",
+        "symbol": "gal",
+        "type": "imperial"
+      }
+    }
+  },
+  "temperature": {
+    "base_unit": "celsius",
+    "conversions": {
+      "celsius_to_fahrenheit": {
+        "formula": "C * 9/5 + 32",
+        "description": "摄氏度转华氏度"
+      },
+      "fahrenheit_to_celsius": {
+        "formula": "(F - 32) * 5/9",
+        "description": "华氏度转摄氏度"
+      },
+      "celsius_to_kelvin": {
+        "formula": "C + 273.15",
+        "description": "摄氏度转开尔文"
+      },
+      "kelvin_to_celsius": {
+        "formula": "K - 273.15",
+        "description": "开尔文转摄氏度"
+      },
+      "fahrenheit_to_kelvin": {
+        "formula": "(F - 32) * 5/9 + 273.15",
+        "description": "华氏度转开尔文"
+      },
+      "kelvin_to_fahrenheit": {
+        "formula": "(K - 273.15) * 9/5 + 32",
+        "description": "开尔文转华氏度"
+      },
+      "celsius_to_rankine": {
+        "formula": "(C + 273.15) * 9/5",
+        "description": "摄氏度转兰氏度"
+      },
+      "rankine_to_fahrenheit": {
+        "formula": "R - 459.67",
+        "description": "兰氏度转华氏度"
+      }
+    }
+  },
+  "pressure": {
+    "base_unit": "pa",
+    "units": {
+      "pa": {
+        "factor": 1,
+        "name": "帕斯卡",
+        "symbol": "Pa",
+        "type": "metric"
+      },
+      "kpa": {
+        "factor": 1000,
+        "name": "千帕",
+        "symbol": "kPa",
+        "type": "metric"
+      },
+      "bar": {
+        "factor": 100000,
+        "name": "巴",
+        "symbol": "bar",
+        "type": "metric"
+      },
+      "atm": {
+        "factor": 101325,
+        "name": "标准大气压",
+        "symbol": "atm",
+        "type": "standard"
+      },
+      "mmhg": {
+        "factor": 133.322,
+        "name": "毫米汞柱",
+        "symbol": "mmHg",
+        "type": "traditional"
+      },
+      "psi": {
+        "factor": 6894.76,
+        "name": "磅力每平方英寸",
+        "symbol": "psi",
+        "type": "imperial"
+      }
+    }
+  },
+  "power": {
+    "base_unit": "w",
+    "units": {
+      "w": {
+        "factor": 1,
+        "name": "瓦特",
+        "symbol": "W",
+        "type": "metric"
+      },
+      "kw": {
+        "factor": 1000,
+        "name": "千瓦",
+        "symbol": "kW",
+        "type": "metric"
+      },
+      "mw": {
+        "factor": 1000000,
+        "name": "兆瓦",
+        "symbol": "MW",
+        "type": "metric"
+      },
+      "hp": {
+        "factor": 745.7,
+        "name": "马力",
+        "symbol": "hp",
+        "type": "imperial"
+      },
+      "btu_per_hour": {
+        "factor": 0.293071,
+        "name": "英热单位每小时",
+        "symbol": "BTU/h",
+        "type": "imperial"
+      }
+    }
+  }
+}

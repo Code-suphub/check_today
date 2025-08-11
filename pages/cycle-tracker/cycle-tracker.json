@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "生理周期助手",
+  "usingComponents": {
+    "cycle-ring": "/components/cycle-ring/cycle-ring"
+  }
+} 

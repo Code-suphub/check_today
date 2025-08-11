@@ -719,6 +719,70 @@ class ConfigManager {
                 "popular": false
               }
             ]
+          },
+          {
+            "id": "mathematics",
+            "name": "数学工具",
+            "icon": "🧮",
+            "description": "进制转换、单位转换、科学计算、几何计算、数列计算、概率统计等数学工具",
+            "calculators": [
+              {
+                "id": "base-converter",
+                "name": "进制转换器",
+                "description": "二进制、八进制、十进制、十六进制之间的转换，支持小数转换",
+                "icon": "🔢",
+                "tags": ["进制转换", "二进制", "八进制", "十进制", "十六进制", "小数转换"],
+                "popular": true
+              },
+              {
+                "id": "unit-converter",
+                "name": "单位转换器",
+                "description": "长度、重量、面积、体积、温度、压力、功率等单位转换",
+                "icon": "📏",
+                "tags": ["单位转换", "长度", "重量", "面积", "体积", "温度", "压力", "功率"],
+                "popular": true
+              },
+              {
+                "id": "percentage-calculator",
+                "name": "百分比计算器",
+                "description": "百分比计算、增长率、折扣率、比例计算等",
+                "icon": "📊",
+                "tags": ["百分比", "增长率", "折扣", "比例", "百分点"],
+                "popular": true
+              },
+              {
+                "id": "scientific-calculator",
+                "name": "科学计算器",
+                "description": "三角函数、对数、指数、统计函数等科学计算",
+                "icon": "🔬",
+                "tags": ["科学计算", "三角函数", "对数", "指数", "统计", "数学函数"],
+                "popular": true
+              },
+              {
+                "id": "geometry-calculator",
+                "name": "几何计算器",
+                "description": "平面图形和立体图形的面积、周长、体积、表面积计算",
+                "icon": "📐",
+                "tags": ["几何", "面积", "周长", "体积", "表面积", "平面图形", "立体图形"],
+                "popular": true
+              },
+              {
+                "id": "sequence-calculator",
+                "name": "数列计算器",
+                "description": "等差数列、等比数列、斐波那契数列等数列计算",
+                "icon": "🔢",
+                "tags": ["数列", "等差数列", "等比数列", "斐波那契", "通项公式", "求和"],
+                "popular": false
+              },
+              {
+                "id": "statistics-calculator",
+                "name": "概率统计计算器",
+                "description": "概率分布、假设检验、回归分析、置信区间等统计计算",
+                "icon": "📈",
+                "tags": ["概率", "统计", "分布", "假设检验", "回归分析", "置信区间"],
+                "popular": false
+              }
+            ]
           }
         ];
       },

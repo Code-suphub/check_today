@@ -4687,3 +4687,196 @@
   font-size: 22rpx;
   color: #999;
 }
+/* 数学工具
+计算器样式 */
+.math-calculator {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: calc(100vh - 120rpx);
+}
+
+.form-container {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.input-section {
+  margin-bottom: 30rpx;
+}
+
+.input-group {
+  margin-bottom: 24rpx;
+}
+
+.input-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+
+.input-field {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background-color: #fafafa;
+  box-sizing: border-box;
+}
+
+.input-field:focus {
+  border-color: #1976d2;
+  background-color: #fff;
+}
+
+.picker-field {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.picker-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.textarea-field {
+  width: 100%;
+  min-height: 120rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  background-color: #fafafa;
+  box-sizing: border-box;
+}
+
+.calculate-btn {
+  width: 100%;
+  height: 88rpx;
+  background-color: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.calculate-btn:active {
+  background-color: #1565c0;
+}
+
+.result-section {
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-top: 20rpx;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.result-item:last-child {
+  border-bottom: none;
+}
+
+.result-label {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.result-value {
+  font-size: 32rpx;
+  color: #1976d2;
+  font-weight: 600;
+}
+
+/* 科学计算器特殊样式 */
+.calculator-display {
+  background-color: #000;
+  color: #fff;
+  padding: 40rpx;
+  text-align: right;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.display-text {
+  font-size: 48rpx;
+  font-weight: 300;
+}
+
+.scientific-keypad {
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx;
+}
+
+.keypad-row {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+
+.keypad-row:last-child {
+  margin-bottom: 0;
+}
+
+.sci-key, .num-key, .op-key {
+  flex: 1;
+  height: 80rpx;
+  margin: 0 8rpx;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.sci-key {
+  background-color: #e3f2fd;
+  color: #1976d2;
+}
+
+.num-key {
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.op-key {
+  background-color: #1976d2;
+  color: #fff;
+}
+
+.sci-key:active {
+  background-color: #bbdefb;
+}
+
+.num-key:active {
+  background-color: #eeeeee;
+}
+
+.op-key:active {
+  background-color: #1565c0;
+}

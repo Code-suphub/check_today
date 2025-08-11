@@ -187,6 +187,35 @@ Page({
         this.initMeetingTimeCalculator();
         break;
 
+      // 数学工具计算器
+      case 'base-converter':
+        this.initBaseConverterCalculator();
+        break;
+
+      case 'unit-converter':
+        this.initUnitConverterCalculator();
+        break;
+
+      case 'percentage-calculator':
+        this.initPercentageCalculator();
+        break;
+
+      case 'scientific-calculator':
+        this.initScientificCalculator();
+        break;
+
+      case 'geometry-calculator':
+        this.initGeometryCalculator();
+        break;
+
+      case 'sequence-calculator':
+        this.initSequenceCalculator();
+        break;
+
+      case 'statistics-calculator':
+        this.initStatisticsCalculator();
+        break;
+
       default:
         this.setData({
           calculatorType: 'basic',
@@ -4308,6 +4337,441 @@ Page({
       this.setData({ ageHelp: { show: true, title: `${name}说明`, content: desc } });
     } catch (err) {
       wx.showToast({ title: '获取说明失败', icon: 'none' });
+    }
+  },
+
+  // ==================== 数学工具计算器初始化方法 ====================
+
+  // 进制转换器
+  initBaseConverterCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '进制转换器',
+      mathType: 'base-converter',
+      formData: {
+        inputValue: '',
+        fromBase: 10,
+        toBase: 2,
+        fromBaseIndex: 2, // 10进制在数组中的索引
+        toBaseIndex: 0,   // 2进制在数组中的索引
+        result: ''
+      }
+    });
+  },
+
+  // 单位转换器
+  initUnitConverterCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '单位转换器',
+      mathType: 'unit-converter',
+      formData: {
+        inputValue: '',
+        fromUnit: 'm',
+        toUnit: 'cm',
+        unitType: 'length',
+        result: ''
+      },
+      availableUnits: ['mm', 'cm', 'm', 'km', 'inch', 'ft']
+    });
+  },
+
+  // 百分比计算器
+  initPercentageCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '百分比计算器',
+      mathType: 'percentage',
+      formData: {
+        calculationType: 'percentage', // percentage, growth, discount
+        calculationTypeIndex: 0,       // 百分比在数组中的索引
+        calculationTypeDisplay: '百分比',
+        value1: '',
+        value2: '',
+        result: ''
+      }
+    });
+  },
+
+  // 科学计算器
+  initScientificCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '科学计算器',
+      mathType: 'scientific',
+      formData: {
+        display: '0',
+        memory: 0,
+        angleMode: 'deg' // deg, rad
+      }
+    });
+  },
+
+  // 几何计算器
+  initGeometryCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '几何计算器',
+      mathType: 'geometry',
+      formData: {
+        shapeType: 'circle', // circle, rectangle, triangle, etc.
+        shapeTypeIndex: 0,   // 圆形在数组中的索引
+        shapeTypeDisplay: '圆形',
+        parameters: {},
+        result: ''
+      }
+    });
+  },
+
+  // 数列计算器
+  initSequenceCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '数列计算器',
+      mathType: 'sequence',
+      formData: {
+        sequenceType: 'arithmetic', // arithmetic, geometric, fibonacci
+        sequenceTypeIndex: 0,       // 等差数列在数组中的索引
+        sequenceTypeDisplay: '等差数列',
+        parameters: {},
+        result: ''
+      }
+    });
+  },
+
+  // 概率统计计算器
+  initStatisticsCalculator() {
+    this.setData({
+      calculatorType: 'math',
+      calculatorTitle: '概率统计计算器',
+      mathType: 'statistics',
+      formData: {
+        calculationType: 'mean', // mean, median, mode, etc.
+        calculationTypeIndex: 0, // 平均值在数组中的索引
+        calculationTypeDisplay: '平均值',
+        data: [],
+        result: ''
+      }
+    });
+  },
+
+  // 数学工具计算器的输入处理方法
+  onInputChange(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    this.setData({
+      [`formData.${field}`]: value
+    });
+  },
+
+  onPickerChange(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    this.setData({
+      [`formData.${field}`]: value
+    });
+  },
+
+  onFromBaseChange(e) {
+    const { value } = e.detail;
+    const bases = [2, 8, 10, 16];
+    const selectedBase = bases[value];
+    this.setData({
+      'formData.fromBase': selectedBase,
+      'formData.fromBaseIndex': value
+    });
+  },
+
+  onToBaseChange(e) {
+    const { value } = e.detail;
+    const bases = [2, 8, 10, 16];
+    const selectedBase = bases[value];
+    this.setData({
+      'formData.toBase': selectedBase,
+      'formData.toBaseIndex': value
+    });
+  },
+
+  onSequenceTypeChange(e) {
+    const { value } = e.detail;
+    const sequenceTypes = [
+      { value: 'arithmetic', display: '等差数列' },
+      { value: 'geometric', display: '等比数列' },
+      { value: 'fibonacci', display: '斐波那契数列' }
+    ];
+    
+    const selectedType = sequenceTypes[value];
+    this.setData({
+      'formData.sequenceType': selectedType.value,
+      'formData.sequenceTypeIndex': value,
+      'formData.sequenceTypeDisplay': selectedType.display,
+      'formData.parameters': {} // 切换类型时清空参数
+    });
+  },
+
+  onShapeTypeChange(e) {
+    const { value } = e.detail;
+    const shapeTypes = [
+      { value: 'circle', display: '圆形' },
+      { value: 'rectangle', display: '矩形' },
+      { value: 'triangle', display: '三角形' },
+      { value: 'sphere', display: '球体' },
+      { value: 'cylinder', display: '圆柱体' }
+    ];
+    
+    const selectedType = shapeTypes[value];
+    this.setData({
+      'formData.shapeType': selectedType.value,
+      'formData.shapeTypeIndex': value,
+      'formData.shapeTypeDisplay': selectedType.display,
+      'formData.parameters': {} // 切换类型时清空参数
+    });
+  },
+
+  onStatisticsTypeChange(e) {
+    const { value } = e.detail;
+    const calculationTypes = [
+      { value: 'mean', display: '平均值' },
+      { value: 'median', display: '中位数' },
+      { value: 'mode', display: '众数' },
+      { value: 'stddev', display: '标准差' }
+    ];
+    
+    const selectedType = calculationTypes[value];
+    this.setData({
+      'formData.calculationType': selectedType.value,
+      'formData.calculationTypeIndex': value,
+      'formData.calculationTypeDisplay': selectedType.display
+    });
+  },
+
+  onPercentageTypeChange(e) {
+    const { value } = e.detail;
+    const calculationTypes = [
+      { value: 'percentage', display: '百分比' },
+      { value: 'growth', display: '增长率' },
+      { value: 'discount', display: '折扣价' }
+    ];
+    
+    const selectedType = calculationTypes[value];
+    this.setData({
+      'formData.calculationType': selectedType.value,
+      'formData.calculationTypeIndex': value,
+      'formData.calculationTypeDisplay': selectedType.display
+    });
+  },
+
+  onParameterChange(e) {
+    const { param } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    this.setData({
+      [`formData.parameters.${param}`]: value
+    });
+  },
+
+  onDataInput(e) {
+    const { value } = e.detail;
+    this.setData({
+      dataInput: value
+    });
+    
+    // 解析数据
+    try {
+      const data = value.split(',').map(item => parseFloat(item.trim())).filter(num => !isNaN(num));
+      this.setData({
+        'formData.data': data
+      });
+    } catch (error) {
+      console.error('数据解析错误:', error);
+    }
+  },
+
+  onUnitTypeChange(e) {
+    const { value } = e.detail;
+    const unitTypes = ['长度', '重量', '面积', '体积', '温度'];
+    const unitType = unitTypes[value];
+    
+    // 根据单位类型设置可用单位
+    let availableUnits = [];
+    let defaultFromUnit = '';
+    let defaultToUnit = '';
+    
+    switch (unitType) {
+      case '长度':
+        availableUnits = ['mm', 'cm', 'm', 'km', 'inch', 'ft'];
+        defaultFromUnit = 'm';
+        defaultToUnit = 'cm';
+        break;
+      case '重量':
+        availableUnits = ['g', 'kg', 'lb', 'oz'];
+        defaultFromUnit = 'kg';
+        defaultToUnit = 'g';
+        break;
+      case '面积':
+        availableUnits = ['m2', 'cm2', 'sq_ft', 'acre'];
+        defaultFromUnit = 'm2';
+        defaultToUnit = 'cm2';
+        break;
+      case '体积':
+        availableUnits = ['ml', 'l', 'm3', 'gallon'];
+        defaultFromUnit = 'l';
+        defaultToUnit = 'ml';
+        break;
+      case '温度':
+        availableUnits = ['celsius', 'fahrenheit', 'kelvin'];
+        defaultFromUnit = 'celsius';
+        defaultToUnit = 'fahrenheit';
+        break;
+    }
+    
+    this.setData({
+      'formData.unitType': unitType,
+      'formData.fromUnit': defaultFromUnit,
+      'formData.toUnit': defaultToUnit,
+      availableUnits: availableUnits
+    });
+  },
+
+  // 数学工具计算方法
+  calculateMath() {
+    const { mathType, formData } = this.data;
+    const CalculatorMath = require('../../services/calculator-math');
+    const calculator = new CalculatorMath();
+
+    try {
+      let result = '';
+
+      switch (mathType) {
+        case 'base-converter':
+          result = calculator.convertBase(
+            formData.inputValue,
+            parseInt(formData.fromBase),
+            parseInt(formData.toBase)
+          );
+          break;
+
+        case 'unit-converter':
+          result = calculator.convertUnitSync(
+            parseFloat(formData.inputValue),
+            formData.fromUnit,
+            formData.toUnit
+          );
+          break;
+
+        case 'percentage':
+          if (formData.calculationType === 'percentage') {
+            result = calculator.calculatePercentage(
+              parseFloat(formData.value1),
+              parseFloat(formData.value2)
+            );
+          } else if (formData.calculationType === 'growth') {
+            result = calculator.calculateGrowthRate(
+              parseFloat(formData.value1),
+              parseFloat(formData.value2)
+            );
+          } else if (formData.calculationType === 'discount') {
+            result = calculator.calculateDiscountPrice(
+              parseFloat(formData.value1),
+              parseFloat(formData.value2)
+            );
+          }
+          break;
+
+        case 'geometry':
+          if (formData.shapeType === 'circle') {
+            const radius = parseFloat(formData.parameters.radius);
+            result = {
+              area: calculator.circleArea(radius),
+              perimeter: calculator.circlePerimeter(radius)
+            };
+          } else if (formData.shapeType === 'rectangle') {
+            const length = parseFloat(formData.parameters.length);
+            const width = parseFloat(formData.parameters.width);
+            result = {
+              area: calculator.rectangleArea(length, width),
+              perimeter: calculator.rectanglePerimeter(length, width)
+            };
+          } else if (formData.shapeType === 'triangle') {
+            const base = parseFloat(formData.parameters.base);
+            const height = parseFloat(formData.parameters.height);
+            result = {
+              area: calculator.triangleAreaByBase(base, height)
+            };
+          } else if (formData.shapeType === 'sphere') {
+            const radius = parseFloat(formData.parameters.radius);
+            result = {
+              volume: calculator.sphereVolume(radius),
+              surfaceArea: calculator.sphereSurfaceArea(radius)
+            };
+          } else if (formData.shapeType === 'cylinder') {
+            const radius = parseFloat(formData.parameters.radius);
+            const height = parseFloat(formData.parameters.height);
+            result = {
+              volume: calculator.cylinderVolume(radius, height),
+              surfaceArea: calculator.cylinderSurfaceArea(radius, height)
+            };
+          }
+          break;
+
+        case 'sequence':
+          if (formData.sequenceType === 'arithmetic') {
+            const firstTerm = parseFloat(formData.parameters.firstTerm);
+            const commonDiff = parseFloat(formData.parameters.commonDiff);
+            const n = parseInt(formData.parameters.n);
+            result = {
+              term: calculator.arithmeticSequenceTerm(firstTerm, commonDiff, n),
+              sum: calculator.arithmeticSequenceSum(firstTerm, commonDiff, n)
+            };
+          } else if (formData.sequenceType === 'geometric') {
+            const firstTerm = parseFloat(formData.parameters.firstTerm);
+            const commonRatio = parseFloat(formData.parameters.commonRatio);
+            const n = parseInt(formData.parameters.n);
+            result = {
+              term: calculator.geometricSequenceTerm(firstTerm, commonRatio, n),
+              sum: calculator.geometricSequenceSum(firstTerm, commonRatio, n)
+            };
+          } else if (formData.sequenceType === 'fibonacci') {
+            const n = parseInt(formData.parameters.n);
+            result = calculator.fibonacciTerm(n);
+          }
+          break;
+
+        case 'statistics':
+          // 解析数据输入
+          const dataInput = this.data.dataInput || '';
+          const dataArray = dataInput.split(',').map(item => parseFloat(item.trim())).filter(num => !isNaN(num));
+          
+          if (dataArray.length === 0) {
+            throw new Error('请输入有效的数据');
+          }
+          
+          if (formData.calculationType === 'mean') {
+            result = calculator.mean(dataArray);
+          } else if (formData.calculationType === 'median') {
+            result = calculator.median(dataArray);
+          } else if (formData.calculationType === 'mode') {
+            const modes = calculator.mode(dataArray);
+            result = modes.length === 0 ? '无众数' : modes.join(', ');
+          } else if (formData.calculationType === 'stddev') {
+            result = calculator.standardDeviation(dataArray);
+          }
+          break;
+
+        default:
+          throw new Error('不支持的数学计算类型');
+      }
+
+      this.setData({
+        'formData.result': result,
+        showResult: true
+      });
+
+    } catch (error) {
+      console.error('数学计算错误:', error);
+      wx.showToast({
+        title: error.message || '计算失败',
+        icon: 'none'
+      });
     }
   },
 });

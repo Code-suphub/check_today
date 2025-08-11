@@ -16163,5 +16163,176 @@
         ]
       }
     ]
+  },
+  {
+    "id": "mathematics",
+    "name": "数学工具",
+    "icon": "/images/categories/mathematics.png",
+    "description": "进制转换、单位转换、科学计算、几何计算、数列计算、概率统计等数学工具",
+    "calculators": [
+      {
+        "id": "base-converter",
+        "name": "进制转换器",
+        "description": "二进制、八进制、十进制、十六进制之间的转换，支持小数转换",
+        "icon": "/images/calculators/base-converter.png",
+        "tags": [
+          "进制转换",
+          "二进制",
+          "八进制",
+          "十进制",
+          "十六进制",
+          "小数转换"
+        ],
+        "popular": true,
+        "features": [
+          "2-36进制任意转换",
+          "整数和小数转换",
+          "批量转换",
+          "转换历史记录",
+          "输入验证",
+          "转换过程展示"
+        ]
+      },
+      {
+        "id": "unit-converter",
+        "name": "单位转换器",
+        "description": "长度、重量、面积、体积、温度、压力、功率等单位转换",
+        "icon": "/images/calculators/unit-converter.png",
+        "tags": [
+          "单位转换",
+          "长度",
+          "重量",
+          "面积",
+          "体积",
+          "温度",
+          "压力",
+          "功率"
+        ],
+        "popular": true,
+        "features": [
+          "多种单位类型支持",
+          "公制英制互转",
+          "温度转换",
+          "精确转换",
+          "常用单位快捷选择",
+          "转换系数显示"
+        ]
+      },
+      {
+        "id": "percentage-calculator",
+        "name": "百分比计算器",
+        "description": "百分比计算、增长率、折扣率、比例计算等",
+        "icon": "/images/calculators/percentage.png",
+        "tags": [
+          "百分比",
+          "增长率",
+          "折扣",
+          "比例",
+          "百分点"
+        ],
+        "popular": true,
+        "features": [
+          "基础百分比计算",
+          "增长率计算",
+          "折扣价格计算",
+          "比例关系计算",
+          "百分点差异",
+          "实用场景模板"
+        ]
+      },
+      {
+        "id": "scientific-calculator",
+        "name": "科学计算器",
+        "description": "三角函数、对数、指数、统计函数等科学计算",
+        "icon": "/images/calculators/scientific.png",
+        "tags": [
+          "科学计算",
+          "三角函数",
+          "对数",
+          "指数",
+          "统计",
+          "数学函数"
+        ],
+        "popular": true,
+        "features": [
+          "基础数学运算",
+          "三角函数计算",
+          "对数指数运算",
+          "统计函数",
+          "角度弧度转换",
+          "数学常数支持"
+        ]
+      },
+      {
+        "id": "geometry-calculator",
+        "name": "几何计算器",
+        "description": "平面图形和立体图形的面积、周长、体积、表面积计算",
+        "icon": "/images/calculators/geometry.png",
+        "tags": [
+          "几何",
+          "面积",
+          "周长",
+          "体积",
+          "表面积",
+          "平面图形",
+          "立体图形"
+        ],
+        "popular": true,
+        "features": [
+          "平面图形计算",
+          "立体图形计算",
+          "坐标几何",
+          "图形可视化",
+          "公式展示",
+          "计算过程详解"
+        ]
+      },
+      {
+        "id": "sequence-calculator",
+        "name": "数列计算器",
+        "description": "等差数列、等比数列、斐波那契数列等数列计算",
+        "icon": "/images/calculators/sequence.png",
+        "tags": [
+          "数列",
+          "等差数列",
+          "等比数列",
+          "斐波那契",
+          "通项公式",
+          "求和"
+        ],
+        "popular": false,
+        "features": [
+          "等差数列计算",
+          "等比数列计算",
+          "斐波那契数列",
+          "数列求和",
+          "通项公式",
+          "数列图表展示"
+        ]
+      },
+      {
+        "id": "statistics-calculator",
+        "name": "概率统计计算器",
+        "description": "概率分布、假设检验、回归分析、置信区间等统计计算",
+        "icon": "/images/calculators/statistics.png",
+        "tags": [
+          "概率",
+          "统计",
+          "分布",
+          "假设检验",
+          "回归分析",
+          "置信区间"
+        ],
+        "popular": false,
+        "features": [
+          "概率分布计算",
+          "假设检验",
+          "回归分析",
+          "置信区间",
+          "相关系数",
+          "统计图表"
+        ]
+      }
+    ]
   }
 ]
