@@ -2300,7 +2300,7 @@
     </view>
 
     <!-- 计算结果 -->
-    <view wx:if="{{showResult && result}}" class="result-section">
+    <view wx:if="{{showResult && result && calculatorId !== 'solar-term-calculator'}}" class="result-section">
       <view class="section-title">计算结果</view>
       
       <!-- 电费计算结果 -->
@@ -2744,7 +2744,7 @@
   </view>
 
   <!-- 结果展示：时间日期计算器 -->
-  <view wx:if="{{showResult && result}}" class="result-section">
+  <view wx:if="{{showResult && result && calculatorId !== 'solar-term-calculator'}}" class="result-section">
     <view class="section-title">计算结果</view>
     
     <!-- 工作日计算器结果 -->
@@ -2759,18 +2759,39 @@
     <view wx:elif="{{calculatorId === 'age-calculator'}}" class="result-content">
       <view class="result-item"><text class="result-label">年龄</text><text class="result-value">{{result.formatted.age}}</text></view>
       <view class="result-item"><text class="result-label">总天数</text><text class="result-value">{{result.totalDays}}天</text></view>
-      <view class="result-item"><text class="result-label">生肖</text><text class="result-value">{{result.zodiacIcon}} {{result.zodiac}}</text></view>
-      <view class="result-item"><text class="result-label">星座</text><text class="result-value">{{result.constellationIcon}} {{result.constellation}}</text></view>
+      <view class="result-item result-item-flex">
+        <view class="result-left">
+          <text class="result-label">生肖</text>
+          <view class="help-badge" bindtap="showAgeHelp" data-type="zodiac-cn">?</view>
+        </view>
+        <text class="result-value">{{result.zodiacIcon}} {{result.zodiac}}</text>
+      </view>
+      <view class="result-item result-item-flex">
+        <view class="result-left">
+          <text class="result-label">星座</text>
+          <view class="help-badge" bindtap="showAgeHelp" data-type="constellation">?</view>
+        </view>
+        <text class="result-value">{{result.constellationIcon}} {{result.constellation}}</text>
+      </view>
 
       <button class="calc-button" style="margin-top:16rpx;" bindtap="toggleAgeMore">{{ageMoreExpanded ? '收起更多' : '展开更多'}}</button>
 
       <view wx:if="{{ageMoreExpanded}}">
-        <view wx:if="{{result.risingConstellation}}" class="result-item"><text class="result-label">上升星座</text><text class="result-value">{{result.risingConstellationIcon}} {{result.risingConstellation}}</text></view>
-        <view wx:if="{{result.bazi}}" class="result-item">
-          <text class="result-label">生辰八字</text>
+        <view wx:if="{{result.risingConstellation}}" class="result-item result-item-flex">
+          <view class="result-left">
+            <text class="result-label">上升星座</text>
+            <view class="help-badge" bindtap="showAgeHelp" data-type="rising">?</view>
+          </view>
+          <text class="result-value">{{result.risingConstellationIcon}} {{result.risingConstellation}}</text>
+        </view>
+        <view wx:if="{{result.bazi}}" class="result-item result-item-flex">
+          <view class="result-left">
+            <text class="result-label">生辰八字</text>
+            <view class="help-badge" bindtap="showAgeHelp" data-type="bazi">?</view>
+          </view>
           <text class="result-value">{{result.bazi.year}} {{result.bazi.month}} {{result.bazi.day}} {{result.bazi.hour}}</text>
         </view>
-        <view wx:if="{{result.traitsText}}" class="result-item">
+        <view wx:if="{{result.traitsText}}" class="result-item result-item-flex">
           <text class="result-label">性格特征</text>
           <text class="result-value">{{result.traitsText}}</text>
         </view>
@@ -2888,6 +2909,33 @@
           <text class="breakdown-text">{{item.name}}（{{item.timezone}}）：{{item.time}}</text>
         </view>
       </view>
+    </view>
+  </view>
+
+  <!-- 年龄帮助弹窗 -->
+  <view wx:if="{{ageHelp && ageHelp.show}}" class="help-modal-overlay" bindtap="hideAgeHelp">
+    <view class="help-modal" catchtap="">
+      <view class="modal-header modal-header--closable">
+        <text class="modal-title">{{ageHelp.title}}</text>
+        <button class="modal-close" bindtap="hideAgeHelp">×</button>
+      </view>
+      <scroll-view scroll-y class="help-modal-body">
+        <view class="help-section">
+          <text class="help-section-content">{{ageHelp.content}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 二十四节气列表（仅该计算器显示） -->
+  <view wx:if="{{calculatorId === 'solar-term-calculator' && showResult && result && result.solarTerms}}" class="result-section">
+    <view class="section-title">节气列表（{{result.year}}年）</view>
+    <view wx:for="{{result.solarTerms}}" wx:key="name" class="result-item result-item-flex">
+      <view class="result-left">
+        <text class="result-label">{{item.name}}</text>
+        <view class="help-badge" bindtap="showSolarTermHelp" data-name="{{item.name}}">?</view>
+      </view>
+      <text class="result-value">{{item.date}}（{{item.daysUntil >= 0 ? '还有' + item.daysUntil + '天' : '已过' + (-item.daysUntil) + '天'}}）</text>
     </view>
   </view>
 </view>

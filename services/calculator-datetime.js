@@ -162,16 +162,27 @@ class CalculatorDatetime {
   }
 
   calculateAgeDetailed(birthDate, currentDate = null, birthTime = '00:00:00', currentTime = '') {
-    const base = this.calculateAge(birthDate, currentDate);
+    let base;
+    try {
+      base = this.calculateAge(birthDate, currentDate);
+    } catch (err) {
+      const msg = String(err && err.message ? err.message : '计算失败');
+      if (msg.includes('出生日期不能是未来日期')) {
+        throw new Error('出生日期不能是未来日期，请选择早于今天的日期');
+      }
+      throw err; // 其他错误向外抛出，由页面统一提示
+    }
 
     try {
       const rising = this._estimateRisingConstellation(birthTime);
       const bazi = this._calculateSimplifiedBazi(birthDate, birthTime);
       const traits = this._collectTraits(base.constellation, base.zodiac);
+      const risingTraits = this._getTraitsBySign(rising);
       const predictions = this._generatePredictions(base.constellation, base.zodiac, base.currentDate);
       const disclaimer = '本功能基于通用算法与公开资料的简化推算，仅供娱乐与参考，不构成任何决策或专业建议。实际结果可能受历法、时区、地理位置、节气等因素影响。';
       const icons = this._getIcons(base.constellation, base.zodiac);
       const risingIcons = this._getIcons(rising, base.zodiac);
+      const baziAnalysis = this._analyzeBaziElements(bazi);
 
       return {
         ...base,
@@ -179,6 +190,8 @@ class CalculatorDatetime {
         risingConstellationIcon: risingIcons.constellationIcon,
         bazi,
         traits,
+        risingTraits,
+        baziAnalysis,
         traitsText: [...(traits.western||[]), ...(traits.chinese||[])].join('、'),
         predictions,
         disclaimer,
@@ -186,8 +199,43 @@ class CalculatorDatetime {
         zodiacIcon: icons.zodiacIcon
       };
     } catch (e) {
-      return base;
+      throw e;
     }
+  }
+
+  _getTraitsBySign(signName) {
+    if (!signName) return [];
+    const cfg = this._getZodiacConfig();
+    const s = (cfg.westernConstellation.signs || []).find(x => x.name === signName);
+    return s && s.characteristics ? s.characteristics : [];
+  }
+
+  _analyzeBaziElements(bazi) {
+    if (!bazi) return null;
+    const stemElement = {
+      '甲': '木','乙': '木','丙': '火','丁': '火','戊': '土','己': '土','庚': '金','辛': '金','壬': '水','癸': '水'
+    };
+    const branchElement = {
+      '子': '水','丑': '土','寅': '木','卯': '木','辰': '土','巳': '火','午': '火','未': '土','申': '金','酉': '金','戌': '土','亥': '水'
+    };
+    const names = [bazi.year, bazi.month, bazi.day, bazi.hour].join('');
+    const counts = { 金:0, 木:0, 水:0, 火:0, 土:0 };
+    for (const ch of names) {
+      if (stemElement[ch]) counts[stemElement[ch]]++;
+      if (branchElement[ch]) counts[branchElement[ch]]++;
+    }
+    let dominant = '均衡';
+    let max = 0;
+    Object.keys(counts).forEach(k => { if (counts[k] > max) { max = counts[k]; dominant = k; } });
+    const suggestMap = {
+      木: '适合成长学习、启动计划，多亲近自然提升状态',
+      火: '适合表达与执行，注意情绪管理与节奏',
+      土: '适合稳步推进与整理规划，打牢基础',
+      金: '适合理性决策与效率提升，关注细节与规则',
+      水: '适合思考沟通与知识输入，保持弹性'
+    };
+    const suggestion = dominant === '均衡' ? '五行相对均衡，可根据阶段目标灵活安排' : suggestMap[dominant];
+    return { dominantElement: dominant, counts, suggestion };
   }
 
   _estimateRisingConstellation(timeStr) {
@@ -788,6 +836,87 @@ class CalculatorDatetime {
     } catch (error) {
       throw new Error(`获取调休安排失败: ${error.message}`);
     }
+  }
+
+  /**
+   * 计算某年的二十四节气（简化算法，2000-2099）
+   * @param {number} year
+   * @returns {Array<{name:string,date:string,daysUntil:number}>}
+   */
+  calculateSolarTerms(year) {
+    const D = 0.2422;
+    const terms = [
+      { name: '小寒',  month: 1,  C: 6.11 },
+      { name: '大寒',  month: 1,  C: 20.84 },
+      { name: '立春',  month: 2,  C: 4.6295 },
+      { name: '雨水',  month: 2,  C: 19.4599 },
+      { name: '惊蛰',  month: 3,  C: 6.3826 },
+      { name: '春分',  month: 3,  C: 21.4155 },
+      { name: '清明',  month: 4,  C: 5.59 },
+      { name: '谷雨',  month: 4,  C: 20.888 },
+      { name: '立夏',  month: 5,  C: 6.318 },
+      { name: '小满',  month: 5,  C: 21.86 },
+      { name: '芒种',  month: 6,  C: 6.5 },
+      { name: '夏至',  month: 6,  C: 22.2 },
+      { name: '小暑',  month: 7,  C: 7.928 },
+      { name: '大暑',  month: 7,  C: 23.65 },
+      { name: '立秋',  month: 8,  C: 8.35 },
+      { name: '处暑',  month: 8,  C: 23.95 },
+      { name: '白露',  month: 9,  C: 8.44 },
+      { name: '秋分',  month: 9,  C: 23.822 },
+      { name: '寒露',  month: 10, C: 9.098 },
+      { name: '霜降',  month: 10, C: 24.218 },
+      { name: '立冬',  month: 11, C: 8.218 },
+      { name: '小雪',  month: 11, C: 23.08 },
+      { name: '大雪',  month: 12, C: 7.9 },
+      { name: '冬至',  month: 12, C: 22.60 }
+    ];
+
+    const y = year - 2000;
+    const results = [];
+    const today = new Date();
+    const today0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    for (const t of terms) {
+      // 寿星公式：日 = floor(y * D + C) - floor((y - 1)/4)
+      const day = Math.floor(y * D + t.C) - Math.floor((y - 1) / 4);
+      const date = new Date(year, t.month - 1, day);
+      const daysUntil = Math.ceil((date - today0) / dayMs);
+      results.push({ name: t.name, date: this._formatDate(date), daysUntil });
+    }
+    return results;
+  }
+
+  /** 获取节气说明 */
+  getSolarTermDescription(name) {
+    const map = {
+      '立春': '春季开始，万物复苏，适合制定新计划与开展户外活动。',
+      '雨水': '降水增多，注意保暖防潮，适合春耕备耕的准备。',
+      '惊蛰': '春雷乍响，万物生机显露，宜适度运动，调整作息。',
+      '春分': '昼夜平分，气候温和，适合出游踏青与均衡作息。',
+      '清明': '气清景明，祭祖踏青，注意花粉过敏与出行安全。',
+      '谷雨': '雨生百谷，农事繁忙，适合播种育苗与补充维生素。',
+      '立夏': '夏季开始，气温升高，注意补水与防晒。',
+      '小满': '麦类渐满未熟，天气转热，适当运动，避免暴晒。',
+      '芒种': '有芒小麦可收，农事紧凑，注意劳逸结合与补水。',
+      '夏至': '白昼最长，气温上升明显，防暑降温，规律作息。',
+      '小暑': '进入三伏天前后，炎热渐显，注意补水与清淡饮食。',
+      '大暑': '一年最热时段，谨防中暑，避免长时间暴晒。',
+      '立秋': '暑去凉来，早晚温差增大，注意早晚添衣。',
+      '处暑': '暑热将尽，天气逐渐干燥，注意补水润燥。',
+      '白露': '早晚温差显著，清晨凝露，注意保暖防寒。',
+      '秋分': '昼夜再度平分，气候宜人，适合出游与整理收纳。',
+      '寒露': '气温下降更明显，宜润燥保暖，适度运动。',
+      '霜降': '出现初霜，天气转冷，注意防寒保暖与膳食滋补。',
+      '立冬': '冬季开始，万物闭藏，适合进补与储备能量。',
+      '小雪': '降雪开始，气候干冷，注意防寒和加湿。',
+      '大雪': '雪量渐大，出行注意安全，适当户外运动增强体质。',
+      '冬至': '白昼最短，阴极之至，宜早睡晚起，保持温暖。',
+      '小寒': '一年中寒冷加剧，注意保暖防风。',
+      '大寒': '一年最冷时段，宜静养蓄能，准备迎接新春。'
+    };
+    return map[name] || '传统节气。';
   }
 
   // 私有方法

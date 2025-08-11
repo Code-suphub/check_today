@@ -789,10 +789,10 @@ Page({
 
         case 'solar-term-calculator':
           const solarYear = formData.year || new Date().getFullYear();
-          const traditionalHolidays = calculator.getTraditionalHolidays(solarYear);
-          result = { 
-            solarTerms: traditionalHolidays.filter(h => h.type === 'solar_term'),
-            year: solarYear,
+          const terms = calculator.calculateSolarTerms(Number(solarYear));
+          result = {
+            year: Number(solarYear),
+            solarTerms: terms,
             type: '二十四节气'
           };
           break;
@@ -820,10 +820,16 @@ Page({
       }
     } catch (error) {
       console.error('时间日期计算器计算失败:', error);
-      wx.showToast({
-        title: error.message || '计算失败',
-        icon: 'error'
-      });
+      const msg = (error && error.message) ? String(error.message) : '计算失败';
+      if (msg.length > 10) {
+        wx.showModal({
+          title: '提示',
+          content: msg,
+          showCancel: false
+        });
+      } else {
+        wx.showToast({ title: msg, icon: 'error' });
+      }
     }
   },
 
@@ -4046,6 +4052,7 @@ Page({
       calculatorType: 'datetime',
       calculatorTitle: '年龄计算器',
       ageMoreExpanded: false,
+      ageHelp: { show: false, title: '', content: '' },
       formData: {
         birthDate: '',
         currentDate: '',
@@ -4235,5 +4242,72 @@ Page({
   // 额外：切换年龄更多信息
   toggleAgeMore() {
     this.setData({ ageMoreExpanded: !this.data.ageMoreExpanded });
-  }
+  },
+
+  // 年龄帮助弹窗
+  showAgeHelp(e) {
+    const type = e.currentTarget.dataset.type; // 'constellation' | 'rising' | 'bazi' | 'zodiac-cn'
+    const { result } = this.data;
+    let title = '帮助说明';
+    let content = '';
+
+    if (type === 'zodiac-cn') {
+      title = `${result.zodiac || '生肖'}说明`;
+      // 简化说明：生肖按出生年份划分，用于性格与处事风格参考
+      const zodiacName = (result && result.zodiac) ? result.zodiac.replace(/^生肖/, '') : '';
+      const traitsCn = (result && result.traits && result.traits.chinese && result.traits.chinese.length) ? result.traits.chinese.join('、') : '稳重、务实、直率等';
+      content = `生肖按出生年份划分，常用于概括处事风格与人际偏好。\n\n` +
+        `你的生肖：${result.zodiacIcon || ''} ${zodiacName || ''}\n` +
+        `典型特征：${traitsCn}\n\n` +
+        `提示：生肖只是维度之一，可与星座、上升等信息结合参考。`;
+      this.setData({ ageHelp: { show: true, title, content } });
+      return;
+    }
+
+    if (type === 'constellation') {
+      const traits = (result && result.traits && result.traits.western) ? result.traits.western.join('、') : '热情、沟通、理性等';
+      title = `${result.constellation}说明`;
+      content = `星座基于阳历生日，用来概括个人在性格与情绪表达上的倾向。\n\n` +
+        `你的星座：${result.constellationIcon || ''} ${result.constellation}\n` +
+        `典型特征：${traits}\n\n` +
+        `提示：每个人还会受到成长经历与环境影响，上述仅作参考；可结合生肖（${result.zodiac || ''}）等信息一起看。`;
+    } else if (type === 'rising') {
+      const risingTraits = (result && result.risingTraits && result.risingTraits.length) ? result.risingTraits.join('、') : '外向、积极、稳重等';
+      title = `上升星座（${result.risingConstellation || '未知'}）`;
+      content = `上升星座由出生时间推算，更多反映给他人的第一印象与外在风格。\n\n` +
+        `你的上升：${result.risingConstellationIcon || ''} ${result.risingConstellation || ''}\n` +
+        `可能表现：${risingTraits}\n\n` +
+        `提示：本工具为简化估算，未考虑经纬度与真太阳时修正，仅供参考。`;
+    } else if (type === 'bazi') {
+      title = '生辰八字解读（简化）';
+      if (result && result.bazi) {
+        const ba = result.baziAnalysis;
+        const dom = ba && ba.dominantElement ? ba.dominantElement : '均衡';
+        const sug = ba && ba.suggestion ? ba.suggestion : '结合个人实际灵活安排。';
+        content = `八字由年/月/日/时的天干地支组成（本工具为简化推算）。\n\n` +
+          `当前：${result.bazi.year} ${result.bazi.month} ${result.bazi.day} ${result.bazi.hour}\n` +
+          `五行统计：${ba ? `金${ba.counts.金} 木${ba.counts.木} 水${ba.counts.水} 火${ba.counts.火} 土${ba.counts.土}` : '—'}；倾向：${dom}\n\n` +
+          `建议：${sug}`;
+      } else {
+        content = '请输入出生日期与时间以生成八字。';
+      }
+    }
+
+    this.setData({ ageHelp: { show: true, title, content } });
+  },
+  hideAgeHelp() {
+    this.setData({ 'ageHelp.show': false });
+  },
+  // 节气帮助
+  showSolarTermHelp(e) {
+    try {
+      const name = e.currentTarget.dataset.name;
+      const CalculatorDatetime = require('../../services/calculator-datetime');
+      const calculator = new CalculatorDatetime();
+      const desc = calculator.getSolarTermDescription(name);
+      this.setData({ ageHelp: { show: true, title: `${name}说明`, content: desc } });
+    } catch (err) {
+      wx.showToast({ title: '获取说明失败', icon: 'none' });
+    }
+  },
 });

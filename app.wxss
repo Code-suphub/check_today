@@ -628,3 +628,21 @@ page {
 .bd-score { color: #4CAF50; margin-left: 12rpx; font-weight: 600; }
 .bd-text { color: #333; line-height: 1.6; }
 .color-dot { width: 28rpx; height: 28rpx; border-radius: 50%; border: 2rpx solid #ddd; margin: 0 8rpx; }
+
+/* 年龄结果行布局增强 */
+.result-item-flex { display: flex; align-items: center; justify-content: space-between; }
+.result-left { display: inline-flex; align-items: center; }
+.help-badge {
+  margin-left: 12rpx;
+  width: 36rpx;
+  height: 36rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #EAF4FF;
+  color: #1E88E5;
+  font-size: 22rpx;
+  line-height: 1;
+}
+.help-badge:active { opacity: 0.8; }
