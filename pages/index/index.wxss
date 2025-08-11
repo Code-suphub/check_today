@@ -369,6 +369,8 @@
   display: flex;
   height: calc(100vh - 140rpx);
   min-height: 600rpx;
+  min-width: 0;
+  min-height: 0;
 }
 
 /* 左侧分类栏 */
@@ -528,6 +530,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .content-header {
@@ -568,6 +571,8 @@
 
 .calculators-scroll {
   flex: 1;
+  min-height: 0;
+  height: 100%;
 }
 
 /* 计算器网格 */

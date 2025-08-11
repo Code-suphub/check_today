@@ -4662,3 +4662,28 @@
   font-size: 36rpx;
   color: #666;
 }
+
+/* 建议列表支持换行与多行展示 */
+.lifestyle-calculator .suggestions-list {
+  display: block;
+  width: 100%;
+}
+.lifestyle-calculator .suggestion-text {
+  display: block;
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.6;
+  white-space: normal;
+  word-break: break-word;
+  margin: 4rpx 0;
+}
+
+.health-highlight {
+  color: #ff6b6b;
+}
+
+.form-hint {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #999;
+}

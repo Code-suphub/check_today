@@ -2025,6 +2025,25 @@
         </view>
       </view>
 
+      <!-- 房屋面积计算器 -->
+      <view wx:elif="{{calculatorId === 'house-area-calculator'}}">
+        <view class="form-item">
+          <text class="form-label">建筑面积（㎡）</text>
+          <input class="form-input" type="digit" placeholder="如：100" 
+                 value="{{formData.buildingArea}}" bindinput="onFormInput" data-field="buildingArea" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">公摊面积（㎡）</text>
+          <input class="form-input" type="digit" placeholder="如：20（可选）" 
+                 value="{{formData.poolArea}}" bindinput="onFormInput" data-field="poolArea" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">阳台面积（㎡）</text>
+          <input class="form-input" type="digit" placeholder="如：10（按一半计入）" 
+                 value="{{formData.balconyArea}}" bindinput="onFormInput" data-field="balconyArea" />
+        </view>
+      </view>
+
       <!-- 健康计算器 -->
       <view wx:elif="{{calculatorId === 'health-calculator'}}">
         <view class="form-item">
@@ -2033,16 +2052,244 @@
                  value="{{formData.weight}}" bindinput="onFormInput" data-field="weight" />
         </view>
         <view class="form-item">
-          <text class="form-label">身高（厘米）</text>
-          <input class="form-input" type="number" placeholder="请输入身高" 
-                 value="{{formData.height}}" bindinput="onFormInput" data-field="height" />
+          <text class="form-label">身高（米）</text>
+          <input class="form-input" type="number" placeholder="请输入身高（米/厘米）" 
+                  value="{{formData.height}}" bindinput="onFormInput" data-field="height" />
+          <view class="form-hint">可填厘米，系统会自动换算为米</view>
+        </view>
+        <view class="ac-toolbar">
+          <text class="ac-help-link" bindtap="showHealthHelp">健康计算说明</text>
+        </view>
+ 
+        <!-- 高级选项（健康）：位于开始计算按钮上方 -->
+        <view class="input-section">
+          <view class="section-title" bindtap="toggleHealthAdvanced">
+            <text>高级选项</text>
+            <text class="expand-arrow {{formData.showHealthAdvanced ? 'expanded' : ''}}">▼</text>
+          </view>
+          <view wx:if="{{formData.showHealthAdvanced}}">
+            <view class="form-item">
+              <text class="form-label">年龄</text>
+              <input class="form-input" type="number" placeholder="如：30" value="{{formData.age}}" data-field="age" bindinput="onFormInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">性别</text>
+              <picker mode="selector" range="{{['男','女']}}" data-field="gender" bindchange="onSimplePickerChange" data-options="male,female">
+                <view class="picker-selector">
+                  <text class="picker-text">{{formData.gender === 'female' ? '女' : '男'}}</text>
+                  <text class="arrow">></text>
+                </view>
+              </picker>
+            </view>
+            <view class="form-item">
+              <text class="form-label">体脂率(%)</text>
+              <input class="form-input" type="digit" placeholder="可选" value="{{formData.bodyFat}}" data-field="bodyFat" bindinput="onFormInput" />
+            </view>
+            <view class="form-item">
+              <text class="form-label">腰围(cm)</text>
+              <input class="form-input" type="number" placeholder="可选" value="{{formData.waist}}" data-field="waist" bindinput="onFormInput" />
+            </view>
+            <view wx:if="{{formData.gender === 'female'}}" class="form-item">
+              <view class="switch-item">
+                <text class="switch-label">是否孕期</text>
+                <switch checked="{{formData.isPregnant}}" data-field="isPregnant" bindchange="onFormSwitch" />
+              </view>
+            </view>
+          </view>
         </view>
       </view>
 
       <!-- 其他生活实用计算器的表单 -->
       <view wx:else>
-        <view class="form-item">
-          <text class="form-text">{{calculatorTitle}}功能开发中...</text>
+        <!-- 教育费用计算器 -->
+        <view wx:if="{{calculatorId === 'education-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">阶段</text>
+            <picker mode="selector" range="{{['幼儿园','小学','初中','高中','大学']}}" data-field="stage" bindchange="onSimplePickerChange" data-options="kindergarten,primary,middle,high,university">
+              <view class="picker-selector"><text class="picker-text">{{formData.stage === 'university' ? '大学' : formData.stage === 'high' ? '高中' : formData.stage === 'middle' ? '初中' : formData.stage === 'primary' ? '小学' : '幼儿园'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><text class="form-label">类型</text>
+            <picker mode="selector" range="{{['公立','私立']}}" data-field="type" bindchange="onSimplePickerChange" data-options="public,private">
+              <view class="picker-selector"><text class="picker-text">{{formData.type === 'private' ? '私立' : '公立'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><text class="form-label">年限</text>
+            <input class="form-input" type="number" value="{{formData.years}}" data-field="years" bindinput="onFormInput" placeholder="如：3" />
+          </view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含额外费用</text><switch checked="{{formData.includeExtras}}" data-field="includeExtras" bindchange="onFormSwitch"/></label></view>
+        </view>
+
+        <!-- 婚庆费用计算器 -->
+        <view wx:elif="{{calculatorId === 'wedding-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">婚庆等级</text>
+            <picker mode="selector" range="{{['基础','标准','豪华']}}" data-field="level" bindchange="onSimplePickerChange" data-options="basic,standard,luxury">
+              <view class="picker-selector"><text class="picker-text">{{formData.level === 'luxury' ? '豪华' : formData.level === 'standard' ? '标准' : '基础'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><text class="form-label">宾客人数</text>
+            <input class="form-input" type="number" value="{{formData.guestCount}}" data-field="guestCount" bindinput="onFormInput" placeholder="人数" />
+          </view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含蜜月</text><switch checked="{{formData.includeHoneymoon}}" data-field="includeHoneymoon" bindchange="onFormSwitch"/></label></view>
+        </view>
+
+        <!-- 装修计算器（预算） -->
+        <view wx:elif="{{calculatorId === 'renovation-calculator'}}">
+          <view class="form-item"><text class="form-label">面积（㎡）</text>
+            <input class="form-input" type="digit" value="{{formData.area}}" data-field="area" bindinput="onFormInput" placeholder="如：100" />
+          </view>
+          <view class="form-item"><text class="form-label">装修等级</text>
+            <picker mode="selector" range="{{['基础','中档','高档','豪华']}}" data-field="renovationLevel" bindchange="onSimplePickerChange" data-options="basic,mid,high,luxury">
+              <view class="picker-selector"><text class="picker-text">{{formData.renovationLevel === 'luxury' ? '豪华' : formData.renovationLevel === 'high' ? '高档' : formData.renovationLevel === 'mid' ? '中档' : '基础'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含家电</text><switch checked="{{formData.includeAppliances}}" data-field="includeAppliances" bindchange="onFormSwitch"/></label></view>
+          <view class="ac-toolbar"><text class="ac-help-link" bindtap="showRenoHelp">装修说明</text></view>
+        </view>
+
+        <!-- 减肥计算器 -->
+        <view wx:elif="{{calculatorId === 'weight-loss-calculator'}}">
+          <view class="form-item"><text class="form-label">当前体重（kg）</text>
+            <input class="form-input" type="digit" value="{{formData.currentWeight}}" data-field="currentWeight" bindinput="onFormInput" />
+          </view>
+          <view class="form-item"><text class="form-label">目标体重（kg）</text>
+            <input class="form-input" type="digit" value="{{formData.targetWeight}}" data-field="targetWeight" bindinput="onFormInput" />
+          </view>
+          <view class="form-item"><text class="form-label">身高（米/厘米）</text>
+            <input class="form-input" type="digit" value="{{formData.height}}" data-field="height" bindinput="onFormInput" />
+          </view>
+          <view class="form-item"><text class="form-label">年龄</text>
+            <input class="form-input" type="number" value="{{formData.age}}" data-field="age" bindinput="onFormInput" />
+          </view>
+          <view class="form-item"><text class="form-label">性别</text>
+            <picker mode="selector" range="{{['男','女']}}" data-field="gender" bindchange="onSimplePickerChange" data-options="male,female">
+              <view class="picker-selector"><text class="picker-text">{{formData.gender === 'female' ? '女' : '男'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><text class="form-label">活动水平</text>
+            <picker mode="selector" range="{{['久坐','轻度活动','中等活动','高强度']}}" data-field="activityLevel" bindchange="onSimplePickerChange" data-options="sedentary,light,moderate,active">
+              <view class="picker-selector"><text class="picker-text">{{formData.activityLevel === 'active' ? '高强度' : formData.activityLevel === 'moderate' ? '中等活动' : formData.activityLevel === 'light' ? '轻度活动' : '久坐'}}</text><text class="arrow">></text></view>
+            </picker>
+          </view>
+          <view class="form-item"><text class="form-label">目标周期（周）</text>
+            <input class="form-input" type="number" value="{{formData.targetTimeWeeks}}" data-field="targetTimeWeeks" bindinput="onFormInput" />
+          </view>
+        </view>
+
+        <!-- 育儿费用计算器 -->
+        <view wx:elif="{{calculatorId === 'childcare-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">孩子年龄（岁）</text>
+            <input class="form-input" type="number" value="{{formData.childAge}}" data-field="childAge" bindinput="onFormInput" />
+          </view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含教育费用</text><switch checked="{{formData.includeEducation}}" data-field="includeEducation" bindchange="onFormSwitch"/></label></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含医疗费用</text><switch checked="{{formData.includeMedical}}" data-field="includeMedical" bindchange="onFormSwitch"/></label></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含服装费用</text><switch checked="{{formData.includeClothing}}" data-field="includeClothing" bindchange="onFormSwitch"/></label></view>
+        </view>
+
+        <!-- 宠物费用计算器 -->
+        <view wx:elif="{{calculatorId === 'pet-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">宠物类型</text>
+            <picker mode="selector" range="{{['dog','cat','bird','fish']}}" data-field="petType" bindchange="onSimplePickerChange" data-options="dog,cat,bird,fish"><view class="picker-selector"><text class="picker-text">{{formData.petType || 'dog'}}</text><text class="arrow">></text></view></picker>
+          </view>
+          <view class="form-item"><text class="form-label">体型</text>
+            <picker mode="selector" range="{{['small','medium','large']}}" data-field="size" bindchange="onSimplePickerChange" data-options="small,medium,large"><view class="picker-selector"><text class="picker-text">{{formData.size || 'small'}}</text><text class="arrow">></text></view></picker>
+          </view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">含医疗费用</text><switch checked="{{formData.includeMedical}}" data-field="includeMedical" bindchange="onFormSwitch"/></label></view>
+        </view>
+
+        <!-- 国内旅游费用 -->
+        <view wx:elif="{{calculatorId === 'travel-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">目的地</text><input class="form-input" placeholder="如：北京" value="{{formData.destination}}" data-field="destination" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">天数</text><input class="form-input" type="number" value="{{formData.duration}}" data-field="duration" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">人数</text><input class="form-input" type="number" value="{{formData.personCount}}" data-field="personCount" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">住宿等级</text>
+            <picker mode="selector" range="{{['budget','standard','luxury']}}" data-field="accommodationLevel" bindchange="onSimplePickerChange" data-options="budget,standard,luxury"><view class="picker-selector"><text class="picker-text">{{formData.accommodationLevel || 'budget'}}</text><text class="arrow">></text></view></picker>
+          </view>
+        </view>
+
+        <!-- 出境旅游（国际） -->
+        <view wx:elif="{{calculatorId === 'international-travel-calculator'}}">
+          <view class="form-item"><text class="form-label">目的地国家</text><input class="form-input" value="{{formData.destination}}" data-field="destination" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">天数</text><input class="form-input" type="number" value="{{formData.duration}}" data-field="duration" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">人数</text><input class="form-input" type="number" value="{{formData.travelers}}" data-field="travelers" bindinput="onFormInput"/></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">含签证</text><switch checked="{{formData.includeVisa}}" data-field="includeVisa" bindchange="onFormSwitch"/></label></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">含保险</text><switch checked="{{formData.includeInsurance}}" data-field="includeInsurance" bindchange="onFormSwitch"/></label></view>
+        </view>
+
+        <!-- 自驾游费用 -->
+        <view wx:elif="{{calculatorId === 'self-drive-travel-calculator'}}">
+          <view class="form-item"><text class="form-label">行驶距离（km）</text><input class="form-input" type="number" value="{{formData.distance}}" data-field="distance" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">百公里油耗（L/100km）</text><input class="form-input" type="digit" value="{{formData.fuelConsumption}}" data-field="fuelConsumption" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">油价（元/L）</text><input class="form-input" type="digit" value="{{formData.fuelPrice}}" data-field="fuelPrice" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">天数</text><input class="form-input" type="number" value="{{formData.duration}}" data-field="duration" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">人数</text><input class="form-input" type="number" value="{{formData.travelers}}" data-field="travelers" bindinput="onFormInput"/></view>
+        </view>
+
+        <!-- 环保节能：节能效果 -->
+        <view wx:elif="{{calculatorId === 'energy-saving-calculator'}}">
+          <view class="form-item"><text class="form-label">电器类型</text><input class="form-input" value="{{formData.applianceType}}" data-field="applianceType" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">旧功率(W)</text><input class="form-input" type="number" value="{{formData.oldPower}}" data-field="oldPower" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">新功率(W)</text><input class="form-input" type="number" value="{{formData.newPower}}" data-field="newPower" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">每日使用(h)</text><input class="form-input" type="digit" value="{{formData.dailyUsage}}" data-field="dailyUsage" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">电价(元/度)</text><input class="form-input" type="digit" value="{{formData.electricityPrice}}" data-field="electricityPrice" bindinput="onFormInput"/></view>
+        </view>
+
+        <!-- 绿色出行 -->
+        <view wx:elif="{{calculatorId === 'green-transport-calculator'}}">
+          <view class="form-item"><text class="form-label">当前出行方式</text><input class="form-input" value="{{formData.currentTransport}}" data-field="currentTransport" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">替代方式</text><input class="form-input" value="{{formData.alternativeTransport}}" data-field="alternativeTransport" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">单日里程(km)</text><input class="form-input" type="digit" value="{{formData.dailyDistance}}" data-field="dailyDistance" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">工作日数(月)</text><input class="form-input" type="number" value="{{formData.workDays}}" data-field="workDays" bindinput="onFormInput"/></view>
+        </view>
+
+        <!-- 碳足迹 -->
+        <view wx:elif="{{calculatorId === 'carbon-footprint-calculator'}}">
+          <view class="form-item"><text class="form-label">月用电(度)</text><input class="form-input" type="number" value="{{formData.electricity}}" data-field="electricity" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">月用气(立方)</text><input class="form-input" type="number" value="{{formData.gas}}" data-field="gas" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">月行驶里程(km)</text><input class="form-input" type="number" value="{{formData.carMileage}}" data-field="carMileage" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">飞行次数</text><input class="form-input" type="number" value="{{formData.flights}}" data-field="flights" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">饮食类型</text><input class="form-input" value="{{formData.diet}}" data-field="diet" bindinput="onFormInput" placeholder="mixed/vegetarian等"/></view>
+        </view>
+
+        <!-- 退休规划/年金保险 -->
+        <view wx:elif="{{calculatorId === 'retirement-planning-calculator'}}">
+          <view class="form-item"><text class="form-label">当前年龄</text><input class="form-input" type="number" value="{{formData.currentAge}}" data-field="currentAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">退休年龄</text><input class="form-input" type="number" value="{{formData.retirementAge}}" data-field="retirementAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">预期寿命</text><input class="form-input" type="number" value="{{formData.lifeExpectancy}}" data-field="lifeExpectancy" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">退休后月支出(元)</text><input class="form-input" type="digit" value="{{formData.monthlyExpense}}" data-field="monthlyExpense" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">通胀率(%)</text><input class="form-input" type="digit" value="{{formData.inflationRate}}" data-field="inflationRate" bindinput="onFormInput"/></view>
+        </view>
+
+        <view wx:elif="{{calculatorId === 'annuity-insurance-calculator'}}">
+          <view class="form-item"><text class="form-label">目标月收入(元)</text><input class="form-input" type="digit" value="{{formData.targetMonthlyIncome}}" data-field="targetMonthlyIncome" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">开始年龄</text><input class="form-input" type="number" value="{{formData.startAge}}" data-field="startAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">退休年龄</text><input class="form-input" type="number" value="{{formData.retirementAge}}" data-field="retirementAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">预期寿命</text><input class="form-input" type="number" value="{{formData.lifeExpectancy}}" data-field="lifeExpectancy" bindinput="onFormInput"/></view>
+        </view>
+
+        <!-- 育儿相关：奶粉/尿布/早教/总费用 -->
+        <view wx:elif="{{calculatorId === 'formula-feeding-calculator'}}">
+          <view class="form-item"><text class="form-label">宝宝年龄(月)</text><input class="form-input" type="number" value="{{formData.babyAge}}" data-field="babyAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">体重(kg)</text><input class="form-input" type="digit" value="{{formData.weight}}" data-field="weight" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">配方类型</text><input class="form-input" value="{{formData.formulaType}}" data-field="formulaType" bindinput="onFormInput"/></view>
+        </view>
+
+        <view wx:elif="{{calculatorId === 'diaper-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">宝宝年龄(月)</text><input class="form-input" type="number" value="{{formData.babyAge}}" data-field="babyAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">类型</text><input class="form-input" value="{{formData.diaperType}}" data-field="diaperType" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">每日更换(次)</text><input class="form-input" type="number" value="{{formData.changesPerDay}}" data-field="changesPerDay" bindinput="onFormInput"/></view>
+        </view>
+
+        <view wx:elif="{{calculatorId === 'early-education-calculator'}}">
+          <view class="form-item"><text class="form-label">孩子年龄(岁)</text><input class="form-input" type="number" value="{{formData.childAge}}" data-field="childAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">项目类型</text><input class="form-input" value="{{formData.programType}}" data-field="programType" bindinput="onFormInput"/></view>
+          <view class="form-item"><text class="form-label">每周频次</text><input class="form-input" type="number" value="{{formData.frequency}}" data-field="frequency" bindinput="onFormInput"/></view>
+        </view>
+
+        <view wx:elif="{{calculatorId === 'childcare-total-cost-calculator'}}">
+          <view class="form-item"><text class="form-label">孩子年龄(岁)</text><input class="form-input" type="number" value="{{formData.childAge}}" data-field="childAge" bindinput="onFormInput"/></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含教育</text><switch checked="{{formData.includeEducation}}" data-field="includeEducation" bindchange="onFormSwitch"/></label></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含医疗</text><switch checked="{{formData.includeMedical}}" data-field="includeMedical" bindchange="onFormSwitch"/></label></view>
+          <view class="form-item"><label class="switch-item"><text class="switch-label">包含服装</text><switch checked="{{formData.includeClothing}}" data-field="includeClothing" bindchange="onFormSwitch"/></label></view>
         </view>
       </view>
     </view>
@@ -2094,6 +2341,15 @@
         </view>
       </view>
 
+      <!-- 装修预算结果 -->
+      <view wx:elif="{{calculatorId === 'renovation-calculator'}}" class="result-content">
+        <view class="result-item"><text class="result-label">总预算</text><text class="result-value">¥{{result.totalBudget}}</text></view>
+        <view class="result-item"><text class="result-label">基础装修</text><text class="result-value">¥{{result.basicRenovation}}</text></view>
+        <view class="result-item"><text class="result-label">主材费用</text><text class="result-value">¥{{result.mainMaterials}}</text></view>
+        <view class="result-item"><text class="result-label">家电费用</text><text class="result-value">¥{{result.appliances}}</text></view>
+        <view wx:if="{{result.applianceUnitPriceUsed}}" class="result-item"><text class="result-label">家电单价(元/㎡)</text><text class="result-value">¥{{result.applianceUnitPriceUsed}}</text></view>
+      </view>
+
       <!-- 油耗计算结果 -->
       <view wx:elif="{{calculatorId === 'fuel-consumption-calculator'}}" class="result-content">
         <view class="result-item">
@@ -2110,6 +2366,22 @@
         </view>
       </view>
 
+      <!-- 房屋面积计算结果 -->
+      <view wx:elif="{{calculatorId === 'house-area-calculator'}}" class="result-content">
+        <view class="result-item">
+          <text class="result-label">使用面积</text>
+          <text class="result-value">{{result.usableArea}}㎡</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">实际面积</text>
+          <text class="result-value">{{result.actualArea}}㎡</text>
+        </view>
+        <view class="result-item">
+          <text class="result-label">得房率</text>
+          <text class="result-value">{{result.efficiencyRatio}}%</text>
+        </view>
+      </view>
+
       <!-- 健康计算结果 -->
       <view wx:elif="{{calculatorId === 'health-calculator'}}" class="result-content">
         <view class="result-item">
@@ -2120,18 +2392,256 @@
           <text class="result-label">健康状况</text>
           <text class="result-value">{{result.category}}</text>
         </view>
+        <view wx:if="{{result.predictedBodyFat}}" class="result-item">
+          <text class="result-label">预测体脂率</text>
+          <text class="result-value health-highlight">{{result.predictedBodyFat}}%</text>
+        </view>
+        <view wx:if="{{result.bmr}}" class="result-item">
+          <text class="result-label">基础代谢率(BMR)</text>
+          <text class="result-value health-highlight">{{result.bmr}} kcal/天</text>
+        </view>
         <view wx:if="{{result.healthyWeightRange}}" class="result-item">
           <text class="result-label">健康体重范围</text>
           <text class="result-value">{{result.healthyWeightRange.min}} - {{result.healthyWeightRange.max}}公斤</text>
+        </view>
+        <view wx:if="{{result.suggestions && result.suggestions.length}}" class="result-item">
+          <text class="result-label">建议</text>
+          <view class="suggestions-list">
+            <text wx:for="{{result.suggestions}}" wx:key="*this" class="suggestion-text">• {{item}}</text>
+          </view>
         </view>
       </view>
 
       <!-- 其他计算器结果 -->
       <view wx:else class="result-content">
-        <view class="result-item">
-          <text class="result-text">计算完成，结果已显示</text>
+        <!-- 教育费用结果 -->
+        <view wx:if="{{calculatorId === 'education-cost-calculator'}}">
+          <view class="result-item"><text class="result-label">总费用</text><text class="result-value">¥{{result.totalCost}}</text></view>
         </view>
+
+        <!-- 婚庆费用结果 -->
+        <view wx:elif="{{calculatorId === 'wedding-cost-calculator'}}">
+          <view class="result-item"><text class="result-label">总费用</text><text class="result-value">¥{{result.totalCost}}</text></view>
+        </view>
+
+        <!-- 宠物费用结果 -->
+        <view wx:elif="{{calculatorId === 'pet-cost-calculator'}}">
+          <view class="result-item"><text class="result-label">年度总费用</text><text class="result-value">¥{{result.totalAnnualCost}}</text></view>
+        </view>
+
+        <!-- 国内旅游结果 -->
+        <view wx:elif="{{calculatorId === 'travel-cost-calculator'}}">
+          <view class="result-item"><text class="result-label">总费用</text><text class="result-value">¥{{result.totalCost}}</text></view>
+        </view>
+
+        <!-- 国际旅游结果 -->
+        <view wx:elif="{{calculatorId === 'international-travel-calculator'}}">
+          <view class="result-item"><text class="result-label">总费用</text><text class="result-value">¥{{result.totalCost}}</text></view>
+        </view>
+
+        <!-- 自驾游结果 -->
+        <view wx:elif="{{calculatorId === 'self-drive-travel-calculator'}}">
+          <view class="result-item"><text class="result-label">总费用</text><text class="result-value">¥{{result.totalCost}}</text></view>
+        </view>
+
+        <!-- 节能效果结果 -->
+        <view wx:elif="{{calculatorId === 'energy-saving-calculator'}}">
+          <view class="result-item"><text class="result-label">年省电费</text><text class="result-value">¥{{result.annualCostSaving}}</text></view>
+        </view>
+
+        <!-- 绿色出行结果 -->
+        <view wx:elif="{{calculatorId === 'green-transport-calculator'}}">
+          <view class="result-item"><text class="result-label">年度节省</text><text class="result-value">¥{{result.costSavings}}</text></view>
+        </view>
+
+        <!-- 碳足迹结果 -->
+        <view wx:elif="{{calculatorId === 'carbon-footprint-calculator'}}">
+          <view class="result-item"><text class="result-label">年排放量</text><text class="result-value">{{result.annualEmissions}} kg</text></view>
+        </view>
+
+        <!-- 退休规划结果 -->
+        <view wx:elif="{{calculatorId === 'retirement-planning-calculator'}}">
+          <view class="result-item"><text class="result-label">缺口现值</text><text class="result-value">¥{{result.presentValue}}</text></view>
+        </view>
+
+        <!-- 年金保险结果 -->
+        <view wx:elif="{{calculatorId === 'annuity-insurance-calculator'}}">
+          <view class="result-item"><text class="result-label">年缴保费</text><text class="result-value">¥{{result.annualPremium}}</text></view>
+        </view>
+
+        <!-- 奶粉/尿布/早教/总育儿费用结果（示例展示） -->
+        <view wx:elif="{{calculatorId === 'formula-feeding-calculator'}}"><view class="result-item"><text class="result-label">月奶粉费用</text><text class="result-value">¥{{result.monthlyCost}}</text></view></view>
+        <view wx:elif="{{calculatorId === 'diaper-cost-calculator'}}"><view class="result-item"><text class="result-label">月尿布费用</text><text class="result-value">¥{{result.monthlyCost}}</text></view></view>
+        <view wx:elif="{{calculatorId === 'early-education-calculator'}}"><view class="result-item"><text class="result-label">年费用</text><text class="result-value">¥{{result.annualFee}}</text></view></view>
+        <view wx:elif="{{calculatorId === 'childcare-total-cost-calculator'}}"><view class="result-item"><text class="result-label">年合计</text><text class="result-value">¥{{result.annualTotal}}</text></view></view>
       </view>
+    </view>
+  </view>
+
+  <!-- 时间日期计算器 -->
+  <view wx:elif="{{calculatorType === 'datetime'}}" class="datetime-calculator">
+    <!-- 工作日计算器 -->
+    <view wx:if="{{calculatorId === 'workday-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">开始日期</text>
+        <picker mode="date" value="{{formData.startDate}}" bindchange="onDateChange" data-field="startDate">
+          <view class="picker-text">{{formData.startDate || '请选择开始日期'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">结束日期</text>
+        <picker mode="date" value="{{formData.endDate}}" bindchange="onDateChange" data-field="endDate">
+          <view class="picker-text">{{formData.endDate || '请选择结束日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 年龄计算器 -->
+    <view wx:elif="{{calculatorId === 'age-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">出生日期</text>
+        <picker mode="date" value="{{formData.birthDate}}" bindchange="onDateChange" data-field="birthDate">
+          <view class="picker-text">{{formData.birthDate || '请选择出生日期'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">出生时间（可选，HH:mm:ss）</text>
+        <input class="form-input" value="{{formData.birthTime}}" placeholder="00:00:00" data-field="birthTime" bindinput="onFormInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">当前日期（可选）</text>
+        <picker mode="date" value="{{formData.currentDate}}" bindchange="onDateChange" data-field="currentDate">
+          <view class="picker-text">{{formData.currentDate || '默认为今天'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">当前时间（可选，HH:mm:ss）</text>
+        <input class="form-input" value="{{formData.currentTime}}" placeholder="当前时间" data-field="currentTime" bindinput="onFormInput" />
+      </view>
+    </view>
+
+    <!-- 倒计时计算器 -->
+    <view wx:elif="{{calculatorId === 'countdown-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">事件名称（可选）</text>
+        <input class="form-input" placeholder="如：春节、生日等" value="{{formData.eventName}}" data-field="eventName" bindinput="onFormInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">目标日期</text>
+        <picker mode="date" value="{{formData.targetDate}}" bindchange="onDateChange" data-field="targetDate">
+          <view class="picker-text">{{formData.targetDate || '请选择目标日期'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">目标时间</text>
+        <picker mode="time" value="{{formData.targetTime}}" bindchange="onTimeChange" data-field="targetTime">
+          <view class="picker-text">{{formData.targetTime || '00:00:00'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 时差计算器 -->
+    <view wx:elif="{{calculatorId === 'timezone-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">源时区</text>
+        <picker range="{{timezoneOptions}}" range-key="name" value="{{sourceTimezoneIndex}}" bindchange="onTimezoneChange" data-field="sourceTimezone">
+          <view class="picker-text">{{sourceTimezoneName || '北京时间'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">目标时区</text>
+        <picker range="{{timezoneOptions}}" range-key="name" value="{{targetTimezoneIndex}}" bindchange="onTimezoneChange" data-field="targetTimezone">
+          <view class="picker-text">{{targetTimezoneName || '纽约时间'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">时间（可选）</text>
+        <picker mode="time" value="{{formData.time}}" bindchange="onTimeChange" data-field="time">
+          <view class="picker-text">{{formData.time || '当前时间'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 生理周期计算器 -->
+    <view wx:elif="{{calculatorId === 'menstrual-cycle-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">末次月经日期</text>
+        <picker mode="date" value="{{formData.lastPeriod}}" bindchange="onDateChange" data-field="lastPeriod">
+          <view class="picker-text">{{formData.lastPeriod || '请选择末次月经日期'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">周期长度（天）</text>
+        <input class="form-input" type="number" placeholder="28" value="{{formData.cycleLength}}" data-field="cycleLength" bindinput="onFormInput" />
+      </view>
+    </view>
+
+    <!-- 怀孕计算器 -->
+    <view wx:elif="{{calculatorId === 'pregnancy-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">末次月经日期</text>
+        <picker mode="date" value="{{formData.lastPeriod}}" bindchange="onDateChange" data-field="lastPeriod">
+          <view class="picker-text">{{formData.lastPeriod || '请选择末次月经日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 生物钟计算器 -->
+    <view wx:elif="{{calculatorId === 'biorhythm-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">出生日期</text>
+        <picker mode="date" value="{{formData.birthDate}}" bindchange="onDateChange" data-field="birthDate">
+          <view class="picker-text">{{formData.birthDate || '请选择出生日期'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 节假日计算器 -->
+    <view wx:elif="{{calculatorId === 'holiday-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">年份</text>
+        <input class="form-input" type="number" placeholder="2024" value="{{formData.year}}" data-field="year" bindinput="onFormInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">节假日类型</text>
+        <picker range="{{['法定节假日', '传统节日', '国际节日', '所有节日']}}" value="{{holidayTypeIndex}}" bindchange="onHolidayTypeChange">
+          <view class="picker-text">{{holidayTypeName || '法定节假日'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 二十四节气计算器 -->
+    <view wx:elif="{{calculatorId === 'solar-term-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">年份</text>
+        <input class="form-input" type="number" placeholder="2024" value="{{formData.year}}" data-field="year" bindinput="onFormInput" />
+      </view>
+    </view>
+
+    <!-- 会议时间计算器 -->
+    <view wx:elif="{{calculatorId === 'meeting-time-calculator'}}" class="form-container">
+      <view class="form-item">
+        <text class="form-label">基准时区</text>
+        <picker range="{{timezoneOptions}}" range-key="name" value="{{baseTimezoneIndex}}" bindchange="onTimezoneChange" data-field="baseTimezone">
+          <view class="picker-text">{{baseTimezoneName || '北京时间'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">基准时间</text>
+        <picker mode="time" value="{{formData.baseTime}}" bindchange="onTimeChange" data-field="baseTime">
+          <view class="picker-text">{{formData.baseTime || '09:00'}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">参会时区</text>
+        <text class="form-note">请在下方选择参会人员的时区</text>
+      </view>
+      <!-- 这里可以添加多选时区的功能 -->
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="calc-tools">
+      <button class="calc-button calc-button--primary" bindtap="onCalculate">开始计算</button>
     </view>
   </view>
 
@@ -2163,6 +2673,221 @@
           </view>
         </view>
       </scroll-view>
+    </view>
+  </view>
+
+  <!-- 健康帮助弹窗 -->
+  <view wx:if="{{healthHelp && healthHelp.show}}" class="help-modal-overlay" bindtap="hideHealthHelp">
+    <view class="help-modal" catchtap="">
+      <view class="modal-header modal-header--closable">
+        <text class="modal-title">{{healthHelp.title}}</text>
+        <button class="modal-close" bindtap="hideHealthHelp">×</button>
+      </view>
+      <scroll-view scroll-y class="help-modal-body">
+        <view class="help-section">
+          <text wx:for="{{healthHelp.lines}}" wx:key="index" class="help-section-content" style="{{item.highlight ? 'color:#ff6b6b;font-weight:600;' : ''}}">{{item.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 高级选项（健康） -->
+  <view class="input-section" style="display:none">
+    <view class="section-title" bindtap="toggleHealthAdvanced">
+      <text>高级选项</text>
+      <text class="expand-arrow {{formData.showHealthAdvanced ? 'expanded' : ''}}">▼</text>
+    </view>
+    <view wx:if="{{formData.showHealthAdvanced}}">
+      <view class="form-item">
+        <text class="form-label">年龄</text>
+        <input class="form-input" type="number" placeholder="如：30" value="{{formData.age}}" data-field="age" bindinput="onFormInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">性别</text>
+        <picker mode="selector" range="{{['男','女']}}" data-field="gender" bindchange="onSimplePickerChange" data-options="male,female">
+          <view class="picker-selector">
+            <text class="picker-text">{{formData.gender === 'female' ? '女' : '男'}}</text>
+            <text class="arrow">></text>
+          </view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <text class="form-label">体脂率(%)</text>
+        <input class="form-input" type="digit" placeholder="可选" value="{{formData.bodyFat}}" data-field="bodyFat" bindinput="onFormInput" />
+      </view>
+      <view class="form-item">
+        <text class="form-label">腰围(cm)</text>
+        <input class="form-input" type="number" placeholder="可选" value="{{formData.waist}}" data-field="waist" bindinput="onFormInput" />
+      </view>
+      <view wx:if="{{formData.gender === 'female'}}" class="form-item">
+        <view class="switch-item">
+          <text class="switch-label">是否孕期</text>
+          <switch checked="{{formData.isPregnant}}" data-field="isPregnant" bindchange="onFormSwitch" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 装修帮助弹窗 -->
+  <view wx:if="{{renoHelp && renoHelp.show}}" class="help-modal-overlay" bindtap="hideRenoHelp">
+    <view class="help-modal" catchtap="">
+      <view class="modal-header modal-header--closable">
+        <text class="modal-title">{{renoHelp.title}}</text>
+        <button class="modal-close" bindtap="hideRenoHelp">×</button>
+      </view>
+      <scroll-view scroll-y class="help-modal-body">
+        <view class="help-section">
+          <text wx:for="{{renoHelp.lines}}" wx:key="index" class="help-section-content">{{item}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 结果展示：时间日期计算器 -->
+  <view wx:if="{{showResult && result}}" class="result-section">
+    <view class="section-title">计算结果</view>
+    
+    <!-- 工作日计算器结果 -->
+    <view wx:if="{{calculatorId === 'workday-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">总天数</text><text class="result-value">{{result.totalDays}}天</text></view>
+      <view class="result-item"><text class="result-label">工作日</text><text class="result-value">{{result.workdays}}天</text></view>
+      <view class="result-item"><text class="result-label">周末</text><text class="result-value">{{result.weekends}}天</text></view>
+      <view class="result-item"><text class="result-label">节假日</text><text class="result-value">{{result.holidays}}天</text></view>
+    </view>
+    
+    <!-- 年龄计算器结果 -->
+    <view wx:elif="{{calculatorId === 'age-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">年龄</text><text class="result-value">{{result.formatted.age}}</text></view>
+      <view class="result-item"><text class="result-label">总天数</text><text class="result-value">{{result.totalDays}}天</text></view>
+      <view class="result-item"><text class="result-label">生肖</text><text class="result-value">{{result.zodiacIcon}} {{result.zodiac}}</text></view>
+      <view class="result-item"><text class="result-label">星座</text><text class="result-value">{{result.constellationIcon}} {{result.constellation}}</text></view>
+
+      <button class="calc-button" style="margin-top:16rpx;" bindtap="toggleAgeMore">{{ageMoreExpanded ? '收起更多' : '展开更多'}}</button>
+
+      <view wx:if="{{ageMoreExpanded}}">
+        <view wx:if="{{result.risingConstellation}}" class="result-item"><text class="result-label">上升星座</text><text class="result-value">{{result.risingConstellationIcon}} {{result.risingConstellation}}</text></view>
+        <view wx:if="{{result.bazi}}" class="result-item">
+          <text class="result-label">生辰八字</text>
+          <text class="result-value">{{result.bazi.year}} {{result.bazi.month}} {{result.bazi.day}} {{result.bazi.hour}}</text>
+        </view>
+        <view wx:if="{{result.traitsText}}" class="result-item">
+          <text class="result-label">性格特征</text>
+          <text class="result-value">{{result.traitsText}}</text>
+        </view>
+        <view wx:if="{{result.predictions}}" class="result-breakdown">
+          <text class="breakdown-title">运势参考</text>
+          <view class="breakdown-card">
+            <view class="breakdown-row"><text class="bd-label">今天</text><text class="bd-score">{{result.predictions.today.score}}分</text></view>
+            <view class="breakdown-row"><text class="bd-text">{{result.predictions.today.text}}</text></view>
+            <view class="breakdown-row">
+              <text class="bd-label">幸运色</text>
+              <view class="color-dot" style="background: {{result.predictions.today.luckyColor}}"></view>
+              <text class="bd-value">{{result.predictions.today.luckyColor}}</text>
+              <text class="bd-label" style="margin-left:16rpx;">幸运数</text>
+              <text class="bd-value">{{result.predictions.today.luckyNumber}}</text>
+            </view>
+            <view class="breakdown-row"><text class="bd-label">适合</text><text class="bd-value">{{result.predictions.today.suitable}}</text><text class="bd-label" style="margin-left:16rpx;">忌</text><text class="bd-value">{{result.predictions.today.avoid}}</text></view>
+          </view>
+          <view class="breakdown-card">
+            <view class="breakdown-row"><text class="bd-label">本月</text><text class="bd-score">{{result.predictions.month.score}}分</text></view>
+            <view class="breakdown-row"><text class="bd-text">{{result.predictions.month.text}}</text></view>
+            <view class="breakdown-row"><text class="bd-label">主题</text><text class="bd-value">{{result.predictions.month.theme}}</text><text class="bd-label" style="margin-left:16rpx;">关注</text><text class="bd-value">{{result.predictions.month.focus}}</text></view>
+          </view>
+          <view class="breakdown-card">
+            <view class="breakdown-row"><text class="bd-label">今年</text><text class="bd-score">{{result.predictions.year.score}}分</text></view>
+            <view class="breakdown-row"><text class="bd-text">{{result.predictions.year.text}}</text></view>
+            <view class="breakdown-row"><text class="bd-label">走势</text><text class="bd-value">{{result.predictions.year.outlook}}</text></view>
+          </view>
+        </view>
+        <view class="result-breakdown" style="margin-top: 16rpx;">
+          <text class="breakdown-title">帮助说明</text>
+          <view class="breakdown-card">
+            <text class="bd-label">星座</text>
+            <text class="bd-text">基于阳历生日推算，常用于性格倾向与情绪表达的参考。</text>
+          </view>
+          <view class="breakdown-card">
+            <text class="bd-label">上升星座</text>
+            <text class="bd-text">受出生时间影响，倾向于展现给他人的外在印象与行为风格。</text>
+          </view>
+          <view class="breakdown-card">
+            <text class="bd-label">生辰八字</text>
+            <text class="bd-text">依据年/月/日/时的天干地支（简化推算），用于传统命理中的性格、节奏与运势参考。</text>
+          </view>
+        </view>
+        <view wx:if="{{result.disclaimer}}" class="result-item">
+          <text class="result-label">免责声明</text>
+          <text class="result-value">{{result.disclaimer}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 倒计时计算器结果 -->
+    <view wx:elif="{{calculatorId === 'countdown-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">状态</text><text class="result-value">{{result.formatted.status}}</text></view>
+      <view class="result-item"><text class="result-label">剩余</text><text class="result-value">{{result.formatted.countdown}}</text></view>
+      <view wx:if="{{result.eventName}}" class="result-item"><text class="result-label">事件</text><text class="result-value">{{result.eventName}}</text></view>
+    </view>
+    
+    <!-- 时差计算器结果 -->
+    <view wx:elif="{{calculatorId === 'timezone-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">时差</text><text class="result-value">{{result.formatted.timeDifference}}</text></view>
+      <view class="result-item"><text class="result-label">源时区</text><text class="result-value">{{result.formatted.sourceTime}}</text></view>
+      <view class="result-item"><text class="result-label">目标时区</text><text class="result-value">{{result.formatted.targetTime}}</text></view>
+    </view>
+    
+    <!-- 生理周期计算器结果 -->
+    <view wx:elif="{{calculatorId === 'menstrual-cycle-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">下次月经</text><text class="result-value">{{result.formatted.nextPeriod}}</text></view>
+      <view class="result-item"><text class="result-label">排卵日</text><text class="result-value">{{result.formatted.ovulationDate}}</text></view>
+      <view class="result-item"><text class="result-label">易孕期</text><text class="result-value">{{result.formatted.fertileWindow}}</text></view>
+    </view>
+    
+    <!-- 怀孕计算器结果 -->
+    <view wx:elif="{{calculatorId === 'pregnancy-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">预产期</text><text class="result-value">{{result.formatted.dueDate}}</text></view>
+      <view class="result-item"><text class="result-label">孕周</text><text class="result-value">{{result.formatted.gestationalAge}}</text></view>
+      <view class="result-item"><text class="result-label">阶段</text><text class="result-value">{{result.formatted.trimester}}</text></view>
+    </view>
+    
+    <!-- 生物钟计算器结果 -->
+    <view wx:elif="{{calculatorId === 'biorhythm-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">体力</text><text class="result-value">{{result.formatted.physical}}</text></view>
+      <view class="result-item"><text class="result-label">情绪</text><text class="result-value">{{result.formatted.emotional}}</text></view>
+      <view class="result-item"><text class="result-label">智力</text><text class="result-value">{{result.formatted.intellectual}}</text></view>
+    </view>
+    
+    <!-- 节假日计算器结果 -->
+    <view wx:elif="{{calculatorId === 'holiday-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">年份</text><text class="result-value">{{result.year}}</text></view>
+      <view class="result-item"><text class="result-label">类型</text><text class="result-value">{{result.type}}</text></view>
+      <view wx:if="{{result.holidays && result.holidays.length}}" class="result-breakdown">
+        <text class="breakdown-title">节日列表</text>
+        <view wx:for="{{result.holidays}}" wx:key="name" class="breakdown-item">
+          <text class="breakdown-text">{{item.name}}：{{item.date || (item.startDate + ' - ' + item.endDate)}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 二十四节气结果 -->
+    <view wx:elif="{{calculatorId === 'solar-term-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">年份</text><text class="result-value">{{result.year}}</text></view>
+      <view wx:if="{{result.solarTerms && result.solarTerms.length}}" class="result-breakdown">
+        <text class="breakdown-title">节气</text>
+        <view wx:for="{{result.solarTerms}}" wx:key="name" class="breakdown-item">
+          <text class="breakdown-text">{{item.name}}：{{item.date}}</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 会议时间结果 -->
+    <view wx:elif="{{calculatorId === 'meeting-time-calculator'}}" class="result-content">
+      <view class="result-item"><text class="result-label">基准时区</text><text class="result-value">{{result.baseTimezone}}</text></view>
+      <view wx:if="{{result.times && result.times.length}}" class="result-breakdown">
+        <text class="breakdown-title">各时区时间</text>
+        <view wx:for="{{result.times}}" wx:key="timezone" class="breakdown-item">
+          <text class="breakdown-text">{{item.name}}（{{item.timezone}}）：{{item.time}}</text>
+        </view>
+      </view>
     </view>
   </view>
 </view>

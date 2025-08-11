@@ -631,6 +631,94 @@ class ConfigManager {
                 "popular": false
               }
             ]
+          },
+          {
+            "id": "datetime",
+            "name": "时间日期",
+            "icon": "📅",
+            "description": "工作日、年龄、倒计时、时差、生理周期、节假日等时间日期计算工具",
+            "calculators": [
+              {
+                "id": "workday-calculator",
+                "name": "工作日计算器",
+                "description": "计算两个日期之间的工作日天数，排除周末和节假日",
+                "icon": "📊",
+                "tags": ["工作日", "日期计算", "节假日", "周末"],
+                "popular": true
+              },
+              {
+                "id": "age-calculator",
+                "name": "年龄计算器",
+                "description": "精确计算年龄，包含生肖、星座、人生阶段分析",
+                "icon": "🎂",
+                "tags": ["年龄", "生肖", "星座", "人生阶段"],
+                "popular": true
+              },
+              {
+                "id": "countdown-calculator",
+                "name": "倒计时计算器",
+                "description": "计算距离目标日期的剩余时间，支持节日倒计时",
+                "icon": "⏰",
+                "tags": ["倒计时", "节日", "目标日期", "时间管理"],
+                "popular": true
+              },
+              {
+                "id": "timezone-calculator",
+                "name": "时差计算器",
+                "description": "计算不同时区的时间差，推荐最佳通话时间",
+                "icon": "🌍",
+                "tags": ["时差", "时区", "通话时间", "会议安排"],
+                "popular": true
+              },
+              {
+                "id": "menstrual-cycle-calculator",
+                "name": "生理周期计算器",
+                "description": "计算月经周期、排卵期、安全期，提供健康建议",
+                "icon": "🌸",
+                "tags": ["生理周期", "排卵期", "安全期", "健康管理"],
+                "popular": true
+              },
+              {
+                "id": "pregnancy-calculator",
+                "name": "怀孕计算器",
+                "description": "计算预产期、孕周，提供孕期指导",
+                "icon": "🤱",
+                "tags": ["怀孕", "预产期", "孕周", "孕期管理"],
+                "popular": true
+              },
+              {
+                "id": "biorhythm-calculator",
+                "name": "生物钟计算器",
+                "description": "计算生物钟周期，推荐最佳作息时间",
+                "icon": "🔄",
+                "tags": ["生物钟", "作息时间", "睡眠", "工作效率"],
+                "popular": false
+              },
+              {
+                "id": "holiday-calculator",
+                "name": "节假日计算器",
+                "description": "查询法定节假日、传统节日、国际节日",
+                "icon": "🎉",
+                "tags": ["节假日", "法定假日", "传统节日", "调休安排"],
+                "popular": true
+              },
+              {
+                "id": "solar-term-calculator",
+                "name": "二十四节气计算器",
+                "description": "查询二十四节气日期和相关知识",
+                "icon": "🌾",
+                "tags": ["二十四节气", "传统文化", "农历", "养生"],
+                "popular": false
+              },
+              {
+                "id": "meeting-time-calculator",
+                "name": "会议时间计算器",
+                "description": "计算多时区会议的最佳时间安排",
+                "icon": "💼",
+                "tags": ["会议时间", "多时区", "商务安排", "国际会议"],
+                "popular": false
+              }
+            ]
           }
         ];
       },
@@ -1214,6 +1302,341 @@ class ConfigManager {
             "example": "假设30年后退休金5000元，通胀率3%，则实际购买力 = 5000 ÷ (1.03)^30 ≈ 2058元",
             "useCase": "用于评估退休后的真实生活水平，制定补充养老保险计划。",
             "note": "此数值基于通胀率假设计算，实际通胀率可能有所不同。"
+          }
+        };
+      },
+
+      // 时间日期计算器配置
+      'datetime/holidays': () => {
+        return {
+          "version": "2024.1.0",
+          "updateTime": 1704067200000,
+          "source": "国务院办公厅",
+          "validUntil": 1735689600000,
+          "data": {
+            "2024": {
+              "legal": [
+                {
+                  "name": "元旦",
+                  "date": "2024-01-01",
+                  "type": "legal",
+                  "duration": 1,
+                  "description": "新年第一天"
+                },
+                {
+                  "name": "春节",
+                  "startDate": "2024-02-10",
+                  "endDate": "2024-02-17",
+                  "type": "legal",
+                  "duration": 8,
+                  "description": "农历新年",
+                  "lunarDate": "甲辰年正月初一"
+                },
+                {
+                  "name": "清明节",
+                  "startDate": "2024-04-04",
+                  "endDate": "2024-04-06",
+                  "type": "legal",
+                  "duration": 3,
+                  "description": "祭祖扫墓的传统节日"
+                },
+                {
+                  "name": "劳动节",
+                  "startDate": "2024-05-01",
+                  "endDate": "2024-05-05",
+                  "type": "legal",
+                  "duration": 5,
+                  "description": "国际劳动节"
+                },
+                {
+                  "name": "端午节",
+                  "startDate": "2024-06-10",
+                  "endDate": "2024-06-10",
+                  "type": "legal",
+                  "duration": 1,
+                  "description": "纪念屈原的传统节日",
+                  "lunarDate": "甲辰年五月初五"
+                },
+                {
+                  "name": "中秋节",
+                  "startDate": "2024-09-15",
+                  "endDate": "2024-09-17",
+                  "type": "legal",
+                  "duration": 3,
+                  "description": "团圆节",
+                  "lunarDate": "甲辰年八月十五"
+                },
+                {
+                  "name": "国庆节",
+                  "startDate": "2024-10-01",
+                  "endDate": "2024-10-07",
+                  "type": "legal",
+                  "duration": 7,
+                  "description": "中华人民共和国成立纪念日"
+                }
+              ],
+              "traditional": [
+                {
+                  "name": "立春",
+                  "date": "2024-02-04",
+                  "type": "solar_term",
+                  "description": "二十四节气之首"
+                },
+                {
+                  "name": "清明",
+                  "date": "2024-04-04",
+                  "type": "solar_term",
+                  "description": "天清地明"
+                }
+              ],
+              "international": [
+                {
+                  "name": "情人节",
+                  "date": "2024-02-14",
+                  "type": "international",
+                  "description": "西方传统节日，表达爱意的日子"
+                },
+                {
+                  "name": "母亲节",
+                  "date": "2024-05-12",
+                  "type": "international",
+                  "description": "五月第二个星期日"
+                }
+              ],
+              "adjustments": [
+                {
+                  "date": "2024-02-04",
+                  "type": "work",
+                  "reason": "春节调休",
+                  "description": "周日上班"
+                },
+                {
+                  "date": "2024-02-18",
+                  "type": "work",
+                  "reason": "春节调休",
+                  "description": "周日上班"
+                },
+                {
+                  "date": "2024-02-11",
+                  "type": "rest",
+                  "reason": "春节假期",
+                  "description": "春节假期"
+                }
+              ]
+            }
+          }
+        };
+      },
+
+      'datetime/timezones': () => {
+        return {
+          "version": "2024.1.0",
+          "updateTime": 1704067200000,
+          "source": "IANA Time Zone Database",
+          "validUntil": 1735689600000,
+          "data": {
+            "timezones": {
+              "Asia/Shanghai": {
+                "name": "北京时间",
+                "country": "中国",
+                "offset": "+08:00",
+                "dst": false,
+                "description": "中国标准时间"
+              },
+              "America/New_York": {
+                "name": "纽约时间",
+                "country": "美国",
+                "offset": "-05:00",
+                "dst": true,
+                "dstOffset": "-04:00",
+                "description": "美国东部时间"
+              },
+              "Europe/London": {
+                "name": "伦敦时间",
+                "country": "英国",
+                "offset": "+00:00",
+                "dst": true,
+                "dstOffset": "+01:00",
+                "description": "格林威治标准时间"
+              },
+              "Pacific/Kiritimati": {
+                "name": "基里巴斯时间",
+                "country": "基里巴斯",
+                "offset": "+14:00",
+                "dst": false,
+                "description": "基里巴斯时间"
+              },
+              "Pacific/Niue": {
+                "name": "纽埃时间",
+                "country": "纽埃",
+                "offset": "-11:00",
+                "dst": false,
+                "description": "纽埃时间"
+              }
+            },
+            "businessHours": {
+              "default": {
+                "start": "09:00",
+                "end": "17:00",
+                "description": "标准工作时间"
+              }
+            }
+          }
+        };
+      },
+
+      'datetime/menstrual_cycle': () => {
+        return {
+          "version": "2024.1.0",
+          "updateTime": 1704067200000,
+          "source": "医学研究数据",
+          "validUntil": 1735689600000,
+          "data": {
+            "cycleParameters": {
+              "normalRange": {
+                "min": 21,
+                "max": 35,
+                "average": 28,
+                "description": "正常月经周期范围"
+              }
+            },
+            "ovulationDay": {
+              "default": 14,
+              "description": "从下次月经倒推的排卵日"
+            },
+            "fertileWindow": {
+              "beforeOvulation": 5,
+              "afterOvulation": 1,
+              "total": 6,
+              "description": "排卵前5天到排卵后1天为易孕期"
+            },
+            "pregnancyCalculation": {
+              "gestationPeriod": 280,
+              "description": "从末次月经第一天开始计算的怀孕天数"
+            },
+            "biorhythm": {
+              "physicalCycle": 23,
+              "emotionalCycle": 28,
+              "intellectualCycle": 33,
+              "description": "生物钟周期天数",
+              "optimalTimes": {
+                "sleep": {
+                  "bedtime": "22:00",
+                  "wakeup": "06:00",
+                  "description": "最佳睡眠时间"
+                },
+                "work": {
+                  "peak1": "09:00-11:00",
+                  "peak2": "14:00-16:00",
+                  "description": "工作效率高峰期"
+                },
+                "exercise": {
+                  "morning": "06:00-08:00",
+                  "evening": "17:00-19:00",
+                  "description": "最佳运动时间"
+                }
+              }
+            },
+            "healthTips": {
+              "menstrualPhase": [
+                "注意保暖，避免剧烈运动",
+                "多喝温水，适当休息"
+              ],
+              "follicularPhase": [
+                "适合开始新的运动计划",
+                "精力充沛，工作效率高"
+              ],
+              "ovulationPhase": [
+                "体温略有升高",
+                "性欲可能增强"
+              ],
+              "lutealPhase": [
+                "可能出现经前综合征",
+                "情绪波动较大"
+              ]
+            }
+          }
+        };
+      },
+
+      'datetime/zodiac_constellation': () => {
+        return {
+          "version": "2024.1.1",
+          "updateTime": 1704067200000,
+          "source": "传统文化与占星常识（参考）",
+          "validUntil": 1735689600000,
+          "data": {
+            "chineseZodiac": {
+              "animals": [
+                { "name": "鼠", "icon": "🐭", "years": [1924,1936,1948,1960,1972,1984,1996,2008,2020,2032], "element": "水", "characteristics": ["机智","灵活","适应力强"] },
+                { "name": "牛", "icon": "🐮", "years": [1925,1937,1949,1961,1973,1985,1997,2009,2021,2033], "element": "土", "characteristics": ["勤劳","踏实","可靠"] },
+                { "name": "虎", "icon": "🐯", "years": [1926,1938,1950,1962,1974,1986,1998,2010,2022,2034], "element": "木", "characteristics": ["勇敢","果断","领导力"] },
+                { "name": "兔", "icon": "🐰", "years": [1927,1939,1951,1963,1975,1987,1999,2011,2023,2035], "element": "木", "characteristics": ["温和","善良","细腻"] },
+                { "name": "龙", "icon": "🐲", "years": [1928,1940,1952,1964,1976,1988,2000,2012,2024,2036], "element": "土", "characteristics": ["自信","进取","魅力"] },
+                { "name": "蛇", "icon": "🐍", "years": [1929,1941,1953,1965,1977,1989,2001,2013,2025,2037], "element": "火", "characteristics": ["理性","神秘","洞察力强"] },
+                { "name": "马", "icon": "🐴", "years": [1930,1942,1954,1966,1978,1990,2002,2014,2026,2038], "element": "火", "characteristics": ["活跃","独立","热情"] },
+                { "name": "羊", "icon": "🐑", "years": [1931,1943,1955,1967,1979,1991,2003,2015,2027,2039], "element": "土", "characteristics": ["温柔","艺术","体贴"] },
+                { "name": "猴", "icon": "🐵", "years": [1932,1944,1956,1968,1980,1992,2004,2016,2028,2040], "element": "金", "characteristics": ["聪明","机敏","幽默"] },
+                { "name": "鸡", "icon": "🐔", "years": [1933,1945,1957,1969,1981,1993,2005,2017,2029,2041], "element": "金", "characteristics": ["自律","直率","效率"] },
+                { "name": "狗", "icon": "🐶", "years": [1934,1946,1958,1970,1982,1994,2006,2018,2030,2042], "element": "土", "characteristics": ["忠诚","踏实","正义"] },
+                { "name": "猪", "icon": "🐷", "years": [1935,1947,1959,1971,1983,1995,2007,2019,2031,2043], "element": "水", "characteristics": ["真诚","包容","享乐"] }
+              ]
+            },
+            "westernConstellation": {
+              "signs": [
+                { "name": "摩羯座", "englishName": "Capricorn", "icon": "♑", "dateRange": "12-22 to 01-19", "element": "土", "characteristics": ["雄心","实际","自律"] },
+                { "name": "水瓶座", "englishName": "Aquarius", "icon": "♒", "dateRange": "01-20 to 02-18", "element": "风", "characteristics": ["独立","创新","人道"] },
+                { "name": "双鱼座", "englishName": "Pisces", "icon": "♓", "dateRange": "02-19 to 03-20", "element": "水", "characteristics": ["浪漫","敏感","共情"] },
+                { "name": "白羊座", "englishName": "Aries", "icon": "♈", "dateRange": "03-21 to 04-19", "element": "火", "characteristics": ["热情","冲劲","直率"] },
+                { "name": "金牛座", "englishName": "Taurus", "icon": "♉", "dateRange": "04-20 to 05-20", "element": "土", "characteristics": ["稳定","务实","享受"] },
+                { "name": "双子座", "englishName": "Gemini", "icon": "♊", "dateRange": "05-21 to 06-21", "element": "风", "characteristics": ["机智","多变","好奇"] },
+                { "name": "巨蟹座", "englishName": "Cancer", "icon": "♋", "dateRange": "06-22 to 07-22", "element": "水", "characteristics": ["体贴","顾家","敏感"] },
+                { "name": "狮子座", "englishName": "Leo", "icon": "♌", "dateRange": "07-23 to 08-22", "element": "火", "characteristics": ["自信","领导","热心"] },
+                { "name": "处女座", "englishName": "Virgo", "icon": "♍", "dateRange": "08-23 to 09-22", "element": "土", "characteristics": ["理性","完美","细致"] },
+                { "name": "天秤座", "englishName": "Libra", "icon": "♎", "dateRange": "09-23 to 10-23", "element": "风", "characteristics": ["公平","优雅","社交"] },
+                { "name": "天蝎座", "englishName": "Scorpio", "icon": "♏", "dateRange": "10-24 to 11-22", "element": "水", "characteristics": ["深刻","神秘","执着"] },
+                { "name": "射手座", "englishName": "Sagittarius", "icon": "♐", "dateRange": "11-23 to 12-21", "element": "火", "characteristics": ["自由","探索","乐观"] }
+              ]
+            }
+          }
+        };
+      },
+
+      'datetime/life_stages': () => {
+        return {
+          "version": "2024.1.0",
+          "updateTime": 1704067200000,
+          "source": "心理学和社会学研究",
+          "validUntil": 1735689600000,
+          "data": {
+            "ageStages": {
+              "young_adult": {
+                "name": "青年期",
+                "ageRange": {
+                  "min": 20,
+                  "max": 35
+                },
+                "characteristics": [
+                  "精力充沛",
+                  "事业起步",
+                  "恋爱结婚",
+                  "独立生活"
+                ]
+              },
+              "middle_aged": {
+                "name": "中年期",
+                "ageRange": {
+                  "min": 36,
+                  "max": 55
+                },
+                "characteristics": [
+                  "经验丰富",
+                  "责任感强",
+                  "身体变化",
+                  "思考人生"
+                ]
+              }
+            }
           }
         };
       }

@@ -146,6 +146,47 @@ Page({
         this.initCarbonFootprintCalculator();
         break;
 
+      // 时间日期计算器
+      case 'workday-calculator':
+        this.initWorkdayCalculator();
+        break;
+
+      case 'age-calculator':
+        this.initAgeCalculator();
+        break;
+
+      case 'countdown-calculator':
+        this.initCountdownCalculator();
+        break;
+
+      case 'timezone-calculator':
+        this.initTimezoneCalculator();
+        break;
+
+      case 'menstrual-cycle-calculator':
+        this.initMenstrualCycleCalculator();
+        break;
+
+      case 'pregnancy-calculator':
+        this.initPregnancyCalculator();
+        break;
+
+      case 'biorhythm-calculator':
+        this.initBiorhythmCalculator();
+        break;
+
+      case 'holiday-calculator':
+        this.initHolidayCalculator();
+        break;
+
+      case 'solar-term-calculator':
+        this.initSolarTermCalculator();
+        break;
+
+      case 'meeting-time-calculator':
+        this.initMeetingTimeCalculator();
+        break;
+
       default:
         this.setData({
           calculatorType: 'basic',
@@ -324,12 +365,40 @@ Page({
 
   // 表单输入处理
   onFormInput(e) {
-    const { field } = e.currentTarget.dataset;
-    const { value } = e.detail;
-
+    const field = e.currentTarget.dataset.field;
+    const value = e.detail.value;
+    if (!field) return;
     this.setData({
       [`formData.${field}`]: value
     });
+  },
+
+  // 通用：开关
+  onFormSwitch(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ [`formData.${field}`]: !!e.detail.value });
+  },
+
+  // 通用：单选（radio）
+  onFormRadioChange(e) {
+    const field = e.currentTarget.dataset.field;
+    this.setData({ [`formData.${field}`]: e.detail.value });
+  },
+
+  // 通用：多选（checkbox-group）
+  onFormCheckboxChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const values = e.detail.value || [];
+    this.setData({ [`formData.${field}`]: values });
+  },
+
+  // 通用：简单下拉（通过 data-options="a,b,c" 提供选项）
+  onSimplePickerChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const options = String(e.currentTarget.dataset.options || '').split(',');
+    const index = Array.isArray(e.detail.value) ? e.detail.value[0] : e.detail.value;
+    const picked = options[index] || options[0] || '';
+    this.setData({ [`formData.${field}`]: picked });
   },
 
   // 计算个人所得税
@@ -464,6 +533,9 @@ Page({
       case 'lifestyle':
         this.calculateLifestyle();
         break;
+      case 'datetime':
+        this.calculateDatetime();
+        break;
       default:
         break;
     }
@@ -490,12 +562,85 @@ Page({
           result = await calculator.calculateFuelConsumption(formData);
           break;
         case 'renovation-calculator':
-          result = await calculator.calculateRenovationBudget(formData);
+          // 归一化：确保装修等级传后端识别
+          const f = Object.assign({}, formData);
+          if (typeof f.applianceUnitPrice === 'string') {
+            const p = parseFloat(f.applianceUnitPrice);
+            if (!isNaN(p)) f.applianceUnitPrice = p;
+          }
+          result = await calculator.calculateRenovationBudget(f);
           break;
         case 'health-calculator':
           result = await calculator.calculateBMI(formData);
+          // 依据 BMI 分类生成建议
+          if (result && typeof result.bmi === 'number') {
+            const advice = [];
+            if (result.bmi < 18.5) {
+              advice.push('适度增加总热量摄入，优选优质蛋白与复合碳水');
+              advice.push('每周进行2-3次力量训练，促进肌肉增长');
+              advice.push('关注微量营养素与睡眠，必要时咨询医生/营养师');
+            } else if (result.bmi < 24) {
+              advice.push('体重处于正常范围，保持均衡饮食与规律运动');
+              advice.push('每周150分钟中等强度有氧+2次力量训练');
+            } else if (result.bmi < 28) {
+              advice.push('适度降低每日热量摄入（建议-300~-500kcal）');
+              advice.push('每周≥150分钟有氧运动，配合力量训练以保护肌肉');
+              advice.push('控制精制糖、油炸食品与含糖饮料');
+            } else {
+              advice.push('建议在医生指导下进行体重管理与代谢评估');
+              advice.push('逐步建立饮食与运动计划，避免过度节食');
+              advice.push('关注血压、血脂、血糖等指标');
+            }
+
+            // 高级参数细化建议
+            const { age, gender, bodyFat, waist, isPregnant } = this.data.formData || {};
+            if (age) {
+              const a = Number(age);
+              if (!isNaN(a)) {
+                if (a < 18) {
+                  advice.push('未成年人以健康成长为先，避免极端节食/减重方案');
+                } else if (a >= 45) {
+                  advice.push('建议按年体检，关注血压/血脂/血糖与骨密度');
+                }
+              }
+            }
+            if (gender === 'female') {
+              advice.push('女性可关注铁、钙、叶酸等微量营养素摄入');
+              if (isPregnant) {
+                advice.push('孕期优先咨询产科医生/营养师，合理增重与均衡饮食');
+              }
+            }
+            if (bodyFat) {
+              const bf = Number(bodyFat);
+              if (!isNaN(bf)) {
+                if (gender === 'male' && bf >= 25) advice.push('体脂率偏高：增加力量训练与蛋白摄入，降低糖脂高能量零食');
+                if (gender === 'female' && bf >= 32) advice.push('体脂率偏高：循序渐进控制能量，结合有氧+抗阻训练');
+              }
+            }
+            if (waist) {
+              const w = Number(waist);
+              if (!isNaN(w)) {
+                const riskMale = w >= 90; // cm
+                const riskFemale = w >= 85;
+                if ((gender === 'male' && riskMale) || (gender === 'female' && riskFemale)) {
+                  advice.push('腰围偏高：中心性肥胖风险增加，建议重点控制腹部脂肪');
+                }
+              }
+            }
+            result.suggestions = advice;
+          }
           break;
         case 'weight-loss-calculator':
+          // 若未填写每周目标(weeklyGoal)，依据目标周期推导
+          if (!formData.weeklyGoal && formData.currentWeight && formData.targetWeight && formData.targetTimeWeeks) {
+            const cw = Number(formData.currentWeight);
+            const tw = Number(formData.targetWeight);
+            const weeks = Number(formData.targetTimeWeeks);
+            if (!isNaN(cw) && !isNaN(tw) && !isNaN(weeks) && weeks > 0 && cw > tw) {
+              const perWeek = (cw - tw) / weeks;
+              formData.weeklyGoal = Math.max(0.1, Math.min(1, parseFloat(perWeek.toFixed(2))));
+            }
+          }
           result = await calculator.createWeightLossPlan(formData);
           break;
         case 'house-area-calculator':
@@ -537,6 +682,144 @@ Page({
       }
     } catch (error) {
       console.error('生活实用计算器计算失败:', error);
+      wx.showToast({
+        title: error.message || '计算失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 计算时间日期计算器
+  async calculateDatetime() {
+    const { calculatorId, formData } = this.data;
+    
+    try {
+      const CalculatorDatetime = require('../../services/calculator-datetime');
+      const calculator = new CalculatorDatetime();
+      
+      let result = null;
+      
+      switch (calculatorId) {
+        case 'workday-calculator':
+          if (!formData.startDate || !formData.endDate) {
+            throw new Error('请输入开始日期和结束日期');
+          }
+          result = calculator.calculateWorkdays(formData.startDate, formData.endDate, formData.customHolidays || []);
+          break;
+
+        case 'age-calculator':
+          if (!formData.birthDate) {
+            throw new Error('请输入出生日期');
+          }
+          if (formData.birthTime || formData.currentTime) {
+            result = calculator.calculateAgeDetailed(
+              formData.birthDate,
+              formData.currentDate,
+              formData.birthTime || '00:00:00',
+              formData.currentTime || ''
+            );
+          } else {
+            result = calculator.calculateAge(formData.birthDate, formData.currentDate);
+          }
+          break;
+
+        case 'countdown-calculator':
+          if (!formData.targetDate) {
+            throw new Error('请输入目标日期');
+          }
+          const targetDateTime = formData.targetDate + (formData.targetTime ? ' ' + formData.targetTime : ' 00:00:00');
+          result = calculator.calculateCountdown(targetDateTime);
+          if (formData.eventName) {
+            result.eventName = formData.eventName;
+          }
+          break;
+
+        case 'timezone-calculator':
+          if (!formData.sourceTimezone || !formData.targetTimezone) {
+            throw new Error('请选择源时区和目标时区');
+          }
+          result = await calculator.calculateTimezone(formData.sourceTimezone, formData.targetTimezone, formData.time);
+          break;
+
+        case 'menstrual-cycle-calculator':
+          if (!formData.lastPeriod) {
+            throw new Error('请输入末次月经日期');
+          }
+          result = calculator.calculateMenstrualCycle(formData.lastPeriod, formData.cycleLength || 28);
+          break;
+
+        case 'pregnancy-calculator':
+          if (!formData.lastPeriod) {
+            throw new Error('请输入末次月经日期');
+          }
+          result = calculator.calculatePregnancy(formData.lastPeriod);
+          break;
+
+        case 'biorhythm-calculator':
+          if (!formData.birthDate) {
+            throw new Error('请输入出生日期');
+          }
+          result = calculator.calculateBiorhythm(formData.birthDate);
+          break;
+
+        case 'holiday-calculator':
+          const year = formData.year || new Date().getFullYear();
+          switch (formData.holidayType) {
+            case 'legal':
+              result = { holidays: calculator.getLegalHolidays(year), type: '法定节假日' };
+              break;
+            case 'traditional':
+              result = { holidays: calculator.getTraditionalHolidays(year), type: '传统节日' };
+              break;
+            case 'international':
+              result = { holidays: calculator.getInternationalHolidays(year), type: '国际节日' };
+              break;
+            default:
+              result = { 
+                holidays: [
+                  ...calculator.getLegalHolidays(year),
+                  ...calculator.getTraditionalHolidays(year),
+                  ...calculator.getInternationalHolidays(year)
+                ], 
+                type: '所有节日' 
+              };
+          }
+          result.year = year;
+          break;
+
+        case 'solar-term-calculator':
+          const solarYear = formData.year || new Date().getFullYear();
+          const traditionalHolidays = calculator.getTraditionalHolidays(solarYear);
+          result = { 
+            solarTerms: traditionalHolidays.filter(h => h.type === 'solar_term'),
+            year: solarYear,
+            type: '二十四节气'
+          };
+          break;
+
+        case 'meeting-time-calculator':
+          if (!formData.baseTimezone || !formData.baseTime || !formData.timezones) {
+            throw new Error('请填写基准时区、时间和参会时区');
+          }
+          result = await calculator.calculateMeetingTime(formData.timezones, formData.baseTime);
+          result.baseTimezone = formData.baseTimezone;
+          break;
+
+        default:
+          throw new Error('未知的时间日期计算器类型');
+      }
+      
+      if (result) {
+        this.setData({
+          result: result,
+          showResult: true
+        });
+        
+        // 添加到历史记录
+        this.addToHistory(`${this.data.calculatorTitle}计算结果`, result);
+      }
+    } catch (error) {
+      console.error('时间日期计算器计算失败:', error);
       wx.showToast({
         title: error.message || '计算失败',
         icon: 'error'
@@ -1334,7 +1617,7 @@ Page({
     try {
       // 格式化年度结果
       if (result.annualResult && result.annualResult.summary) {
-        const summary = result.annualResult.summary;
+        const summary = result.summary;
         if (typeof summary.totalIncome === 'number') {
           summary.totalIncomeFormatted = summary.totalIncome.toFixed(2);
         }
@@ -3448,8 +3731,20 @@ Page({
       calculatorTitle: '装修计算器',
       formData: {
         area: '',
-        renovationLevel: 'mid',
-        includeAppliances: true
+        renovationLevel: 'basic',
+        includeAppliances: true,
+        showRenoAdvanced: false,
+        applianceUnitPrice: ''
+      },
+      renoHelp: {
+        show: false,
+        title: '装修预算说明',
+        lines: [
+          '• 面积为建筑面积，单位㎡；',
+          '• 装修等级对应单价：基础/中档/高档/豪华；',
+          '• "包含家电"会按家电单价(可自定义)估算；',
+          '• 结果为估算值，实际以品牌、施工与地区为准。'
+        ]
       }
     });
   },
@@ -3461,8 +3756,18 @@ Page({
       formData: {
         weight: '',
         height: '',
+        showHealthAdvanced: false,
         age: '',
-        gender: 'male'
+        gender: 'male',
+        bodyFat: '',
+        waist: '',
+        isPregnant: false
+      },
+      // 健康帮助弹窗
+      healthHelp: {
+        show: false,
+        title: '健康计算说明',
+        content: ''
       }
     });
   },
@@ -3500,9 +3805,9 @@ Page({
       calculatorType: 'lifestyle',
       calculatorTitle: '教育费用计算器',
       formData: {
-        stages: ['kindergarten', 'primary', 'middle', 'high', 'university'],
-        region: 'beijing',
-        schoolType: 'public'
+        stage: 'kindergarten',
+        years: 3,
+        type: 'public'
       }
     });
   },
@@ -3514,8 +3819,8 @@ Page({
       formData: {
         guestCount: '',
         venueType: 'hotel',
-        weddingLevel: 'mid',
-        region: 'beijing'
+        level: 'basic',
+        includeHoneymoon: false
       }
     });
   },
@@ -3543,8 +3848,7 @@ Page({
         childAge: '',
         includeEducation: true,
         includeMedical: true,
-        includeClothing: true,
-        region: 'beijing'
+        includeClothing: true
       }
     });
   },
@@ -3570,10 +3874,9 @@ Page({
       calculatorTitle: '旅行费用计算器',
       formData: {
         destination: '',
-        duration: '',
-        travelers: '',
-        travelStyle: 'comfort',
-        season: 'normal'
+        duration: 3,
+        personCount: 2,
+        accommodationLevel: 'budget'
       }
     });
   },
@@ -3676,5 +3979,261 @@ Page({
     const options = ['poor', 'normal', 'good'];
     const index = Array.isArray(e.detail.value) ? e.detail.value[0] : e.detail.value;
     this.setData({ 'formData.insulation': options[index] || 'normal' });
+  },
+
+  // 健康帮助
+  showHealthHelp() {
+    const helpLines = [
+      '• 计算方式：BMI = 体重(kg) / 身高(米)^2；若身高以厘米输入，系统会自动换算。',
+      '• 参考区间：<18.5 偏瘦；18.5-24 正常；24-28 超重；≥28 肥胖。',
+      '• 预测体脂率：采用Deurenberg经验公式 BF% ≈ 1.2×BMI + 0.23×年龄 − 10.8×性别 − 5.4（男=1，女=0），仅作参考。',
+      '• BMR基础代谢率：采用Harris-Benedict公式估算，表示静息状态下每日能量消耗，用于制定热量摄入与减重/增肌目标。'
+    ];
+    const highlightLine = '• 如何获取体脂率与BMR：展开"高级选项"并填写年龄与性别，计算后即可在结果区看到"预测体脂率"和"BMR"。';
+    const tailLine = '• 提示：BMI仅反映体重与身高比例，不区分脂肪与肌肉。运动员、孕期/哺乳期、老年人等需结合腰围、体脂率与医生建议综合判断。';
+    const lines = [
+      ...helpLines.map(t => ({ text: t })),
+      { text: highlightLine, highlight: true },
+      { text: tailLine }
+    ];
+    this.setData({ healthHelp: { show: true, title: '健康计算说明', lines } });
+  },
+
+  hideHealthHelp() {
+    this.setData({ 'healthHelp.show': false });
+  },
+
+  toggleHealthAdvanced() {
+    const show = !!(this.data.formData && this.data.formData.showHealthAdvanced);
+    this.setData({ 'formData.showHealthAdvanced': !show });
+  },
+
+  // 装修帮助
+  showRenoHelp() {
+    this.setData({ 'renoHelp.show': true });
+  },
+  hideRenoHelp() {
+    this.setData({ 'renoHelp.show': false });
+  },
+  toggleRenoAdvanced() {
+    const show = !!(this.data.formData && this.data.formData.showRenoAdvanced);
+    this.setData({ 'formData.showRenoAdvanced': !show });
+  },
+  onRenoApplianceUnitPriceInput(e) {
+    const v = e.detail && e.detail.value;
+    const num = Number(v);
+    this.setData({ 'formData.applianceUnitPrice': isNaN(num) ? '' : num });
+  },
+
+  // ==================== 时间日期计算器初始化方法 ====================
+
+  // 工作日计算器
+  initWorkdayCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '工作日计算器',
+      formData: {
+        startDate: '',
+        endDate: '',
+        customHolidays: []
+      }
+    });
+  },
+
+  // 年龄计算器
+  initAgeCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '年龄计算器',
+      ageMoreExpanded: false,
+      formData: {
+        birthDate: '',
+        currentDate: '',
+        birthTime: '00:00:00',
+        currentTime: ''
+      }
+    });
+  },
+
+  // 倒计时计算器
+  initCountdownCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '倒计时计算器',
+      formData: {
+        targetDate: '',
+        targetTime: '00:00:00',
+        eventName: ''
+      }
+    });
+  },
+
+  // 时差计算器
+  initTimezoneCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '时差计算器',
+      formData: {
+        sourceTimezone: 'Asia/Shanghai',
+        targetTimezone: 'America/New_York',
+        time: ''
+      },
+      timezoneOptions: [
+        { name: '北京时间', value: 'Asia/Shanghai' },
+        { name: '纽约时间', value: 'America/New_York' },
+        { name: '伦敦时间', value: 'Europe/London' },
+        { name: '东京时间', value: 'Asia/Tokyo' },
+        { name: '悉尼时间', value: 'Australia/Sydney' },
+        { name: '洛杉矶时间', value: 'America/Los_Angeles' },
+        { name: '巴黎时间', value: 'Europe/Paris' },
+        { name: '新加坡时间', value: 'Asia/Singapore' }
+      ],
+      sourceTimezoneIndex: 0,
+      sourceTimezoneName: '北京时间',
+      targetTimezoneIndex: 1,
+      targetTimezoneName: '纽约时间'
+    });
+  },
+
+  // 生理周期计算器
+  initMenstrualCycleCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '生理周期计算器',
+      formData: {
+        lastPeriod: '',
+        cycleLength: 28
+      }
+    });
+  },
+
+  // 怀孕计算器
+  initPregnancyCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '怀孕计算器',
+      formData: {
+        lastPeriod: ''
+      }
+    });
+  },
+
+  // 生物钟计算器
+  initBiorhythmCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '生物钟计算器',
+      formData: {
+        birthDate: ''
+      }
+    });
+  },
+
+  // 节假日计算器
+  initHolidayCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '节假日计算器',
+      formData: {
+        year: new Date().getFullYear(),
+        holidayType: 'legal' // legal, traditional, international
+      },
+      holidayTypeIndex: 0,
+      holidayTypeName: '法定节假日'
+    });
+  },
+
+  // 二十四节气计算器
+  initSolarTermCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '二十四节气计算器',
+      formData: {
+        year: new Date().getFullYear()
+      }
+    });
+  },
+
+  // 会议时间计算器
+  initMeetingTimeCalculator() {
+    this.setData({
+      calculatorType: 'datetime',
+      calculatorTitle: '会议时间计算器',
+      formData: {
+        baseTimezone: 'Asia/Shanghai',
+        baseTime: '09:00',
+        timezones: ['Asia/Shanghai', 'America/New_York', 'Europe/London']
+      },
+      timezoneOptions: [
+        { name: '北京时间', value: 'Asia/Shanghai' },
+        { name: '纽约时间', value: 'America/New_York' },
+        { name: '伦敦时间', value: 'Europe/London' },
+        { name: '东京时间', value: 'Asia/Tokyo' },
+        { name: '悉尼时间', value: 'Australia/Sydney' },
+        { name: '洛杉矶时间', value: 'America/Los_Angeles' },
+        { name: '巴黎时间', value: 'Europe/Paris' },
+        { name: '新加坡时间', value: 'Asia/Singapore' }
+      ],
+      baseTimezoneIndex: 0,
+      baseTimezoneName: '北京时间'
+    });
+  },
+
+  // ==================== 时间日期计算器UI事件处理 ====================
+
+  // 日期选择器变化事件
+  onDateChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const value = e.detail.value;
+    this.setData({
+      [`formData.${field}`]: value
+    });
+  },
+
+  // 时间选择器变化事件
+  onTimeChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const value = e.detail.value;
+    this.setData({
+      [`formData.${field}`]: value
+    });
+  },
+
+  // 时区选择器变化事件
+  onTimezoneChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const index = e.detail.value;
+    const timezoneOptions = this.data.timezoneOptions || [
+      { name: '北京时间', value: 'Asia/Shanghai' },
+      { name: '纽约时间', value: 'America/New_York' },
+      { name: '伦敦时间', value: 'Europe/London' },
+      { name: '东京时间', value: 'Asia/Tokyo' },
+      { name: '悉尼时间', value: 'Australia/Sydney' }
+    ];
+    
+    const selectedTimezone = timezoneOptions[index];
+    this.setData({
+      [`formData.${field}`]: selectedTimezone.value,
+      [`${field}Index`]: index,
+      [`${field}Name`]: selectedTimezone.name
+    });
+  },
+
+  // 节假日类型选择器变化事件
+  onHolidayTypeChange(e) {
+    const index = e.detail.value;
+    const types = ['legal', 'traditional', 'international', 'all'];
+    const names = ['法定节假日', '传统节日', '国际节日', '所有节日'];
+    
+    this.setData({
+      'formData.holidayType': types[index],
+      holidayTypeIndex: index,
+      holidayTypeName: names[index]
+    });
+  },
+
+  // 额外：切换年龄更多信息
+  toggleAgeMore() {
+    this.setData({ ageMoreExpanded: !this.data.ageMoreExpanded });
   }
 });

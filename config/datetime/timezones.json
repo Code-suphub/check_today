@@ -1,0 +1,184 @@
+{
+  "version": "2024.1.0",
+  "updateTime": 1704067200000,
+  "source": "IANA Time Zone Database",
+  "validUntil": 1735689600000,
+  "data": {
+    "timezones": {
+      "Asia/Shanghai": {
+        "name": "北京时间",
+        "country": "中国",
+        "offset": "+08:00",
+        "dst": false,
+        "description": "中国标准时间"
+      },
+      "America/New_York": {
+        "name": "纽约时间",
+        "country": "美国",
+        "offset": "-05:00",
+        "dst": true,
+        "dstOffset": "-04:00",
+        "description": "美国东部时间"
+      },
+      "Europe/London": {
+        "name": "伦敦时间",
+        "country": "英国",
+        "offset": "+00:00",
+        "dst": true,
+        "dstOffset": "+01:00",
+        "description": "格林威治标准时间"
+      },
+      "Asia/Tokyo": {
+        "name": "东京时间",
+        "country": "日本",
+        "offset": "+09:00",
+        "dst": false,
+        "description": "日本标准时间"
+      },
+      "Australia/Sydney": {
+        "name": "悉尼时间",
+        "country": "澳大利亚",
+        "offset": "+10:00",
+        "dst": true,
+        "dstOffset": "+11:00",
+        "description": "澳大利亚东部时间"
+      },
+      "Europe/Paris": {
+        "name": "巴黎时间",
+        "country": "法国",
+        "offset": "+01:00",
+        "dst": true,
+        "dstOffset": "+02:00",
+        "description": "中欧时间"
+      },
+      "America/Los_Angeles": {
+        "name": "洛杉矶时间",
+        "country": "美国",
+        "offset": "-08:00",
+        "dst": true,
+        "dstOffset": "-07:00",
+        "description": "美国太平洋时间"
+      },
+      "Asia/Dubai": {
+        "name": "迪拜时间",
+        "country": "阿联酋",
+        "offset": "+04:00",
+        "dst": false,
+        "description": "海湾标准时间"
+      },
+      "America/Sao_Paulo": {
+        "name": "圣保罗时间",
+        "country": "巴西",
+        "offset": "-03:00",
+        "dst": true,
+        "dstOffset": "-02:00",
+        "description": "巴西时间"
+      },
+      "Asia/Kolkata": {
+        "name": "新德里时间",
+        "country": "印度",
+        "offset": "+05:30",
+        "dst": false,
+        "description": "印度标准时间"
+      },
+      "Europe/Moscow": {
+        "name": "莫斯科时间",
+        "country": "俄罗斯",
+        "offset": "+03:00",
+        "dst": false,
+        "description": "莫斯科标准时间"
+      },
+      "Africa/Cairo": {
+        "name": "开罗时间",
+        "country": "埃及",
+        "offset": "+02:00",
+        "dst": false,
+        "description": "东欧时间"
+      },
+      "Pacific/Honolulu": {
+        "name": "夏威夷时间",
+        "country": "美国",
+        "offset": "-10:00",
+        "dst": false,
+        "description": "夏威夷标准时间"
+      },
+      "Pacific/Auckland": {
+        "name": "奥克兰时间",
+        "country": "新西兰",
+        "offset": "+12:00",
+        "dst": true,
+        "dstOffset": "+13:00",
+        "description": "新西兰标准时间"
+      },
+      "Asia/Seoul": {
+        "name": "首尔时间",
+        "country": "韩国",
+        "offset": "+09:00",
+        "dst": false,
+        "description": "韩国标准时间"
+      },
+      "Asia/Singapore": {
+        "name": "新加坡时间",
+        "country": "新加坡",
+        "offset": "+08:00",
+        "dst": false,
+        "description": "新加坡标准时间"
+      },
+      "America/Chicago": {
+        "name": "芝加哥时间",
+        "country": "美国",
+        "offset": "-06:00",
+        "dst": true,
+        "dstOffset": "-05:00",
+        "description": "美国中部时间"
+      },
+      "America/Denver": {
+        "name": "丹佛时间",
+        "country": "美国",
+        "offset": "-07:00",
+        "dst": true,
+        "dstOffset": "-06:00",
+        "description": "美国山地时间"
+      },
+      "Europe/Berlin": {
+        "name": "柏林时间",
+        "country": "德国",
+        "offset": "+01:00",
+        "dst": true,
+        "dstOffset": "+02:00",
+        "description": "中欧时间"
+      },
+      "Asia/Hong_Kong": {
+        "name": "香港时间",
+        "country": "中国香港",
+        "offset": "+08:00",
+        "dst": false,
+        "description": "香港标准时间"
+      }
+    },
+    "businessHours": {
+      "default": {
+        "start": "09:00",
+        "end": "17:00",
+        "description": "标准工作时间"
+      },
+      "flexible": {
+        "start": "08:00",
+        "end": "18:00",
+        "description": "弹性工作时间"
+      }
+    },
+    "meetingTimePreferences": {
+      "optimal": {
+        "start": "10:00",
+        "end": "16:00",
+        "description": "最佳会议时间"
+      },
+      "acceptable": {
+        "start": "09:00",
+        "end": "17:00",
+        "description": "可接受会议时间"
+      }
+    }
+  }
+}

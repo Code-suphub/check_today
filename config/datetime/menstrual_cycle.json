@@ -1,0 +1,126 @@
+{
+  "version": "2024.1.0",
+  "updateTime": 1704067200000,
+  "source": "医学研究数据",
+  "validUntil": 1735689600000,
+  "data": {
+    "cycleParameters": {
+      "normalRange": {
+        "min": 21,
+        "max": 35,
+        "average": 28,
+        "description": "正常月经周期范围"
+      },
+      "ovulationDay": {
+        "default": 14,
+        "description": "从下次月经倒推的排卵日"
+      },
+      "fertileWindow": {
+        "beforeOvulation": 5,
+        "afterOvulation": 1,
+        "total": 6,
+        "description": "排卵前5天到排卵后1天为易孕期"
+      },
+      "menstrualPeriod": {
+        "duration": {
+          "min": 3,
+          "max": 7,
+          "average": 5
+        },
+        "description": "月经持续时间"
+      }
+    },
+    "pregnancyCalculation": {
+      "gestationPeriod": 280,
+      "description": "从末次月经第一天开始计算的怀孕天数",
+      "trimesters": {
+        "first": {
+          "start": 1,
+          "end": 12,
+          "description": "孕早期（1-12周）"
+        },
+        "second": {
+          "start": 13,
+          "end": 27,
+          "description": "孕中期（13-27周）"
+        },
+        "third": {
+          "start": 28,
+          "end": 40,
+          "description": "孕晚期（28-40周）"
+        }
+      }
+    },
+    "biorhythm": {
+      "physicalCycle": 23,
+      "emotionalCycle": 28,
+      "intellectualCycle": 33,
+      "description": "生物钟周期天数",
+      "optimalTimes": {
+        "sleep": {
+          "bedtime": "22:00",
+          "wakeup": "06:00",
+          "description": "最佳睡眠时间"
+        },
+        "work": {
+          "peak1": "09:00-11:00",
+          "peak2": "14:00-16:00",
+          "description": "工作效率高峰期"
+        },
+        "exercise": {
+          "morning": "06:00-08:00",
+          "evening": "17:00-19:00",
+          "description": "最佳运动时间"
+        }
+      }
+    },
+    "healthTips": {
+      "menstrualPhase": [
+        "注意保暖，避免剧烈运动",
+        "多喝温水，适当休息",
+        "避免生冷食物",
+        "保持心情愉快"
+      ],
+      "follicularPhase": [
+        "适合开始新的运动计划",
+        "精力充沛，工作效率高",
+        "皮肤状态较好",
+        "适合社交活动"
+      ],
+      "ovulationPhase": [
+        "体温略有升高",
+        "性欲可能增强",
+        "注意个人卫生",
+        "如有备孕计划，此时受孕几率较高"
+      ],
+      "lutealPhase": [
+        "可能出现经前综合征",
+        "情绪波动较大",
+        "适当减少咖啡因摄入",
+        "保证充足睡眠"
+      ]
+    },
+    "riskFactors": {
+      "irregularCycle": {
+        "causes": [
+          "压力过大",
+          "体重变化",
+          "激素失调",
+          "疾病影响"
+        ],
+        "suggestions": [
+          "保持规律作息",
+          "适度运动",
+          "均衡饮食",
+          "及时就医"
+        ]
+      },
+      "abnormalSymptoms": [
+        "月经量过多或过少",
+        "周期过长或过短",
+        "严重痛经",
+        "月经间期出血"
+      ]
+    }
+  }
+}

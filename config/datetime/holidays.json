@@ -1,0 +1,390 @@
+{
+  "version": "2024.1.0",
+  "updateTime": 1704067200000,
+  "source": "国务院办公厅",
+  "validUntil": 1735689600000,
+  "data": {
+    "2024": {
+      "legal": [
+        {
+          "name": "元旦",
+          "date": "2024-01-01",
+          "type": "legal",
+          "duration": 1,
+          "description": "新年第一天"
+        },
+        {
+          "name": "春节",
+          "startDate": "2024-02-10",
+          "endDate": "2024-02-17",
+          "type": "legal",
+          "duration": 8,
+          "description": "农历新年",
+          "lunarDate": "甲辰年正月初一"
+        },
+        {
+          "name": "清明节",
+          "startDate": "2024-04-04",
+          "endDate": "2024-04-06",
+          "type": "legal",
+          "duration": 3,
+          "description": "祭祖扫墓的传统节日"
+        },
+        {
+          "name": "劳动节",
+          "startDate": "2024-05-01",
+          "endDate": "2024-05-05",
+          "type": "legal",
+          "duration": 5,
+          "description": "国际劳动节"
+        },
+        {
+          "name": "端午节",
+          "startDate": "2024-06-10",
+          "endDate": "2024-06-10",
+          "type": "legal",
+          "duration": 1,
+          "description": "纪念屈原的传统节日",
+          "lunarDate": "甲辰年五月初五"
+        },
+        {
+          "name": "中秋节",
+          "startDate": "2024-09-15",
+          "endDate": "2024-09-17",
+          "type": "legal",
+          "duration": 3,
+          "description": "团圆节",
+          "lunarDate": "甲辰年八月十五"
+        },
+        {
+          "name": "国庆节",
+          "startDate": "2024-10-01",
+          "endDate": "2024-10-07",
+          "type": "legal",
+          "duration": 7,
+          "description": "中华人民共和国成立纪念日"
+        }
+      ],
+      "traditional": [
+        {
+          "name": "立春",
+          "date": "2024-02-04",
+          "type": "solar_term",
+          "description": "二十四节气之首"
+        },
+        {
+          "name": "雨水",
+          "date": "2024-02-19",
+          "type": "solar_term",
+          "description": "降雨开始，雨量渐增"
+        },
+        {
+          "name": "惊蛰",
+          "date": "2024-03-05",
+          "type": "solar_term",
+          "description": "春雷乍动，惊醒蛰伏于地下冬眠的昆虫"
+        },
+        {
+          "name": "春分",
+          "date": "2024-03-20",
+          "type": "solar_term",
+          "description": "昼夜平分"
+        },
+        {
+          "name": "清明",
+          "date": "2024-04-04",
+          "type": "solar_term",
+          "description": "天清地明"
+        },
+        {
+          "name": "谷雨",
+          "date": "2024-04-19",
+          "type": "solar_term",
+          "description": "雨生百谷"
+        },
+        {
+          "name": "立夏",
+          "date": "2024-05-05",
+          "type": "solar_term",
+          "description": "夏季开始"
+        },
+        {
+          "name": "小满",
+          "date": "2024-05-20",
+          "type": "solar_term",
+          "description": "麦类等夏熟作物籽粒开始饱满"
+        },
+        {
+          "name": "芒种",
+          "date": "2024-06-05",
+          "type": "solar_term",
+          "description": "有芒的麦子快收，有芒的稻子可种"
+        },
+        {
+          "name": "夏至",
+          "date": "2024-06-21",
+          "type": "solar_term",
+          "description": "白昼最长"
+        },
+        {
+          "name": "小暑",
+          "date": "2024-07-06",
+          "type": "solar_term",
+          "description": "暑热开始"
+        },
+        {
+          "name": "大暑",
+          "date": "2024-07-22",
+          "type": "solar_term",
+          "description": "一年中最热的时候"
+        },
+        {
+          "name": "立秋",
+          "date": "2024-08-07",
+          "type": "solar_term",
+          "description": "秋季开始"
+        },
+        {
+          "name": "处暑",
+          "date": "2024-08-22",
+          "type": "solar_term",
+          "description": "暑热结束"
+        },
+        {
+          "name": "白露",
+          "date": "2024-09-07",
+          "type": "solar_term",
+          "description": "露水开始出现"
+        },
+        {
+          "name": "秋分",
+          "date": "2024-09-22",
+          "type": "solar_term",
+          "description": "昼夜平分"
+        },
+        {
+          "name": "寒露",
+          "date": "2024-10-08",
+          "type": "solar_term",
+          "description": "露水寒冷，将要结冰"
+        },
+        {
+          "name": "霜降",
+          "date": "2024-10-23",
+          "type": "solar_term",
+          "description": "天气渐冷，开始有霜"
+        },
+        {
+          "name": "立冬",
+          "date": "2024-11-07",
+          "type": "solar_term",
+          "description": "冬季开始"
+        },
+        {
+          "name": "小雪",
+          "date": "2024-11-22",
+          "type": "solar_term",
+          "description": "开始下雪"
+        },
+        {
+          "name": "大雪",
+          "date": "2024-12-07",
+          "type": "solar_term",
+          "description": "降雪量增多"
+        },
+        {
+          "name": "冬至",
+          "date": "2024-12-21",
+          "type": "solar_term",
+          "description": "白昼最短"
+        },
+        {
+          "name": "小寒",
+          "date": "2025-01-05",
+          "type": "solar_term",
+          "description": "开始寒冷"
+        },
+        {
+          "name": "大寒",
+          "date": "2025-01-20",
+          "type": "solar_term",
+          "description": "一年中最冷的时候"
+        },
+        {
+          "name": "腊八节",
+          "date": "2024-01-18",
+          "type": "traditional",
+          "description": "农历腊月初八",
+          "lunarDate": "癸卯年腊月初八"
+        },
+        {
+          "name": "小年",
+          "date": "2024-02-02",
+          "type": "traditional",
+          "description": "农历腊月二十三",
+          "lunarDate": "癸卯年腊月二十三"
+        },
+        {
+          "name": "除夕",
+          "date": "2024-02-09",
+          "type": "traditional",
+          "description": "农历年的最后一天",
+          "lunarDate": "癸卯年腊月三十"
+        },
+        {
+          "name": "元宵节",
+          "date": "2024-02-24",
+          "type": "traditional",
+          "description": "农历正月十五",
+          "lunarDate": "甲辰年正月十五"
+        },
+        {
+          "name": "龙抬头",
+          "date": "2024-03-11",
+          "type": "traditional",
+          "description": "农历二月初二",
+          "lunarDate": "甲辰年二月初二"
+        },
+        {
+          "name": "七夕节",
+          "date": "2024-08-10",
+          "type": "traditional",
+          "description": "农历七月初七",
+          "lunarDate": "甲辰年七月初七"
+        },
+        {
+          "name": "中元节",
+          "date": "2024-08-18",
+          "type": "traditional",
+          "description": "农历七月十五",
+          "lunarDate": "甲辰年七月十五"
+        },
+        {
+          "name": "重阳节",
+          "date": "2024-10-11",
+          "type": "traditional",
+          "description": "农历九月初九",
+          "lunarDate": "甲辰年九月初九"
+        }
+      ],
+      "international": [
+        {
+          "name": "情人节",
+          "date": "2024-02-14",
+          "type": "international",
+          "description": "西方传统节日，表达爱意的日子"
+        },
+        {
+          "name": "妇女节",
+          "date": "2024-03-08",
+          "type": "international",
+          "description": "国际劳动妇女节"
+        },
+        {
+          "name": "愚人节",
+          "date": "2024-04-01",
+          "type": "international",
+          "description": "西方传统节日"
+        },
+        {
+          "name": "地球日",
+          "date": "2024-04-22",
+          "type": "international",
+          "description": "世界地球日"
+        },
+        {
+          "name": "母亲节",
+          "date": "2024-05-12",
+          "type": "international",
+          "description": "五月第二个星期日"
+        },
+        {
+          "name": "儿童节",
+          "date": "2024-06-01",
+          "type": "international",
+          "description": "国际儿童节"
+        },
+        {
+          "name": "父亲节",
+          "date": "2024-06-16",
+          "type": "international",
+          "description": "六月第三个星期日"
+        },
+        {
+          "name": "教师节",
+          "date": "2024-09-10",
+          "type": "national",
+          "description": "中国教师节"
+        },
+        {
+          "name": "万圣节",
+          "date": "2024-10-31",
+          "type": "international",
+          "description": "西方传统节日"
+        },
+        {
+          "name": "感恩节",
+          "date": "2024-11-28",
+          "type": "international",
+          "description": "十一月第四个星期四"
+        },
+        {
+          "name": "圣诞节",
+          "date": "2024-12-25",
+          "type": "international",
+          "description": "基督教节日"
+        }
+      ],
+      "adjustments": [
+        {
+          "date": "2024-02-04",
+          "type": "work",
+          "reason": "春节调休",
+          "description": "周日上班"
+        },
+        {
+          "date": "2024-02-18",
+          "type": "work",
+          "reason": "春节调休",
+          "description": "周日上班"
+        },
+        {
+          "date": "2024-04-07",
+          "type": "work",
+          "reason": "清明节调休",
+          "description": "周日上班"
+        },
+        {
+          "date": "2024-04-28",
+          "type": "work",
+          "reason": "劳动节调休",
+          "description": "周日上班"
+        },
+        {
+          "date": "2024-05-11",
+          "type": "work",
+          "reason": "劳动节调休",
+          "description": "周六上班"
+        },
+        {
+          "date": "2024-09-14",
+          "type": "work",
+          "reason": "中秋节调休",
+          "description": "周六上班"
+        },
+        {
+          "date": "2024-09-29",
+          "type": "work",
+          "reason": "国庆节调休",
+          "description": "周日上班"
+        },
+        {
+          "date": "2024-10-12",
+          "type": "work",
+          "reason": "国庆节调休",
+          "description": "周六上班"
+        }
+      ]
+    }
+  }
+}

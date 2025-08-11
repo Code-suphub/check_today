@@ -670,13 +670,42 @@ class CalculatorLifestyle {
     this.validateRenovationBudgetParams(params);
 
     const config = await this.configManager.getConfig('lifestyle/renovation');
-    const { area, renovationLevel, includeAppliances } = params;
+    let { area, renovationLevel, includeAppliances } = params;
+    const normalizeLevel = (lvl) => {
+      if (!lvl) return 'basic';
+      const s = String(lvl).trim().toLowerCase();
+      const map = {
+        'basic': 'basic', '基础': 'basic',
+        'mid': 'mid', 'middle': 'mid', 'standard': 'mid', '中档': 'mid', '标准': 'mid',
+        'high': 'high', '高级': 'high', '高档': 'high',
+        'luxury': 'luxury', '豪华': 'luxury'
+      };
+      return map[s] || 'basic';
+    };
+    renovationLevel = normalizeLevel(renovationLevel);
     
-    const levelConfig = config.budgets[renovationLevel];
+    // 分级默认单价（元/㎡），用于配置缺失或字段缺失时兜底
+    const fallbackDefaults = {
+      basic:   { basic: 300,  materials: 400,  appliances: 200 },
+      mid:     { basic: 500,  materials: 700,  appliances: 500 },
+      high:    { basic: 800,  materials: 1100, appliances: 800 },
+      luxury:  { basic: 1200, materials: 1800, appliances: 1200 }
+    };
     
-    const basicRenovation = area * levelConfig.basic;
-    const mainMaterials = area * levelConfig.materials;
-    const appliances = includeAppliances ? area * levelConfig.appliances : 0;
+    const budgets = (config && config.budgets) ? config.budgets : {};
+    const levelConfigRaw = budgets[renovationLevel] || budgets['basic'] || {};
+    const levelConfig = Object.assign({}, fallbackDefaults[renovationLevel] || fallbackDefaults.basic, levelConfigRaw);
+ 
+    const basicRenovation = area * (typeof levelConfig.basic === 'number' ? levelConfig.basic : (fallbackDefaults[renovationLevel] || fallbackDefaults.basic).basic);
+    const mainMaterials = area * (typeof levelConfig.materials === 'number' ? levelConfig.materials : (fallbackDefaults[renovationLevel] || fallbackDefaults.basic).materials);
+
+    // 家电单价：优先使用参数 applianceUnitPrice，其次使用配置，最后使用分级默认
+    const applianceUnitPriceParam = typeof params.applianceUnitPrice === 'string' ? parseFloat(params.applianceUnitPrice) : params.applianceUnitPrice;
+    const appliancesRate = (typeof applianceUnitPriceParam === 'number' && applianceUnitPriceParam > 0)
+      ? applianceUnitPriceParam
+      : (typeof levelConfig.appliances === 'number' ? levelConfig.appliances : (fallbackDefaults[renovationLevel] || fallbackDefaults.basic).appliances);
+    const include = includeAppliances === true || includeAppliances === 'true' || includeAppliances === 1;
+    const appliances = include ? area * appliancesRate : 0;
     const totalBudget = basicRenovation + mainMaterials + appliances;
 
     return {
@@ -685,7 +714,8 @@ class CalculatorLifestyle {
       appliances: this.mathUtil.round(appliances, 0),
       totalBudget: this.mathUtil.round(totalBudget, 0),
       renovationLevel,
-      area
+      area,
+      applianceUnitPriceUsed: this.mathUtil.round(appliancesRate, 0)
     };
   }
 
@@ -700,7 +730,19 @@ class CalculatorLifestyle {
     // 参数验证
     this.validateBMIParams(params);
 
-    const { weight, height } = params;
+    const { weight } = params;
+    let height = params.height;
+    // 字符串转数字
+    if (typeof height === 'string') {
+      const parsed = parseFloat(height);
+      if (!isNaN(parsed)) height = parsed;
+    }
+    let heightConverted = false;
+    // 兼容：若用户以厘米输入（>3），自动转换为米
+    if (typeof height === 'number' && height > 3) {
+      height = height / 100;
+      heightConverted = true;
+    }
     
     // 计算BMI
     const bmi = weight / (height * height);
@@ -727,6 +769,31 @@ class CalculatorLifestyle {
         max: parseFloat((24 * height * height).toFixed(1))
       }
     };
+
+    // 预测体脂率（Deurenberg公式）：BF% = 1.2*BMI + 0.23*Age - 10.8*Sex - 5.4（男=1，女=0）
+    const age = typeof params.age === 'string' ? parseFloat(params.age) : params.age;
+    const gender = params.gender === 'female' ? 'female' : 'male';
+    if (typeof age === 'number' && !isNaN(age)) {
+      const sex = gender === 'male' ? 1 : 0;
+      const bodyFat = 1.2 * result.bmi + 0.23 * age - 10.8 * sex - 5.4;
+      result.predictedBodyFat = parseFloat(Math.max(2, Math.min(60, bodyFat)).toFixed(1));
+    }
+
+    // 计算BMR（Harris-Benedict公式）
+    const heightCm = height < 3 ? height * 100 : height;
+    if (typeof age === 'number' && !isNaN(age) && typeof heightCm === 'number') {
+      let bmr;
+      if (gender === 'male') {
+        bmr = 88.362 + (13.397 * weight) + (4.799 * heightCm) - (5.677 * age);
+      } else {
+        bmr = 447.593 + (9.247 * weight) + (3.098 * heightCm) - (4.330 * age);
+      }
+      result.bmr = Math.round(bmr);
+    }
+
+    if (heightConverted) {
+      result.meta = Object.assign({}, result.meta || {}, { heightConverted: true, from: 'cm', to: 'm' });
+    }
 
     // 添加到历史记录
     this.addToHistory({
@@ -1576,7 +1643,9 @@ class CalculatorLifestyle {
   }
 
   validateRenovationBudgetParams(params) {
-    // 允许字符串类型的数字输入，并转换为数字
+    if (!params.area) {
+      throw new Error('面积是必填项');
+    }
     if (typeof params.area === 'string') {
       const numValue = parseFloat(params.area);
       if (isNaN(numValue)) {
@@ -1584,14 +1653,21 @@ class CalculatorLifestyle {
       }
       params.area = numValue;
     }
-    
-    if (typeof params.area !== 'number' || isNaN(params.area)) {
-      throw new Error('面积必须是数字');
+    if (params.area <= 0) {
+      throw new Error('面积必须大于0');
     }
-    
-    if (params.area < 0) {
-      throw new Error('面积不能为负数');
-    }
+    const normalizeLevel = (lvl) => {
+      if (!lvl) return 'basic';
+      const s = String(lvl).trim().toLowerCase();
+      const map = {
+        'basic': 'basic', '基础': 'basic',
+        'mid': 'mid', 'middle': 'mid', 'standard': 'mid', '中档': 'mid', '标准': 'mid',
+        'high': 'high', '高级': 'high', '高档': 'high',
+        'luxury': 'luxury', '豪华': 'luxury'
+      };
+      return map[s] || 'basic';
+    };
+    params.renovationLevel = normalizeLevel(params.renovationLevel);
   }
 
   validateBMIParams(params) {
@@ -1713,8 +1789,11 @@ class CalculatorLifestyle {
   }
 
   validatePetPurchaseCostParams(params) {
-    if (!params.petType) {
-      throw new Error('宠物类型是必填项');
+    if (!params.petType || !['dog', 'cat', 'bird', 'fish'].includes(params.petType)) {
+      throw new Error('宠物类型必须是dog、cat、bird或fish');
+    }
+    if (!params.size || !['small', 'medium', 'large'].includes(params.size)) {
+      throw new Error('宠物大小必须是small、medium或large');
     }
   }
 
@@ -2401,9 +2480,18 @@ class CalculatorLifestyle {
     if (params.area <= 0) {
       throw new Error('面积必须大于0');
     }
-    if (!params.renovationLevel || !['basic', 'standard', 'luxury'].includes(params.renovationLevel)) {
-      throw new Error('装修等级必须是basic、standard或luxury');
-    }
+    const normalizeLevel = (lvl) => {
+      if (!lvl) return 'basic';
+      const s = String(lvl).trim().toLowerCase();
+      const map = {
+        'basic': 'basic', '基础': 'basic',
+        'mid': 'mid', 'middle': 'mid', 'standard': 'mid', '中档': 'mid', '标准': 'mid',
+        'high': 'high', '高级': 'high', '高档': 'high',
+        'luxury': 'luxury', '豪华': 'luxury'
+      };
+      return map[s] || 'basic';
+    };
+    params.renovationLevel = normalizeLevel(params.renovationLevel);
   }
 
   /**

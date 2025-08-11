@@ -1,0 +1,310 @@
+{
+  "version": "2024.1.0",
+  "updateTime": 1704067200000,
+  "source": "心理学和社会学研究",
+  "validUntil": 1735689600000,
+  "data": {
+    "ageStages": {
+      "infant": {
+        "name": "婴幼儿期",
+        "ageRange": {
+          "min": 0,
+          "max": 2
+        },
+        "characteristics": [
+          "快速身体发育",
+          "基础认知发展",
+          "依赖性强",
+          "语言学习开始"
+        ],
+        "milestones": [
+          "学会走路",
+          "开始说话",
+          "基础社交技能",
+          "情感表达"
+        ],
+        "healthFocus": [
+          "疫苗接种",
+          "营养均衡",
+          "安全防护",
+          "睡眠充足"
+        ]
+      },
+      "preschool": {
+        "name": "学前期",
+        "ageRange": {
+          "min": 3,
+          "max": 5
+        },
+        "characteristics": [
+          "想象力丰富",
+          "好奇心强",
+          "模仿学习",
+          "社交技能发展"
+        ],
+        "milestones": [
+          "独立性增强",
+          "基础学习能力",
+          "情绪管理",
+          "友谊建立"
+        ],
+        "healthFocus": [
+          "视力保护",
+          "运动发展",
+          "饮食习惯",
+          "心理健康"
+        ]
+      },
+      "school_age": {
+        "name": "学龄期",
+        "ageRange": {
+          "min": 6,
+          "max": 12
+        },
+        "characteristics": [
+          "学习能力强",
+          "规则意识",
+          "同伴关系重要",
+          "技能发展"
+        ],
+        "milestones": [
+          "学业基础",
+          "兴趣爱好",
+          "团队合作",
+          "责任感"
+        ],
+        "healthFocus": [
+          "近视预防",
+          "体育锻炼",
+          "心理健康",
+          "营养均衡"
+        ]
+      },
+      "adolescent": {
+        "name": "青少年期",
+        "ageRange": {
+          "min": 13,
+          "max": 19
+        },
+        "characteristics": [
+          "身心快速发育",
+          "自我认知发展",
+          "情绪波动大",
+          "独立意识强"
+        ],
+        "milestones": [
+          "青春期发育",
+          "价值观形成",
+          "学业压力",
+          "社交扩展"
+        ],
+        "healthFocus": [
+          "心理健康",
+          "营养需求",
+          "运动锻炼",
+          "睡眠充足"
+        ]
+      },
+      "young_adult": {
+        "name": "青年期",
+        "ageRange": {
+          "min": 20,
+          "max": 35
+        },
+        "characteristics": [
+          "精力充沛",
+          "事业起步",
+          "恋爱结婚",
+          "独立生活"
+        ],
+        "milestones": [
+          "职业发展",
+          "建立家庭",
+          "经济独立",
+          "社会责任"
+        ],
+        "healthFocus": [
+          "工作压力管理",
+          "生活方式",
+          "预防保健",
+          "心理调适"
+        ]
+      },
+      "early_middle_age": {
+        "name": "中青年期",
+        "ageRange": {
+          "min": 36,
+          "max": 45
+        },
+        "characteristics": [
+          "事业发展期",
+          "家庭责任重",
+          "经验积累",
+          "压力较大"
+        ],
+        "milestones": [
+          "职业巅峰",
+          "子女教育",
+          "财富积累",
+          "社会地位"
+        ],
+        "healthFocus": [
+          "慢性病预防",
+          "定期体检",
+          "压力管理",
+          "运动保持"
+        ]
+      },
+      "middle_age": {
+        "name": "中年期",
+        "ageRange": {
+          "min": 46,
+          "max": 55
+        },
+        "characteristics": [
+          "经验丰富",
+          "责任感强",
+          "身体变化",
+          "思考人生"
+        ],
+        "milestones": [
+          "事业稳定",
+          "子女成年",
+          "健康关注",
+          "兴趣培养"
+        ],
+        "healthFocus": [
+          "更年期管理",
+          "心血管健康",
+          "骨骼健康",
+          "心理调适"
+        ]
+      },
+      "pre_retirement": {
+        "name": "准退休期",
+        "ageRange": {
+          "min": 56,
+          "max": 65
+        },
+        "characteristics": [
+          "准备退休",
+          "健康重视",
+          "传承经验",
+          "生活调整"
+        ],
+        "milestones": [
+          "退休规划",
+          "健康管理",
+          "兴趣发展",
+          "家庭关系"
+        ],
+        "healthFocus": [
+          "慢性病管理",
+          "预防保健",
+          "心理准备",
+          "生活方式"
+        ]
+      },
+      "early_retirement": {
+        "name": "初老期",
+        "ageRange": {
+          "min": 66,
+          "max": 75
+        },
+        "characteristics": [
+          "退休生活",
+          "健康第一",
+          "享受生活",
+          "智慧分享"
+        ],
+        "milestones": [
+          "生活调整",
+          "健康维护",
+          "社交活动",
+          "精神追求"
+        ],
+        "healthFocus": [
+          "疾病预防",
+          "功能维护",
+          "心理健康",
+          "社会参与"
+        ]
+      },
+      "elderly": {
+        "name": "老年期",
+        "ageRange": {
+          "min": 76,
+          "max": 120
+        },
+        "characteristics": [
+          "智慧人生",
+          "健康关注",
+          "家庭重要",
+          "精神富足"
+        ],
+        "milestones": [
+          "健康长寿",
+          "家庭和睦",
+          "精神满足",
+          "传承文化"
+        ],
+        "healthFocus": [
+          "疾病管理",
+          "生活照料",
+          "心理关怀",
+          "尊严维护"
+        ]
+      }
+    },
+    "developmentTasks": {
+      "physical": {
+        "infant": ["运动发育", "感官发展"],
+        "preschool": ["精细动作", "大肌肉发展"],
+        "school_age": ["体能发展", "协调性"],
+        "adolescent": ["青春期发育", "体型变化"],
+        "young_adult": ["体能巅峰", "生育能力"],
+        "early_middle_age": ["体能维持", "健康管理"],
+        "middle_age": ["预防疾病", "体能下降"],
+        "pre_retirement": ["健康维护", "功能保持"],
+        "early_retirement": ["疾病预防", "活动能力"],
+        "elderly": ["功能维护", "疾病管理"]
+      },
+      "cognitive": {
+        "infant": ["语言学习", "认知发展"],
+        "preschool": ["想象力", "基础学习"],
+        "school_age": ["学习技能", "知识积累"],
+        "adolescent": ["抽象思维", "批判思考"],
+        "young_adult": ["专业技能", "决策能力"],
+        "early_middle_age": ["经验积累", "智慧发展"],
+        "middle_age": ["知识整合", "传承经验"],
+        "pre_retirement": ["智慧分享", "终身学习"],
+        "early_retirement": ["认知保持", "新兴趣"],
+        "elderly": ["智慧传承", "认知维护"]
+      },
+      "social": {
+        "infant": ["依恋关系", "基础信任"],
+        "preschool": ["同伴关系", "社交技能"],
+        "school_age": ["友谊建立", "团队合作"],
+        "adolescent": ["同伴认同", "独立性"],
+        "young_adult": ["亲密关系", "职业网络"],
+        "early_middle_age": ["家庭责任", "社会角色"],
+        "middle_age": ["指导他人", "社会贡献"],
+        "pre_retirement": ["角色转换", "社会参与"],
+        "early_retirement": ["社交维持", "志愿服务"],
+        "elderly": ["家庭关系", "社会支持"]
+      },
+      "emotional": {
+        "infant": ["情感表达", "安全感"],
+        "preschool": ["情绪管理", "自我控制"],
+        "school_age": ["情感理解", "共情能力"],
+        "adolescent": ["情绪波动", "自我认同"],
+        "young_adult": ["情感成熟", "压力管理"],
+        "early_middle_age": ["情绪稳定", "责任承担"],
+        "middle_age": ["情感深度", "人生反思"],
+        "pre_retirement": ["情感调适", "生活满足"],
+        "early_retirement": ["情感平和", "精神追求"],
+        "elderly": ["情感智慧", "内心平静"]
+      }
+    }
+  }
+}
