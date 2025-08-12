@@ -1,0 +1,76 @@
+{
+  "id": "ONMARKET_ETF_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "上海证券交易所、深圳证券交易所",
+  "validUntil": 1735689600000,
+  "description": "场内ETF费用标准配置",
+  "data": {
+    "tradingFees": {
+      "commissionRate": 0.0003,
+      "minCommission": 5,
+      "stampTax": 0,
+      "transferFee": 0.00002,
+      "description": "场内ETF按股票交易费用标准"
+    },
+    "managementFeeRates": {
+      "broad": 0.005,
+      "sector": 0.006,
+      "thematic": 0.008,
+      "smart": 0.008,
+      "commodity": 0.006,
+      "bond": 0.003,
+      "money": 0.0015,
+      "description": "管理费率按ETF类型分类（年化）"
+    },
+    "custodyFeeRates": {
+      "domestic": 0.001,
+      "crossBorder": 0.002,
+      "description": "托管费率（年化）"
+    },
+    "trackingError": {
+      "broad": 0.002,
+      "sector": 0.003,
+      "thematic": 0.004,
+      "smart": 0.005,
+      "commodity": 0.008,
+      "bond": 0.001,
+      "description": "跟踪误差预期范围"
+    },
+    "minimumTradingUnit": {
+      "shares": 100,
+      "creationRedemption": 1000000,
+      "description": "最小交易单位和申赎单位"
+    },
+    "dividendPolicy": {
+      "frequency": "quarterly",
+      "taxTreatment": "passThrough",
+      "reinvestment": true,
+      "description": "分红政策"
+    },
+    "marketMaking": {
+      "bidAskSpread": 0.001,
+      "liquidityProvider": true,
+      "description": "做市商制度"
+    },
+    "crossBorderETF": {
+      "additionalFees": {
+        "currencyHedging": 0.002,
+        "foreignWithholdingTax": 0.1,
+        "custodyFeeAbroad": 0.001,
+        "description": "跨境ETF额外费用"
+      },
+      "riskFactors": {
+        "currencyRisk": "汇率波动风险",
+        "politicalRisk": "政治和监管风险",
+        "liquidityRisk": "境外市场流动性风险"
+      }
+    },
+    "commodityETF": {
+      "storageAndInsurance": 0.004,
+      "rollCost": 0.002,
+      "contangoRisk": "期货升水风险",
+      "description": "商品ETF特殊费用和风险"
+    }
+  }
+}

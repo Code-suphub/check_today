@@ -1,0 +1,86 @@
+{
+  "id": "RENOVATION_LOAN_2024",
+  "name": "装修贷配置",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "validUntil": 1735689600000,
+  "source": "银行装修贷政策",
+  "data": {
+    "loanLimits": {
+      "maxAmount": 300000,
+      "maxLtvRatio": 0.80,
+      "description": "最高额度30万或房屋价值80%"
+    },
+    "interestRates": {
+      "12": 0.0520,
+      "24": 0.0540,
+      "36": 0.0550,
+      "48": 0.0560,
+      "60": 0.0570,
+      "description": "装修贷利率按期限递增"
+    },
+    "loanTerms": {
+      "available": [12, 24, 36, 48, 60],
+      "maxMonths": 60,
+      "description": "装修贷期限最长5年"
+    },
+    "repaymentTypes": {
+      "equal_installment": {
+        "name": "等额本息",
+        "description": "每月还款金额相等"
+      },
+      "interest_only": {
+        "name": "先息后本",
+        "description": "前期只还利息，到期还本金"
+      }
+    },
+    "eligibility": {
+      "houseOwnership": true,
+      "minHouseAge": 0,
+      "maxHouseAge": 20,
+      "minIncome": 5000,
+      "description": "需要房产证，房龄不超过20年"
+    },
+    "requiredDocuments": [
+      "房产证",
+      "装修合同",
+      "装修预算清单",
+      "收入证明",
+      "银行流水"
+    ],
+    "fees": {
+      "evaluationFee": {
+        "rate": 0.001,
+        "minFee": 300,
+        "maxFee": 1000,
+        "description": "房屋评估费"
+      },
+      "processingFee": {
+        "rate": 0.005,
+        "minFee": 500,
+        "maxFee": 2000,
+        "description": "手续费"
+      }
+    },
+    "disbursementMethod": {
+      "stages": [
+        {
+          "stage": "开工",
+          "percentage": 0.30,
+          "description": "开工后放款30%"
+        },
+        {
+          "stage": "中期",
+          "percentage": 0.40,
+          "description": "装修进度50%时放款40%"
+        },
+        {
+          "stage": "完工",
+          "percentage": 0.30,
+          "description": "装修完工后放款30%"
+        }
+      ],
+      "description": "分阶段放款机制"
+    }
+  }
+}

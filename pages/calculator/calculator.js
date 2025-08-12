@@ -77,6 +77,20 @@ Page({
         });
         break;
 
+      case 'investment-return-calculator':
+        this.setData({
+          calculatorType: 'investment',
+          calculatorTitle: '投资收益计算器',
+          formData: {
+            investmentType: 'a-stock', // a-stock, hk-stock, us-stock, fund, futures, options, bonds
+            amount: '',
+            operation: 'buy', // buy, sell
+            investorType: 'standard' // standard, vip, premium
+          }
+        });
+        this.initInvestmentCalculator();
+        break;
+
       case 'social-insurance':
         this.initSocialInsuranceCalculator();
         break;
@@ -1013,6 +1027,33 @@ Page({
       this.calculateTotalRates();
     } catch (error) {
       console.error('初始化增强版个税计算器失败:', error);
+    }
+  },
+
+  // 初始化投资收益计算器
+  async initInvestmentCalculator() {
+    try {
+      const CalculatorInvestment = require('../../services/calculator-investment');
+      this.investmentCalculator = new CalculatorInvestment();
+
+      this.setData({
+        calculatorType: 'investment',
+        calculatorTitle: '投资收益计算器',
+        formData: {
+          investmentType: 'a-stock',
+          amount: '',
+          operation: 'buy',
+          investorType: 'standard'
+        }
+      });
+
+      console.log('投资收益计算器初始化成功');
+    } catch (error) {
+      console.error('投资收益计算器初始化失败:', error);
+      wx.showToast({
+        title: '初始化失败',
+        icon: 'error'
+      });
     }
   },
 
@@ -2928,6 +2969,87 @@ Page({
   onMajorMedicalToggle(e) {
     this.setData({
       'socialInsuranceData.includeMajorMedical': e.detail.value
+    });
+  },
+
+  // 计算投资收益
+  calculateInvestmentReturn() {
+    const { investmentType, amount, operation, investorType } = this.data.formData;
+
+    if (!amount || amount <= 0) {
+      wx.showToast({
+        title: '请输入有效金额',
+        icon: 'error'
+      });
+      return;
+    }
+
+    try {
+      let result;
+      const params = {
+        amount: parseFloat(amount),
+        operation: operation,
+        investorType: investorType
+      };
+
+      switch (investmentType) {
+        case 'a-stock':
+          result = this.investmentCalculator.calculateAStockFees(params);
+          break;
+        case 'hk-stock':
+          result = this.investmentCalculator.calculateHKStockConnectFees(params);
+          break;
+        case 'us-stock':
+          params.shares = Math.floor(parseFloat(amount) / 100); // 假设股价100美元
+          result = this.investmentCalculator.calculateUSStockFees(params);
+          break;
+        case 'fund':
+          result = this.investmentCalculator.calculatePublicFundFees(params);
+          break;
+        default:
+          result = this.investmentCalculator.calculateAStockFees(params);
+      }
+
+      this.setData({
+        result: result,
+        showResult: true
+      });
+
+      console.log('投资收益计算结果:', result);
+    } catch (error) {
+      console.error('投资收益计算失败:', error);
+      wx.showToast({
+        title: '计算失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 投资收益计算器事件处理方法
+  onInvestmentTypeChange(e) {
+    const types = ['a-stock', 'hk-stock', 'us-stock', 'fund'];
+    this.setData({
+      'formData.investmentType': types[e.detail.value]
+    });
+  },
+
+  onAmountInput(e) {
+    this.setData({
+      'formData.amount': e.detail.value
+    });
+  },
+
+  onOperationChange(e) {
+    const operations = ['buy', 'sell'];
+    this.setData({
+      'formData.operation': operations[e.detail.value]
+    });
+  },
+
+  onInvestorTypeChange(e) {
+    const types = ['standard', 'vip', 'premium'];
+    this.setData({
+      'formData.investorType': types[e.detail.value]
     });
   },
 

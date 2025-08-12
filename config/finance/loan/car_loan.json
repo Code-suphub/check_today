@@ -1,0 +1,127 @@
+{
+  "id": "CAR_LOAN_2024",
+  "name": "车贷配置",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "validUntil": 1735689600000,
+  "source": "银行车贷政策+厂商金融政策",
+  "data": {
+    "newCar": {
+      "downPaymentRatio": {
+        "min": 0.20,
+        "max": 0.80,
+        "recommended": 0.30,
+        "description": "新车首付比例20%-80%，推荐30%"
+      },
+      "loanTerms": {
+        "available": [12, 24, 36, 48, 60],
+        "maxMonths": 60,
+        "description": "新车贷款期限最长5年"
+      },
+      "interestRates": {
+        "bank": {
+          "12": 0.0435,
+          "24": 0.0450,
+          "36": 0.0465,
+          "48": 0.0480,
+          "60": 0.0495,
+          "description": "银行车贷利率"
+        },
+        "manufacturer": {
+          "12": 0.0200,
+          "24": 0.0250,
+          "36": 0.0300,
+          "48": 0.0350,
+          "60": 0.0400,
+          "description": "厂商金融利率（优惠政策）"
+        }
+      }
+    },
+    "usedCar": {
+      "downPaymentRatio": {
+        "min": 0.30,
+        "max": 0.80,
+        "recommended": 0.50,
+        "description": "二手车首付比例30%-80%，推荐50%"
+      },
+      "loanTerms": {
+        "available": [12, 24, 36, 48],
+        "maxMonths": 48,
+        "description": "二手车贷款期限最长4年"
+      },
+      "interestRates": {
+        "bank": {
+          "12": 0.0550,
+          "24": 0.0580,
+          "36": 0.0610,
+          "48": 0.0640,
+          "description": "银行二手车贷利率"
+        }
+      },
+      "carAgeLimit": {
+        "maxAge": 8,
+        "description": "车龄不超过8年"
+      }
+    },
+    "fees": {
+      "processingFee": {
+        "rate": 0.005,
+        "minFee": 500,
+        "maxFee": 3000,
+        "description": "手续费0.5%，最低500元，最高3000元"
+      },
+      "gpsInstallation": {
+        "fee": 2000,
+        "description": "GPS安装费（部分银行要求）"
+      },
+      "insurance": {
+        "required": true,
+        "types": ["交强险", "商业险"],
+        "description": "贷款期间必须购买全险"
+      }
+    },
+    "eligibility": {
+      "minAge": 18,
+      "maxAge": 60,
+      "minIncome": 4000,
+      "drivingLicenseRequired": true,
+      "description": "申请条件"
+    },
+    "manufacturerFinance": {
+      "brands": {
+        "BMW": {
+          "name": "宝马金融",
+          "specialOffers": {
+            "zeroInterest": {
+              "terms": [12, 24],
+              "conditions": "指定车型"
+            },
+            "lowInterest": {
+              "rate": 0.0199,
+              "terms": [36, 48],
+              "conditions": "新车购买"
+            }
+          }
+        },
+        "Mercedes": {
+          "name": "奔驰金融",
+          "specialOffers": {
+            "flexiblePayment": {
+              "description": "弹性还款方案",
+              "balloonPayment": true
+            }
+          }
+        },
+        "Audi": {
+          "name": "奥迪金融",
+          "specialOffers": {
+            "graduatedPayment": {
+              "description": "递增还款方案",
+              "firstYearRate": 0.5
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "US_STOCK_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "美国证券交易委员会(SEC)、金融业监管局(FINRA)",
+  "validUntil": 1735689600000,
+  "description": "美股交易费用标准配置",
+  "data": {
+    "commissionStructure": {
+      "perShare": 0.005,
+      "perTrade": 0,
+      "maxPerTrade": 1,
+      "description": "每股0.005美元，每笔交易最高1美元"
+    },
+    "secFeeRate": 0.0000221,
+    "tafFeePerShare": 0.000166,
+    "brokerSpecificFees": {
+      "interactiveBrokers": {
+        "commissionPerShare": 0.005,
+        "minCommission": 1,
+        "maxCommission": 1
+      },
+      "schwab": {
+        "commissionPerTrade": 0,
+        "description": "免佣金交易"
+      },
+      "fidelity": {
+        "commissionPerTrade": 0,
+        "description": "免佣金交易"
+      },
+      "futu": {
+        "commissionPerShare": 0.0049,
+        "minCommission": 0.99,
+        "platformFee": 0
+      },
+      "tiger": {
+        "commissionPerShare": 0.0039,
+        "minCommission": 0.99,
+        "platformFee": 0
+      }
+    },
+    "adrFees": {
+      "standardFee": 0.03,
+      "range": "0.01-0.05",
+      "frequency": "1-2 times per year",
+      "description": "ADR托管费用，每年收取1-2次"
+    },
+    "currencyConversion": {
+      "conversionFee": 0.002,
+      "description": "货币转换费用"
+    },
+    "tradingRules": {
+      "minTradingUnit": 1,
+      "priceTickSize": 0.01,
+      "dailyPriceLimit": null,
+      "description": "美股交易规则"
+    },
+    "marketHours": {
+      "regular": "09:30-16:00",
+      "preMarket": "04:00-09:30",
+      "afterHours": "16:00-20:00",
+      "timezone": "EST/EDT"
+    },
+    "patternDayTrading": {
+      "minEquity": 25000,
+      "maxTrades": 3,
+      "description": "日内交易规则：账户资产低于2.5万美元时，5个交易日内最多3次日内交易"
+    },
+    "settlementRules": {
+      "stockSettlement": "T+2",
+      "cashSettlement": "T+1",
+      "description": "股票交割T+2，现金交割T+1"
+    }
+  }
+}

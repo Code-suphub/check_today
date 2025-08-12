@@ -1,0 +1,129 @@
+{
+  "id": "STOCK_OPTIONS_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "上海证券交易所",
+  "validUntil": 1735689600000,
+  "description": "股票期权费用标准配置",
+  "data": {
+    "tradingFees": {
+      "commissionPerContract": 5,
+      "minCommission": 5,
+      "maxCommission": 50,
+      "exerciseFee": 0.6,
+      "assignmentFee": 0.6,
+      "transferFeeRate": 0.00006,
+      "description": "期权交易费用结构"
+    },
+    "underlyingAssets": {
+      "50ETF": {
+        "code": "510050",
+        "name": "华夏上证50ETF",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "exerciseStyle": "欧式",
+        "settlementMethod": "实物交割"
+      },
+      "300ETF": {
+        "code": "510300",
+        "name": "华泰柏瑞沪深300ETF",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "exerciseStyle": "欧式",
+        "settlementMethod": "实物交割"
+      }
+    },
+    "contractSpecifications": {
+      "contractUnit": 10000,
+      "exerciseStyle": "欧式期权",
+      "exerciseDate": "到期月份第四个星期三",
+      "lastTradingDay": "到期月份第四个星期三",
+      "deliveryDate": "行权日后第一个交易日",
+      "quotationUnit": "元"
+    },
+    "tradingRules": {
+      "tradingHours": "09:30-11:30, 13:00-15:00",
+      "positionLimits": {
+        "totalPosition": 50,
+        "singleSide": 30,
+        "dailyExercise": 30,
+        "description": "持仓限额和行权限额"
+      },
+      "marginRequirements": {
+        "buyOption": "权利金全额",
+        "sellCallOption": "权利金+max(12%*标的价格-虚值,7%*标的价格)",
+        "sellPutOption": "权利金+max(12%*行权价格-虚值,7%*行权价格)",
+        "description": "保证金计算公式"
+      }
+    },
+    "riskManagement": {
+      "priceLimit": "涨跌停板制度",
+      "circuitBreaker": "熔断机制",
+      "positionLimit": "持仓限额制度",
+      "exerciseLimit": "行权限额制度",
+      "abnormalTrading": "异常交易监管"
+    },
+    "greeksRiskIndicators": {
+      "delta": {
+        "definition": "期权价格对标的价格的敏感度",
+        "range": "看涨期权0-1，看跌期权-1-0",
+        "application": "对冲比率计算"
+      },
+      "gamma": {
+        "definition": "Delta对标的价格的敏感度",
+        "characteristics": "平值期权Gamma最大",
+        "application": "Delta对冲频率确定"
+      },
+      "theta": {
+        "definition": "期权价格对时间的敏感度",
+        "characteristics": "时间价值衰减",
+        "application": "时间风险管理"
+      },
+      "vega": {
+        "definition": "期权价格对波动率的敏感度",
+        "characteristics": "平值期权Vega最大",
+        "application": "波动率风险管理"
+      },
+      "rho": {
+        "definition": "期权价格对利率的敏感度",
+        "characteristics": "长期期权Rho较大",
+        "application": "利率风险管理"
+      }
+    },
+    "tradingStrategies": {
+      "basic": {
+        "buyCall": "买入看涨期权",
+        "sellCall": "卖出看涨期权",
+        "buyPut": "买入看跌期权",
+        "sellPut": "卖出看跌期权"
+      },
+      "combination": {
+        "straddle": "跨式组合",
+        "strangle": "宽跨式组合",
+        "spread": "价差组合",
+        "collar": "领口组合"
+      }
+    },
+    "investorSuitability": {
+      "individual": {
+        "capitalRequirement": 500000,
+        "tradingExperience": "6个月以上证券交易经验",
+        "knowledgeTest": "期权基础知识测试",
+        "riskAssessment": "风险承受能力评估",
+        "simulationTrading": "期权模拟交易经历"
+      },
+      "institutional": {
+        "capitalRequirement": 1000000,
+        "internalControl": "完善的内部控制制度",
+        "riskManagement": "健全的风险管理制度",
+        "professionalPersonnel": "具备期权投资管理经验的专业人员"
+      }
+    },
+    "taxTreatment": {
+      "premiumIncome": "权利金收入按规定缴纳所得税",
+      "exerciseGain": "行权收益按规定缴纳所得税",
+      "stampTax": "行权时按股票交易缴纳印花税",
+      "description": "期权税收政策"
+    }
+  }
+}

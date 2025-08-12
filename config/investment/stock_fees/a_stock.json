@@ -1,0 +1,48 @@
+{
+  "id": "A_STOCK_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国证券监督管理委员会",
+  "validUntil": 1735689600000,
+  "description": "A股交易费用标准配置",
+  "data": {
+    "commissionRates": {
+      "standard": 0.0003,
+      "vip": 0.0002,
+      "premium": 0.0001,
+      "description": "佣金费率按客户等级分类"
+    },
+    "stampTaxRate": 0.001,
+    "transferFeeRate": 0.00002,
+    "minCommission": 5,
+    "maxCommission": null,
+    "dividendTaxRates": {
+      "lessThan1Month": 0.2,
+      "oneMonthToOneYear": 0.1,
+      "moreThanOneYear": 0,
+      "description": "分红税率按持股期限分类"
+    },
+    "tradingRules": {
+      "minTradingUnit": 100,
+      "priceTickSize": 0.01,
+      "dailyPriceLimit": 0.1,
+      "description": "A股交易规则"
+    },
+    "marketHours": {
+      "morning": "09:30-11:30",
+      "afternoon": "13:00-15:00",
+      "timezone": "GMT+8"
+    },
+    "specialRules": {
+      "stStock": {
+        "dailyPriceLimit": 0.05,
+        "description": "ST股票涨跌幅限制5%"
+      },
+      "newStock": {
+        "firstDayLimit": null,
+        "subsequentLimit": 0.44,
+        "description": "新股上市首日无涨跌幅限制，次日起44%"
+      }
+    }
+  }
+}

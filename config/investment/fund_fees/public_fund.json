@@ -1,0 +1,86 @@
+{
+  "id": "PUBLIC_FUND_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国证券投资基金业协会",
+  "validUntil": 1735689600000,
+  "description": "公募基金费用标准配置",
+  "data": {
+    "subscriptionFeeRates": {
+      "equity": {
+        "standard": 0.015,
+        "discount": 0.006,
+        "description": "股票型基金申购费"
+      },
+      "mixed": {
+        "standard": 0.015,
+        "discount": 0.006,
+        "description": "混合型基金申购费"
+      },
+      "bond": {
+        "standard": 0.008,
+        "discount": 0.003,
+        "description": "债券型基金申购费"
+      },
+      "money": {
+        "standard": 0,
+        "discount": 0,
+        "description": "货币型基金无申购费"
+      },
+      "index": {
+        "standard": 0.012,
+        "discount": 0.004,
+        "description": "指数型基金申购费"
+      }
+    },
+    "redemptionFeeRates": {
+      "lessThan7Days": 0.015,
+      "lessThan30Days": 0.0075,
+      "lessThan365Days": 0.005,
+      "lessThan730Days": 0.0025,
+      "moreThan730Days": 0,
+      "description": "赎回费率按持有期限递减"
+    },
+    "managementFeeRates": {
+      "equity": 0.015,
+      "mixed": 0.015,
+      "bond": 0.007,
+      "money": 0.003,
+      "index": 0.005,
+      "etf": 0.005,
+      "description": "管理费率按基金类型分类（年化）"
+    },
+    "custodyFeeRates": {
+      "equity": 0.0025,
+      "mixed": 0.0025,
+      "bond": 0.002,
+      "money": 0.001,
+      "index": 0.001,
+      "etf": 0.001,
+      "description": "托管费率按基金类型分类（年化）"
+    },
+    "salesServiceFeeRates": {
+      "classA": 0,
+      "classC": 0.004,
+      "description": "C类份额收取销售服务费"
+    },
+    "minimumInvestment": {
+      "initial": 1,
+      "subsequent": 1,
+      "currency": "CNY",
+      "description": "最低投资金额"
+    },
+    "tradingRules": {
+      "subscriptionTime": "15:00",
+      "redemptionTime": "15:00",
+      "settlementDays": "T+1",
+      "description": "交易规则和结算时间"
+    },
+    "discountChannels": {
+      "directSales": 0.4,
+      "thirdPartyPlatforms": 0.4,
+      "banks": 0.8,
+      "description": "不同销售渠道的费率折扣"
+    }
+  }
+}

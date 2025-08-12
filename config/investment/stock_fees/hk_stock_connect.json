@@ -1,0 +1,45 @@
+{
+  "id": "HK_STOCK_CONNECT_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "香港交易所、上海证券交易所、深圳证券交易所",
+  "validUntil": 1735689600000,
+  "description": "港股通交易费用标准配置",
+  "data": {
+    "commissionRate": 0.0025,
+    "minCommission": 5,
+    "stampTaxRate": 0.0013,
+    "tradingFeeRate": 0.00005,
+    "settlementFeeRate": 0.0002,
+    "minSettlementFee": 2,
+    "maxSettlementFee": 100,
+    "exchangeRateDiff": 0.003,
+    "currency": "HKD",
+    "tradingRules": {
+      "minTradingUnit": 1,
+      "priceTickSize": 0.001,
+      "dailyPriceLimit": null,
+      "description": "港股通交易规则"
+    },
+    "marketHours": {
+      "morning": "09:30-12:00",
+      "afternoon": "13:00-16:00",
+      "timezone": "GMT+8"
+    },
+    "eligibleStocks": {
+      "hsiConstituents": true,
+      "hsceiConstituents": true,
+      "additionalStocks": true,
+      "description": "恒生指数、恒生中国企业指数成份股及部分其他股票"
+    },
+    "tradingLimits": {
+      "dailyQuota": 52000000000,
+      "totalQuota": 250000000000,
+      "currency": "CNY",
+      "description": "港股通每日额度520亿元人民币"
+    },
+    "holidays": {
+      "description": "港股通交易日历需同时考虑内地和香港的节假日安排"
+    }
+  }
+}

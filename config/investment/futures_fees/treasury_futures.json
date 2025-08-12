@@ -1,0 +1,104 @@
+{
+  "id": "TREASURY_FUTURES_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国金融期货交易所(CFFEX)",
+  "validUntil": 1735689600000,
+  "description": "国债期货费用标准配置",
+  "data": {
+    "products": {
+      "T": {
+        "name": "10年期国债期货",
+        "feePerContract": 3,
+        "marginRate": 0.012,
+        "contractSize": 10000,
+        "tickSize": 0.005,
+        "couponRate": 0.03,
+        "deliverableBonds": "剩余期限4-7年的记账式附息国债",
+        "description": "10年期国债期货主力合约"
+      },
+      "TF": {
+        "name": "5年期国债期货",
+        "feePerContract": 3,
+        "marginRate": 0.012,
+        "contractSize": 10000,
+        "tickSize": 0.005,
+        "couponRate": 0.03,
+        "deliverableBonds": "剩余期限4-5.25年的记账式附息国债",
+        "description": "5年期国债期货"
+      },
+      "TS": {
+        "name": "2年期国债期货",
+        "feePerContract": 3,
+        "marginRate": 0.005,
+        "contractSize": 20000,
+        "tickSize": 0.005,
+        "couponRate": 0.03,
+        "deliverableBonds": "剩余期限1.5-2.25年的记账式附息国债",
+        "description": "2年期国债期货"
+      }
+    },
+    "deliveryRules": {
+      "deliveryMethod": "实物交割",
+      "deliveryMonths": "3,6,9,12",
+      "lastTradingDay": "合约到期月份的第二个星期五",
+      "deliveryDay": "最后交易日后的第三个交易日",
+      "conversionFactor": "转换因子计算",
+      "cheapestToDeliver": "最便宜可交割债券"
+    },
+    "tradingRules": {
+      "tradingHours": "09:30-11:30, 13:00-15:15",
+      "positionLimits": {
+        "singleContract": 300,
+        "singleMonth": 600,
+        "allMonths": 1200
+      },
+      "dailyPriceLimit": "上一交易日结算价的±2%"
+    },
+    "marginCalculation": {
+      "exchangeMargin": "合约价值的1.2%",
+      "memberMargin": "不低于交易所标准",
+      "clientMargin": "不低于会员标准",
+      "adjustmentMechanism": "保证金调整机制"
+    },
+    "deliveryProcess": {
+      "intentionDeclaration": "交割意向申报",
+      "matching": "交割配对",
+      "invoicePrice": "发票价格计算",
+      "settlement": "资金结算",
+      "bondTransfer": "债券过户"
+    },
+    "riskManagement": {
+      "dailySettlement": "每日结算制度",
+      "markToMarket": "逐日盯市制度",
+      "positionLimit": "持仓限额制度",
+      "largeTraderReporting": "大户报告制度",
+      "riskWarning": "风险警示制度"
+    },
+    "marketMaking": {
+      "marketMakers": "做市商制度",
+      "bidAskSpread": "买卖价差要求",
+      "quoteObligation": "报价义务",
+      "incentives": "做市商激励机制"
+    },
+    "investorSuitability": {
+      "individual": {
+        "capitalRequirement": 500000,
+        "knowledgeTest": "国债期货基础知识测试",
+        "tradingExperience": "金融期货仿真交易经历",
+        "riskAssessment": "风险承受能力评估"
+      },
+      "institutional": {
+        "capitalRequirement": 1000000,
+        "internalControl": "完善的内部控制制度",
+        "riskManagement": "健全的风险管理制度",
+        "professionalPersonnel": "专业人员配备"
+      }
+    },
+    "taxAndAccounting": {
+      "taxTreatment": "按现行税收政策执行",
+      "accountingTreatment": "按企业会计准则执行",
+      "hedgeAccounting": "套期保值会计处理"
+    }
+  }
+}

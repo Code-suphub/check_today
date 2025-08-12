@@ -1,0 +1,120 @@
+{
+  "id": "BUSINESS_LOAN_2024",
+  "name": "经营贷配置",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "validUntil": 1735689600000,
+  "source": "银行经营贷政策",
+  "data": {
+    "mortgageLoan": {
+      "name": "抵押经营贷",
+      "loanLimits": {
+        "maxAmount": 10000000,
+        "maxLtvRatio": 0.70,
+        "description": "最高1000万或抵押物价值70%"
+      },
+      "interestRates": {
+        "12": 0.0380,
+        "24": 0.0400,
+        "36": 0.0420,
+        "48": 0.0440,
+        "60": 0.0460,
+        "description": "抵押经营贷利率"
+      },
+      "loanTerms": {
+        "available": [12, 24, 36, 48, 60],
+        "maxMonths": 60,
+        "description": "抵押经营贷期限最长5年"
+      },
+      "collateralTypes": [
+        "住宅",
+        "商铺",
+        "写字楼",
+        "厂房",
+        "土地使用权"
+      ]
+    },
+    "creditLoan": {
+      "name": "信用经营贷",
+      "loanLimits": {
+        "maxAmount": 1000000,
+        "description": "信用经营贷最高100万"
+      },
+      "interestRates": {
+        "12": 0.0580,
+        "24": 0.0620,
+        "36": 0.0650,
+        "description": "信用经营贷利率较高"
+      },
+      "loanTerms": {
+        "available": [12, 24, 36],
+        "maxMonths": 36,
+        "description": "信用经营贷期限最长3年"
+      }
+    },
+    "eligibility": {
+      "businessAge": {
+        "min": 2,
+        "description": "企业成立满2年"
+      },
+      "annualRevenue": {
+        "min": 1000000,
+        "description": "年营业收入不少于100万"
+      },
+      "creditRating": {
+        "min": "A",
+        "description": "企业信用等级A级以上"
+      },
+      "guarantor": {
+        "required": true,
+        "description": "需要法人或股东担保"
+      }
+    },
+    "repaymentTypes": {
+      "equal_installment": {
+        "name": "等额本息",
+        "description": "每月还款金额相等"
+      },
+      "interest_only": {
+        "name": "先息后本",
+        "description": "前期只还利息，到期还本金"
+      },
+      "seasonal": {
+        "name": "季节性还款",
+        "description": "根据经营季节性调整还款"
+      }
+    },
+    "fees": {
+      "evaluationFee": {
+        "rate": 0.002,
+        "minFee": 1000,
+        "maxFee": 10000,
+        "description": "资产评估费"
+      },
+      "guaranteeFee": {
+        "rate": 0.01,
+        "description": "担保费1%"
+      },
+      "processingFee": {
+        "rate": 0.005,
+        "minFee": 1000,
+        "maxFee": 5000,
+        "description": "手续费"
+      }
+    },
+    "requiredDocuments": [
+      "营业执照",
+      "税务登记证",
+      "财务报表",
+      "银行流水",
+      "经营场所证明",
+      "抵押物证明（如有）"
+    ],
+    "industryRestrictions": [
+      "房地产开发",
+      "金融投资",
+      "娱乐业",
+      "高污染行业"
+    ]
+  }
+}

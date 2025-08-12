@@ -1,0 +1,454 @@
+<!--贷款计算器页面-->
+<view class="container">
+  <!-- 顶部标题 -->
+  <view class="header">
+    <text class="title">贷款计算器</text>
+    <text class="subtitle">支持消费贷、信用卡分期、车贷等多种贷款类型</text>
+  </view>
+
+  <!-- 贷款类型选择 -->
+  <view class="loan-type-section">
+    <text class="section-title">贷款类型</text>
+    <scroll-view class="loan-type-scroll" scroll-x="true">
+      <view class="loan-type-list">
+        <view 
+          class="loan-type-item {{selectedLoanType === item.id ? 'active' : ''}}"
+          wx:for="{{loanTypes}}" 
+          wx:key="id"
+          data-type="{{item.id}}"
+          bindtap="onLoanTypeSelect"
+        >
+          <text class="loan-type-icon">{{item.icon}}</text>
+          <text class="loan-type-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 参数输入区域 -->
+  <view class="input-section">
+    <text class="section-title">贷款参数</text>
+    
+    <!-- 消费贷款参数 -->
+    <view wx:if="{{selectedLoanType === 'consumer'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">贷款金额（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入贷款金额"
+          value="{{consumerLoan.principal}}"
+          data-field="principal"
+          bindinput="onConsumerLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">年利率（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="3.85-24"
+          value="{{consumerLoan.annualRate}}"
+          data-field="annualRate"
+          bindinput="onConsumerLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">贷款期限（月）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入贷款期限"
+          value="{{consumerLoan.termMonths}}"
+          data-field="termMonths"
+          bindinput="onConsumerLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">还款方式</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{repaymentTypes}}"
+          range-key="name"
+          value="{{consumerLoan.repaymentTypeIndex}}"
+          bindchange="onRepaymentTypeChange"
+        >
+          <view class="picker-text">{{repaymentTypes[consumerLoan.repaymentTypeIndex].name}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 信用卡分期参数 -->
+    <view wx:elif="{{selectedLoanType === 'credit_card'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">分期金额（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入分期金额"
+          value="{{creditCard.amount}}"
+          data-field="amount"
+          bindinput="onCreditCardInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">分期期数（月）</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{creditCardTerms}}"
+          value="{{creditCard.termIndex}}"
+          bindchange="onCreditCardTermChange"
+        >
+          <view class="picker-text">{{creditCardTerms[creditCard.termIndex]}}期</view>
+        </picker>
+      </view>
+      <view class="input-item">
+        <text class="input-label">手续费率（%/月）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="请输入手续费率"
+          value="{{creditCard.feeRate}}"
+          data-field="feeRate"
+          bindinput="onCreditCardInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">收费方式</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{feeTypes}}"
+          range-key="name"
+          value="{{creditCard.feeTypeIndex}}"
+          bindchange="onFeeTypeChange"
+        >
+          <view class="picker-text">{{feeTypes[creditCard.feeTypeIndex].name}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 车贷参数 -->
+    <view wx:elif="{{selectedLoanType === 'car'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">车价（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入车价"
+          value="{{carLoan.carPrice}}"
+          data-field="carPrice"
+          bindinput="onCarLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">首付比例（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="20-80"
+          value="{{carLoan.downPaymentRatio}}"
+          data-field="downPaymentRatio"
+          bindinput="onCarLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">年利率（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="请输入年利率"
+          value="{{carLoan.annualRate}}"
+          data-field="annualRate"
+          bindinput="onCarLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">贷款期限（月）</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{carLoanTerms}}"
+          value="{{carLoan.termIndex}}"
+          bindchange="onCarLoanTermChange"
+        >
+          <view class="picker-text">{{carLoanTerms[carLoan.termIndex]}}个月</view>
+        </picker>
+      </view>
+      <view class="input-item">
+        <text class="input-label">车辆类型</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{carTypes}}"
+          range-key="name"
+          value="{{carLoan.carTypeIndex}}"
+          bindchange="onCarTypeChange"
+        >
+          <view class="picker-text">{{carTypes[carLoan.carTypeIndex].name}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 装修贷参数 -->
+    <view wx:elif="{{selectedLoanType === 'renovation'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">贷款金额（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入贷款金额"
+          value="{{renovationLoan.amount}}"
+          data-field="amount"
+          bindinput="onRenovationLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">年利率（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="5.2-5.7"
+          value="{{renovationLoan.annualRate}}"
+          data-field="annualRate"
+          bindinput="onRenovationLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">贷款期限（月）</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{renovationTerms}}"
+          value="{{renovationLoan.termIndex}}"
+          bindchange="onRenovationTermChange"
+        >
+          <view class="picker-text">{{renovationTerms[renovationLoan.termIndex]}}个月</view>
+        </picker>
+      </view>
+      <view class="input-item">
+        <text class="input-label">房屋价值（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="用于计算额度"
+          value="{{renovationLoan.houseValue}}"
+          data-field="houseValue"
+          bindinput="onRenovationLoanInput"
+        />
+      </view>
+    </view>
+
+    <!-- 经营贷参数 -->
+    <view wx:elif="{{selectedLoanType === 'business'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">贷款金额（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入贷款金额"
+          value="{{businessLoan.amount}}"
+          data-field="amount"
+          bindinput="onBusinessLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">年利率（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="3.8-6.5"
+          value="{{businessLoan.annualRate}}"
+          data-field="annualRate"
+          bindinput="onBusinessLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">贷款期限（月）</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{businessTerms}}"
+          value="{{businessLoan.termIndex}}"
+          bindchange="onBusinessTermChange"
+        >
+          <view class="picker-text">{{businessTerms[businessLoan.termIndex]}}个月</view>
+        </picker>
+      </view>
+      <view class="input-item">
+        <text class="input-label">贷款类型</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{businessTypes}}"
+          range-key="name"
+          value="{{businessLoan.typeIndex}}"
+          bindchange="onBusinessTypeChange"
+        >
+          <view class="picker-text">{{businessTypes[businessLoan.typeIndex].name}}</view>
+        </picker>
+      </view>
+      <view wx:if="{{businessTypes[businessLoan.typeIndex].id === 'business_mortgage'}}" class="input-item">
+        <text class="input-label">抵押物价值（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="请输入抵押物价值"
+          value="{{businessLoan.collateralValue}}"
+          data-field="collateralValue"
+          bindinput="onBusinessLoanInput"
+        />
+      </view>
+    </view>
+
+    <!-- 助学贷款参数 -->
+    <view wx:elif="{{selectedLoanType === 'student'}}" class="input-group">
+      <view class="input-item">
+        <text class="input-label">年度贷款额（元）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="本科生最高12000"
+          value="{{studentLoan.amount}}"
+          data-field="amount"
+          bindinput="onStudentLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">学制年限（年）</text>
+        <picker 
+          class="picker-field"
+          mode="selector"
+          range="{{studentYears}}"
+          value="{{studentLoan.yearsIndex}}"
+          bindchange="onStudentYearsChange"
+        >
+          <view class="picker-text">{{studentYears[studentLoan.yearsIndex]}}年</view>
+        </picker>
+      </view>
+      <view class="input-item">
+        <text class="input-label">年利率（%）</text>
+        <input 
+          class="input-field" 
+          type="digit" 
+          placeholder="国家助学贷款3.15%"
+          value="{{studentLoan.annualRate}}"
+          data-field="annualRate"
+          bindinput="onStudentLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">宽限期（月）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="毕业后宽限期，默认60个月"
+          value="{{studentLoan.graceMonths}}"
+          data-field="graceMonths"
+          bindinput="onStudentLoanInput"
+        />
+      </view>
+      <view class="input-item">
+        <text class="input-label">还款期限（月）</text>
+        <input 
+          class="input-field" 
+          type="number" 
+          placeholder="最长156个月"
+          value="{{studentLoan.repaymentMonths}}"
+          data-field="repaymentMonths"
+          bindinput="onStudentLoanInput"
+        />
+      </view>
+    </view>
+
+    <!-- 其他贷款类型提示 -->
+    <view wx:else class="input-group">
+      <view class="coming-soon">
+        <text class="coming-soon-text">该贷款类型正在开发中，敬请期待！</text>
+        <text class="coming-soon-desc">目前支持消费贷款、信用卡分期和车贷计算</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 计算按钮 -->
+  <view class="calculate-section">
+    <button class="calculate-btn" bindtap="onCalculate" disabled="{{isCalculating}}">
+      {{isCalculating ? '计算中...' : '开始计算'}}
+    </button>
+  </view>
+
+  <!-- 计算结果 -->
+  <view wx:if="{{result}}" class="result-section">
+    <text class="section-title">计算结果</text>
+    
+    <!-- 基本结果 -->
+    <view class="result-summary">
+      <view class="result-item">
+        <text class="result-label">月供金额</text>
+        <text class="result-value primary">¥{{result.displayMonthlyPayment}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">总支付金额</text>
+        <text class="result-value">¥{{result.displayTotalPayment}}</text>
+      </view>
+      <view class="result-item">
+        <text class="result-label">总利息/费用</text>
+        <text class="result-value">¥{{result.displayTotalInterest}}</text>
+      </view>
+      <view wx:if="{{result.actualAnnualRatePercent}}" class="result-item">
+        <text class="result-label">实际年化利率</text>
+        <text class="result-value">{{result.actualAnnualRatePercent}}%</text>
+      </view>
+    </view>
+
+    <!-- 详细信息 -->
+    <view wx:if="{{selectedLoanType === 'car'}}" class="result-details">
+      <view class="detail-item">
+        <text class="detail-label">首付金额</text>
+        <text class="detail-value">¥{{result.downPayment || '0.00'}}</text>
+      </view>
+      <view class="detail-item">
+        <text class="detail-label">贷款金额</text>
+        <text class="detail-value">¥{{result.loanAmount || '0.00'}}</text>
+      </view>
+    </view>
+
+    <!-- 还款计划表 -->
+    <view wx:if="{{showSchedule && result.schedule}}" class="schedule-section">
+      <view class="schedule-header">
+        <text class="section-title">还款计划表</text>
+        <text class="schedule-toggle" bindtap="onToggleSchedule">收起</text>
+      </view>
+      <scroll-view class="schedule-table" scroll-y="true">
+        <view class="schedule-row header">
+          <text class="schedule-cell">期数</text>
+          <text class="schedule-cell">月供</text>
+          <text class="schedule-cell">本金</text>
+          <text class="schedule-cell">利息</text>
+          <text class="schedule-cell">余额</text>
+        </view>
+        <view 
+          class="schedule-row" 
+          wx:for="{{result.schedule}}" 
+          wx:key="month"
+        >
+          <text class="schedule-cell">{{item.month}}</text>
+          <text class="schedule-cell">{{item.payment}}</text>
+          <text class="schedule-cell">{{item.principal}}</text>
+          <text class="schedule-cell">{{item.interest}}</text>
+          <text class="schedule-cell">{{item.remainingPrincipal}}</text>
+        </view>
+      </scroll-view>
+    </view>
+    <view wx:else class="schedule-section">
+      <text class="schedule-toggle" bindtap="onToggleSchedule">查看还款计划表</text>
+    </view>
+  </view>
+
+  <!-- 错误提示 -->
+  <view wx:if="{{error}}" class="error-section">
+    <text class="error-text">{{error}}</text>
+  </view>
+</view>

@@ -1,0 +1,69 @@
+{
+  "id": "OFFMARKET_ETF_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "基金销售机构",
+  "validUntil": 1735689600000,
+  "description": "场外ETF费用标准配置",
+  "data": {
+    "subscriptionFeeRates": {
+      "standard": 0.012,
+      "discount": 0.004,
+      "description": "场外ETF申购费率"
+    },
+    "redemptionFeeRates": {
+      "lessThan7Days": 0.015,
+      "lessThan30Days": 0.005,
+      "moreThan30Days": 0,
+      "description": "赎回费率按持有期限"
+    },
+    "managementFeeRates": {
+      "broad": 0.005,
+      "sector": 0.006,
+      "thematic": 0.008,
+      "smart": 0.008,
+      "commodity": 0.006,
+      "bond": 0.003,
+      "description": "管理费率按ETF类型（年化）"
+    },
+    "custodyFeeRates": {
+      "domestic": 0.001,
+      "crossBorder": 0.002,
+      "description": "托管费率（年化）"
+    },
+    "salesServiceFee": 0.004,
+    "minimumInvestment": {
+      "initial": 1,
+      "subsequent": 1,
+      "currency": "CNY",
+      "description": "最低投资金额"
+    },
+    "tradingRules": {
+      "subscriptionTime": "15:00",
+      "redemptionTime": "15:00",
+      "settlementDays": "T+1",
+      "navCalculation": "T+1",
+      "description": "交易规则和净值计算"
+    },
+    "featureComparison": {
+      "onMarket": {
+        "tradingFlex": "实时交易",
+        "fees": "佣金费用",
+        "liquidity": "高流动性",
+        "minAmount": "100股起"
+      },
+      "offMarket": {
+        "tradingFlex": "每日一次",
+        "fees": "申赎费用",
+        "liquidity": "T+1赎回",
+        "minAmount": "1元起"
+      }
+    },
+    "suitableInvestors": {
+      "longTerm": "长期投资者",
+      "smallAmount": "小额投资者",
+      "regularInvestment": "定投投资者",
+      "description": "适合投资者类型"
+    }
+  }
+}

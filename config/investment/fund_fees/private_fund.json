@@ -1,0 +1,79 @@
+{
+  "id": "PRIVATE_FUND_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国证券投资基金业协会",
+  "validUntil": 1735689600000,
+  "description": "私募基金费用标准配置",
+  "data": {
+    "subscriptionFeeRate": 0.01,
+    "managementFeeRate": 0.02,
+    "performanceFeeRate": 0.2,
+    "minimumInvestment": {
+      "individual": 1000000,
+      "institutional": 1000000,
+      "currency": "CNY",
+      "description": "私募基金最低投资门槛100万元"
+    },
+    "feeStructures": {
+      "hedge": {
+        "managementFee": 0.02,
+        "performanceFee": 0.2,
+        "highWaterMark": true,
+        "description": "对冲基金费用结构"
+      },
+      "pe": {
+        "managementFee": 0.02,
+        "carriedInterest": 0.2,
+        "hurdle": 0.08,
+        "description": "私募股权基金费用结构"
+      },
+      "vc": {
+        "managementFee": 0.025,
+        "carriedInterest": 0.2,
+        "hurdle": 0.08,
+        "description": "风险投资基金费用结构"
+      },
+      "fof": {
+        "managementFee": 0.015,
+        "performanceFee": 0.1,
+        "description": "母基金费用结构"
+      }
+    },
+    "performanceFeeCalculation": {
+      "method": "highWaterMark",
+      "frequency": "annual",
+      "hurdleRate": 0.06,
+      "description": "业绩报酬计算方法"
+    },
+    "lockupPeriod": {
+      "minimum": 12,
+      "typical": 24,
+      "unit": "months",
+      "description": "锁定期安排"
+    },
+    "redemptionTerms": {
+      "noticePeriod": 90,
+      "frequency": "quarterly",
+      "gate": 0.1,
+      "description": "赎回条款"
+    },
+    "investorQualifications": {
+      "individual": {
+        "netWorth": 3000000,
+        "annualIncome": 500000,
+        "description": "个人投资者资格要求"
+      },
+      "institutional": {
+        "netAssets": 10000000,
+        "description": "机构投资者资格要求"
+      }
+    },
+    "riskDisclosure": {
+      "liquidityRisk": "私募基金流动性较差，存在无法及时赎回的风险",
+      "performanceRisk": "私募基金不保证收益，可能面临本金损失",
+      "managerRisk": "基金业绩高度依赖管理人能力",
+      "concentrationRisk": "私募基金可能存在投资集中度较高的风险"
+    }
+  }
+}

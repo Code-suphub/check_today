@@ -1,0 +1,152 @@
+{
+  "id": "ETF_OPTIONS_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "上海证券交易所、深圳证券交易所",
+  "validUntil": 1735689600000,
+  "description": "ETF期权费用标准配置",
+  "data": {
+    "tradingFees": {
+      "commissionPerContract": 5,
+      "minCommission": 5,
+      "maxCommission": 50,
+      "exerciseFee": 0.6,
+      "assignmentFee": 0.6,
+      "transferFeeRate": 0.00006,
+      "description": "ETF期权交易费用结构"
+    },
+    "underlyingETFs": {
+      "50ETF": {
+        "code": "510050",
+        "name": "华夏上证50ETF",
+        "exchange": "SSE",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "minPriceChange": 0.0001
+      },
+      "300ETF": {
+        "code": "510300",
+        "name": "华泰柏瑞沪深300ETF",
+        "exchange": "SSE",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "minPriceChange": 0.0001
+      },
+      "500ETF": {
+        "code": "510500",
+        "name": "南方中证500ETF",
+        "exchange": "SSE",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "minPriceChange": 0.0001
+      },
+      "159919": {
+        "code": "159919",
+        "name": "嘉实沪深300ETF",
+        "exchange": "SZSE",
+        "contractSize": 10000,
+        "tickSize": 0.0001,
+        "minPriceChange": 0.0001
+      }
+    },
+    "contractSpecifications": {
+      "contractUnit": 10000,
+      "exerciseStyle": "欧式期权",
+      "exerciseDate": "到期月份第四个星期三",
+      "lastTradingDay": "到期月份第四个星期三",
+      "deliveryDate": "行权日后第一个交易日",
+      "settlementMethod": "实物交割",
+      "quotationUnit": "元"
+    },
+    "tradingRules": {
+      "tradingHours": "09:30-11:30, 13:00-15:00",
+      "positionLimits": {
+        "totalPosition": 50,
+        "singleSide": 30,
+        "dailyExercise": 30,
+        "description": "持仓限额和行权限额"
+      },
+      "marginRequirements": {
+        "buyOption": "权利金全额",
+        "sellCallOption": "权利金+max(12%*标的价格-虚值,7%*标的价格)",
+        "sellPutOption": "权利金+max(12%*行权价格-虚值,7%*行权价格)",
+        "combinationMargin": "组合保证金优惠",
+        "description": "保证金计算公式"
+      }
+    },
+    "riskManagement": {
+      "priceLimit": {
+        "callOption": "min(标的前收盘价*0.5, max(权利金+标的前收盘价*0.12, 权利金*0.5))",
+        "putOption": "min(行权价*0.5, max(权利金+max(行权价,标的前收盘价)*0.12, 权利金*0.5))",
+        "description": "期权涨跌停板价格"
+      },
+      "circuitBreaker": "熔断机制",
+      "positionLimit": "持仓限额制度",
+      "exerciseLimit": "行权限额制度",
+      "abnormalTrading": "异常交易监管"
+    },
+    "marketMaking": {
+      "marketMakers": "做市商制度",
+      "bidAskSpread": "买卖价差要求",
+      "quoteObligation": "持续报价义务",
+      "incentives": "做市商激励机制",
+      "qualifications": "做市商资格要求"
+    },
+    "volatilityTrading": {
+      "impliedVolatility": "隐含波动率",
+      "historicalVolatility": "历史波动率",
+      "volatilitySmile": "波动率微笑",
+      "volatilitySkew": "波动率偏斜",
+      "vegaRisk": "波动率风险"
+    },
+    "hedgingStrategies": {
+      "deltaHedging": {
+        "description": "Delta中性对冲",
+        "rebalanceFrequency": "根据Gamma调整频率",
+        "hedgingCost": "对冲成本分析"
+      },
+      "gammaScalping": {
+        "description": "Gamma剥头皮策略",
+        "profitSource": "时间价值衰减",
+        "riskFactor": "波动率风险"
+      },
+      "volatilityArbitrage": {
+        "description": "波动率套利",
+        "strategy": "买入低估期权，卖出高估期权",
+        "riskManagement": "Delta中性维持"
+      }
+    },
+    "exerciseAndAssignment": {
+      "exerciseProcess": {
+        "exerciseDeclaration": "行权申报时间15:30前",
+        "automaticExercise": "实值期权自动行权",
+        "exerciseSettlement": "T+1日完成交割"
+      },
+      "assignmentProcess": {
+        "assignmentMethod": "随机分配",
+        "assignmentNotification": "T+1日通知",
+        "deliveryObligation": "交割义务履行"
+      }
+    },
+    "investorEducation": {
+      "riskDisclosure": {
+        "leverageRisk": "期权具有杠杆特性，风险较大",
+        "timeDecay": "期权存在时间价值衰减",
+        "liquidityRisk": "部分期权合约流动性较差",
+        "complexityRisk": "期权策略复杂，需要专业知识"
+      },
+      "suitabilityRequirements": {
+        "knowledgeLevel": "充分理解期权产品特性",
+        "riskTolerance": "具备相应风险承受能力",
+        "investmentExperience": "具有相关投资经验",
+        "capitalStrength": "满足资金门槛要求"
+      }
+    },
+    "regulatoryFramework": {
+      "tradingRules": "期权交易规则",
+      "riskControl": "风险控制措施",
+      "informationDisclosure": "信息披露要求",
+      "marketSupervision": "市场监管机制"
+    }
+  }
+}

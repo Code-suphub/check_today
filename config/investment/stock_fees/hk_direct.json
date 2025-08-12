@@ -1,0 +1,53 @@
+{
+  "id": "HK_DIRECT_BROKER_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "香港主要券商",
+  "validUntil": 1735689600000,
+  "description": "直接港券商交易费用标准配置",
+  "data": {
+    "commissionRate": 0.0025,
+    "minCommission": 3,
+    "stampTaxRate": 0.0013,
+    "tradingFeeRate": 0.00005,
+    "settlementFeeRate": 0.0002,
+    "minSettlementFee": 2,
+    "maxSettlementFee": 100,
+    "platformFee": 15,
+    "ccassFee": 5,
+    "brokerSpecificFees": {
+      "futu": {
+        "commissionRate": 0.0003,
+        "minCommission": 3,
+        "platformFee": 15
+      },
+      "tiger": {
+        "commissionRate": 0.0003,
+        "minCommission": 2.99,
+        "platformFee": 0
+      },
+      "ib": {
+        "commissionRate": 0.0008,
+        "minCommission": 18,
+        "platformFee": 0
+      }
+    },
+    "currencyConversion": {
+      "usdToHkd": 7.8,
+      "conversionFee": 0.002,
+      "description": "货币转换费用"
+    },
+    "withdrawalFees": {
+      "domestic": 25,
+      "international": 50,
+      "currency": "HKD",
+      "description": "资金提取费用"
+    },
+    "accountMaintenance": {
+      "monthlyFee": 0,
+      "inactivityFee": 10,
+      "currency": "USD",
+      "description": "账户维护费用"
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "COMMODITY_FUTURES_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国期货业协会、各期货交易所",
+  "validUntil": 1735689600000,
+  "description": "商品期货费用标准配置",
+  "data": {
+    "exchanges": {
+      "SHFE": {
+        "name": "上海期货交易所",
+        "products": {
+          "cu": {
+            "name": "沪铜",
+            "openFee": 5,
+            "closeFee": 5,
+            "closeTodayFee": 15,
+            "marginRate": 0.08,
+            "contractSize": 5,
+            "unit": "吨",
+            "tickSize": 10
+          },
+          "au": {
+            "name": "沪金",
+            "openFee": 10,
+            "closeFee": 10,
+            "closeTodayFee": 10,
+            "marginRate": 0.06,
+            "contractSize": 1000,
+            "unit": "克",
+            "tickSize": 0.02
+          },
+          "ag": {
+            "name": "沪银",
+            "openFee": 0.5,
+            "closeFee": 0.5,
+            "closeTodayFee": 0.5,
+            "marginRate": 0.08,
+            "contractSize": 15,
+            "unit": "千克",
+            "tickSize": 1,
+            "feeType": "percentage"
+          }
+        }
+      },
+      "DCE": {
+        "name": "大连商品交易所",
+        "products": {
+          "i": {
+            "name": "铁矿石",
+            "openFee": 1,
+            "closeFee": 1,
+            "closeTodayFee": 1,
+            "marginRate": 0.08,
+            "contractSize": 100,
+            "unit": "吨",
+            "tickSize": 0.5,
+            "feeType": "percentage"
+          },
+          "j": {
+            "name": "焦炭",
+            "openFee": 0.6,
+            "closeFee": 0.6,
+            "closeTodayFee": 0.6,
+            "marginRate": 0.08,
+            "contractSize": 100,
+            "unit": "吨",
+            "tickSize": 0.5,
+            "feeType": "percentage"
+          }
+        }
+      },
+      "CZCE": {
+        "name": "郑州商品交易所",
+        "products": {
+          "TA": {
+            "name": "PTA",
+            "openFee": 3,
+            "closeFee": 3,
+            "closeTodayFee": 9,
+            "marginRate": 0.06,
+            "contractSize": 5,
+            "unit": "吨",
+            "tickSize": 2
+          },
+          "CF": {
+            "name": "棉花",
+            "openFee": 4.3,
+            "closeFee": 4.3,
+            "closeTodayFee": 4.3,
+            "marginRate": 0.05,
+            "contractSize": 5,
+            "unit": "吨",
+            "tickSize": 5
+          }
+        }
+      },
+      "INE": {
+        "name": "上海国际能源交易中心",
+        "products": {
+          "sc": {
+            "name": "原油",
+            "openFee": 20,
+            "closeFee": 20,
+            "closeTodayFee": 20,
+            "marginRate": 0.05,
+            "contractSize": 1000,
+            "unit": "桶",
+            "tickSize": 0.1
+          }
+        }
+      }
+    },
+    "marginCalculation": {
+      "exchangeMargin": "交易所保证金标准",
+      "brokerAdd": "期货公司加收保证金",
+      "typicalAdd": 0.02,
+      "riskControl": "风险控制措施"
+    },
+    "feeTypes": {
+      "fixed": "固定费用（元/手）",
+      "percentage": "比例费用（万分之几）"
+    },
+    "tradingRules": {
+      "tradingHours": {
+        "day": "09:00-15:00",
+        "night": "21:00-02:30",
+        "description": "日盘和夜盘交易时间"
+      },
+      "deliveryMonths": "1,3,5,7,8,9,11,12",
+      "lastTradingDay": "合约月份第10个交易日",
+      "deliveryDay": "最后交易日后第3个交易日"
+    },
+    "riskManagement": {
+      "dailyPriceLimit": 0.05,
+      "positionLimit": "持仓限额制度",
+      "largeTraderReporting": "大户报告制度",
+      "forcedLiquidation": "强制平仓制度"
+    },
+    "deliveryRules": {
+      "physicalDelivery": "实物交割",
+      "deliveryFee": "交割费用",
+      "qualityStandards": "质量标准",
+      "deliveryWarehouse": "指定交割仓库"
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "id": "STOCK_INDEX_FUTURES_FEES_2024",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "source": "中国金融期货交易所(CFFEX)",
+  "validUntil": 1735689600000,
+  "description": "股指期货费用标准配置",
+  "data": {
+    "products": {
+      "IF": {
+        "name": "沪深300股指期货",
+        "openFeeRate": 0.000023,
+        "closeFeeRate": 0.000023,
+        "closeTodayFeeRate": 0.000345,
+        "marginRate": 0.1,
+        "contractMultiplier": 300,
+        "tickSize": 0.2,
+        "maxDailyPositions": 20,
+        "description": "沪深300指数期货"
+      },
+      "IC": {
+        "name": "中证500股指期货",
+        "openFeeRate": 0.000023,
+        "closeFeeRate": 0.000023,
+        "closeTodayFeeRate": 0.000345,
+        "marginRate": 0.15,
+        "contractMultiplier": 200,
+        "tickSize": 0.2,
+        "maxDailyPositions": 20,
+        "description": "中证500指数期货"
+      },
+      "IH": {
+        "name": "上证50股指期货",
+        "openFeeRate": 0.000023,
+        "closeFeeRate": 0.000023,
+        "closeTodayFeeRate": 0.000345,
+        "marginRate": 0.1,
+        "contractMultiplier": 300,
+        "tickSize": 0.2,
+        "maxDailyPositions": 20,
+        "description": "上证50指数期货"
+      },
+      "IM": {
+        "name": "中证1000股指期货",
+        "openFeeRate": 0.000023,
+        "closeFeeRate": 0.000023,
+        "closeTodayFeeRate": 0.000345,
+        "marginRate": 0.15,
+        "contractMultiplier": 200,
+        "tickSize": 0.2,
+        "maxDailyPositions": 20,
+        "description": "中证1000指数期货"
+      }
+    },
+    "tradingRules": {
+      "tradingHours": "09:30-11:30, 13:00-15:00",
+      "lastTradingDay": "合约到期月份的第三个周五",
+      "deliveryDay": "最后交易日",
+      "deliveryMethod": "现金交割",
+      "positionLimits": {
+        "singleContract": 600,
+        "singleMonth": 600,
+        "allMonths": 1200,
+        "description": "持仓限额"
+      }
+    },
+    "marginRequirements": {
+      "exchangeMargin": "交易所保证金标准",
+      "memberMargin": "会员保证金标准",
+      "clientMargin": "客户保证金标准",
+      "calculation": "按合约价值的一定比例收取"
+    },
+    "riskControl": {
+      "dailyPriceLimit": 0.1,
+      "circuitBreaker": "熔断机制",
+      "positionLimit": "持仓限额",
+      "largeTraderReporting": "大户报告制度",
+      "abnormalTradingBehavior": "异常交易行为监管"
+    },
+    "settlementRules": {
+      "dailySettlement": "每日结算",
+      "markToMarket": "逐日盯市",
+      "deliverySettlement": "交割结算价",
+      "settlementPrice": "当日结算价计算方法"
+    },
+    "investorSuitability": {
+      "individual": {
+        "capitalRequirement": 500000,
+        "tradingExperience": "商品期货交易经历",
+        "knowledgeTest": "期货基础知识测试",
+        "riskTolerance": "风险承受能力评估"
+      },
+      "institutional": {
+        "capitalRequirement": 1000000,
+        "internalControl": "内部控制制度",
+        "riskManagement": "风险管理制度"
+      }
+    },
+    "taxTreatment": {
+      "stampTax": 0,
+      "businessTax": 0,
+      "incomeTax": "按规定缴纳所得税",
+      "description": "税收政策"
+    }
+  }
+}

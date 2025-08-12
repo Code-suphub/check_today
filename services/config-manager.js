@@ -509,6 +509,22 @@ class ConfigManager {
                 "icon": "🏠",
                 "tags": ["房贷", "等额本息", "等额本金", "利息"],
                 "popular": true
+              },
+              {
+                "id": "investment-return-calculator",
+                "name": "投资收益计算器",
+                "description": "A股、港股、美股、基金、期货、期权、债券等投资费用和收益计算",
+                "icon": "📈",
+                "tags": ["投资", "股票", "基金", "期货", "期权", "债券"],
+                "popular": true
+              },
+              {
+                "id": "loan-calculator",
+                "name": "贷款计算器",
+                "description": "消费贷款、信用卡分期、车贷、装修贷、经营贷、助学贷款等各类贷款计算",
+                "icon": "💳",
+                "tags": ["贷款", "消费贷", "信用卡分期", "车贷", "装修贷", "经营贷", "助学贷款"],
+                "popular": true
               }
             ]
           },

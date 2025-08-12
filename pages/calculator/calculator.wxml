@@ -1880,6 +1880,104 @@
     </view>
   </view>
 
+  <!-- 投资收益计算器 -->
+  <view wx:elif="{{calculatorType === 'investment'}}" class="investment-calculator">
+    <!-- 表单输入区域 -->
+    <view class="input-section">
+      <view class="section-title">{{calculatorTitle}}</view>
+      
+      <!-- 投资类型选择 -->
+      <view class="form-group">
+        <label class="form-label">投资类型</label>
+        <picker bindchange="onInvestmentTypeChange" value="{{formData.investmentType}}" range="{{['A股', '港股通', '美股', '基金']}}" range-key="name">
+          <view class="picker-display">
+            <text>{{formData.investmentType === 'a-stock' ? 'A股' : formData.investmentType === 'hk-stock' ? '港股通' : formData.investmentType === 'us-stock' ? '美股' : '基金'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 投资金额 -->
+      <view class="form-group">
+        <label class="form-label">投资金额 (元)</label>
+        <input 
+          class="form-input" 
+          type="digit" 
+          placeholder="请输入投资金额" 
+          value="{{formData.amount}}"
+          bindinput="onAmountInput"
+        />
+      </view>
+
+      <!-- 操作类型 -->
+      <view class="form-group">
+        <label class="form-label">操作类型</label>
+        <picker bindchange="onOperationChange" value="{{formData.operation}}" range="{{['买入', '卖出']}}" range-key="name">
+          <view class="picker-display">
+            <text>{{formData.operation === 'buy' ? '买入' : '卖出'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 投资者类型 -->
+      <view class="form-group">
+        <label class="form-label">投资者类型</label>
+        <picker bindchange="onInvestorTypeChange" value="{{formData.investorType}}" range="{{['普通', 'VIP', '白金']}}" range-key="name">
+          <view class="picker-display">
+            <text>{{formData.investorType === 'standard' ? '普通' : formData.investorType === 'vip' ? 'VIP' : '白金'}}</text>
+            <text class="picker-arrow">▼</text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 计算按钮 -->
+      <button class="calculate-button" bindtap="calculateInvestmentReturn">计算投资费用</button>
+    </view>
+
+    <!-- 结果显示区域 -->
+    <view wx:if="{{showResult && result}}" class="result-section">
+      <view class="section-title">计算结果</view>
+      
+      <view class="result-card">
+        <view class="result-item">
+          <text class="result-label">交易金额</text>
+          <text class="result-value">¥{{result.tradingAmount || result.amount}}</text>
+        </view>
+        
+        <view wx:if="{{result.commission}}" class="result-item">
+          <text class="result-label">佣金费用</text>
+          <text class="result-value">¥{{result.commission}}</text>
+        </view>
+        
+        <view wx:if="{{result.stampTax}}" class="result-item">
+          <text class="result-label">印花税</text>
+          <text class="result-value">¥{{result.stampTax}}</text>
+        </view>
+        
+        <view wx:if="{{result.transferFee}}" class="result-item">
+          <text class="result-label">过户费</text>
+          <text class="result-value">¥{{result.transferFee}}</text>
+        </view>
+        
+        <view wx:if="{{result.subscriptionFee}}" class="result-item">
+          <text class="result-label">申购费</text>
+          <text class="result-value">¥{{result.subscriptionFee}}</text>
+        </view>
+        
+        <view class="result-item result-total">
+          <text class="result-label">总费用</text>
+          <text class="result-value">¥{{result.totalFees || result.totalSubscriptionCost - result.amount}}</text>
+        </view>
+        
+        <view class="result-item result-total">
+          <text class="result-label">净金额</text>
+          <text class="result-value">¥{{result.netAmount || result.totalSubscriptionCost}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <!-- 生活实用计算器 -->
   <view wx:elif="{{calculatorType === 'lifestyle'}}" class="lifestyle-calculator">
     <!-- 表单输入区域 -->

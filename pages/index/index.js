@@ -341,6 +341,8 @@ Page({
       // 跳转到计算器页面/新页面
       if (calculatorId === 'menstrual-cycle-calculator') {
         wx.navigateTo({ url: `/pages/cycle-tracker/cycle-tracker` });
+      } else if (calculatorId === 'loan-calculator') {
+        wx.navigateTo({ url: `/pages/loan-calculator/loan-calculator` });
       } else {
         wx.navigateTo({ url: `/pages/calculator/calculator?calculatorId=${calculatorId}` });
       }

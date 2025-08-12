@@ -1,0 +1,117 @@
+{
+  "id": "STUDENT_LOAN_2024",
+  "name": "助学贷款配置",
+  "version": "1.0.0",
+  "updateTime": 1704067200000,
+  "validUntil": 1735689600000,
+  "source": "国家助学贷款政策",
+  "data": {
+    "nationalLoan": {
+      "name": "国家助学贷款",
+      "annualLimit": {
+        "undergraduate": 12000,
+        "graduate": 16000,
+        "description": "本科生年度最高1.2万，研究生1.6万"
+      },
+      "interestRate": 0.0315,
+      "gracePeriod": {
+        "months": 60,
+        "description": "毕业后5年宽限期"
+      },
+      "repaymentPeriod": {
+        "maxYears": 22,
+        "description": "最长还款期限22年"
+      },
+      "interestSubsidy": {
+        "inSchool": true,
+        "gracePeriod": false,
+        "description": "在校期间国家贴息"
+      }
+    },
+    "commercialLoan": {
+      "name": "商业助学贷款",
+      "annualLimit": {
+        "undergraduate": 50000,
+        "graduate": 60000,
+        "description": "商业助学贷款额度更高"
+      },
+      "interestRate": {
+        "base": 0.049,
+        "floating": 0.01,
+        "description": "基准利率4.9%+浮动1%"
+      },
+      "gracePeriod": {
+        "months": 24,
+        "description": "毕业后2年宽限期"
+      },
+      "repaymentPeriod": {
+        "maxYears": 15,
+        "description": "最长还款期限15年"
+      }
+    },
+    "eligibility": {
+      "familyIncome": {
+        "maxAnnual": 80000,
+        "description": "家庭年收入不超过8万元"
+      },
+      "academicRequirement": {
+        "minGPA": 2.0,
+        "description": "学业成绩要求"
+      },
+      "guarantor": {
+        "required": true,
+        "types": ["父母", "其他亲属", "老师"],
+        "description": "需要担保人"
+      }
+    },
+    "applicationProcess": {
+      "steps": [
+        "在线申请",
+        "提交材料",
+        "学校审核",
+        "银行审批",
+        "签订合同",
+        "放款"
+      ],
+      "timeline": "30个工作日"
+    },
+    "repaymentOptions": {
+      "equal_installment": {
+        "name": "等额本息",
+        "description": "每月还款金额相等"
+      },
+      "graduated": {
+        "name": "递增还款",
+        "description": "前期还款少，后期递增"
+      },
+      "income_driven": {
+        "name": "收入驱动",
+        "description": "根据收入水平调整还款额"
+      }
+    },
+    "specialPolicies": {
+      "forgiveness": {
+        "conditions": [
+          "公共服务工作满10年",
+          "教师岗位工作满5年",
+          "西部地区工作满3年"
+        ],
+        "description": "贷款减免政策"
+      },
+      "deferment": {
+        "conditions": [
+          "继续深造",
+          "失业",
+          "经济困难"
+        ],
+        "maxMonths": 36,
+        "description": "还款延期政策"
+      }
+    },
+    "fees": {
+      "processingFee": 0,
+      "prepaymentPenalty": 0,
+      "description": "国家助学贷款无手续费和违约金"
+    }
+  }
+}
