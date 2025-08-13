@@ -26,15 +26,21 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "🧮 计算器"
+        "text": "计算器",
+        "iconPath": "/images/icons/png/tab-calculators.png",
+        "selectedIconPath": "/images/icons/png/tab-calculators-selected.png"
       },
       {
         "pagePath": "pages/history/history",
-        "text": "📋 历史记录"
+        "text": "历史记录",
+        "iconPath": "/images/icons/png/tab-history.png",
+        "selectedIconPath": "/images/icons/png/tab-history-selected.png"
       },
       {
         "pagePath": "pages/settings/settings",
-        "text": "⚙️ 设置"
+        "text": "设置",
+        "iconPath": "/images/icons/png/tab-settings.png",
+        "selectedIconPath": "/images/icons/png/tab-settings-selected.png"
       }
     ]
   },

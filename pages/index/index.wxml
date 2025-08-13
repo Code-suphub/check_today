@@ -58,7 +58,7 @@
             bindtap="onCalculatorTap"
           >
             <view class="calculator-icon-wrapper">
-              <text class="calculator-icon">{{item.icon || '📱'}}</text>
+              <image class="calculator-icon-img" src="{{item.svg || '/images/icons/default.svg'}}" mode="aspectFit" />
             </view>
             <view class="calculator-info">
               <text class="calculator-name">{{item.name}}</text>
@@ -94,11 +94,11 @@
             bindtap="onCategorySelect"
           >
             <view class="category-icon-wrapper">
-              <text class="category-icon">{{item.icon}}</text>
+              <image class="category-icon-img" src="{{item.svg || '/images/icons/folder.svg'}}" mode="aspectFit" />
             </view>
-            <view wx:if="{{!categoryCollapsed}}" class="category-text">
+            <view wx:if="!categoryCollapsed" class="category-text">
               <text class="category-name">{{item.name}}</text>
-              <text wx:if="{{item.count}}" class="category-count">{{item.count}}</text>
+              <text wx:if="item.count" class="category-count">{{item.count}}</text>
             </view>
           </view>
         </scroll-view>
@@ -129,7 +129,7 @@
             >
               <view class="card-header">
                 <view class="calculator-icon-wrapper">
-                  <text class="calculator-icon">{{item.icon || '📱'}}</text>
+                  <image class="calculator-icon-img" src="{{item.svg || '/images/icons/default.svg'}}" mode="aspectFit" />
                 </view>
                 <view 
                   class="favorite-btn {{favorites.includes(item.id) ? 'favorited' : ''}}"

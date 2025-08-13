@@ -762,7 +762,7 @@ Page({
               formData.currentTime || ''
             );
           } else {
-            result = calculator.calculateAge(formData.birthDate, formData.currentDate);
+          result = calculator.calculateAge(formData.birthDate, formData.currentDate);
           }
           break;
 
@@ -833,7 +833,7 @@ Page({
         case 'solar-term-calculator':
           const solarYear = formData.year || new Date().getFullYear();
           const terms = calculator.calculateSolarTerms(Number(solarYear));
-          result = {
+          result = { 
             year: Number(solarYear),
             solarTerms: terms,
             type: '二十四节气'

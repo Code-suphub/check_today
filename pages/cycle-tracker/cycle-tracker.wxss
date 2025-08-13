@@ -1,34 +1,68 @@
 /* pages/cycle-tracker/cycle-tracker.wxss */
-.cycle-page{padding-bottom:120rpx}
-.header{padding:20rpx 24rpx}
-.title{font-size:36rpx;font-weight:600;color:#333}
+:root{--pink:#F472B6;--violet:#A855F7;--blue:#3B82F6;--green:#10b981;--yellow:#ffd54f;--light:#f8fafc;--text:#1f2937;--bg:#f9fafb;--card-shadow:0 10rpx 20rpx rgba(0,0,0,.06)}
+.cycle-page{padding-bottom:160rpx;background:var(--bg)}
+.header{padding:28rpx}
+.title{font-size:40rpx;font-weight:800;color:#4c1d95}
+
 .today-overview{display:flex;flex-direction:column;align-items:center;padding:20rpx}
-.circle{width:460rpx;height:460rpx;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 12rpx 24rpx rgba(118,75,162,0.25)}
+.circle{width:520rpx;height:520rpx;border-radius:28rpx;background:linear-gradient(135deg,#F472B6,#A855F7 55%,#3B82F6);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--card-shadow)}
 .day-of-week{opacity:.9}
 .date{font-size:40rpx;margin:8rpx 0}
 .status{font-size:36rpx;font-weight:700}
 .prob{font-size:28rpx;opacity:.9;margin-top:6rpx}
-.primary{margin-top:20rpx;width:60%;background:#ff6b6b;color:#fff;border:none;border-radius:999rpx;height:80rpx;line-height:80rpx}
+.primary{margin-top:20rpx;width:60%;background:var(--pink);color:#fff;border:none;border-radius:999rpx;height:84rpx;line-height:84rpx;box-shadow:0 10rpx 20rpx rgba(244,114,182,.35)}
+
+.prediction-cards{width:92%;display:flex;gap:20rpx;margin-top:20rpx}
+.pred-card{flex:1;background:#fff;border-radius:20rpx;padding:20rpx;box-shadow:var(--card-shadow)}
+.pred-title{font-size:26rpx;color:#6b7280}
+.pred-value{margin-top:10rpx;font-size:30rpx;font-weight:700;color:#111827}
+
 .calendar{padding:16rpx 24rpx}
 .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12rpx}
 .link{background:transparent;color:#667eea}
-.month-title{font-size:32rpx;font-weight:600}
-.weekdays{display:flex;justify-content:space-between;color:#888}
+.month-title{font-size:32rpx;font-weight:700}
+.weekdays{display:flex;justify-content:space-between;color:#94a3b8}
 .weekday{width:13%;text-align:center}
 .days{display:flex;flex-wrap:wrap}
-.day{width:13%;height:90rpx;display:flex;align-items:center;justify-content:center;margin:6rpx 0;border-radius:50%}
+.day{width:13%;height:92rpx;display:flex;align-items:center;justify-content:center;margin:6rpx 0;border-radius:16rpx;box-shadow:0 2rpx 6rpx rgba(2,8,23,.05)}
 .day .day-num{font-size:26rpx}
-.day.today{border:2rpx solid #667eea}
-.day.period{background:#ff8fa3;color:#fff}
-.day.ovulation{background:#ffd54f;color:#333}
-.day.fertile{background:#ffe082;color:#333}
-.day.safe{background:#c8e6c9;color:#2e7d32}
-.bottom-tabs{position:fixed;left:0;right:0;bottom:0;height:100rpx;display:flex;background:#fff;border-top:2rpx solid #eee}
-.tab{flex:1;display:flex;align-items:center;justify-content:center;color:#888}
-.tab.active{color:#667eea;font-weight:600}
+.day.today{border:2rpx solid #93c5fd;background:#eff6ff}
+.day.period{background:#fde2e7;color:#e11d48}
+.day.ovulation{background:#f3e8ff;color:#7c3aed}
+.day.fertile{background:#dcfce7;color:#16a34a}
+.day.safe{background:#f8fafc;color:#2e7d32}
+
+/* 顶部功能导航 */
+.top-nav{white-space:nowrap;display:flex;padding:0 20rpx 10rpx}
+.nav-item{display:inline-flex;align-items:center;justify-content:center;padding:16rpx 26rpx;margin-right:12rpx;border-radius:999rpx;background:#fff;color:#4b5563;box-shadow:var(--card-shadow)}
+.nav-item.active{background:#f5f3ff;color:#6d28d9;font-weight:700}
+
+/* 日历标记 */
+.marker-heart{color:#a855f7;font-size:26rpx;margin-left:4rpx}
+.marker-dot{color:#ef4444;font-size:36rpx;line-height:1}
+
+/* 弹层 */
+.overlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:999}
+.sheet{background:#fff;border-top-left-radius:24rpx;border-top-right-radius:24rpx;width:100%;padding:20rpx 24rpx;box-shadow:0 -10rpx 20rpx rgba(0,0,0,.12)}
+
 .panel{padding:16rpx 24rpx}
-.panel-title{font-size:30rpx;font-weight:600;margin:12rpx 0}
+.panel-title{font-size:30rpx;font-weight:700;margin:16rpx 0;color:#374151}
 .chips{display:flex;flex-wrap:wrap}
-.chip{margin:8rpx;padding:8rpx 16rpx;border-radius:999rpx;background:#f1f3f5;color:#333}
+.chip{margin:8rpx;padding:10rpx 18rpx;border-radius:999rpx;background:#f1f3f5;color:#333}
 .item{display:flex;align-items:center;justify-content:space-between;padding:16rpx 0;border-bottom:2rpx solid #f3f3f3}
 .item.sub{color:#666}
+.input{border:2rpx solid #e5e7eb;border-radius:12rpx;padding:12rpx 16rpx;background:#fff;min-width:40%}
+.btn{padding:18rpx 26rpx;border-radius:12rpx;background:var(--blue);color:#fff;margin-top:16rpx;display:inline-block}
+.btn-secondary{background:var(--violet)}
+.btn-outline{background:#fff;color:var(--violet);border:2rpx solid var(--violet)}
+
+.edu-card{background:#fff;border-radius:20rpx;padding:20rpx;box-shadow:0 10rpx 20rpx rgba(0,0,0,.06);margin-bottom:16rpx}
+.edu-title{font-weight:700;color:#374151}
+.edu-link{color:var(--blue)}
+
+.legend{display:flex;gap:20rpx;justify-content:center;margin:12rpx 0;color:#6b7280}
+.legend-dot{width:16rpx;height:16rpx;border-radius:50%;display:inline-block;margin-right:8rpx}
+.legend-item{display:flex;align-items:center}
+
+.chart-tip{position:absolute;min-width:220rpx;max-width:360rpx;background:rgba(17,24,39,.95);color:#fff;padding:12rpx 16rpx;border-radius:12rpx;box-shadow:0 8rpx 20rpx rgba(0,0,0,.2);pointer-events:none}
+.chart-tip-line{font-size:24rpx;line-height:1.6}

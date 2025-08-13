@@ -1738,6 +1738,10 @@ class ConfigManager {
       // 尝试从预定义配置加载
       if (this.predefinedConfigs[configId]) {
         const config = this.predefinedConfigs[configId]();
+        // 补充SVG字段
+        if (configId === 'calculator_categories') {
+          this._ensureSvgForCategories(config);
+        }
         this.cache.set(configId, config);
         return config;
       }
@@ -1746,6 +1750,10 @@ class ConfigManager {
       const storageKey = `config_${configId}`;
       const storedConfig = wx.getStorageSync(storageKey);
       if (storedConfig) {
+        // 补充SVG字段
+        if (configId === 'calculator_categories') {
+          this._ensureSvgForCategories(storedConfig);
+        }
         this.cache.set(configId, storedConfig);
         return storedConfig;
       }
@@ -1758,6 +1766,37 @@ class ConfigManager {
       console.error(`Failed to load config ${configId}:`, error);
       // 对于存储错误，返回空数组而不是抛出错误
       return [];
+    }
+  }
+
+  _ensureSvgForCategories(config){
+    try{
+      const addSvg = (obj, idField='id') => {
+        if (!obj) return;
+        if (obj[idField] && !obj.svg) {
+          const id = String(obj[idField]);
+          obj.svg = `/images/icons/${id}.svg`;
+        }
+      };
+      const traverse = (node) => {
+        if (Array.isArray(node)) {
+          node.forEach(traverse);
+          return;
+        }
+        if (node && typeof node === 'object') {
+          addSvg(node, 'id');
+          if (Array.isArray(node.calculators)) {
+            node.calculators.forEach(c => addSvg(c,'id'));
+            node.calculators.forEach(traverse);
+          }
+          if (Array.isArray(node.categories)) {
+            node.categories.forEach(traverse);
+          }
+        }
+      };
+      traverse(config);
+    } catch (e) {
+      console.warn('ensure svg failed', e);
     }
   }
 

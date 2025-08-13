@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+      <filter id="grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0" result="mono"/>
+      <feBlend in="SourceGraphic" in2="mono" mode="multiply"/>
+    </filter>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#10B981"/>
+  <rect x="4" y="4" width="56" height="20" rx="16" fill="url(#gloss)"/>
+  <path d="M22 22h14v20H22z" fill="#ECFDF5"/>
+  <path d="M36 26h6l4 4v12c0 2-2 4-4 4h-2" stroke="#065F46" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M36 26h6l4 4v12c0 2-2 4-4 4h-2" stroke="#000" stroke-opacity="0.15" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(1,2)"/>
+  <circle cx="29" cy="31" r="3" fill="#A7F3D0"/>
+  <rect width="64" height="64" fill="#fff" opacity="0.08" filter="url(#grain)"/>
+</svg>

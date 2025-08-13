@@ -1,8 +1,8 @@
-/* 首页样式 - 科技感设计 */
+/* 首页样式 - 柔和渐变主题 */
 
 .index-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, rgba(244,114,182,0.18) 0%, rgba(168,85,247,0.14) 40%, rgba(59,130,246,0.14) 100%);
   position: relative;
   overflow: hidden;
 }
@@ -115,7 +115,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+  background: linear-gradient(135deg, rgba(244,114,182,.9), rgba(168,85,247,.9) 60%, rgba(59,130,246,.9));
   backdrop-filter: blur(20rpx);
   padding: 30rpx 20rpx;
   border-bottom: 1rpx solid rgba(255, 255, 255, 0.2);
@@ -758,3 +758,13 @@
 .calculator-card:nth-child(2) { animation-delay: 0.2s; }
 .calculator-card:nth-child(3) { animation-delay: 0.3s; }
 .calculator-card:nth-child(4) { animation-delay: 0.4s; }
+
+/* 卡片统一风格 */
+.card { background:#fff; border-radius:24rpx; box-shadow: 0 12rpx 24rpx rgba(2,8,23,.06), 0 2rpx 8rpx rgba(2,8,23,.04); }
+.button-primary { background:#3B82F6; color:#fff; border-radius:16rpx; }
+.button-secondary { background:#A855F7; color:#fff; border-radius:16rpx; }
+.badge { background:#F472B6; color:#fff; border-radius:999rpx; }
+.calculator-icon-img{width:64rpx;height:64rpx}
+.category-icon-img{width:40rpx;height:40rpx}
+.calculator-card,.search-calculator-item{border-radius:24rpx}
+.category-item{border-radius:18rpx}

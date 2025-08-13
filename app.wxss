@@ -3,6 +3,28 @@
  * 定义小程序的基础样式和主题
  */
 
+/* 主题变量 */
+:root{--pink:#F472B6;--violet:#A855F7;--blue:#3B82F6;--surface:#ffffff;--bg:linear-gradient(180deg,rgba(244,114,182,.08),rgba(59,130,246,.06));--card-shadow:0 12rpx 24rpx rgba(2,8,23,.06),0 2rpx 8rpx rgba(2,8,23,.04)}
+
+/* 全局背景与卡片 */
+.page{background:var(--bg)}
+.card{background:var(--surface);border-radius:24rpx;box-shadow:var(--card-shadow)}
+.card-soft{background:#fff;border-radius:20rpx;box-shadow:0 8rpx 20rpx rgba(2,8,23,.05)}
+
+/* 通用按钮与输入 */
+.btn{border-radius:16rpx;background:var(--blue);color:#fff}
+.btn-secondary{background:var(--violet)}
+.btn-danger{background:var(--pink)}
+.input{border:2rpx solid #eef2ff;border-radius:16rpx;background:#fff}
+
+/* 顶部标题 */
+.h1{font-size:40rpx;font-weight:800;color:#111827}
+.h2{font-size:34rpx;font-weight:700;color:#374151}
+
+/* 细节阴影与圆角 */
+.rounded-xl{border-radius:24rpx}
+.shadow-card{box-shadow:var(--card-shadow)}
+
 /* CSS变量定义 */
 :root {
   --primary-color: #2196F3;

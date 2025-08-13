@@ -151,14 +151,15 @@ Page({
   initCategoryList() {
     const { calculatorCategories } = this.data;
     const categoryList = [
-      { id: 'recent', name: '最近使用', icon: '🕒', special: true },
-      { id: 'hot', name: '热门推荐', icon: '🔥', special: true },
+      { id: 'recent', name: '最近使用', icon: '🕒', special: true, svg: '/images/icons/recent.svg' },
+      { id: 'hot', name: '热门推荐', icon: '🔥', special: true, svg: '/images/icons/hot.svg' },
       ...calculatorCategories.map(cat => ({
         id: cat.id,
         name: cat.name,
         icon: cat.icon || '📱',
         special: false,
-        count: cat.calculators.length
+        count: cat.calculators.length,
+        svg: cat.svg // 保留由 config 注入的 svg
       }))
     ];
     
