@@ -14,34 +14,10 @@
     <view class="nav-item {{activeTab==='privacy'?'active':''}}" data-tab="privacy" bindtap="switchTopTab">🔒 隐私设置</view>
   </scroll-view>
 
-  <!-- 日历页（轮盘+日历） -->
+  <!-- 日历页：先显示月历，再显示可折叠的环形与预测卡 -->
   <view wx:if="{{activeTab==='calendar'}}">
-    <view class="today-overview">
-      <cycle-ring days="{{calendar.days}}" centerTitle="{{todayInfo.date}}" centerSub="{{todayInfo.status}}" subInfo="{{todayInfo.probability}}"></cycle-ring>
-      <view class="prediction-cards">
-        <view class="pred-card">
-          <text class="pred-title">下次月经</text>
-          <text class="pred-value">{{predictions.nextPeriod || '--'}}</text>
-        </view>
-        <view class="pred-card">
-          <text class="pred-title">排卵日</text>
-          <text class="pred-value">{{predictions.ovulation || '--'}}</text>
-        </view>
-        <view class="pred-card">
-          <text class="pred-title">易孕期</text>
-          <text class="pred-value">{{predictions.fertileWindow || '--'}}</text>
-        </view>
-      </view>
-      <view class="legend">
-        <view class="legend-item"><view class="legend-dot" style="background:#ff8fa3"></view>经期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#ffd54f"></view>排卵日</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#ffe082"></view>易孕期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#c8e6c9"></view>安全期</view>
-      </view>
-      <button class="primary" bindtap="onRecordPeriod">记录经期</button>
-    </view>
 
-    <!-- 月视图日历 -->
+    <!-- 月视图日历（置顶） -->
     <view class="calendar">
       <view class="cal-header">
         <button class="link" bindtap="prevMonth">‹</button>
@@ -52,13 +28,72 @@
         <text wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this" class="weekday">{{item}}</text>
       </view>
       <view class="days">
-        <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
+        <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
           <text class="day-num">{{item.day}}</text>
-          <text wx:if="{{item.markerSex}}" class="marker-heart">♥</text>
-          <text wx:if="{{item.markerNote}}" class="marker-dot">•</text>
+          <view class="markers">
+            <text wx:if="{{item.markerSex}}" class="marker-heart {{item.sexType}}">♥</text>
+            <text wx:if="{{item.markerNote}}" class="marker-dot">•</text>
+          </view>
         </view>
       </view>
     </view>
+
+    <!-- 图例（放在日历下方，始终可见） -->
+    <view class="legend" style="margin: 8rpx 24rpx 0;">
+      <view class="legend-item"><view class="legend-dot" style="background:#ff8fa3"></view>经期</view>
+      <view class="legend-item"><view class="legend-dot" style="background:#ffe0ff"></view>排卵日</view>
+      <view class="legend-item"><view class="legend-dot" style="background:#c8e6c9"></view>易孕期</view>
+    </view>
+
+    <!-- 内联编辑栏（点击某天出现，可折叠） -->
+    <view wx:if="{{inlineEditor.show}}" class="panel" style="margin: 8rpx 24rpx 0;">
+      <view class="cal-header">
+        <text class="month-title">{{inlineEditor.date}} 的记录</text>
+        <button class="link" bindtap="toggleInlineEditor">{{inlineEditor.collapsed? '展开' : '收起'}}</button>
+      </view>
+      <view wx:if="{{!inlineEditor.collapsed}}">
+        <view class="chips">
+          <view wx:for="{{sexOptions}}" wx:key="index" data-index="{{index}}" bindtap="onInlineSexChipTap"
+                class="chip" style="{{inlineEditor.sexIndex===index?'background:#f5f3ff;color:#6d28d9;font-weight:700':''}}">{{item}}</view>
+        </view>
+        <view class="item" style="align-items:flex-start"><text>备注</text>
+          <textarea class="input" style="min-height:120rpx;width:70%" value="{{inlineEditor.note}}" bindinput="onInlineNoteInput" placeholder="可填写简要备注"/>
+        </view>
+        <view style="display:flex;gap:16rpx;justify-content:flex-end">
+          <button class="btn" bindtap="saveInlineEditor">保存</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 可折叠的环形与预测区（置底） -->
+    <view class="today-overview">
+      <view class="cal-header" style="margin-top:8rpx">
+        <text class="month-title">今日概览</text>
+        <button class="link" bindtap="toggleCycle">{{cycleCollapsed? '展开' : '收起'}}</button>
+      </view>
+      <view wx:if="{{!cycleCollapsed}}">
+        <cycle-ring days="{{calendar.days}}" centerTitle="{{todayInfo.date}}" centerSub="{{todayInfo.status}}" subInfo="{{todayInfo.probability}}"></cycle-ring>
+        <view class="prediction-cards">
+          <view class="pred-card">
+            <text class="pred-title">下次月经</text>
+            <text class="pred-value">{{predictions.nextPeriod || '--'}}
+            </text>
+          </view>
+          <view class="pred-card">
+            <text class="pred-title">排卵日</text>
+            <text class="pred-value">{{predictions.ovulation || '--'}}
+            </text>
+          </view>
+          <view class="pred-card">
+            <text class="pred-title">易孕期</text>
+            <text class="pred-value">{{predictions.fertileWindow || '--'}}
+            </text>
+          </view>
+        </view>
+        <button class="primary" bindtap="onRecordPeriod">记录经期</button>
+      </view>
+    </view>
+
   </view>
 
   <!-- 记录面板 -->

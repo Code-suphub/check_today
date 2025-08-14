@@ -19,7 +19,10 @@ Page({
     stats: { avgCycle: 29, avgPeriod: 5 },
     _mcConfig: null,
     dayEditor: { show: false, date: '', sexIndex: 0, note: '' },
-    chartTip: { show:false, left:0, top:0, lines:[] }
+    chartTip: { show:false, left:0, top:0, lines:[] },
+    cycleCollapsed: true,
+    inlineEditor: { show: false, collapsed: false, date: '', sexIndex: 0, note: '' },
+    selectedDate: ''
   },
 
   async onLoad() {
@@ -27,13 +30,16 @@ Page({
     const now = new Date();
     const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
     const settings = this.loadSettings();
-    this.setData({ 'todayInfo.weekday': weekdays[now.getDay()], 'todayInfo.date': `${now.getMonth()+1}月${now.getDate()}日`, settings });
+    this.setData({ 'todayInfo.weekday': weekdays[now.getDay()], 'todayInfo.date': `${now.getMonth()+1}月${now.getDate()}日`, settings, selectedDate: this.formatDate(now) });
     await this.ensureConfig();
     this.recomputeAll(now.getFullYear(), now.getMonth()+1);
   },
 
   // 顶部导航切换
   switchTopTab(e){ this.setData({ activeTab: e.currentTarget.dataset.tab }); if(e.currentTarget.dataset.tab==='analysis'){ this.drawChart(); } },
+  
+  // 新增：展开/收起环形概览
+  toggleCycle(){ this.setData({ cycleCollapsed: !this.data.cycleCollapsed }); },
 
   // ----------------- 配置与保存 -----------------
   loadSettings(){
@@ -113,7 +119,16 @@ Page({
     const first = new Date(year, month-1, 1); const startWeek = first.getDay(); const daysInMonth = new Date(year, month, 0).getDate();
     const ranges = this.generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg);
     const days = []; for (let i=0;i<startWeek;i++) days.push({ date: '', day: '', type: 'empty' });
-    for (let d=1; d<=daysInMonth; d++) { const date = new Date(year, month-1, d); const type = this.classifyDate(date, ranges); days.push({ date: this.formatDate(date), day: d, type, isToday: this.isToday(year,month,d) }); }
+    const flagsMap = wx.getStorageSync('day_flags') || {};
+    for (let d=1; d<=daysInMonth; d++) {
+      const date = new Date(year, month-1, d);
+      const key = this.formatDate(date);
+      const type = this.classifyDate(date, ranges);
+      const flg = flagsMap[key] || {};
+      const sexIndex = Number(flg.sexIndex||0);
+      const sexType = sexIndex===2 ? 'unprotected' : (sexIndex===1 ? 'protected' : '');
+      days.push({ date: key, day: d, type, isToday: this.isToday(year,month,d), selected: key===this.data.selectedDate, markerSex: sexIndex>0, markerNote: !!flg.note, sexType });
+    }
     this.setData({ calendar: { year, month, days } });
   },
 
@@ -142,20 +157,43 @@ Page({
     const date = e.currentTarget.dataset.date; if(!date) return;
     const map = wx.getStorageSync('day_flags') || {};
     const cur = map[date] || { sexIndex: 0, note: '' };
-    this.setData({ dayEditor: { show: true, date, sexIndex: cur.sexIndex || 0, note: cur.note || '' } });
+    // 更新选中态并展开内联编辑栏
+    this.setData({ selectedDate: date });
+    const days = (this.data.calendar.days||[]).map(d=> ({ ...d, selected: d.date === date }));
+    this.setData({ 'calendar.days': days, inlineEditor: { show: true, collapsed: false, date, sexIndex: cur.sexIndex||0, note: cur.note||'' } });
   },
+  // 仍保留弹窗关闭方法，兼容旧逻辑
   closeDayEditor(){ this.setData({ 'dayEditor.show': false }); },
-  onDayEditorPicker(e){ const field = e.currentTarget.dataset.field; this.setData({ [`dayEditor.${field}`]: Number(e.detail.value) }); },
-  onDayEditorInput(e){ const field = e.currentTarget.dataset.field; this.setData({ [`dayEditor.${field}`]: e.detail.value }); },
-  saveDayEditor(){
-    const { date, sexIndex, note } = this.data.dayEditor;
-    const map = wx.getStorageSync('day_flags') || {};
-    map[date] = { sexIndex, note };
-    wx.setStorageSync('day_flags', map);
-    this.setData({ 'dayEditor.show': false });
-    const days = (this.data.calendar.days || []).map(d=>{ if(d.date === date){ return { ...d, markerSex: sexIndex>0, markerNote: !!note }; } return d; });
-    this.setData({ 'calendar.days': days });
-    wx.showToast({ title:'已保存', icon:'success' });
+  // 内联编辑栏交互
+  toggleInlineEditor(){ this.setData({ 'inlineEditor.collapsed': !this.data.inlineEditor.collapsed }); },
+  onInlineSexChipTap(e){
+    const idx = Number(e.currentTarget.dataset.index||0);
+    this.setData({ 'inlineEditor.sexIndex': idx });
+    const { date, note } = this.data.inlineEditor; if(!date) return;
+    this.saveDayFlags(date, idx, note, { showToast: false });
+  },
+  onInlineNoteInput(e){
+    const note = e.detail.value;
+    this.setData({ 'inlineEditor.note': note });
+    const { date, sexIndex } = this.data.inlineEditor; if(!date) return;
+    if (this._noteSaveTimer) clearTimeout(this._noteSaveTimer);
+    this._noteSaveTimer = setTimeout(()=>{ this.saveDayFlags(date, sexIndex, note, { showToast: false }); }, 500);
+  },
+  saveDayFlags(date, sexIndex, note, opts={}){
+    try{
+      const map = wx.getStorageSync('day_flags') || {};
+      map[date] = { sexIndex, note };
+      wx.setStorageSync('day_flags', map);
+      // 保持选中态并刷新当月
+      this.setData({ selectedDate: date });
+      const { year, month } = this.data.calendar;
+      this.buildCalendar(year, month);
+      if (opts.showToast) { wx.showToast({ title:'已保存', icon:'success' }); }
+    }catch(e){ /* 静默失败 */ }
+  },
+  saveInlineEditor(){
+    const { date, sexIndex, note } = this.data.inlineEditor; if(!date) return;
+    this.saveDayFlags(date, sexIndex, note, { showToast: true });
   },
   switchTab(e){ this.setData({ activeTab: e.currentTarget.dataset.tab }); },
 
