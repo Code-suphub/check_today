@@ -4,15 +4,38 @@
   </view>
 
   <!-- 顶部功能导航 -->
+  <view class="nav-wrapper">
   <scroll-view scroll-x class="top-nav">
-    <view class="nav-item {{activeTab==='calendar'?'active':''}}" data-tab="calendar" bindtap="switchTopTab">📅 日历</view>
-    <view class="nav-item {{activeTab==='record'?'active':''}}" data-tab="record" bindtap="switchTopTab">📝 症状记录</view>
-    <view class="nav-item {{activeTab==='analysis'?'active':''}}" data-tab="analysis" bindtap="switchTopTab">📈 数据分析</view>
-    <view class="nav-item {{activeTab==='fertility'?'active':''}}" data-tab="fertility" bindtap="switchTopTab">👶 备孕模式</view>
-    <view class="nav-item {{activeTab==='reminder'?'active':''}}" data-tab="reminder" bindtap="switchTopTab">🔔 提醒设置</view>
-    <view class="nav-item {{activeTab==='knowledge'?'active':''}}" data-tab="knowledge" bindtap="switchTopTab">📚 知识中心</view>
-    <view class="nav-item {{activeTab==='privacy'?'active':''}}" data-tab="privacy" bindtap="switchTopTab">🔒 隐私设置</view>
+      <view class="nav-item {{activeTab==='calendar'?'active':''}}" data-tab="calendar" bindtap="switchTopTab">
+        <text class="nav-icon">📅</text>
+        <text class="nav-text">日历</text>
+      </view>
+      <view class="nav-item {{activeTab==='record'?'active':''}}" data-tab="record" bindtap="switchTopTab">
+        <text class="nav-icon">🩺</text>
+        <text class="nav-text">症状记录</text>
+      </view>
+      <view class="nav-item {{activeTab==='analysis'?'active':''}}" data-tab="analysis" bindtap="switchTopTab">
+        <text class="nav-icon">📊</text>
+        <text class="nav-text">数据分析</text>
+      </view>
+      <view class="nav-item {{activeTab==='fertility'?'active':''}}" data-tab="fertility" bindtap="switchTopTab">
+        <text class="nav-icon">👶</text>
+        <text class="nav-text">备孕模式</text>
+      </view>
+      <view class="nav-item {{activeTab==='reminder'?'active':''}}" data-tab="reminder" bindtap="switchTopTab">
+        <text class="nav-icon">🔔</text>
+        <text class="nav-text">提醒设置</text>
+      </view>
+      <view class="nav-item {{activeTab==='knowledge'?'active':''}}" data-tab="knowledge" bindtap="switchTopTab">
+        <text class="nav-icon">📖</text>
+        <text class="nav-text">知识中心</text>
+      </view>
+      <view class="nav-item {{activeTab==='privacy'?'active':''}}" data-tab="privacy" bindtap="switchTopTab">
+        <text class="nav-icon">🔒</text>
+        <text class="nav-text">隐私设置</text>
+      </view>
   </scroll-view>
+  </view>
 
   <!-- 日历页：先显示月历，再显示可折叠的环形与预测卡 -->
   <view wx:if="{{activeTab==='calendar'}}">
@@ -31,6 +54,7 @@
         <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
           <text class="day-num">{{item.day}}</text>
           <view class="markers">
+            <text wx:if="{{item.type==='ovulation'}}" class="marker-ovu">🌸</text>
             <text wx:if="{{item.markerSex}}" class="marker-heart {{item.sexType}}">♥</text>
             <text wx:if="{{item.markerNote}}" class="marker-dot">•</text>
           </view>
@@ -38,11 +62,78 @@
       </view>
     </view>
 
-    <!-- 图例（放在日历下方，始终可见） -->
-    <view class="legend" style="margin: 8rpx 24rpx 0;">
-      <view class="legend-item"><view class="legend-dot" style="background:#ff8fa3"></view>经期</view>
-      <view class="legend-item"><view class="legend-dot" style="background:#ffe0ff"></view>排卵日</view>
-      <view class="legend-item"><view class="legend-dot" style="background:#c8e6c9"></view>易孕期</view>
+    <!-- 图例（放在日历下方，两行布局） -->
+    <view class="legend-wrapper">
+      <view class="legend">
+        <view class="legend-item"><view class="legend-dot" style="background:#ff8fa3"></view>月经期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#ffd1e6"></view>预测经期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#dcfce7"></view>易孕期</view>
+      </view>
+      <view class="legend">
+        <view class="legend-item"><view class="legend-dot" style="background:#f3faf7"></view>前安全期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#eef7f4"></view>后安全期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#efe7ff"></view>排卵日</view>
+      </view>
+    </view>
+
+    <!-- 日历下方：快捷操作（是/否） -->
+    <view class="quick-panel">
+      <view class="quick-row">
+        <text class="quick-label">🩸 大姨妈来了</text>
+        <view class="seg">
+          <view class="seg-btn {{quick.periodYes? 'on':''}}" data-yes="1" bindtap="onQuickPeriodTap">是</view>
+          <view class="seg-btn {{!quick.periodYes? 'on':''}}" data-yes="0" bindtap="onQuickPeriodTap">否</view>
+        </view>
+      </view>
+      <view class="quick-row">
+        <text class="quick-label">💕 爱爱</text>
+        <view class="seg">
+          <view class="seg-btn {{quick.sexYes? 'on':''}}" data-yes="1" bindtap="onQuickSexTap">是</view>
+          <view class="seg-btn {{!quick.sexYes? 'on':''}}" data-yes="0" bindtap="onQuickSexTap">否</view>
+        </view>
+      </view>
+      
+      <!-- 避孕措施下拉选择框 -->
+      <view wx:if="{{showContraceptionDropdown}}" class="contraception-dropdown">
+        <view class="dropdown-mask" bindtap="hideContraceptionDropdown"></view>
+        <view class="dropdown-content">
+          <view class="dropdown-title">🔒 选择避孕措施</view>
+          <scroll-view class="dropdown-options" scroll-y>
+            <view wx:for="{{contraceptionOptions}}" wx:key="id" 
+                  class="dropdown-option {{quick.contraceptionId === item.id ? 'selected' : ''}}" 
+                  data-id="{{item.id}}" 
+                  bindtap="onContraceptionSelect">
+              <text class="option-icon">{{item.icon}}</text>
+              <text class="option-name">{{item.name}}</text>
+              <text wx:if="{{quick.contraceptionId === item.id}}" class="selected-mark">✓</text>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+      
+      <!-- 当前选择的避孕措施显示 -->
+      <view wx:if="{{quick.sexYes && quick.contraceptionId > 0}}" class="contraception-display">
+        <text class="contraception-label">当前避孕措施：</text>
+        <view class="contraception-selected">
+          <text class="selected-icon">{{contraceptionOptions[quick.contraceptionId].icon}}</text>
+          <text class="selected-name">{{contraceptionOptions[quick.contraceptionId].name}}</text>
+        </view>
+      </view>
+      
+      <view class="quick-row">
+        <view class="input-group">
+          <text class="input-label">🌡️ 体温</text>
+          <input class="input-field" type="digit" value="{{quick.bbt}}" data-field="bbt" bindinput="onQuickInput" placeholder="36.5"/>
+          <text class="input-unit">°C</text>
+        </view>
+      </view>
+      <view class="quick-row" style="border-bottom:0">
+        <view class="input-group">
+          <text class="input-label">⚖️ 体重</text>
+          <input class="input-field" type="digit" value="{{quick.weight}}" data-field="weight" bindinput="onQuickInput" placeholder="50"/>
+          <text class="input-unit">kg</text>
+        </view>
+      </view>
     </view>
 
     <!-- 内联编辑栏（点击某天出现，可折叠） -->
@@ -96,65 +187,617 @@
 
   </view>
 
-  <!-- 记录面板 -->
-  <view wx:if="{{activeTab==='record'}}" class="panel">
-    <view class="panel-title">今日记录</view>
-    <view class="item"><text>经血量</text>
-      <picker mode="selector" range="{{flowOptions}}" value="{{record.flowIndex}}" bindchange="onRecordPicker" data-field="flowIndex">
-        <view class="input">{{flowOptions[record.flowIndex]}}</view>
+  <!-- 症状记录 -->
+  <view wx:if="{{activeTab==='record'}}" class="symptom-tracker">
+    
+    <!-- 症状记录卡片 -->
+    <view class="symptom-record-card">
+      <view class="record-header">
+        <text class="record-title">今日症状记录</text>
+        <text class="record-date">{{todayInfo.date}}</text>
+      </view>
+      
+      <view class="symptom-grid">
+        <!-- 基础体温 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon temperature">🌡️</view>
+            <text class="symptom-label">基础体温</text>
+          </view>
+          <view class="input-group">
+            <input class="symptom-input" type="digit" value="{{record.bbt}}" data-field="bbt" bindinput="onRecordInput" placeholder="36.5"/>
+            <text class="input-unit">°C</text>
+          </view>
+        </view>
+        
+        <!-- 情绪状态 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon mood">💗</view>
+            <text class="symptom-label">情绪状态</text>
+          </view>
+          <view class="slider-container">
+            <slider min="0" max="4" value="{{record.moodIndex}}" bindchange="onRecordSlider" data-field="moodIndex" block-size="20" activeColor="#ec4899" backgroundColor="#f1f5f9"></slider>
+            <view class="slider-labels">
+              <text>1</text>
+              <text class="current-value">{{record.moodIndex + 1}}</text>
+              <text>5</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 经血量 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon flow">🩸</view>
+            <text class="symptom-label">经血量</text>
+          </view>
+          <view class="slider-container">
+            <slider min="0" max="4" value="{{record.flowIndex}}" bindchange="onRecordSlider" data-field="flowIndex" block-size="20" activeColor="#ef4444" backgroundColor="#f1f5f9"></slider>
+            <view class="slider-labels">
+              <text>1</text>
+              <text class="current-value">{{record.flowIndex + 1}}</text>
+              <text>5</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 睡眠质量 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon sleep">🌙</view>
+            <text class="symptom-label">睡眠质量</text>
+          </view>
+          <view class="input-group">
+            <input class="symptom-input" type="text" value="{{record.sleep}}" data-field="sleep" bindinput="onRecordInput" placeholder="7h 30m"/>
+            <text class="input-unit">小时</text>
+          </view>
+        </view>
+        
+        <!-- 体重 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon weight">⚖️</view>
+            <text class="symptom-label">体重</text>
+          </view>
+          <view class="input-group">
+            <input class="symptom-input" type="digit" value="{{record.weight}}" data-field="weight" bindinput="onRecordInput" placeholder="50"/>
+            <text class="input-unit">kg</text>
+          </view>
+        </view>
+        
+        <!-- 疼痛程度 -->
+        <view class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon pain">⚡</view>
+            <text class="symptom-label">疼痛程度</text>
+          </view>
+          <view class="slider-container">
+            <slider min="0" max="10" value="{{record.pain}}" bindchange="onRecordSlider" data-field="pain" block-size="20" activeColor="#f59e0b" backgroundColor="#f1f5f9"></slider>
+            <view class="slider-labels">
+              <text>0</text>
+              <text class="current-value">{{record.pain}}</text>
+              <text>10</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 常见症状选择 -->
+    <view class="common-symptoms-card">
+      <text class="symptoms-title">常见症状</text>
+      <view class="symptoms-grid">
+        <view wx:for="{{commonSymptoms}}" wx:key="*this" 
+              class="symptom-tag {{selectedSymptoms.indexOf(item) >= 0 ? 'selected' : ''}}" 
+              data-symptom="{{item}}" 
+              bindtap="toggleCommonSymptom">
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他记录 -->
+    <view class="other-records-card">
+      <text class="record-section-title">其他记录</text>
+      <view class="other-record-item">
+        <view class="record-label">
+          <text class="record-icon">💧</text>
+          <text>饮水量</text>
+        </view>
+        <view class="input-group">
+          <input class="symptom-input" type="number" value="{{record.water}}" data-field="water" bindinput="onRecordInput" placeholder="2000"/>
+          <text class="input-unit">ml</text>
+        </view>
+      </view>
+      <view class="other-record-item">
+        <view class="record-label">
+          <text class="record-icon">🧪</text>
+          <text>排卵试纸</text>
+        </view>
+        <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
+          <view class="picker-input">{{opkOptions[record.opkIndex]}}</view>
       </picker>
+      </view>
     </view>
-    <view class="item"><text>疼痛程度</text>
-      <slider min="0" max="10" value="{{record.pain}}" bindchange="onRecordSlider" data-field="pain" show-value></slider>
+
+    <!-- 今日笔记 -->
+    <view class="notes-card">
+      <view class="notes-header">
+        <text class="notes-icon">📝</text>
+        <text class="notes-title">今日笔记</text>
+      </view>
+      <textarea class="notes-input" value="{{record.note}}" data-field="note" bindinput="onRecordInput" placeholder="记录今天的感受、特殊情况或任何想要记住的事情..."></textarea>
     </view>
-    <view class="item"><text>情绪</text>
-      <picker mode="selector" range="{{moodOptions}}" value="{{record.moodIndex}}" bindchange="onRecordPicker" data-field="moodIndex">
-        <view class="input">{{moodOptions[record.moodIndex]}}</view>
-      </picker>
-    </view>
-    <view class="item"><text>体温(°C)</text><input class="input" type="digit" value="{{record.bbt}}" data-field="bbt" bindinput="onRecordInput" placeholder="36.5"/></view>
-    <view class="item"><text>体重(KG)</text><input class="input" type="digit" value="{{record.weight}}" data-field="weight" bindinput="onRecordInput" placeholder="50"/></view>
-    <view class="item"><text>睡眠</text><input class="input" type="text" value="{{record.sleep}}" data-field="sleep" bindinput="onRecordInput" placeholder="7h 30m"/></view>
-    <view class="item"><text>饮水(ml)</text><input class="input" type="number" value="{{record.water}}" data-field="water" bindinput="onRecordInput" placeholder="250"/></view>
-    <view class="item"><text>排卵试纸</text>
-      <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
-        <view class="input">{{opkOptions[record.opkIndex]}}</view>
-      </picker>
-    </view>
-    <view class="item" style="align-items:flex-start"><text>备注</text><textarea class="input" style="min-height:120rpx;width:70%" value="{{record.note}}" data-field="note" bindinput="onRecordInput" placeholder="记录特殊情况或心情..."/></view>
-    <view>
-      <button class="btn" bindtap="saveRecord">保存</button>
-      <button class="btn btn-outline" style="margin-left:16rpx" bindtap="exportCSV">导出CSV</button>
+
+    <!-- 保存按钮 -->
+    <view class="save-section">
+      <button class="save-btn primary" bindtap="saveRecord">保存今日记录</button>
+      <button class="save-btn secondary" bindtap="exportCSV">导出数据</button>
     </view>
   </view>
 
   <!-- 数据分析 -->
-  <view wx:if="{{activeTab==='analysis'}}" class="panel" style="position:relative">
-    <view class="panel-title">数据分析</view>
-    <canvas canvas-id="lineChart" style="width:100%;height:420rpx;border-radius:20rpx;background:#fff;box-shadow:0 10rpx 20rpx rgba(0,0,0,.06)" bindtouchstart="onChartTouch" bindtouchmove="onChartTouch" bindtouchend="hideChartTooltip"></canvas>
-    <view wx:if="{{chartTip.show}}" class="chart-tip" style="left: {{chartTip.left}}px; top: {{chartTip.top}}px;">
-      <view wx:for="{{chartTip.lines}}" wx:key="index" class="chart-tip-line">{{item}}</view>
+  <view wx:if="{{activeTab==='analysis'}}" class="analytics-container">
+    
+    <!-- 统计概览 -->
+    <view class="analytics-overview">
+      <view class="overview-card gradient-pink">
+        <view class="card-header">
+          <text class="card-icon">📅</text>
+          <text class="card-label">平均周期</text>
+        </view>
+        <text class="card-value">{{analytics.avgCycleLength}}</text>
+        <text class="card-unit">天</text>
+      </view>
+      
+      <view class="overview-card gradient-red">
+        <view class="card-header">
+          <text class="card-icon">🔴</text>
+          <text class="card-label">经期长度</text>
+        </view>
+        <text class="card-value">{{analytics.avgPeriodLength}}</text>
+        <text class="card-unit">天</text>
+      </view>
+      
+      <view class="overview-card gradient-blue">
+        <view class="card-header">
+          <text class="card-icon">📈</text>
+          <text class="card-label">预测准确率</text>
+        </view>
+        <text class="card-value">{{analytics.predictionAccuracy}}</text>
+        <text class="card-unit">%</text>
+      </view>
+      
+      <view class="overview-card gradient-green">
+        <view class="card-header">
+          <text class="card-icon">📝</text>
+          <text class="card-label">记录天数</text>
+        </view>
+        <text class="card-value">{{analytics.recordDays}}</text>
+        <text class="card-unit">天</text>
+      </view>
     </view>
-    <view style="margin-top:16rpx">
-      <button class="btn" bindtap="exportCSV">导出 CSV</button>
-      <button class="btn btn-secondary" style="margin-left:12rpx" bindtap="exportPDF">导出 PDF</button>
+
+    <!-- 周期趋势图 -->
+    <view class="analytics-section">
+      <view class="section-title">📊 周期长度趋势</view>
+      <view class="trend-chart">
+        <view class="chart-container">
+          <view wx:for="{{analytics.cycleData}}" wx:key="cycle" class="chart-bar">
+            <view class="bar-container">
+              <view class="bar-bg">
+                <view class="bar-period" style="height: {{(item.periodLength / item.length) * 100}}%"></view>
+                <view class="bar-cycle" style="height: {{(item.length / 35) * 200}}rpx"></view>
+              </view>
+            </view>
+            <text class="bar-label">周期{{item.cycle}}</text>
+            <text class="bar-value">{{item.length}}天</text>
+          </view>
+        </view>
+      </view>
     </view>
+
+    <!-- 智能预测 -->
+    <view class="analytics-section">
+      <view class="section-title">🔮 智能预测</view>
+      <view class="prediction-grid">
+        <view class="prediction-card red-theme">
+          <view class="prediction-header">下次经期</view>
+          <view class="prediction-value">{{predictions.nextPeriod || '--'}}</view>
+          <view class="prediction-sub">预计还有 8 天</view>
+        </view>
+        
+        <view class="prediction-card purple-theme">
+          <view class="prediction-header">下次排卵</view>
+          <view class="prediction-value">{{predictions.ovulation || '--'}}</view>
+          <view class="prediction-sub">预计还有 22 天</view>
+        </view>
+        
+        <view class="prediction-card green-theme">
+          <view class="prediction-header">易孕窗口</view>
+          <view class="prediction-value">{{predictions.fertileWindow || '--'}}</view>
+          <view class="prediction-sub">6天窗口期</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 健康洞察 -->
+    <view class="analytics-section">
+      <view class="section-title">💡 健康洞察</view>
+      <view class="insights-container">
+        <view wx:for="{{analytics.healthInsights}}" wx:key="title" 
+              class="insight-card {{item.color}}-insight">
+          <view class="insight-indicator {{item.color}}-dot"></view>
+          <view class="insight-content">
+            <view class="insight-title">{{item.title}}</view>
+            <view class="insight-description">{{item.description}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 导出功能 -->
+    <view class="export-section">
+      <button class="export-btn primary" bindtap="exportCSV">
+        <text class="btn-icon">📊</text>
+        <text class="btn-text">导出 CSV</text>
+      </button>
+      <button class="export-btn secondary" bindtap="exportAnalysisReport">
+        <text class="btn-icon">🖼️</text>
+        <text class="btn-text">导出图片</text>
+      </button>
+    </view>
+
+    <!-- 隐藏的报告画布 -->
+    <canvas canvas-id="reportCanvas" style="width:750rpx;height:1200rpx;position:fixed;left:-9999rpx;top:-9999rpx;"></canvas>
+
   </view>
 
-  <!-- 备孕模式占位 -->
-  <view wx:if="{{activeTab==='fertility'}}" class="panel">
-    <view class="panel-title">备孕模式</view>
-    <view class="edu-card"><text>记录OPK与BBT可提升预测准确性。</text></view>
+  <!-- 生育规划模式 -->
+  <view wx:if="{{activeTab==='fertility'}}" class="fertility-mode">
+    
+    <!-- 模式选择 -->
+    <view class="mode-selection-card">
+      <text class="mode-title">生育规划模式</text>
+      
+      <view class="mode-grid">
+        <view class="mode-option {{fertilityMode === 'trying' ? 'active trying' : ''}}" 
+              data-mode="trying" bindtap="setFertilityMode">
+          <view class="mode-icon trying">👶</view>
+          <text class="mode-name">备孕模式</text>
+          <text class="mode-desc">优化受孕机会</text>
+        </view>
+        
+        <view class="mode-option {{fertilityMode === 'preventing' ? 'active preventing' : ''}}" 
+              data-mode="preventing" bindtap="setFertilityMode">
+          <view class="mode-icon preventing">🎯</view>
+          <text class="mode-name">避孕模式</text>
+          <text class="mode-desc">预防意外怀孕</text>
+        </view>
+        
+        <view class="mode-option {{fertilityMode === 'tracking' ? 'active tracking' : ''}}" 
+              data-mode="tracking" bindtap="setFertilityMode">
+          <view class="mode-icon tracking">📅</view>
+          <text class="mode-name">跟踪模式</text>
+          <text class="mode-desc">了解生育状态</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 易孕窗口预测 -->
+    <view class="fertility-window-card">
+      <view class="window-header">
+        <view class="window-icon">💗</view>
+        <view class="window-info">
+          <text class="window-title">下次易孕窗口</text>
+          <text class="window-subtitle">基于您的历史数据预测</text>
+        </view>
+      </view>
+      
+      <view class="window-grid">
+        <view class="window-item">
+          <view class="window-item-header">
+            <text class="window-item-icon">📅</text>
+            <text class="window-item-label">开始日期</text>
+          </view>
+          <text class="window-item-value">{{fertilityWindow.start}}</text>
+        </view>
+        
+        <view class="window-item">
+          <view class="window-item-header">
+            <text class="window-item-icon">📅</text>
+            <text class="window-item-label">结束日期</text>
+          </view>
+          <text class="window-item-value">{{fertilityWindow.end}}</text>
+        </view>
+        
+        <view class="window-item">
+          <view class="window-item-header">
+            <text class="window-item-icon">🎯</text>
+            <text class="window-item-label">排卵高峰</text>
+          </view>
+          <text class="window-item-value">{{fertilityWindow.peak}}</text>
+        </view>
+        
+        <view class="window-item">
+          <view class="window-item-header">
+            <text class="window-item-icon">⏰</text>
+            <text class="window-item-label">还有天数</text>
+          </view>
+          <text class="window-item-value">{{fertilityWindow.daysUntil}}天</text>
+        </view>
+      </view>
+      
+      <!-- 备孕建议 -->
+      <view wx:if="{{fertilityMode === 'trying'}}" class="advice-card trying-advice">
+        <text class="advice-title">备孕建议</text>
+        <view class="advice-list">
+          <text class="advice-item">• 在易孕窗口期间增加同房频率</text>
+          <text class="advice-item">• 保持健康的生活方式和营养摄入</text>
+          <text class="advice-item">• 减少压力，保持良好心情</text>
+          <text class="advice-item">• 继续记录基础体温和排卵试纸结果</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基础体温图表 -->
+    <view class="bbt-chart-card">
+      <view class="chart-header">
+        <view class="chart-title-section">
+          <view class="chart-icon">🌡️</view>
+          <view class="chart-info">
+            <text class="chart-title">基础体温趋势</text>
+            <text class="chart-subtitle">监测排卵状态的重要指标</text>
+          </view>
+        </view>
+        <button class="add-temp-btn" bindtap="addTemperature">添加今日体温</button>
+      </view>
+      
+      <view class="bbt-chart">
+        <view class="chart-container">
+          <view wx:for="{{bbtData}}" wx:key="day" class="chart-bar">
+            <view class="temp-bar {{item.temp >= 37.0 ? 'ovulation' : 'follicular'}}" 
+                  style="height: {{(item.temp - 36.0) / 1.5 * 200}}rpx">
+            </view>
+            <text class="day-label">Day {{item.day}}</text>
+            <text class="temp-value">{{item.temp}}°</text>
+          </view>
+        </view>
+        
+        <view class="chart-legend">
+          <view class="legend-item">
+            <view class="legend-dot follicular"></view>
+            <text>卵泡期</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot ovulation"></view>
+            <text>黄体期</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 排卵试纸记录 -->
+    <view class="opk-record-card">
+      <view class="opk-header">
+        <view class="opk-title-section">
+          <view class="opk-icon">🧪</view>
+          <view class="opk-info">
+            <text class="opk-title">排卵试纸记录</text>
+            <text class="opk-subtitle">LH水平变化趋势</text>
+          </view>
+        </view>
+        <button class="add-opk-btn" bindtap="addOPKResult">记录今日结果</button>
+      </view>
+      
+      <view class="opk-results">
+        <view wx:for="{{opkData}}" wx:key="day" class="opk-item">
+          <view class="opk-result {{item.result}}">
+            <text class="result-symbol">
+              {{item.result === 'peak' ? '++' : 
+                item.result === 'strong' ? '+' : 
+                item.result === 'weak' ? '±' : '-'}}
+            </text>
+          </view>
+          <text class="opk-day">Day {{item.day}}</text>
+        </view>
+      </view>
+      
+      <view class="opk-explanation">
+        <text class="explanation-title">解读说明</text>
+        <view class="explanation-grid">
+          <view class="explanation-item">
+            <text class="explanation-text"><text class="strong">阴性 (-)</text>: LH水平正常</text>
+            <text class="explanation-text"><text class="strong">弱阳性 (±)</text>: LH开始上升</text>
+          </view>
+          <view class="explanation-item">
+            <text class="explanation-text"><text class="strong">强阳性 (+)</text>: 接近排卵</text>
+            <text class="explanation-text"><text class="strong">峰值 (++)</text>: 24-36小时内排卵</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 个性化建议 -->
+    <view class="personalized-advice-card">
+      <view class="advice-header">
+        <view class="advice-header-icon">📈</view>
+        <text class="advice-header-title">个性化建议</text>
+      </view>
+      
+      <view wx:if="{{fertilityMode === 'trying'}}" class="advice-sections">
+        <view class="advice-section trying-optimization">
+          <text class="advice-section-title">备孕优化建议</text>
+          <view class="advice-section-content">
+            <text class="advice-item">• 根据您的数据，下次排卵预计在{{fertilityWindow.peak}}</text>
+            <text class="advice-item">• 建议在{{fertilityWindow.start}}-{{fertilityWindow.end}}期间增加同房频率</text>
+            <text class="advice-item">• 继续记录基础体温，有助于确认排卵</text>
+            <text class="advice-item">• 保持叶酸补充，建议每日400-800微克</text>
+          </view>
+        </view>
+        
+        <view class="advice-section lifestyle-advice">
+          <text class="advice-section-title">生活方式建议</text>
+          <view class="advice-section-content">
+            <text class="advice-item">• 保持健康体重，BMI在18.5-24.9之间</text>
+            <text class="advice-item">• 适度运动，避免过度激烈运动</text>
+            <text class="advice-item">• 戒烟戒酒，减少咖啡因摄入</text>
+            <text class="advice-item">• 保持规律作息，确保充足睡眠</text>
+          </view>
+        </view>
+      </view>
+      
+      <view wx:if="{{fertilityMode === 'preventing'}}" class="advice-sections">
+        <view class="advice-section contraception-advice">
+          <text class="advice-section-title">避孕提醒</text>
+          <view class="advice-section-content">
+            <text class="advice-item">• 易孕期为{{fertilityWindow.start}}-{{fertilityWindow.end}}，需要特别注意</text>
+            <text class="advice-item">• 建议在此期间使用额外的避孕措施</text>
+            <text class="advice-item">• 自然避孕法准确率约85-99%，建议结合其他方法</text>
+            <text class="advice-item">• 如有疑虑，请咨询专业医生</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
   </view>
 
-  <!-- 提醒面板 -->
-  <view wx:if="{{activeTab==='reminder'}}" class="panel">
-    <view class="panel-title">提醒</view>
-    <view class="item"><text>经期开始</text><switch checked="{{reminders.periodStart.enabled}}" data-key="periodStart" bindchange="toggleReminder"/></view>
-    <view class="item sub" wx:if="{{reminders.periodStart.enabled}}"><text>时间</text><text>{{reminders.periodStart.time}}</text></view>
-    <view class="item"><text>排卵期</text><switch checked="{{reminders.ovulation.enabled}}" data-key="ovulation" bindchange="toggleReminder"/></view>
-    <view class="item"><text>PMS 提醒</text><switch checked="{{reminders.pms.enabled}}" data-key="pms" bindchange="toggleReminder"/></view>
-    <view class="item"><text>避孕药提醒</text><switch checked="{{reminders.pill.enabled}}" data-key="pill" bindchange="toggleReminder"/></view>
+  <!-- 提醒设置 -->
+  <view wx:if="{{activeTab==='reminder'}}" class="reminders-settings">
+    
+    <!-- 提醒设置标题 -->
+    <view class="reminders-header-card">
+      <view class="header-content">
+        <view class="header-info">
+          <text class="header-title">提醒设置</text>
+          <text class="header-subtitle">个性化您的提醒偏好</text>
+        </view>
+        <button class="add-reminder-btn" bindtap="showAddReminderForm">
+          <text class="add-icon">➕</text>
+          <text>添加提醒</text>
+        </button>
+      </view>
+      
+      <!-- 全局设置 -->
+      <view class="global-settings">
+        <view class="setting-item">
+          <text class="setting-title">通知时间偏好</text>
+          <picker range="{{notificationTimeOptions}}" value="{{globalSettings.timePreference}}" bindchange="onTimePreferenceChange">
+            <view class="picker-display">{{notificationTimeOptions[globalSettings.timePreference]}}</view>
+          </picker>
+        </view>
+        
+        <view class="setting-item">
+          <text class="setting-title">提醒频率</text>
+          <picker range="{{reminderFrequencyOptions}}" value="{{globalSettings.frequency}}" bindchange="onFrequencyChange">
+            <view class="picker-display">{{reminderFrequencyOptions[globalSettings.frequency]}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提醒列表 -->
+    <view class="reminders-list">
+      <view wx:for="{{remindersList}}" wx:key="id" class="reminder-card">
+        <view class="reminder-main">
+          <view class="reminder-info">
+            <view class="reminder-icon {{item.color}}">
+              <text class="icon-text">{{item.icon}}</text>
+            </view>
+            <view class="reminder-details">
+              <text class="reminder-title">{{item.title}}</text>
+              <text class="reminder-description">{{item.description}}</text>
+            </view>
+          </view>
+          
+          <view class="reminder-controls">
+            <!-- 开关 -->
+            <view class="toggle-container">
+              <switch class="reminder-switch" checked="{{item.enabled}}" data-id="{{item.id}}" bindchange="onReminderToggle"/>
+            </view>
+            
+            <!-- 删除按钮 -->
+            <button wx:if="{{item.type === 'custom'}}" class="delete-btn" data-id="{{item.id}}" bindtap="deleteReminder">
+              <text class="delete-icon">🗑️</text>
+            </button>
+          </view>
+        </view>
+        
+        <!-- 详细设置（展开显示） -->
+        <view wx:if="{{item.enabled}}" class="reminder-settings">
+          <view class="settings-grid">
+            <view class="setting-field">
+              <text class="field-label">
+                <text class="field-icon">🕐</text>
+                提醒时间
+              </text>
+              <picker mode="time" value="{{item.time}}" data-id="{{item.id}}" bindchange="onTimeChange">
+                <view class="time-picker">{{item.time}}</view>
+              </picker>
+            </view>
+            
+            <view class="setting-field">
+              <text class="field-label">
+                <text class="field-icon">🔔</text>
+                提前天数
+              </text>
+              <picker range="{{daysBeforeOptions}}" value="{{item.daysBeforeIndex}}" data-id="{{item.id}}" bindchange="onDaysBeforeChange">
+                <view class="picker-field">{{daysBeforeOptions[item.daysBeforeIndex]}}</view>
+              </picker>
+            </view>
+            
+            <view class="setting-field">
+              <text class="field-label">重复频率</text>
+              <picker range="{{repeatOptions}}" value="{{item.repeatIndex}}" data-id="{{item.id}}" bindchange="onRepeatChange">
+                <view class="picker-field">{{repeatOptions[item.repeatIndex]}}</view>
+              </picker>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 添加提醒表单（弹窗） -->
+    <view wx:if="{{showAddForm}}" class="add-form-overlay" bindtap="hideAddReminderForm">
+      <view class="add-form-modal" catchtap>
+        <text class="form-title">添加自定义提醒</text>
+        
+        <view class="form-fields">
+          <view class="form-field">
+            <text class="form-label">提醒标题</text>
+            <input class="form-input" value="{{newReminder.title}}" data-field="title" bindinput="onNewReminderInput" placeholder="输入提醒标题"/>
+          </view>
+          
+          <view class="form-field">
+            <text class="form-label">提醒描述</text>
+            <textarea class="form-textarea" value="{{newReminder.description}}" data-field="description" bindinput="onNewReminderInput" placeholder="输入提醒描述"></textarea>
+          </view>
+          
+          <view class="form-row">
+            <view class="form-field half">
+              <text class="form-label">时间</text>
+              <picker mode="time" value="{{newReminder.time}}" bindchange="onNewTimeChange">
+                <view class="time-picker">{{newReminder.time}}</view>
+              </picker>
+            </view>
+            
+            <view class="form-field half">
+              <text class="form-label">提前天数</text>
+              <picker range="{{daysBeforeOptions}}" value="{{newReminder.daysBeforeIndex}}" bindchange="onNewDaysBeforeChange">
+                <view class="picker-field">{{daysBeforeOptions[newReminder.daysBeforeIndex]}}</view>
+              </picker>
+            </view>
+          </view>
+        </view>
+        
+        <view class="form-actions">
+          <button class="cancel-btn" bindtap="hideAddReminderForm">取消</button>
+          <button class="confirm-btn" bindtap="addCustomReminder">添加</button>
+        </view>
+      </view>
+    </view>
+
   </view>
 
   <!-- 知识中心/隐私设置 -->
