@@ -7,11 +7,11 @@
 
   <!-- 设置列表 -->
   <scroll-view class="settings__content" scroll-y="true">
-    
-    <!-- 计算设置 -->
+
+    <!-- 基础设置 -->
     <view class="settings__section">
       <view class="settings__section-title">
-        <text>计算设置</text>
+        <text>基础设置</text>
       </view>
       
       <view class="settings__item">

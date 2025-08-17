@@ -10,29 +10,25 @@
         <text class="nav-icon">📅</text>
         <text class="nav-text">日历</text>
       </view>
-      <view class="nav-item {{activeTab==='record'?'active':''}}" data-tab="record" bindtap="switchTopTab">
+      <view wx:if="{{contentSettings.symptomRecord.enabled}}" class="nav-item {{activeTab==='record'?'active':''}}" data-tab="record" bindtap="switchTopTab">
         <text class="nav-icon">🩺</text>
         <text class="nav-text">症状记录</text>
       </view>
-      <view class="nav-item {{activeTab==='analysis'?'active':''}}" data-tab="analysis" bindtap="switchTopTab">
+      <view wx:if="{{contentSettings.analytics.enabled}}" class="nav-item {{activeTab==='analysis'?'active':''}}" data-tab="analysis" bindtap="switchTopTab">
         <text class="nav-icon">📊</text>
         <text class="nav-text">数据分析</text>
       </view>
-      <view class="nav-item {{activeTab==='fertility'?'active':''}}" data-tab="fertility" bindtap="switchTopTab">
+      <view wx:if="{{contentSettings.fertilityMode.enabled}}" class="nav-item {{activeTab==='fertility'?'active':''}}" data-tab="fertility" bindtap="switchTopTab">
         <text class="nav-icon">👶</text>
         <text class="nav-text">备孕模式</text>
-      </view>
-      <view class="nav-item {{activeTab==='reminder'?'active':''}}" data-tab="reminder" bindtap="switchTopTab">
-        <text class="nav-icon">🔔</text>
-        <text class="nav-text">提醒设置</text>
       </view>
       <view class="nav-item {{activeTab==='knowledge'?'active':''}}" data-tab="knowledge" bindtap="switchTopTab">
         <text class="nav-icon">📖</text>
         <text class="nav-text">知识中心</text>
       </view>
-      <view class="nav-item {{activeTab==='privacy'?'active':''}}" data-tab="privacy" bindtap="switchTopTab">
-        <text class="nav-icon">🔒</text>
-        <text class="nav-text">隐私设置</text>
+      <view class="nav-item {{activeTab==='settings'?'active':''}}" data-tab="settings" bindtap="switchTopTab">
+        <text class="nav-icon">⚙️</text>
+        <text class="nav-text">设置</text>
       </view>
   </scroll-view>
   </view>
@@ -120,14 +116,14 @@
         </view>
       </view>
       
-      <view class="quick-row">
+      <view wx:if="{{contentSettings.symptomRecord.temperature}}" class="quick-row">
         <view class="input-group">
           <text class="input-label">🌡️ 体温</text>
           <input class="input-field" type="digit" value="{{quick.bbt}}" data-field="bbt" bindinput="onQuickInput" placeholder="36.5"/>
           <text class="input-unit">°C</text>
         </view>
       </view>
-      <view class="quick-row" style="border-bottom:0">
+      <view wx:if="{{contentSettings.symptomRecord.weight}}" class="quick-row" style="border-bottom:0">
         <view class="input-group">
           <text class="input-label">⚖️ 体重</text>
           <input class="input-field" type="digit" value="{{quick.weight}}" data-field="weight" bindinput="onQuickInput" placeholder="50"/>
@@ -156,39 +152,57 @@
       </view>
     </view>
 
-    <!-- 可折叠的环形与预测区（置底） -->
-    <view class="today-overview">
-      <view class="cal-header" style="margin-top:8rpx">
-        <text class="month-title">今日概览</text>
-        <button class="link" bindtap="toggleCycle">{{cycleCollapsed? '展开' : '收起'}}</button>
+    <!-- 今日概览 -->
+    <view class="today-overview-modern">
+      <view class="overview-header">
+        <text class="overview-title">今日概览</text>
+        <button class="collapse-btn" bindtap="toggleCycle">{{cycleCollapsed ? '展开' : '收起'}}</button>
       </view>
-      <view wx:if="{{!cycleCollapsed}}">
-        <cycle-ring days="{{calendar.days}}" centerTitle="{{todayInfo.date}}" centerSub="{{todayInfo.status}}" subInfo="{{todayInfo.probability}}"></cycle-ring>
-        <view class="prediction-cards">
-          <view class="pred-card">
-            <text class="pred-title">下次月经</text>
-            <text class="pred-value">{{predictions.nextPeriod || '--'}}
-            </text>
-          </view>
-          <view class="pred-card">
-            <text class="pred-title">排卵日</text>
-            <text class="pred-value">{{predictions.ovulation || '--'}}
-            </text>
-          </view>
-          <view class="pred-card">
-            <text class="pred-title">易孕期</text>
-            <text class="pred-value">{{predictions.fertileWindow || '--'}}
-            </text>
+      
+      <view wx:if="{{!cycleCollapsed}}" class="overview-content">
+        <!-- 圆形周期可视化 -->
+        <view class="cycle-visualization">
+          <view class="cycle-ring-container">
+            <view class="cycle-dots">
+              <view wx:for="{{cycleDots}}" wx:key="index" 
+                    class="cycle-dot {{item.status}}" 
+                    style="transform: translate({{item.x}}rpx, {{item.y}}rpx);">
+              </view>
+            </view>
+            
+            <!-- 中心信息 -->
+            <view class="cycle-center">
+              <text class="center-date">{{todayInfo.date}}</text>
+              <text class="center-status">{{todayInfo.status}}</text>
+            </view>
           </view>
         </view>
-        <button class="primary" bindtap="onRecordPeriod">记录经期</button>
+
+        <!-- 预测信息卡片 -->
+        <view class="prediction-info-cards">
+          <view class="info-card">
+            <text class="card-title">下次月经</text>
+            <text class="card-date">{{predictions.nextPeriod || '2025-09-12'}}</text>
+          </view>
+          <view class="info-card">
+            <text class="card-title">排卵日</text>
+            <text class="card-date">{{predictions.ovulation || '2025-08-29'}}</text>
+          </view>
+          <view class="info-card">
+            <text class="card-title">易孕期</text>
+            <text class="card-date">{{predictions.fertileWindow || '2025-08-27 - 2025-08-31'}}</text>
+          </view>
+        </view>
+
+        <!-- 记录经期按钮 -->
+        <button class="record-period-btn" bindtap="onRecordPeriod">记录经期</button>
       </view>
     </view>
 
   </view>
 
   <!-- 症状记录 -->
-  <view wx:if="{{activeTab==='record'}}" class="symptom-tracker">
+  <view wx:if="{{activeTab==='record' && contentSettings.symptomRecord.enabled}}" class="symptom-tracker">
     
     <!-- 症状记录卡片 -->
     <view class="symptom-record-card">
@@ -199,7 +213,7 @@
       
       <view class="symptom-grid">
         <!-- 基础体温 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.temperature}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon temperature">🌡️</view>
             <text class="symptom-label">基础体温</text>
@@ -211,7 +225,7 @@
         </view>
         
         <!-- 情绪状态 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.mood}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon mood">💗</view>
             <text class="symptom-label">情绪状态</text>
@@ -227,7 +241,7 @@
         </view>
         
         <!-- 经血量 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.flow}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon flow">🩸</view>
             <text class="symptom-label">经血量</text>
@@ -243,7 +257,7 @@
         </view>
         
         <!-- 睡眠质量 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.sleep}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon sleep">🌙</view>
             <text class="symptom-label">睡眠质量</text>
@@ -255,7 +269,7 @@
         </view>
         
         <!-- 体重 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.weight}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon weight">⚖️</view>
             <text class="symptom-label">体重</text>
@@ -267,7 +281,7 @@
         </view>
         
         <!-- 疼痛程度 -->
-        <view class="symptom-item">
+        <view wx:if="{{contentSettings.symptomRecord.pain}}" class="symptom-item">
           <view class="symptom-header">
             <view class="symptom-icon pain">⚡</view>
             <text class="symptom-label">疼痛程度</text>
@@ -285,7 +299,7 @@
     </view>
 
     <!-- 常见症状选择 -->
-    <view class="common-symptoms-card">
+    <view wx:if="{{contentSettings.symptomRecord.commonSymptoms}}" class="common-symptoms-card">
       <text class="symptoms-title">常见症状</text>
       <view class="symptoms-grid">
         <view wx:for="{{commonSymptoms}}" wx:key="*this" 
@@ -297,9 +311,9 @@
       </view>
     </view>
 
-    <!-- 其他记录 -->
-    <view class="other-records-card">
-      <text class="record-section-title">其他记录</text>
+    <!-- 饮水量记录 -->
+    <view wx:if="{{contentSettings.symptomRecord.water}}" class="other-records-card">
+      <text class="record-section-title">饮水记录</text>
       <view class="other-record-item">
         <view class="record-label">
           <text class="record-icon">💧</text>
@@ -310,19 +324,24 @@
           <text class="input-unit">ml</text>
         </view>
       </view>
+    </view>
+
+    <!-- 排卵试纸记录 -->
+    <view wx:if="{{contentSettings.symptomRecord.opk}}" class="other-records-card">
+      <text class="record-section-title">排卵试纸</text>
       <view class="other-record-item">
         <view class="record-label">
           <text class="record-icon">🧪</text>
           <text>排卵试纸</text>
         </view>
-        <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
+      <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
           <view class="picker-input">{{opkOptions[record.opkIndex]}}</view>
       </picker>
       </view>
     </view>
 
     <!-- 今日笔记 -->
-    <view class="notes-card">
+    <view wx:if="{{contentSettings.symptomRecord.notes}}" class="notes-card">
       <view class="notes-header">
         <text class="notes-icon">📝</text>
         <text class="notes-title">今日笔记</text>
@@ -338,7 +357,7 @@
   </view>
 
   <!-- 数据分析 -->
-  <view wx:if="{{activeTab==='analysis'}}" class="analytics-container">
+  <view wx:if="{{activeTab==='analysis' && contentSettings.analytics.enabled}}" class="analytics-container">
     
     <!-- 统计概览 -->
     <view class="analytics-overview">
@@ -380,7 +399,7 @@
     </view>
 
     <!-- 周期趋势图 -->
-    <view class="analytics-section">
+    <view wx:if="{{contentSettings.analytics.trendChart}}" class="analytics-section">
       <view class="section-title">📊 周期长度趋势</view>
       <view class="trend-chart">
         <view class="chart-container">
@@ -412,8 +431,8 @@
           <view class="prediction-header">下次排卵</view>
           <view class="prediction-value">{{predictions.ovulation || '--'}}</view>
           <view class="prediction-sub">预计还有 22 天</view>
-        </view>
-        
+  </view>
+
         <view class="prediction-card green-theme">
           <view class="prediction-header">易孕窗口</view>
           <view class="prediction-value">{{predictions.fertileWindow || '--'}}</view>
@@ -438,7 +457,7 @@
     </view>
 
     <!-- 导出功能 -->
-    <view class="export-section">
+    <view wx:if="{{contentSettings.analytics.exportData}}" class="export-section">
       <button class="export-btn primary" bindtap="exportCSV">
         <text class="btn-icon">📊</text>
         <text class="btn-text">导出 CSV</text>
@@ -455,7 +474,7 @@
   </view>
 
   <!-- 生育规划模式 -->
-  <view wx:if="{{activeTab==='fertility'}}" class="fertility-mode">
+  <view wx:if="{{activeTab==='fertility' && contentSettings.fertilityMode.enabled}}" class="fertility-mode">
     
     <!-- 模式选择 -->
     <view class="mode-selection-card">
@@ -542,7 +561,7 @@
     </view>
 
     <!-- 基础体温图表 -->
-    <view class="bbt-chart-card">
+    <view wx:if="{{contentSettings.fertilityMode.bbtChart}}" class="bbt-chart-card">
       <view class="chart-header">
         <view class="chart-title-section">
           <view class="chart-icon">🌡️</view>
@@ -579,7 +598,7 @@
     </view>
 
     <!-- 排卵试纸记录 -->
-    <view class="opk-record-card">
+    <view wx:if="{{contentSettings.fertilityMode.opkRecord}}" class="opk-record-card">
       <view class="opk-header">
         <view class="opk-title-section">
           <view class="opk-icon">🧪</view>
@@ -663,155 +682,477 @@
 
   </view>
 
-  <!-- 提醒设置 -->
-  <view wx:if="{{activeTab==='reminder'}}" class="reminders-settings">
+  <!-- 知识中心 -->
+  <view wx:if="{{activeTab==='knowledge'}}" class="knowledge-hub">
     
-    <!-- 提醒设置标题 -->
-    <view class="reminders-header-card">
-      <view class="header-content">
-        <view class="header-info">
-          <text class="header-title">提醒设置</text>
-          <text class="header-subtitle">个性化您的提醒偏好</text>
+    <!-- 头部标签切换 -->
+    <view class="knowledge-header">
+      <view class="knowledge-tabs">
+        <view class="knowledge-tab {{knowledgeActiveTab==='articles'?'active':''}}" data-tab="articles" bindtap="switchKnowledgeTab">
+          <text class="tab-icon">📖</text>
+          <text class="tab-text">知识文章</text>
         </view>
-        <button class="add-reminder-btn" bindtap="showAddReminderForm">
-          <text class="add-icon">➕</text>
-          <text>添加提醒</text>
-        </button>
+        <view class="knowledge-tab {{knowledgeActiveTab==='community'?'active':''}}" data-tab="community" bindtap="switchKnowledgeTab">
+          <text class="tab-icon">👥</text>
+          <text class="tab-text">社群讨论</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 知识文章内容 -->
+    <view wx:if="{{knowledgeActiveTab==='articles'}}" class="articles-section">
+      
+      <!-- 分类筛选 -->
+      <view class="category-filter">
+        <view class="filter-title">文章分类</view>
+        <scroll-view scroll-x class="category-scroll">
+          <view class="category-list">
+            <view wx:for="{{knowledgeCategories}}" wx:key="id" 
+                  class="category-btn {{selectedCategory === item.id ? 'active' : ''}}" 
+                  style="{{selectedCategory === item.id ? 'background-color: ' + item.color : ''}}"
+                  data-category="{{item.id}}" 
+                  bindtap="selectKnowledgeCategory">
+              {{item.label}}
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 文章列表 -->
+      <view class="articles-grid">
+        <view wx:for="{{filteredArticles}}" wx:key="id" 
+              class="article-card" 
+              data-id="{{item.id}}" 
+              bindtap="viewArticleDetail">
+          
+          <view class="article-header">
+            <view class="article-image">
+              <text class="image-emoji">{{item.image}}</text>
+              <view wx:if="{{item.isVideo}}" class="video-indicator">
+                <text class="play-icon">▶️</text>
+              </view>
+            </view>
+            <view class="article-category">
+              <text class="category-tag">{{item.categoryLabel}}</text>
+            </view>
+          </view>
+          
+          <view class="article-content">
+            <view class="article-title">{{item.title}}</view>
+            <view class="article-summary">{{item.summary}}</view>
+            
+            <view class="article-meta">
+              <view class="meta-item">
+                <text class="meta-icon">⏱️</text>
+                <text class="meta-text">{{item.readTime}}</text>
+              </view>
+              <view class="meta-item">
+                <text class="meta-icon">⭐</text>
+                <text class="meta-text">{{item.rating}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 社群讨论内容 -->
+    <view wx:if="{{knowledgeActiveTab==='community'}}" class="community-section">
+      
+      <!-- 发布新帖 -->
+      <view class="new-post-card">
+        <view class="post-header">
+          <text class="post-icon">💝</text>
+          <text class="post-title">分享你的经验</text>
+        </view>
+        <view class="post-input-area">
+          <textarea class="post-textarea" 
+                    value="{{newPostContent}}" 
+                    bindinput="onNewPostInput"
+                    placeholder="分享你的经验、疑问或者给其他姐妹一些建议..."
+                    maxlength="500"></textarea>
+        </view>
+        <view class="post-actions">
+          <label class="anonymous-checkbox">
+            <checkbox value="{{newPostAnonymous}}" bindchange="toggleAnonymousPost"/>
+            <text class="checkbox-text">匿名发布</text>
+          </label>
+          <button class="publish-btn" bindtap="publishNewPost">发布</button>
+        </view>
+      </view>
+
+      <!-- 社群帖子列表 -->
+      <view class="community-posts">
+        <view wx:for="{{communityPosts}}" wx:key="id" 
+              class="community-post" 
+              data-id="{{item.id}}" 
+              bindtap="viewPostDetail">
+          
+          <view class="post-user-info">
+            <view class="user-avatar {{item.isAnonymous ? 'anonymous' : ''}}">
+              <text class="avatar-text">{{item.isAnonymous ? '🤗' : item.author.charAt(0)}}</text>
+            </view>
+            <view class="user-details">
+              <text class="user-name">{{item.author}}</text>
+              <text class="post-time">{{item.timeAgo}}</text>
+            </view>
+          </view>
+          
+          <view class="post-content">
+            <view class="post-topic">{{item.topic}}</view>
+            <view class="post-excerpt">{{item.excerpt}}</view>
+          </view>
+          
+          <view class="post-footer">
+            <view class="reply-info">
+              <text class="reply-icon">💬</text>
+              <text class="reply-count">{{item.replies}} 回复</text>
+            </view>
+            <view class="view-detail-btn">查看详情</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 设置页面 -->
+  <view wx:if="{{activeTab==='settings'}}" class="cycle-settings">
+    <view class="settings-header">
+      <text class="settings-title">设置</text>
+      <text class="settings-subtitle">个性化配置选项</text>
+    </view>
+    
+    <!-- 设置类型选择器 -->
+    <view class="settings-type-selector">
+      <picker range="{{settingTypeOptions}}" value="{{currentSettingType}}" bindchange="onSettingTypeChange">
+        <view class="settings-picker">
+          <text class="settings-picker-text">{{settingTypeOptions[currentSettingType]}}</text>
+          <text class="settings-picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+    
+    <view class="settings-content">
+      
+      <!-- 隐私设置内容 -->
+      <view wx:if="{{currentSettingType === 0}}" class="settings-section">
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">数据加密存储</text>
+            <text class="settings-toggle-desc">本地数据使用加密算法保护</text>
+          </view>
+          <button class="settings-toggle-btn {{privacySettings.dataEncryption ? 'active' : ''}}" 
+                  bindtap="togglePrivacySetting" data-key="dataEncryption">
+            <text class="settings-toggle-text">{{privacySettings.dataEncryption ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">数据同步</text>
+            <text class="settings-toggle-desc">允许在多设备间同步数据</text>
+          </view>
+          <button class="settings-toggle-btn {{privacySettings.dataSync ? 'active' : ''}}" 
+                  bindtap="togglePrivacySetting" data-key="dataSync">
+            <text class="settings-toggle-text">{{privacySettings.dataSync ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">匿名统计</text>
+            <text class="settings-toggle-desc">允许收集匿名使用统计</text>
+          </view>
+          <button class="settings-toggle-btn {{privacySettings.analytics ? 'active' : ''}}" 
+                  bindtap="togglePrivacySetting" data-key="analytics">
+            <text class="settings-toggle-text">{{privacySettings.analytics ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">数据导出</text>
+            <text class="settings-toggle-desc">导出数据到本地文件</text>
+          </view>
+          <button class="settings-action-btn" bindtap="exportCSV">
+            <text class="settings-btn-text">导出 CSV</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 提醒设置内容 -->
+      <view wx:if="{{currentSettingType === 1}}" class="settings-section">
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">经期提醒</text>
+            <text class="settings-toggle-desc">预计经期开始前提醒</text>
+          </view>
+          <button class="settings-toggle-btn {{reminderSettings.periodReminder ? 'active' : ''}}" 
+                  bindtap="toggleReminderSetting" data-key="periodReminder">
+            <text class="settings-toggle-text">{{reminderSettings.periodReminder ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">排卵期提醒</text>
+            <text class="settings-toggle-desc">排卵日前提醒</text>
+          </view>
+          <button class="settings-toggle-btn {{reminderSettings.ovulationReminder ? 'active' : ''}}" 
+                  bindtap="toggleReminderSetting" data-key="ovulationReminder">
+            <text class="settings-toggle-text">{{reminderSettings.ovulationReminder ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">易孕期提醒</text>
+            <text class="settings-toggle-desc">易孕窗口开始提醒</text>
+          </view>
+          <button class="settings-toggle-btn {{reminderSettings.fertileReminder ? 'active' : ''}}" 
+                  bindtap="toggleReminderSetting" data-key="fertileReminder">
+            <text class="settings-toggle-text">{{reminderSettings.fertileReminder ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">用药提醒</text>
+            <text class="settings-toggle-desc">避孕药服用提醒</text>
+          </view>
+          <button class="settings-toggle-btn {{reminderSettings.medicationReminder ? 'active' : ''}}" 
+                  bindtap="toggleReminderSetting" data-key="medicationReminder">
+            <text class="settings-toggle-text">{{reminderSettings.medicationReminder ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 内容设置 -->
+      <view wx:if="{{currentSettingType === 2}}" class="settings-section">
+        
+        <!-- 症状记录模块 -->
+        <view class="settings-module-section">
+          <view class="settings-module-header" bindtap="toggleModuleExpand" data-module="symptomRecord">
+            <text class="settings-module-title">症状记录</text>
+            <text class="settings-module-arrow {{expandedModules.symptomRecord ? 'expanded' : ''}}">▼</text>
+          </view>
+          
+          <view wx:if="{{expandedModules.symptomRecord}}" class="settings-module-items">
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">症状记录模块</text>
+                <text class="settings-toggle-desc">显示症状记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.enabled ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="enabled">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.enabled ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">基础体温</text>
+                <text class="settings-toggle-desc">体温记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.temperature ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="temperature">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.temperature ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">体重记录</text>
+                <text class="settings-toggle-desc">体重追踪功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.weight ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="weight">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.weight ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">情绪状态</text>
+                <text class="settings-toggle-desc">心情记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.mood ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="mood">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.mood ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">经血量</text>
+                <text class="settings-toggle-desc">经血量记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.flow ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="flow">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.flow ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">睡眠质量</text>
+                <text class="settings-toggle-desc">睡眠时间记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.sleep ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="sleep">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.sleep ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">疼痛程度</text>
+                <text class="settings-toggle-desc">疼痛等级记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.pain ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="pain">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.pain ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">常见症状</text>
+                <text class="settings-toggle-desc">症状标签选择功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.commonSymptoms ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="commonSymptoms">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.commonSymptoms ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">饮水量</text>
+                <text class="settings-toggle-desc">日饮水量记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.water ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="water">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.water ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">排卵试纸</text>
+                <text class="settings-toggle-desc">症状记录中的OPK功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.opk ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="opk">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.opk ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">今日笔记</text>
+                <text class="settings-toggle-desc">自由文本记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.symptomRecord.notes ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="symptomRecord" data-key="notes">
+                <text class="settings-toggle-text">{{contentSettings.symptomRecord.notes ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 备孕模式模块 -->
+        <view class="settings-module-section">
+          <view class="settings-module-header" bindtap="toggleModuleExpand" data-module="fertilityMode">
+            <text class="settings-module-title">备孕模式</text>
+            <text class="settings-module-arrow {{expandedModules.fertilityMode ? 'expanded' : ''}}">▼</text>
+          </view>
+          
+          <view wx:if="{{expandedModules.fertilityMode}}" class="settings-module-items">
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">备孕模式模块</text>
+                <text class="settings-toggle-desc">显示备孕相关功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.fertilityMode.enabled ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="fertilityMode" data-key="enabled">
+                <text class="settings-toggle-text">{{contentSettings.fertilityMode.enabled ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">BBT图表</text>
+                <text class="settings-toggle-desc">基础体温图表</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.fertilityMode.bbtChart ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="fertilityMode" data-key="bbtChart">
+                <text class="settings-toggle-text">{{contentSettings.fertilityMode.bbtChart ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">排卵试纸</text>
+                <text class="settings-toggle-desc">OPK记录功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.fertilityMode.opkRecord ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="fertilityMode" data-key="opkRecord">
+                <text class="settings-toggle-text">{{contentSettings.fertilityMode.opkRecord ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 数据分析模块 -->
+        <view class="settings-module-section">
+          <view class="settings-module-header" bindtap="toggleModuleExpand" data-module="analytics">
+            <text class="settings-module-title">数据分析</text>
+            <text class="settings-module-arrow {{expandedModules.analytics ? 'expanded' : ''}}">▼</text>
+          </view>
+          
+          <view wx:if="{{expandedModules.analytics}}" class="settings-module-items">
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">数据分析模块</text>
+                <text class="settings-toggle-desc">显示统计分析功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.analytics.enabled ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="analytics" data-key="enabled">
+                <text class="settings-toggle-text">{{contentSettings.analytics.enabled ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">趋势图表</text>
+                <text class="settings-toggle-desc">周期趋势分析</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.analytics.trendChart ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="analytics" data-key="trendChart">
+                <text class="settings-toggle-text">{{contentSettings.analytics.trendChart ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+            
+            <view class="settings-toggle-item">
+              <view class="settings-toggle-info">
+                <text class="settings-toggle-title">导出功能</text>
+                <text class="settings-toggle-desc">数据导出功能</text>
+              </view>
+              <button class="settings-toggle-btn {{contentSettings.analytics.exportData ? 'active' : ''}}" 
+                      bindtap="toggleContentSetting" data-module="analytics" data-key="exportData">
+                <text class="settings-toggle-text">{{contentSettings.analytics.exportData ? '启用' : '关闭'}}</text>
+              </button>
+            </view>
+          </view>
+        </view>
+        
       </view>
       
-      <!-- 全局设置 -->
-      <view class="global-settings">
-        <view class="setting-item">
-          <text class="setting-title">通知时间偏好</text>
-          <picker range="{{notificationTimeOptions}}" value="{{globalSettings.timePreference}}" bindchange="onTimePreferenceChange">
-            <view class="picker-display">{{notificationTimeOptions[globalSettings.timePreference]}}</view>
-          </picker>
-        </view>
-        
-        <view class="setting-item">
-          <text class="setting-title">提醒频率</text>
-          <picker range="{{reminderFrequencyOptions}}" value="{{globalSettings.frequency}}" bindchange="onFrequencyChange">
-            <view class="picker-display">{{reminderFrequencyOptions[globalSettings.frequency]}}</view>
-          </picker>
-        </view>
-      </view>
     </view>
-
-    <!-- 提醒列表 -->
-    <view class="reminders-list">
-      <view wx:for="{{remindersList}}" wx:key="id" class="reminder-card">
-        <view class="reminder-main">
-          <view class="reminder-info">
-            <view class="reminder-icon {{item.color}}">
-              <text class="icon-text">{{item.icon}}</text>
-            </view>
-            <view class="reminder-details">
-              <text class="reminder-title">{{item.title}}</text>
-              <text class="reminder-description">{{item.description}}</text>
-            </view>
-          </view>
-          
-          <view class="reminder-controls">
-            <!-- 开关 -->
-            <view class="toggle-container">
-              <switch class="reminder-switch" checked="{{item.enabled}}" data-id="{{item.id}}" bindchange="onReminderToggle"/>
-            </view>
-            
-            <!-- 删除按钮 -->
-            <button wx:if="{{item.type === 'custom'}}" class="delete-btn" data-id="{{item.id}}" bindtap="deleteReminder">
-              <text class="delete-icon">🗑️</text>
-            </button>
-          </view>
-        </view>
-        
-        <!-- 详细设置（展开显示） -->
-        <view wx:if="{{item.enabled}}" class="reminder-settings">
-          <view class="settings-grid">
-            <view class="setting-field">
-              <text class="field-label">
-                <text class="field-icon">🕐</text>
-                提醒时间
-              </text>
-              <picker mode="time" value="{{item.time}}" data-id="{{item.id}}" bindchange="onTimeChange">
-                <view class="time-picker">{{item.time}}</view>
-              </picker>
-            </view>
-            
-            <view class="setting-field">
-              <text class="field-label">
-                <text class="field-icon">🔔</text>
-                提前天数
-              </text>
-              <picker range="{{daysBeforeOptions}}" value="{{item.daysBeforeIndex}}" data-id="{{item.id}}" bindchange="onDaysBeforeChange">
-                <view class="picker-field">{{daysBeforeOptions[item.daysBeforeIndex]}}</view>
-              </picker>
-            </view>
-            
-            <view class="setting-field">
-              <text class="field-label">重复频率</text>
-              <picker range="{{repeatOptions}}" value="{{item.repeatIndex}}" data-id="{{item.id}}" bindchange="onRepeatChange">
-                <view class="picker-field">{{repeatOptions[item.repeatIndex]}}</view>
-              </picker>
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 添加提醒表单（弹窗） -->
-    <view wx:if="{{showAddForm}}" class="add-form-overlay" bindtap="hideAddReminderForm">
-      <view class="add-form-modal" catchtap>
-        <text class="form-title">添加自定义提醒</text>
-        
-        <view class="form-fields">
-          <view class="form-field">
-            <text class="form-label">提醒标题</text>
-            <input class="form-input" value="{{newReminder.title}}" data-field="title" bindinput="onNewReminderInput" placeholder="输入提醒标题"/>
-          </view>
-          
-          <view class="form-field">
-            <text class="form-label">提醒描述</text>
-            <textarea class="form-textarea" value="{{newReminder.description}}" data-field="description" bindinput="onNewReminderInput" placeholder="输入提醒描述"></textarea>
-          </view>
-          
-          <view class="form-row">
-            <view class="form-field half">
-              <text class="form-label">时间</text>
-              <picker mode="time" value="{{newReminder.time}}" bindchange="onNewTimeChange">
-                <view class="time-picker">{{newReminder.time}}</view>
-              </picker>
-            </view>
-            
-            <view class="form-field half">
-              <text class="form-label">提前天数</text>
-              <picker range="{{daysBeforeOptions}}" value="{{newReminder.daysBeforeIndex}}" bindchange="onNewDaysBeforeChange">
-                <view class="picker-field">{{daysBeforeOptions[newReminder.daysBeforeIndex]}}</view>
-              </picker>
-            </view>
-          </view>
-        </view>
-        
-        <view class="form-actions">
-          <button class="cancel-btn" bindtap="hideAddReminderForm">取消</button>
-          <button class="confirm-btn" bindtap="addCustomReminder">添加</button>
-        </view>
-      </view>
-    </view>
-
   </view>
 
-  <!-- 知识中心/隐私设置 -->
-  <view wx:if="{{activeTab==='knowledge'}}" class="panel">
-    <view class="panel-title">知识中心</view>
-    <view class="edu-card"><text class="edu-title">认识 PMS 与情绪波动</text><text>保证睡眠、均衡饮食、适度运动。</text></view>
-    <view class="edu-card"><text class="edu-title">PCOS/PMDD 简介</text><text>如周期极不稳定、症状严重影响生活，请及时就医。</text></view>
-  </view>
 
-  <view wx:if="{{activeTab==='privacy'}}" class="panel">
-    <view class="panel-title">隐私设置</view>
-    <view class="item"><text>本地存储</text><text>开启</text></view>
-    <view class="item"><text>数据导出</text><button class="btn btn-secondary" bindtap="exportCSV">导出 CSV</button></view>
-  </view>
 
   <!-- 日记编辑弹层（点日历某天） -->
   <view wx:if="{{dayEditor.show}}" class="overlay" bindtap="closeDayEditor">
@@ -827,6 +1168,6 @@
         <button class="btn btn-outline" bindtap="closeDayEditor">取消</button>
         <button class="btn" bindtap="saveDayEditor">保存</button>
       </view>
+      </view>
     </view>
-  </view>
-</view> 
+  </view> 

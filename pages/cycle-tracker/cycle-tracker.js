@@ -8,6 +8,8 @@ Page({
     todayInfo: { weekday: '', date: '', status: '', probability: '' },
     predictions: { nextPeriod: '', ovulation: '', fertileWindow: '' },
     calendar: { year: 0, month: 0, days: [] },
+    cycleDots: [], // 圆形周期可视化数据
+    cycleCollapsed: false, // 今日概览折叠状态
     settings: { lastPeriod: '', cycleLength: 28 },
     // 记录
     flowOptions: ['极少','较少','适中','较多','很多'],
@@ -159,6 +161,7 @@ Page({
     dayEditor: { show: false, date: '', sexIndex: 0, note: '' },
     chartTip: { show:false, left:0, top:0, lines:[] },
     cycleCollapsed: true,
+    cycleDots: [], // 圆形周期可视化数据
     inlineEditor: { show: false, collapsed: false, date: '', sexIndex: 0, note: '' },
     selectedDate: '',
     // 日历下方快捷操作（含更多字段）
@@ -173,7 +176,180 @@ Page({
       recordDays: 0,
       cycleData: [],
       healthInsights: []
-    }
+    },
+
+    // 隐私设置
+    privacySettings: {
+      dataEncryption: true,
+      dataSync: false,
+      analytics: true
+    },
+    
+    // 提醒设置
+    reminderSettings: {
+      periodReminder: true,
+      ovulationReminder: true,
+      fertileReminder: false,
+      medicationReminder: false
+    },
+    
+    // 内容设置
+    contentSettings: {
+      symptomRecord: {
+        enabled: true,
+        temperature: true,
+        weight: true,
+        mood: true,
+        flow: true,
+        sleep: true,
+        pain: true,
+        commonSymptoms: true,
+        water: true,
+        opk: true,
+        notes: true
+      },
+      fertilityMode: {
+        enabled: true,
+        bbtChart: true,
+        opkRecord: true
+      },
+      analytics: {
+        enabled: true,
+        trendChart: true,
+        exportData: true
+      }
+    },
+
+    // 模块展开状态
+    expandedModules: {
+      symptomRecord: false,
+      fertilityMode: false,
+      analytics: false
+    },
+
+    // 设置类型选择器
+    settingTypeOptions: ['隐私设置', '提醒设置', '内容设置'],
+    currentSettingType: 0,
+
+    // 知识中心数据
+    knowledgeActiveTab: 'articles', // 'articles' 或 'community'
+    selectedCategory: 'all',
+    
+    // 知识分类
+    knowledgeCategories: [
+      { id: 'all', label: '全部', color: '#6b7280' },
+      { id: 'cycle', label: '生理周期', color: '#ec4899' },
+      { id: 'health', label: '健康保健', color: '#10b981' },
+      { id: 'fertility', label: '生育备孕', color: '#a855f7' },
+      { id: 'conditions', label: '疾病科普', color: '#ef4444' },
+      { id: 'lifestyle', label: '生活方式', color: '#3b82f6' },
+    ],
+
+    // 知识文章数据
+    knowledgeArticles: [
+      {
+        id: '1',
+        title: '了解你的生理周期：从月经到排卵的完整指南',
+        summary: '深入了解女性生理周期的各个阶段，包括激素变化、身体反应和情绪波动的科学解释。',
+        category: 'cycle',
+        categoryLabel: '生理周期',
+        readTime: '8分钟',
+        rating: 4.8,
+        image: '📚',
+        isVideo: false
+      },
+      {
+        id: '2',
+        title: 'PCOS多囊卵巢综合征：症状识别与管理',
+        summary: '全面介绍多囊卵巢综合征的症状、诊断方法和日常管理策略，帮助女性更好地应对这一常见疾病。',
+        category: 'conditions',
+        categoryLabel: '疾病科普',
+        readTime: '12分钟',
+        rating: 4.9,
+        image: '🏥',
+        isVideo: false
+      },
+      {
+        id: '3',
+        title: '经期痛经缓解方法与预防措施',
+        summary: '科学有效的痛经缓解技巧，包括饮食调理、运动建议和医疗干预选择。',
+        category: 'health',
+        categoryLabel: '健康保健',
+        readTime: '6分钟',
+        rating: 4.7,
+        image: '🩺',
+        isVideo: true
+      },
+      {
+        id: '4',
+        title: '备孕期间的营养指南与生活方式调整',
+        summary: '为准备怀孕的女性提供全面的营养建议和健康生活方式指导，提高受孕机率。',
+        category: 'fertility',
+        categoryLabel: '生育备孕',
+        readTime: '10分钟',
+        rating: 4.8,
+        image: '👶',
+        isVideo: false
+      },
+      {
+        id: '5',
+        title: 'PMDD经前情绪障碍：识别与应对策略',
+        summary: '深入了解经前情绪障碍的症状特征，学习有效的情绪管理和治疗方法。',
+        category: 'conditions',
+        categoryLabel: '疾病科普',
+        readTime: '9分钟',
+        rating: 4.6,
+        image: '😌',
+        isVideo: false
+      },
+    ],
+
+    // 社群帖子数据
+    communityPosts: [
+      {
+        id: '1',
+        author: '匿名用户',
+        topic: '经期前情绪低落怎么办？',
+        excerpt: '每次经期前几天都会特别容易哭，情绪很不稳定，有没有姐妹有类似经历？怎么缓解这种情况...',
+        replies: 23,
+        isAnonymous: true,
+        timeAgo: '2小时前'
+      },
+      {
+        id: '2',
+        author: '小雨',
+        topic: '分享我的痛经缓解小妙招',
+        excerpt: '作为一个痛经十年的老患者，想分享一些我觉得有效的缓解方法，希望能帮到大家...',
+        replies: 45,
+        isAnonymous: false,
+        timeAgo: '5小时前'
+      },
+      {
+        id: '3',
+        author: '匿名用户',
+        topic: '备孕半年没有消息，有点焦虑',
+        excerpt: '和老公备孕已经半年了，一直没有好消息。周期都很规律，排卵期也有同房，是不是需要去医院检查...',
+        replies: 18,
+        isAnonymous: true,
+        timeAgo: '1天前'
+      },
+      {
+        id: '4',
+        author: '阳光少女',
+        topic: '经期运动的注意事项分享',
+        excerpt: '作为一个健身爱好者，想和大家分享经期运动的一些心得和注意事项...',
+        replies: 32,
+        isAnonymous: false,
+        timeAgo: '2天前'
+      },
+    ],
+
+    // 新帖发布
+    newPostContent: '',
+    newPostAnonymous: false,
+
+    // 过滤后的文章列表
+    filteredArticles: []
   },
 
   async onLoad() {
@@ -190,6 +366,15 @@ Page({
     this.initFertilityData();
     // 加载提醒设置
     this.loadRemindersFromStorage();
+    // 加载生理周期设置
+    this.loadCycleSettings();
+
+    // 初始化过滤后的文章列表
+    this.setData({
+      filteredArticles: this.data.knowledgeArticles
+    });
+    // 生成周期可视化数据
+    this.generateCycleDots();
   },
 
   // 顶部导航切换
@@ -328,9 +513,88 @@ Page({
     }
       
     this.setData({ calendar: { year, month, days } });
+      
+      // 更新周期可视化数据
+      this.generateCycleDots();
     } catch (error) {
       console.error('buildCalendar error:', error);
     }
+  },
+  
+  // 生成圆形周期可视化数据
+  generateCycleDots() {
+    try {
+      const { lastPeriod, cycleLength } = this.data.settings;
+      
+      // 验证数据
+      if (!lastPeriod || !this.isValidDate(lastPeriod)) {
+        console.warn('无效的lastPeriod:', lastPeriod);
+        this.setData({ cycleDots: [] });
+        return;
+      }
+      
+      const cycleDots = [];
+      const totalDots = 28; // 固定28个点表示一个周期
+      
+      const lastPeriodDate = new Date(lastPeriod);
+      const today = new Date();
+      
+      // 计算当前周期的第几天
+      const diffTime = today.getTime() - lastPeriodDate.getTime();
+      const currentDay = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      const cycleDay = ((currentDay % cycleLength) + cycleLength) % cycleLength;
+      
+      // 生成圆周上的点
+      const radius = 120; // 圆的半径，单位rpx
+      
+      for (let i = 0; i < totalDots; i++) {
+        const angle = (360 / totalDots) * i - 90; // 从顶部开始，-90度
+        const dayInCycle = Math.floor((i / totalDots) * cycleLength);
+        
+        // 计算点在圆周上的实际坐标
+        const radian = (angle * Math.PI) / 180;
+        const x = Math.cos(radian) * radius; // X坐标偏移
+        const y = Math.sin(radian) * radius; // Y坐标偏移
+        
+        let status = 'safe'; // 默认安全期
+        
+        // 根据周期天数确定状态
+        if (dayInCycle >= 0 && dayInCycle < 5) {
+          status = 'period'; // 经期
+        } else if (dayInCycle >= cycleLength - 14 - 5 && dayInCycle <= cycleLength - 14 + 1) {
+          status = 'fertile'; // 易孕期
+        } else if (dayInCycle === cycleLength - 14) {
+          status = 'ovulation'; // 排卵日
+        }
+        
+        // 如果是今天，标记为当前位置
+        if (Math.abs(dayInCycle - cycleDay) < 1) {
+          status = 'today';
+        }
+        
+        cycleDots.push({
+          angle: angle,
+          x: x,
+          y: y,
+          status: status,
+          day: dayInCycle + 1
+        });
+      }
+      
+      console.log('生成的cycleDots:', cycleDots);
+      this.setData({ cycleDots });
+      
+    } catch (error) {
+      console.error('generateCycleDots error:', error);
+      this.setData({ cycleDots: [] });
+    }
+  },
+
+  // 切换今日概览折叠状态
+  toggleCycle() {
+    this.setData({
+      cycleCollapsed: !this.data.cycleCollapsed
+    });
   },
 
   generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg){
@@ -1085,7 +1349,7 @@ Page({
   onSettingDateChange(e){ const field = e.currentTarget.dataset.field; this.setData({ [`settings.${field}`]: e.detail.value }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
   onSettingInput(e){ const field = e.currentTarget.dataset.field; const v = Number(e.detail.value || 0) || 28; this.setData({ [`settings.${field}`]: v }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
 
-  onRecordPeriod(){ const today = this.formatDate(new Date()); this.setData({ 'settings.lastPeriod': today }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); if(this.data.activeTab==='analysis'){ this.calculateAnalytics(); } wx.showToast({ title: '已记录为末次月经', icon: 'success' }); },
+  onRecordPeriod(){ const today = this.formatDate(new Date()); this.setData({ 'settings.lastPeriod': today }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); if(this.data.activeTab==='analysis'){ this.calculateAnalytics(); } this.generateCycleDots(); wx.showToast({ title: '已记录为末次月经', icon: 'success' }); },
 
   // ----------------- 日历下方快捷操作 -----------------
   syncQuickState(date){
@@ -1510,5 +1774,284 @@ Page({
     this.saveDayFlags(date, sexIndex, note, { showToast: true });
     this.syncQuickState(date);
     this.setData({ 'dayEditor.show': false });
+  },
+
+  // 切换隐私设置
+  togglePrivacySetting(e) {
+    const key = e.currentTarget.dataset.key;
+    const currentValue = this.data.privacySettings[key];
+    
+    this.setData({
+      [`privacySettings.${key}`]: !currentValue
+    });
+    
+    this.saveCycleSettings();
+    
+    // 显示反馈
+    wx.showToast({
+      title: `${this.getPrivacySettingName(key)}已${!currentValue ? '启用' : '关闭'}`,
+      icon: 'success',
+      duration: 1500
+    });
+  },
+
+  // 切换提醒设置
+  toggleReminderSetting(e) {
+    const key = e.currentTarget.dataset.key;
+    const currentValue = this.data.reminderSettings[key];
+    
+    this.setData({
+      [`reminderSettings.${key}`]: !currentValue
+    });
+    
+    this.saveCycleSettings();
+    
+    // 显示反馈
+    wx.showToast({
+      title: `${this.getReminderSettingName(key)}已${!currentValue ? '启用' : '关闭'}`,
+      icon: 'success',
+      duration: 1500
+    });
+  },
+
+  // 切换内容设置
+  toggleContentSetting(e) {
+    const module = e.currentTarget.dataset.module;
+    const key = e.currentTarget.dataset.key;
+    const currentValue = this.data.contentSettings[module][key];
+    
+    this.setData({
+      [`contentSettings.${module}.${key}`]: !currentValue
+    });
+    
+    this.saveCycleSettings();
+    
+    // 显示反馈
+    wx.showToast({
+      title: `${this.getContentSettingName(module, key)}已${!currentValue ? '启用' : '关闭'}`,
+      icon: 'success',
+      duration: 1500
+    });
+  },
+
+  // 切换模块展开状态
+  toggleModuleExpand(e) {
+    const module = e.currentTarget.dataset.module;
+    const currentExpanded = this.data.expandedModules[module];
+    
+    this.setData({
+      [`expandedModules.${module}`]: !currentExpanded
+    });
+  },
+
+  // 设置类型选择器事件
+  onSettingTypeChange(e) {
+    this.setData({
+      currentSettingType: parseInt(e.detail.value)
+    });
+  },
+
+  // 知识中心标签切换
+  switchKnowledgeTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    this.setData({
+      knowledgeActiveTab: tab
+    });
+  },
+
+  // 知识分类选择
+  selectKnowledgeCategory(e) {
+    const category = e.currentTarget.dataset.category;
+    const filteredArticles = category === 'all' 
+      ? this.data.knowledgeArticles 
+      : this.data.knowledgeArticles.filter(article => article.category === category);
+    
+    this.setData({
+      selectedCategory: category,
+      filteredArticles: filteredArticles
+    });
+  },
+
+  // 新帖内容输入
+  onNewPostInput(e) {
+    this.setData({
+      newPostContent: e.detail.value
+    });
+  },
+
+  // 切换匿名发布
+  toggleAnonymousPost(e) {
+    this.setData({
+      newPostAnonymous: e.detail.value
+    });
+  },
+
+  // 发布新帖
+  publishNewPost() {
+    if (!this.data.newPostContent.trim()) {
+      wx.showToast({
+        title: '请输入内容',
+        icon: 'none'
+      });
+      return;
+    }
+
+    const newPost = {
+      id: Date.now().toString(),
+      author: this.data.newPostAnonymous ? '匿名用户' : '我',
+      topic: this.data.newPostContent.substring(0, 30) + (this.data.newPostContent.length > 30 ? '...' : ''),
+      excerpt: this.data.newPostContent,
+      replies: 0,
+      isAnonymous: this.data.newPostAnonymous,
+      timeAgo: '刚刚'
+    };
+
+    const updatedPosts = [newPost, ...this.data.communityPosts];
+    this.setData({
+      communityPosts: updatedPosts,
+      newPostContent: '',
+      newPostAnonymous: false
+    });
+
+    wx.showToast({
+      title: '发布成功',
+      icon: 'success'
+    });
+  },
+
+  // 查看文章详情
+  viewArticleDetail(e) {
+    const articleId = e.currentTarget.dataset.id;
+    wx.showToast({
+      title: `查看文章 ${articleId}`,
+      icon: 'none'
+    });
+  },
+
+  // 查看帖子详情
+  viewPostDetail(e) {
+    const postId = e.currentTarget.dataset.id;
+    wx.showToast({
+      title: `查看帖子 ${postId}`,
+      icon: 'none'
+    });
+  },
+
+  // 获取隐私设置名称
+  getPrivacySettingName(key) {
+    const names = {
+      dataEncryption: '数据加密存储',
+      dataSync: '数据同步',
+      analytics: '匿名统计'
+    };
+    return names[key] || '设置';
+  },
+
+  // 获取提醒设置名称
+  getReminderSettingName(key) {
+    const names = {
+      periodReminder: '经期提醒',
+      ovulationReminder: '排卵期提醒',
+      fertileReminder: '易孕期提醒',
+      medicationReminder: '用药提醒'
+    };
+    return names[key] || '提醒';
+  },
+
+  // 获取内容设置名称
+  getContentSettingName(module, key) {
+    const names = {
+      symptomRecord: {
+        enabled: '症状记录模块',
+        temperature: '基础体温',
+        weight: '体重记录'
+      },
+      fertilityMode: {
+        enabled: '备孕模式模块',
+        bbtChart: 'BBT图表',
+        opkRecord: '排卵试纸'
+      },
+      analytics: {
+        enabled: '数据分析模块',
+        trendChart: '趋势图表',
+        exportData: '导出功能'
+      }
+    };
+    return names[module]?.[key] || '功能';
+  },
+
+  // 保存生理周期设置
+  saveCycleSettings() {
+    const settings = {
+      privacySettings: this.data.privacySettings,
+      reminderSettings: this.data.reminderSettings,
+      contentSettings: this.data.contentSettings
+    };
+
+    try {
+      wx.setStorageSync('cycle_settings', settings);
+    } catch (error) {
+      console.error('保存设置失败:', error);
+    }
+  },
+
+  // 加载生理周期设置
+  loadCycleSettings() {
+    try {
+      const settings = wx.getStorageSync('cycle_settings') || {};
+      
+      if (settings.privacySettings) {
+        this.setData({
+          privacySettings: {
+            dataEncryption: settings.privacySettings.dataEncryption !== false,
+            dataSync: settings.privacySettings.dataSync || false,
+            analytics: settings.privacySettings.analytics !== false
+          }
+        });
+      }
+      
+      if (settings.reminderSettings) {
+        this.setData({
+          reminderSettings: {
+            periodReminder: settings.reminderSettings.periodReminder !== false,
+            ovulationReminder: settings.reminderSettings.ovulationReminder !== false,
+            fertileReminder: settings.reminderSettings.fertileReminder || false,
+            medicationReminder: settings.reminderSettings.medicationReminder || false
+          }
+        });
+      }
+      
+              if (settings.contentSettings) {
+          this.setData({
+            contentSettings: {
+              symptomRecord: {
+                enabled: settings.contentSettings.symptomRecord?.enabled !== false,
+                temperature: settings.contentSettings.symptomRecord?.temperature !== false,
+                weight: settings.contentSettings.symptomRecord?.weight !== false,
+                mood: settings.contentSettings.symptomRecord?.mood !== false,
+                flow: settings.contentSettings.symptomRecord?.flow !== false,
+                sleep: settings.contentSettings.symptomRecord?.sleep !== false,
+                pain: settings.contentSettings.symptomRecord?.pain !== false,
+                commonSymptoms: settings.contentSettings.symptomRecord?.commonSymptoms !== false,
+                water: settings.contentSettings.symptomRecord?.water !== false,
+                opk: settings.contentSettings.symptomRecord?.opk !== false,
+                notes: settings.contentSettings.symptomRecord?.notes !== false
+              },
+              fertilityMode: {
+                enabled: settings.contentSettings.fertilityMode?.enabled !== false,
+                bbtChart: settings.contentSettings.fertilityMode?.bbtChart !== false,
+                opkRecord: settings.contentSettings.fertilityMode?.opkRecord !== false
+              },
+              analytics: {
+                enabled: settings.contentSettings.analytics?.enabled !== false,
+                trendChart: settings.contentSettings.analytics?.trendChart !== false,
+                exportData: settings.contentSettings.analytics?.exportData !== false
+              }
+            }
+          });
+        }
+    } catch (error) {
+      console.error('加载设置失败:', error);
+    }
   }
 });
