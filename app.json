@@ -2,13 +2,27 @@
   "pages": [
     "pages/index/index",
     "pages/calculator/calculator",
-    "pages/loan-calculator/loan-calculator",
-    "pages/pension-calculator/pension-calculator",
-    "pages/category/category",
     "pages/history/history",
-    "pages/settings/settings",
-    "pages/test-social-insurance/test-social-insurance",
-    "pages/cycle-tracker/cycle-tracker"
+    "pages/settings/settings"
+  ],
+  "subPackages": [
+        {
+      "root": "calculator-sub",
+      "name": "calculatorSub", 
+      "pages": [
+        "loan-calculator/loan-calculator",
+        "pension-calculator/pension-calculator",
+        "test-social-insurance/test-social-insurance"
+      ]
+    },
+    {
+      "root": "tools-sub", 
+      "name": "toolsSub",
+      "pages": [
+        "category/category",
+        "cycle-tracker/cycle-tracker"
+      ]
+    }
   ],
   "window": {
     "navigationBarTitleText": "计算器",
@@ -56,11 +70,18 @@
   },
   "requiredBackgroundModes": [],
   "plugins": {},
-  "preloadRule": {},
+  "preloadRule": {
+    "tools-sub/cycle-tracker/cycle-tracker": {
+      "network": "all",
+      "packages": ["toolsSub"]
+    }
+  },
   "usingComponents": {},
+  "componentFramework": "exparser",
   "style": "v2",
   "useExtendedLib": {},
   "darkmode": false,
+  "lazyCodeLoading": "requiredComponents",
   "singlePage": {
     "navigationBarFit": "squeezed"
   }

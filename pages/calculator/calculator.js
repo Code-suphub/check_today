@@ -737,7 +737,7 @@ Page({
     const { calculatorId, formData } = this.data;
     
     try {
-      const CalculatorDatetime = require('../../services/calculator-datetime');
+      const CalculatorDatetime = require('../../tools-sub/services/calculator-datetime');
       const calculator = new CalculatorDatetime();
       
       let result = null;
@@ -1060,7 +1060,7 @@ Page({
   // 初始化五险一金计算器
   async initSocialInsuranceCalculator() {
     try {
-      const SocialInsuranceCalculator = require('../../services/calculator-social-insurance');
+      const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
       this.socialInsuranceCalculator = new SocialInsuranceCalculator();
 
       this.setData({
@@ -1184,7 +1184,7 @@ Page({
   // 初始化退休金计算器
   async initPensionCalculator() {
     try {
-      const PensionCalculator = require('../../services/calculator-pension');
+      const PensionCalculator = require('../../calculator-sub/services/calculator-pension');
       this.pensionCalculator = new PensionCalculator();
 
       this.setData({
@@ -1731,7 +1731,7 @@ Page({
     try {
       // 如果没有初始化五险一金计算器，先初始化
       if (!this.socialInsuranceCalculator) {
-        const SocialInsuranceCalculator = require('../../services/calculator-social-insurance');
+        const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
         this.socialInsuranceCalculator = new SocialInsuranceCalculator();
       }
 
@@ -2231,7 +2231,7 @@ Page({
     try {
       // 如果没有初始化五险一金计算器，先初始化
       if (!this.socialInsuranceCalculator) {
-        const SocialInsuranceCalculator = require('../../services/calculator-social-insurance');
+        const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
         this.socialInsuranceCalculator = new SocialInsuranceCalculator();
       }
 
@@ -4453,7 +4453,7 @@ Page({
   showSolarTermHelp(e) {
     try {
       const name = e.currentTarget.dataset.name;
-      const CalculatorDatetime = require('../../services/calculator-datetime');
+      const CalculatorDatetime = require('../../tools-sub/services/calculator-datetime');
       const calculator = new CalculatorDatetime();
       const desc = calculator.getSolarTermDescription(name);
       this.setData({ ageHelp: { show: true, title: `${name}说明`, content: desc } });

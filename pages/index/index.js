@@ -341,9 +341,9 @@ Page({
       
       // 跳转到计算器页面/新页面
       if (calculatorId === 'menstrual-cycle-calculator') {
-        wx.navigateTo({ url: `/pages/cycle-tracker/cycle-tracker` });
+        wx.navigateTo({ url: `/tools-sub/cycle-tracker/cycle-tracker` });
       } else if (calculatorId === 'loan-calculator') {
-        wx.navigateTo({ url: `/pages/loan-calculator/loan-calculator` });
+        wx.navigateTo({ url: `/calculator-sub/loan-calculator/loan-calculator` });
       } else {
         wx.navigateTo({ url: `/pages/calculator/calculator?calculatorId=${calculatorId}` });
       }
@@ -437,14 +437,14 @@ Page({
   // 跳转到退休金计算器
   goToPensionCalculator() {
     wx.navigateTo({
-      url: '/pages/pension-calculator/pension-calculator'
+      url: '/calculator-sub/pension-calculator/pension-calculator'
     });
   },
 
   // 跳转到五险一金测试页面
   goToSocialInsuranceTest() {
     wx.navigateTo({
-      url: '/pages/test-social-insurance/test-social-insurance'
+      url: '/calculator-sub/test-social-insurance/test-social-insurance'
     });
   },
 

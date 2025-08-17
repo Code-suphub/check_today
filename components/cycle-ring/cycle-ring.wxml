@@ -1,8 +1,0 @@
-<view class="ring-wrapper">
-  <canvas canvas-id="ringCanvas" class="ring-canvas"></canvas>
-  <view class="center">
-    <text class="center-title">{{centerTitle}}</text>
-    <text class="center-sub">{{centerSub}}</text>
-    <text class="center-info">{{subInfo}}</text>
-  </view>
-</view> 
