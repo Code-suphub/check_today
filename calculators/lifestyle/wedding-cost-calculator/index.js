@@ -2,7 +2,7 @@
  * 婚庆费用计算器页面
  */
 
-const refactorTracker = require('../../shared/services/refactor-tracker');
+// // const refactorTracker = require('../../shared/services/refactor-tracker');
 
 Page({
   data: {
@@ -15,10 +15,10 @@ Page({
     
     try {
       await this.loadConfig();
-      refactorTracker.updateCalculatorStatus('wedding-cost-calculator', {
-        refactorStatus: 'in-progress',
-        notes: '婚庆费用计算器页面已创建'
-      });
+      //       // refactorTracker.updateCalculatorStatus('wedding-cost-calculator', {
+      // refactorStatus: 'in-progress',
+      // notes: '婚庆费用计算器页面已创建'
+      // });
     } catch (error) {
       console.error('页面初始化失败:', error);
       wx.showToast({
@@ -160,15 +160,15 @@ Page({
     try {
       console.log('开始计算婚庆费用:', formData);
       const result = await this.calculateWeddingCosts(formData);
-      refactorTracker.updateCalculatorStatus('wedding-cost-calculator', {
-        refactorStatus: 'completed',
-        testStatus: 'testing',
-        notes: '婚庆费用计算功能已完成'
-      });
+      //       // refactorTracker.updateCalculatorStatus('wedding-cost-calculator', {
+      // refactorStatus: 'completed',
+      // testStatus: 'testing',
+      // notes: '婚庆费用计算功能已完成'
+      // });
       resolve(result);
     } catch (error) {
       console.error('计算失败:', error);
-      refactorTracker.addIssue('wedding-cost-calculator', `计算失败: ${error.message}`);
+      // refactorTracker.addIssue('wedding-cost-calculator', `计算失败: ${error.message}`);
       reject(error);
     }
   },

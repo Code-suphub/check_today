@@ -1055,109 +1055,9 @@ class CalculatorLifestyle {
     };
   }
 
-  /**
-   * 计算教育费用
-   */
-  async calculateEducationCosts(params) {
-    this.validateEducationCostsParams(params);
+  // 教育费用计算器已拆分到 calculators/lifestyle/education-cost-calculator/
 
-    const config = await this.configManager.getConfig('lifestyle/education');
-    const { stages, region, schoolType } = params;
-    
-    let totalCost = 0;
-    const stageBreakdown = [];
-
-    stages.forEach(stage => {
-      const stageConfig = config.stages[stage];
-      const regionConfig = stageConfig.regions[region] || stageConfig.regions.default;
-      const typeConfig = regionConfig[schoolType] || regionConfig.public;
-      
-      const annualCost = typeConfig.tuition + (typeConfig.miscFees || 0);
-      const stageTotalCost = annualCost * stageConfig.duration;
-      
-      totalCost += stageTotalCost;
-      
-      stageBreakdown.push({
-        stage,
-        duration: stageConfig.duration,
-        annualCost,
-        totalCost: stageTotalCost
-      });
-    });
-
-    return {
-      totalCost: this.mathUtil.round(totalCost, 0),
-      stageBreakdown,
-      region,
-      schoolType
-    };
-  }
-
-  /**
-   * 计算留学费用
-   */
-  async calculateStudyAbroadCosts(params) {
-    this.validateStudyAbroadParams(params);
-
-    const config = await this.configManager.getConfig('lifestyle/education');
-    const { country, degree, duration, major } = params;
-    
-    const countryConfig = config.studyAbroad[country];
-    const degreeConfig = countryConfig[degree];
-    const exchangeRate = countryConfig.exchangeRate;
-    
-    // 学费（转换为人民币）
-    const annualTuitionUSD = degreeConfig.tuition[major] || degreeConfig.tuition.general;
-    const tuitionFee = annualTuitionUSD * duration * exchangeRate;
-    
-    // 生活费
-    const annualLivingCostUSD = degreeConfig.livingCost;
-    const livingCost = annualLivingCostUSD * duration * exchangeRate;
-    
-    // 其他费用
-    const otherFees = (degreeConfig.applicationFee + degreeConfig.visaFee) * exchangeRate;
-    
-    const totalCost = tuitionFee + livingCost + otherFees;
-
-    return {
-      tuitionFee: this.mathUtil.round(tuitionFee, 0),
-      livingCost: this.mathUtil.round(livingCost, 0),
-      otherFees: this.mathUtil.round(otherFees, 0),
-      totalCost: this.mathUtil.round(totalCost, 0),
-      country,
-      degree,
-      duration,
-      major
-    };
-  }
-
-  /**
-   * 计算婚庆费用
-   */
-  async calculateWeddingCosts(params) {
-    this.validateWeddingCostsParams(params);
-    
-    const { guestCount, venueType, weddingLevel, region } = params;
-    
-    // 使用默认配置
-    const venueCost = 8000;
-    const cateringCost = guestCount * 300;
-    const photographyCost = 15000;
-    const decorationCost = 12000;
-    const totalCost = venueCost + cateringCost + photographyCost + decorationCost;
-
-    return {
-      venueCost,
-      cateringCost,
-      photographyCost,
-      decorationCost,
-      totalCost,
-      guestCount,
-      venueType,
-      weddingLevel,
-      region
-    };
-  }
+  // 婚庆费用计算器已拆分到 calculators/lifestyle/wedding-cost-calculator/
 
   /**
    * 计算彩礼参考
@@ -1293,79 +1193,9 @@ class CalculatorLifestyle {
     };
   }
 
-  /**
-   * 计算育儿总费用
-   */
-  async calculateTotalChildcareCost(params) {
-    this.validateTotalChildcareCostParams(params);
-    
-    const { childAge, includeEducation, includeMedical, includeClothing, region } = params;
-    
-    const breakdown = {
-      food: 1500,
-      education: includeEducation ? 2000 : 0,
-      medical: includeMedical ? 500 : 0,
-      clothing: includeClothing ? 800 : 0
-    };
-    
-    const monthlyTotal = Object.values(breakdown).reduce((sum, cost) => sum + cost, 0);
-    const annualTotal = monthlyTotal * 12;
+  // 育儿费用计算器已拆分到 calculators/lifestyle/childcare-cost-calculator/
 
-    return {
-      monthlyTotal,
-      annualTotal,
-      breakdown,
-      childAge,
-      region
-    };
-  }
-
-  /**
-   * 计算宠物购买费用
-   */
-  async calculatePetPurchaseCost(params) {
-    this.validatePetPurchaseCostParams(params);
-    
-    const { petType, breed, source } = params;
-    
-    const price = 3000;
-    const priceRange = { min: 2000, max: 5000 };
-    const factors = ['品种', '血统', '年龄', '健康状况'];
-
-    return {
-      price,
-      priceRange,
-      factors,
-      petType,
-      breed,
-      source
-    };
-  }
-
-  /**
-   * 计算宠物日常费用
-   */
-  async calculatePetDailyCost(params) {
-    this.validatePetDailyCostParams(params);
-    
-    const { petType, weight, age, foodQuality } = params;
-    
-    const monthlyFood = 300;
-    const monthlyLitter = 80;
-    const monthlyToys = 50;
-    const monthlyTotal = monthlyFood + monthlyLitter + monthlyToys;
-
-    return {
-      monthlyFood,
-      monthlyLitter,
-      monthlyToys,
-      monthlyTotal,
-      petType,
-      weight,
-      age,
-      foodQuality
-    };
-  }
+  // 宠物费用计算器已拆分到 calculators/lifestyle/pet-cost-calculator/
 
   /**
    * 计算宠物医疗费用
@@ -1391,62 +1221,9 @@ class CalculatorLifestyle {
     };
   }
 
-  /**
-   * 计算国内旅游费用
-   */
-  async calculateDomesticTravelCost(params) {
-    this.validateDomesticTravelCostParams(params);
-    
-    const { destination, duration, travelers, travelStyle, season } = params;
-    
-    const transportation = 2000;
-    const accommodation = 500 * duration;
-    const meals = 150 * travelers * duration;
-    const attractions = 200 * travelers * duration;
-    const totalCost = transportation + accommodation + meals + attractions;
+  // 国内旅行费用计算器已拆分到 calculators/lifestyle/travel-cost-calculator/
 
-    return {
-      transportation,
-      accommodation,
-      meals,
-      attractions,
-      totalCost,
-      destination,
-      duration,
-      travelers,
-      travelStyle,
-      season
-    };
-  }
-
-  /**
-   * 计算出境旅游费用
-   */
-  async calculateInternationalTravelCost(params) {
-    this.validateInternationalTravelCostParams(params);
-    
-    const { destination, duration, travelers, travelStyle, includeVisa, includeInsurance } = params;
-    
-    const visa = includeVisa ? 300 * travelers : 0;
-    const insurance = includeInsurance ? 100 * travelers : 0;
-    const flights = 3000 * travelers;
-    const accommodation = 800 * duration;
-    const meals = 300 * travelers * duration;
-    const totalCost = visa + insurance + flights + accommodation + meals;
-
-    return {
-      visa,
-      insurance,
-      flights,
-      accommodation,
-      meals,
-      totalCost,
-      destination,
-      duration,
-      travelers,
-      travelStyle
-    };
-  }
+  // 出境旅行费用计算器已拆分到 calculators/lifestyle/travel-cost-calculator/
 
   /**
    * 计算自驾游费用
@@ -2245,52 +2022,7 @@ class CalculatorLifestyle {
     return result;
   }
 
-  /**
-   * 计算育儿费用
-   * @param {Object} params - 计算参数
-   * @param {number} params.childAge - 孩子年龄
-   * @param {string} params.educationType - 教育类型（public/private）
-   * @param {boolean} params.includeExtras - 是否包含额外费用
-   * @returns {Object} 计算结果
-   */
-  async calculateChildcareCost(params) {
-    this.validateTotalChildcareCostParams(params);
-    
-    const { childAge, educationType, includeExtras } = params;
-    
-    // 根据年龄确定教育阶段
-    let stage;
-    if (childAge < 6) stage = 'kindergarten';
-    else if (childAge < 12) stage = 'primary';
-    else if (childAge < 15) stage = 'middle';
-    else if (childAge < 18) stage = 'high';
-    else stage = 'university';
-    
-    const config = await this.configManager.getConfig('lifestyle/education');
-    const stageConfig = config.stages[stage];
-    const typeConfig = stageConfig[educationType];
-    
-    const annualCost = typeConfig.annual;
-    const extraCost = includeExtras ? annualCost * 0.4 : 0; // 额外费用按40%计算
-    const totalCost = annualCost + extraCost;
-    
-    const result = {
-      childAge,
-      stage,
-      educationType,
-      annualCost,
-      extraCost: Math.round(extraCost),
-      totalCost: Math.round(totalCost),
-      monthlyAverage: Math.round(totalCost / 12),
-      recommendations: {
-        savings: `建议每月储蓄${Math.round(totalCost / 12)}元`,
-        planning: `建议提前规划教育资金，考虑通货膨胀因素`
-      }
-    };
-    
-    this.addToHistory(result);
-    return result;
-  }
+  // 育儿费用计算器已拆分到 calculators/lifestyle/childcare-cost-calculator/
 
   /**
    * 计算宠物费用

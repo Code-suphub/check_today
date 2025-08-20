@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "旅行费用计算器",
+  "navigationBarBackgroundColor": "#009688",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple"
+  }
+}

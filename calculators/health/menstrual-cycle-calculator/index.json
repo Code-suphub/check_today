@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "生理周期计算器",
+  "navigationBarBackgroundColor": "#e91e63",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple"
+  }
+}

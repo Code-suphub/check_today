@@ -2,7 +2,7 @@
  * 教育费用计算器页面
  */
 
-const refactorTracker = require('../../shared/services/refactor-tracker');
+// const refactorTracker = require('../../shared/services/refactor-tracker');
 
 Page({
   data: {
@@ -15,10 +15,10 @@ Page({
     
     try {
       await this.loadConfig();
-      refactorTracker.updateCalculatorStatus('education-cost-calculator', {
-        refactorStatus: 'in-progress',
-        notes: '教育费用计算器页面已创建'
-      });
+      // refactorTracker.updateCalculatorStatus('education-cost-calculator', {
+      //   refactorStatus: 'in-progress',
+      //   notes: '教育费用计算器页面已创建'
+      // });
     } catch (error) {
       console.error('页面初始化失败:', error);
       wx.showToast({
@@ -195,15 +195,15 @@ Page({
     try {
       console.log('开始计算教育费用:', formData);
       const result = await this.calculateEducationCosts(formData);
-      refactorTracker.updateCalculatorStatus('education-cost-calculator', {
-        refactorStatus: 'completed',
-        testStatus: 'testing',
-        notes: '教育费用计算功能已完成'
-      });
+      // refactorTracker.updateCalculatorStatus('education-cost-calculator', {
+      //   refactorStatus: 'completed',
+      //   testStatus: 'testing',
+      //   notes: '教育费用计算功能已完成'
+      // });
       resolve(result);
     } catch (error) {
       console.error('计算失败:', error);
-      refactorTracker.addIssue('education-cost-calculator', `计算失败: ${error.message}`);
+      // refactorTracker.addIssue('education-cost-calculator', `计算失败: ${error.message}`);
       reject(error);
     }
   },

@@ -3,7 +3,7 @@
  * 从 services/calculator-lifestyle.js 拆分而来
  */
 
-const refactorTracker = require('../../shared/services/refactor-tracker');
+// const refactorTracker = require('../../shared/services/refactor-tracker');
 
 Page({
   data: {
@@ -16,10 +16,10 @@ Page({
     
     try {
       await this.loadConfig();
-      refactorTracker.updateCalculatorStatus('pet-cost-calculator', {
-        refactorStatus: 'in-progress',
-        notes: '宠物费用计算器页面已创建，从原有服务文件拆分'
-      });
+      //       // refactorTracker.updateCalculatorStatus('pet-cost-calculator', {
+      // refactorStatus: 'in-progress',
+      // notes: '宠物费用计算器页面已创建，从原有服务文件拆分'
+      // });
     } catch (error) {
       console.error('页面初始化失败:', error);
       wx.showToast({
@@ -189,15 +189,15 @@ Page({
     try {
       console.log('开始计算宠物费用:', formData);
       const result = await this.calculatePetCosts(formData);
-      refactorTracker.updateCalculatorStatus('pet-cost-calculator', {
-        refactorStatus: 'completed',
-        testStatus: 'testing',
-        notes: '宠物费用计算功能已完成，从原有服务拆分'
-      });
+      //       // refactorTracker.updateCalculatorStatus('pet-cost-calculator', {
+      // refactorStatus: 'completed',
+      // testStatus: 'testing',
+      // notes: '宠物费用计算功能已完成，从原有服务拆分'
+      // });
       resolve(result);
     } catch (error) {
       console.error('计算失败:', error);
-      refactorTracker.addIssue('pet-cost-calculator', `计算失败: ${error.message}`);
+      // refactorTracker.addIssue('pet-cost-calculator', `计算失败: ${error.message}`);
       reject(error);
     }
   },

@@ -436,6 +436,70 @@ Page({
         wx.navigateTo({ url: `/calculators/lifestyle/time-calculator/index` });
       } else if (calculatorId === 'random-generator') {
         wx.navigateTo({ url: `/calculators/tools/random-generator/index` });
+      } else if (calculatorId === 'education-cost-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/education-cost-calculator/index` });
+      } else if (calculatorId === 'wedding-cost-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/wedding-cost-calculator/index` });
+      } else if (calculatorId === 'childcare-cost-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/childcare-cost-calculator/index` });
+      } else if (calculatorId === 'medical-insurance-calculator') {
+        wx.navigateTo({ url: `/calculators/health/medical-insurance-calculator/index` });
+      } else if (calculatorId === 'pet-cost-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/pet-cost-calculator/index` });
+      } else if (calculatorId === 'travel-cost-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/travel-cost-calculator/index` });
+      } else if (calculatorId === 'retirement-planning-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/retirement-planning-calculator/index` });
+      } else if (calculatorId === 'menstrual-cycle-calculator') {
+        wx.navigateTo({ url: `/calculators/health/menstrual-cycle-calculator/index` });
+      } else if (calculatorId === 'holiday-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/holiday-calculator/index` });
+      } else if (calculatorId === 'sequence-calculator') {
+        wx.navigateTo({ url: `/calculators/math/sequence-calculator/index` });
+      } else if (calculatorId === 'unit-converter') {
+        wx.navigateTo({ url: `/calculators/tools/unit-converter/index` });
+      } else if (calculatorId === 'investment-return-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/investment-return-calculator/index` });
+      } else if (calculatorId === 'pension-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/pension-calculator/index` });
+      } else if (calculatorId === 'renovation-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/renovation-calculator/index` });
+      } else if (calculatorId === 'carbon-footprint-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/carbon-footprint-calculator/index` });
+      } else if (calculatorId === 'house-area-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/house-area-calculator/index` });
+      } else if (calculatorId === 'health-calculator') {
+        wx.navigateTo({ url: `/calculators/health/health-calculator/index` });
+      } else if (calculatorId === 'weight-loss-calculator') {
+        wx.navigateTo({ url: `/calculators/health/weight-loss-calculator/index` });
+      } else if (calculatorId === 'biorhythm-calculator') {
+        wx.navigateTo({ url: `/calculators/health/biorhythm-calculator/index` });
+      } else if (calculatorId === 'workday-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/workday-calculator/index` });
+      } else if (calculatorId === 'age-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/age-calculator/index` });
+      } else if (calculatorId === 'countdown-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/countdown-calculator/index` });
+      } else if (calculatorId === 'timezone-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/timezone-calculator/index` });
+      } else if (calculatorId === 'solar-term-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/solar-term-calculator/index` });
+      } else if (calculatorId === 'meeting-time-calculator') {
+        wx.navigateTo({ url: `/calculators/tools/meeting-time-calculator/index` });
+      } else if (calculatorId === 'percentage-calculator') {
+        wx.navigateTo({ url: `/calculators/math/percentage-calculator/index` });
+      } else if (calculatorId === 'statistics-calculator') {
+        wx.navigateTo({ url: `/calculators/math/statistics-calculator/index` });
+      } else if (calculatorId === 'geometry-calculator') {
+        wx.navigateTo({ url: `/calculators/math/geometry-calculator/index` });
+      } else if (calculatorId === 'fuel-consumption-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/fuel-consumption-calculator/index` });
+      } else if (calculatorId === 'base-converter') {
+        wx.navigateTo({ url: `/calculators/math/base-converter/index` });
+      } else if (calculatorId === 'pregnancy-calculator') {
+        wx.navigateTo({ url: `/calculators/health/pregnancy-calculator/index` });
+      } else if (calculatorId === 'enhanced-tax-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/income-tax-calculator/index` });
       } else {
         wx.navigateTo({ url: `/pages/calculator/calculator?calculatorId=${calculatorId}` });
       }

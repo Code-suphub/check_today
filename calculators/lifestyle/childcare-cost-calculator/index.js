@@ -2,7 +2,7 @@
  * 育儿费用计算器页面
  */
 
-const refactorTracker = require('../../shared/services/refactor-tracker');
+// const refactorTracker = require('../../shared/services/refactor-tracker');
 
 Page({
   data: {
@@ -15,10 +15,10 @@ Page({
     
     try {
       await this.loadConfig();
-      refactorTracker.updateCalculatorStatus('childcare-cost-calculator', {
-        refactorStatus: 'in-progress',
-        notes: '育儿费用计算器页面已创建'
-      });
+      //       // refactorTracker.updateCalculatorStatus('childcare-cost-calculator', {
+      // refactorStatus: 'in-progress',
+      // notes: '育儿费用计算器页面已创建'
+      // });
     } catch (error) {
       console.error('页面初始化失败:', error);
       wx.showToast({
@@ -164,15 +164,15 @@ Page({
     try {
       console.log('开始计算育儿费用:', formData);
       const result = await this.calculateChildcareCosts(formData);
-      refactorTracker.updateCalculatorStatus('childcare-cost-calculator', {
-        refactorStatus: 'completed',
-        testStatus: 'testing',
-        notes: '育儿费用计算功能已完成'
-      });
+      //       // refactorTracker.updateCalculatorStatus('childcare-cost-calculator', {
+      // refactorStatus: 'completed',
+      // testStatus: 'testing',
+      // notes: '育儿费用计算功能已完成'
+      // });
       resolve(result);
     } catch (error) {
       console.error('计算失败:', error);
-      refactorTracker.addIssue('childcare-cost-calculator', `计算失败: ${error.message}`);
+      // refactorTracker.addIssue('childcare-cost-calculator', `计算失败: ${error.message}`);
       reject(error);
     }
   },
