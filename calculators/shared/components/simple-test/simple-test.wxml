@@ -1,0 +1,3 @@
+<view class="simple-test">
+  <text>{{text}}</text>
+</view>

@@ -3,9 +3,12 @@ const configManager = require('../../services/config-manager');
 const userModel = require('../../models/user-model-wrapper');
 const historyModel = require('../../models/history-model');
 const searchHistoryService = require('../../services/search-history-service');
+const PluginManager = require('../../services/plugin-manager');
 
 Page({
   data: {
+    // 插件管理器
+    pluginManager: null,
     // 搜索相关
     searchKeyword: '',
     showSearchResult: false,
@@ -32,12 +35,17 @@ Page({
     // 分类列表（包含特殊分类）
     categoryList: [
       { id: 'recent', name: '最近使用', icon: '🕒', special: true },
+      { id: 'favorites', name: '我的收藏', icon: '⭐', special: true },
       { id: 'hot', name: '热门推荐', icon: '🔥', special: true }
     ]
   },
 
   async onLoad() {
     console.log('首页加载');
+    
+    // 初始化插件管理器
+    this.pluginManager = new PluginManager();
+    
     try {
       await this.loadCalculatorCategories();
       await this.loadUserData();
@@ -59,8 +67,9 @@ Page({
   },
 
   async onShow() {
-    // 页面显示时刷新最近使用记录
+    // 页面显示时刷新最近使用记录和分类列表
     await this.loadRecentUsed();
+    this.initCategoryList();
   },
 
   async onPullDownRefresh() {
@@ -76,19 +85,31 @@ Page({
   async loadCalculatorCategories() {
     try {
       const categories = await configManager.getConfig('calculator_categories');
+      
+      // 使用插件管理器过滤启用的计算器
+      const filteredCategories = this.pluginManager ? 
+        this.pluginManager.filterEnabledCalculators(categories || []) : 
+        (categories || []);
+      
       this.setData({
-        calculatorCategories: categories || []
+        calculatorCategories: filteredCategories
       });
     } catch (error) {
       console.error('加载计算器分类失败:', error);
       try {
         // 尝试从本地存储加载
         const localCategories = wx.getStorageSync('calculator_categories') || [];
+        
+        // 使用插件管理器过滤启用的计算器
+        const filteredCategories = this.pluginManager ? 
+          this.pluginManager.filterEnabledCalculators(localCategories) : 
+          localCategories;
+          
         this.setData({
-          calculatorCategories: localCategories
+          calculatorCategories: filteredCategories
         });
         // 如果本地也没有数据，抛出错误
-        if (localCategories.length === 0) {
+        if (filteredCategories.length === 0) {
           throw new Error('无法加载计算器分类数据');
         }
       } catch (storageError) {
@@ -149,10 +170,11 @@ Page({
 
   // 初始化分类列表
   initCategoryList() {
-    const { calculatorCategories } = this.data;
+    const { calculatorCategories, favorites } = this.data;
     const categoryList = [
-      { id: 'recent', name: '最近使用', icon: '🕒', special: true, svg: '/images/icons/recent.svg' },
-      { id: 'hot', name: '热门推荐', icon: '🔥', special: true, svg: '/images/icons/hot.svg' },
+      { id: 'recent', name: '最近使用', icon: '🕒', special: true, svg: '/images/icons/recent.svg', count: this.data.recentUsed.length },
+      { id: 'favorites', name: '我的收藏', icon: '⭐', special: true, svg: '/images/icons/favorites.svg', count: favorites.length },
+      { id: 'hot', name: '热门推荐', icon: '🔥', special: true, svg: '/images/icons/hot.svg', count: this.data.hotCalculators.length },
       ...calculatorCategories.map(cat => ({
         id: cat.id,
         name: cat.name,
@@ -194,6 +216,21 @@ Page({
     
     if (categoryId === 'recent') {
       filteredCalculators = this.data.recentUsed;
+    } else if (categoryId === 'favorites') {
+      // 收藏分类：从所有计算器中筛选收藏的
+      const favoriteIds = this.data.favorites;
+      filteredCalculators = [];
+      
+      this.data.calculatorCategories.forEach(category => {
+        category.calculators.forEach(calc => {
+          if (favoriteIds.includes(calc.id)) {
+            filteredCalculators.push({
+              ...calc,
+              categoryName: category.name
+            });
+          }
+        });
+      });
     } else if (categoryId === 'hot') {
       filteredCalculators = this.data.hotCalculators;
     } else {
@@ -216,6 +253,13 @@ Page({
   onCategorySelect(e) {
     const { categoryId } = e.currentTarget.dataset;
     this.selectCategory(categoryId);
+  },
+
+  // 切换分类栏收缩状态
+  toggleCategoryCollapse() {
+    this.setData({
+      categoryCollapsed: !this.data.categoryCollapsed
+    });
   },
 
   // 搜索输入处理
@@ -342,8 +386,56 @@ Page({
       // 跳转到计算器页面/新页面
       if (calculatorId === 'menstrual-cycle-calculator') {
         wx.navigateTo({ url: `/tools-sub/cycle-tracker/cycle-tracker` });
-      } else if (calculatorId === 'loan-calculator') {
+      } else if (calculatorId === 'loan-calculator' || calculatorId === 'mortgage-calculator') {
         wx.navigateTo({ url: `/calculator-sub/loan-calculator/loan-calculator` });
+      } else if (calculatorId === 'pension-calculator') {
+        wx.navigateTo({ url: `/calculator-sub/pension-calculator/pension-calculator` });
+      } else if (calculatorId === 'personal-income-tax') {
+        wx.navigateTo({ url: `/calculators/tax/personal-income-tax/index` });
+      } else if (calculatorId === 'enterprise-income-tax') {
+        wx.navigateTo({ url: `/calculators/tax/enterprise-income-tax/index` });
+      } else if (calculatorId === 'vat-calculator') {
+        wx.navigateTo({ url: `/calculators/tax/vat-calculator/index` });
+      } else if (calculatorId === 'social-insurance') {
+        wx.navigateTo({ url: `/calculators/insurance/social-insurance/index` });
+      } else if (calculatorId === 'medical-reimbursement') {
+        wx.navigateTo({ url: `/calculators/insurance/medical-reimbursement/index` });
+      } else if (calculatorId === 'pension-calculator') {
+        wx.navigateTo({ url: `/calculators/insurance/pension-calculator/index` });
+      } else if (calculatorId === 'mortgage-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/mortgage-calculator/index` });
+      } else if (calculatorId === 'investment-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/investment-calculator/index` });
+      } else if (calculatorId === 'loan-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/loan-calculator/index` });
+      } else if (calculatorId === 'electricity-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/electricity-calculator/index` });
+      } else if (calculatorId === 'air-conditioner-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/air-conditioner-calculator/index` });
+      } else if (calculatorId === 'fuel-consumption-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/fuel-consumption-calculator/index` });
+      } else if (calculatorId === 'decoration-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/decoration-calculator/index` });
+      } else if (calculatorId === 'currency-converter') {
+        wx.navigateTo({ url: `/calculators/lifestyle/currency-converter/index` });
+      } else if (calculatorId === 'unit-converter') {
+        wx.navigateTo({ url: `/calculators/lifestyle/unit-converter/index` });
+      } else if (calculatorId === 'bmi-calculator') {
+        wx.navigateTo({ url: `/calculators/health/bmi-calculator/index` });
+      } else if (calculatorId === 'date-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/date-calculator/index` });
+      } else if (calculatorId === 'scientific-calculator') {
+        wx.navigateTo({ url: `/calculators/math/scientific-calculator/index` });
+      } else if (calculatorId === 'geometry-calculator') {
+        wx.navigateTo({ url: `/calculators/math/geometry-calculator/index` });
+      } else if (calculatorId === 'percentage-calculator') {
+        wx.navigateTo({ url: `/calculators/math/percentage-calculator/index` });
+      } else if (calculatorId === 'calorie-calculator') {
+        wx.navigateTo({ url: `/calculators/health/calorie-calculator/index` });
+      } else if (calculatorId === 'time-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/time-calculator/index` });
+      } else if (calculatorId === 'random-generator') {
+        wx.navigateTo({ url: `/calculators/tools/random-generator/index` });
       } else {
         wx.navigateTo({ url: `/pages/calculator/calculator?calculatorId=${calculatorId}` });
       }
@@ -368,6 +460,14 @@ Page({
     try {
       await userModel.toggleFavorite(calculatorId);
       await this.loadFavorites();
+      
+      // 更新分类列表的计数
+      this.initCategoryList();
+      
+      // 如果当前选中的是收藏分类，重新刷新显示
+      if (this.data.selectedCategoryId === 'favorites') {
+        this.selectCategory('favorites');
+      }
       
       wx.showToast({
         title: this.data.favorites.includes(calculatorId) ? '已收藏' : '已取消收藏',

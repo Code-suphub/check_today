@@ -311,7 +311,8 @@ Page({
           result = await this.calculateStudentLoan();
           break;
         default:
-          throw new Error('该贷款类型正在开发中，敬请期待');
+          console.error('未知的贷款类型:', selectedLoanType);
+          throw new Error(`不支持的贷款类型: ${selectedLoanType}`);
       }
 
       // 格式化数字显示

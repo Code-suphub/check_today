@@ -461,6 +461,22 @@ class ConfigManager {
                 "icon": "🧮",
                 "tags": ["税务", "个人", "工资", "薪金", "劳务"],
                 "popular": true
+              },
+              {
+                "id": "enterprise-income-tax",
+                "name": "企业所得税计算器",
+                "description": "计算企业所得税，支持小微企业优惠政策",
+                "icon": "🏢",
+                "tags": ["税务", "企业", "小微企业", "研发费用"],
+                "popular": true
+              },
+              {
+                "id": "vat-calculator",
+                "name": "增值税计算器",
+                "description": "一般纳税人和小规模纳税人增值税计算",
+                "icon": "📊",
+                "tags": ["税务", "增值税", "一般纳税人", "小规模纳税人"],
+                "popular": true
               }
             ]
           },
@@ -474,24 +490,24 @@ class ConfigManager {
                 "id": "social-insurance",
                 "name": "五险一金计算器",
                 "description": "计算养老、医疗、失业、工伤、生育保险和公积金",
-                "icon": "💰",
+                "icon": "🛡️",
                 "tags": ["社保", "五险一金", "养老", "医疗", "公积金"],
                 "popular": true
               },
               {
                 "id": "medical-reimbursement",
                 "name": "医保报销计算器",
-                "description": "职工医保、居民医保门诊住院报销计算",
+                "description": "计算职工医保、居民医保报销金额",
                 "icon": "🏥",
-                "tags": ["医保", "报销", "职工", "居民", "门诊", "住院"],
+                "tags": ["医保", "报销", "职工医保", "居民医保"],
                 "popular": true
               },
               {
                 "id": "pension-calculator",
                 "name": "退休金计算器",
-                "description": "基础养老金和个人账户养老金计算，支持多地区差异化计算和预测功能",
-                "icon": "🏦",
-                "tags": ["退休金", "养老金", "基础养老金", "个人账户", "地区差异", "预测"],
+                "description": "计算基础养老金和个人账户养老金",
+                "icon": "👴",
+                "tags": ["退休", "养老金", "退休规划"],
                 "popular": true
               }
             ]
@@ -511,19 +527,19 @@ class ConfigManager {
                 "popular": true
               },
               {
-                "id": "investment-return-calculator",
+                "id": "investment-calculator",
                 "name": "投资收益计算器",
-                "description": "A股、港股、美股、基金、期货、期权、债券等投资费用和收益计算",
+                "description": "股票、基金、定投等投资收益计算",
                 "icon": "📈",
-                "tags": ["投资", "股票", "基金", "期货", "期权", "债券"],
+                "tags": ["投资", "收益", "股票", "基金", "复利"],
                 "popular": true
               },
               {
                 "id": "loan-calculator",
                 "name": "贷款计算器",
-                "description": "消费贷款、信用卡分期、车贷、装修贷、经营贷、助学贷款等各类贷款计算",
+                "description": "消费贷款、信用卡分期等贷款计算",
                 "icon": "💳",
-                "tags": ["贷款", "消费贷", "信用卡分期", "车贷", "装修贷", "经营贷", "助学贷款"],
+                "tags": ["贷款", "分期", "利息", "月供"],
                 "popular": true
               }
             ]
@@ -545,33 +561,73 @@ class ConfigManager {
               {
                 "id": "air-conditioner-calculator",
                 "name": "空调用电计算器",
-                "description": "计算空调制冷制热用电量和费用",
+                "description": "计算空调用电量和电费，支持不同功率和能效等级",
                 "icon": "❄️",
-                "tags": ["空调", "用电量", "能效比"],
+                "tags": ["空调", "用电", "电费", "能效"],
                 "popular": true
               },
               {
                 "id": "fuel-consumption-calculator",
                 "name": "油耗计算器",
-                "description": "计算百公里油耗和油费",
+                "description": "计算汽车油耗和燃油费用，支持不同路况分析",
                 "icon": "⛽",
-                "tags": ["油耗", "油费", "百公里油耗"],
+                "tags": ["油耗", "燃油", "汽车", "费用"],
                 "popular": true
               },
               {
-                "id": "renovation-calculator",
+                "id": "decoration-calculator",
                 "name": "装修计算器",
-                "description": "计算装修材料用量和预算",
-                "icon": "🔨",
-                "tags": ["装修", "材料", "预算"],
+                "description": "计算装修材料用量和费用，支持不同装修风格",
+                "icon": "🏠",
+                "tags": ["装修", "材料", "费用", "预算"],
                 "popular": true
               },
               {
-                "id": "health-calculator",
-                "name": "健康计算器",
-                "description": "BMI、BMR、体脂率等健康指标计算",
+                "id": "currency-converter",
+                "name": "汇率计算器",
+                "description": "实时汇率换算，支持主要货币兑换",
+                "icon": "💱",
+                "tags": ["汇率", "货币", "兑换", "外汇"],
+                "popular": true
+              },
+              {
+                "id": "unit-converter",
+                "name": "单位换算器",
+                "description": "支持长度、重量、面积、体积、温度等多种单位换算",
+                "icon": "📏",
+                "tags": ["单位", "换算", "长度", "重量", "温度"],
+                "popular": true
+              },
+              {
+                "id": "date-calculator",
+                "name": "日期计算器",
+                "description": "计算日期间隔、工作日、节假日等日期相关计算",
+                "icon": "📅",
+                "tags": ["日期", "间隔", "工作日", "年龄"],
+                "popular": true
+              },
+              {
+                "id": "time-calculator",
+                "name": "时间计算器",
+                "description": "时区转换、时间间隔、时间加减等时间相关计算",
+                "icon": "⏰",
+                "tags": ["时间", "时区", "转换", "间隔"],
+                "popular": true
+              },
+              {
+                "id": "bmi-calculator",
+                "name": "BMI计算器",
+                "description": "计算身体质量指数，评估健康状况和体重管理建议",
                 "icon": "💪",
-                "tags": ["健康", "BMI", "BMR", "体脂率"],
+                "tags": ["BMI", "健康", "体重", "身体质量指数"],
+                "popular": true
+              },
+              {
+                "id": "calorie-calculator",
+                "name": "卡路里计算器",
+                "description": "计算基础代谢率、每日消耗热量、运动消耗等卡路里相关计算",
+                "icon": "🔥",
+                "tags": ["卡路里", "代谢", "运动", "热量", "减重"],
                 "popular": true
               },
               {
@@ -759,27 +815,27 @@ class ConfigManager {
                 "popular": true
               },
               {
-                "id": "percentage-calculator",
-                "name": "百分比计算器",
-                "description": "百分比计算、增长率、折扣率、比例计算等",
-                "icon": "📊",
-                "tags": ["百分比", "增长率", "折扣", "比例", "百分点"],
-                "popular": true
-              },
-              {
                 "id": "scientific-calculator",
                 "name": "科学计算器",
-                "description": "三角函数、对数、指数、统计函数等科学计算",
-                "icon": "🔬",
-                "tags": ["科学计算", "三角函数", "对数", "指数", "统计", "数学函数"],
+                "description": "支持高级数学函数、三角函数、对数、指数等科学计算",
+                "icon": "🧮",
+                "tags": ["科学计算", "三角函数", "对数", "指数", "数学函数"],
                 "popular": true
               },
               {
                 "id": "geometry-calculator",
                 "name": "几何计算器",
-                "description": "平面图形和立体图形的面积、周长、体积、表面积计算",
+                "description": "计算各种几何图形的面积、周长、体积等几何属性",
                 "icon": "📐",
-                "tags": ["几何", "面积", "周长", "体积", "表面积", "平面图形", "立体图形"],
+                "tags": ["几何", "面积", "体积", "周长", "图形"],
+                "popular": true
+              },
+              {
+                "id": "percentage-calculator",
+                "name": "百分比计算器",
+                "description": "计算百分比、增减比例、折扣等各种百分比相关计算",
+                "icon": "📊",
+                "tags": ["百分比", "比例", "折扣", "增长率"],
                 "popular": true
               },
               {
@@ -797,6 +853,22 @@ class ConfigManager {
                 "icon": "📈",
                 "tags": ["概率", "统计", "分布", "假设检验", "回归分析", "置信区间"],
                 "popular": false
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "name": "实用工具",
+            "icon": "🔧",
+            "description": "随机数生成、密码生成、抽奖工具等实用工具",
+            "calculators": [
+              {
+                "id": "random-generator",
+                "name": "随机数生成器",
+                "description": "生成随机数、随机字符串、抽奖、密码等随机内容",
+                "icon": "🎲",
+                "tags": ["随机数", "密码", "抽奖", "UUID", "颜色"],
+                "popular": true
               }
             ]
           }

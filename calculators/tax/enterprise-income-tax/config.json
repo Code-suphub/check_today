@@ -1,0 +1,223 @@
+{
+  "id": "enterprise-income-tax",
+  "name": "企业所得税计算器",
+  "description": "计算企业所得税，支持小微企业优惠政策、研发费用加计扣除、固定资产折旧等",
+  "category": "tax",
+  "icon": "🏢",
+  "tags": ["税务", "企业", "小微企业", "研发费用", "折旧"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持企业所得税计算，包括：</p><ul><li><strong>标准税率</strong>：一般企业25%税率</li><li><strong>小微企业优惠</strong>：符合条件的小微企业享受优惠税率</li><li><strong>研发费用加计扣除</strong>：研发费用75%加计扣除</li><li><strong>固定资产折旧</strong>：直线法和双倍余额递减法</li></ul><h3>小微企业标准</h3><ul><li>年度应纳税所得额不超过300万元</li><li>从业人数不超过300人</li><li>资产总额不超过5000万元</li></ul><h3>优惠政策</h3><ul><li>年应纳税所得额不超过100万元：减按12.5%计入，按20%税率计税（实际税率2.5%）</li><li>年应纳税所得额100-300万元：减按50%计入，按20%税率计税（实际税率10%）</li></ul>",
+  "fields": [
+    {
+      "name": "annualRevenue",
+      "label": "年度营业收入",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入年度营业收入",
+      "min": 0,
+      "max": 1000000000,
+      "help": "企业年度营业收入总额，单位：元"
+    },
+    {
+      "name": "totalProfit",
+      "label": "利润总额",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入利润总额",
+      "min": 0,
+      "max": 100000000,
+      "help": "企业年度利润总额，单位：元"
+    },
+    {
+      "name": "taxableIncome",
+      "label": "应纳税所得额",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入应纳税所得额",
+      "min": 0,
+      "max": 100000000,
+      "help": "经过税务调整后的应纳税所得额，单位：元"
+    },
+    {
+      "name": "isSmallMicroEnterprise",
+      "label": "是否为小微企业",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "符合小微企业标准的企业可享受优惠税率"
+    },
+    {
+      "name": "employeeCount",
+      "label": "从业人数",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入从业人数",
+      "min": 0,
+      "max": 1000,
+      "help": "企业从业人数，用于判断是否符合小微企业标准",
+      "showWhen": {
+        "field": "isSmallMicroEnterprise",
+        "value": true
+      }
+    },
+    {
+      "name": "totalAssets",
+      "label": "资产总额",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入资产总额",
+      "min": 0,
+      "max": 1000000000,
+      "help": "企业资产总额，用于判断是否符合小微企业标准，单位：元",
+      "showWhen": {
+        "field": "isSmallMicroEnterprise",
+        "value": true
+      }
+    },
+    {
+      "name": "hasRDDeduction",
+      "label": "是否有研发费用",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "研发费用可享受75%加计扣除优惠"
+    },
+    {
+      "name": "rdExpenses",
+      "label": "研发费用",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入研发费用",
+      "min": 0,
+      "max": 10000000,
+      "help": "年度研发费用总额，可享受75%加计扣除，单位：元",
+      "showWhen": {
+        "field": "hasRDDeduction",
+        "value": true
+      }
+    },
+    {
+      "name": "hasDepreciation",
+      "label": "是否计算折旧",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "计算固定资产折旧费用"
+    },
+    {
+      "name": "assetValue",
+      "label": "固定资产原值",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入固定资产原值",
+      "min": 0,
+      "max": 100000000,
+      "help": "固定资产原始价值，单位：元",
+      "showWhen": {
+        "field": "hasDepreciation",
+        "value": true
+      }
+    },
+    {
+      "name": "usefulLife",
+      "label": "使用年限",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入使用年限",
+      "min": 1,
+      "max": 50,
+      "help": "固定资产预计使用年限，单位：年",
+      "showWhen": {
+        "field": "hasDepreciation",
+        "value": true
+      }
+    },
+    {
+      "name": "depreciationMethod",
+      "label": "折旧方法",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择折旧方法",
+      "options": [
+        { "value": "straight-line", "label": "直线法" },
+        { "value": "double-declining", "label": "双倍余额递减法" }
+      ],
+      "help": "选择固定资产折旧计算方法",
+      "showWhen": {
+        "field": "hasDepreciation",
+        "value": true
+      }
+    },
+    {
+      "name": "salvageValue",
+      "label": "残值",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入残值",
+      "min": 0,
+      "help": "固定资产预计残值，单位：元",
+      "showWhen": {
+        "field": "hasDepreciation",
+        "value": true
+      }
+    }
+  ],
+  "defaultValues": {
+    "annualRevenue": "",
+    "totalProfit": "",
+    "taxableIncome": "",
+    "isSmallMicroEnterprise": false,
+    "employeeCount": "",
+    "totalAssets": "",
+    "hasRDDeduction": false,
+    "rdExpenses": "",
+    "hasDepreciation": false,
+    "assetValue": "",
+    "usefulLife": "",
+    "depreciationMethod": "straight-line",
+    "salvageValue": ""
+  },
+  "taxRates": {
+    "standard": 0.25,
+    "smallMicroEnterprise": [
+      {
+        "minProfit": 0,
+        "maxProfit": 1000000,
+        "reductionRate": 0.125,
+        "taxRate": 0.20,
+        "effectiveRate": 0.025,
+        "description": "年应纳税所得额不超过100万元的部分"
+      },
+      {
+        "minProfit": 1000000,
+        "maxProfit": 3000000,
+        "reductionRate": 0.50,
+        "taxRate": 0.20,
+        "effectiveRate": 0.10,
+        "description": "年应纳税所得额超过100万元但不超过300万元的部分"
+      }
+    ]
+  },
+  "smallMicroEnterpriseStandards": {
+    "revenueThreshold": 50000000,
+    "profitThreshold": 3000000,
+    "employeeThreshold": 300,
+    "assetThreshold": 50000000
+  },
+  "rdDeduction": {
+    "rate": 0.75,
+    "description": "研发费用加计扣除75%"
+  },
+  "depreciationMethods": {
+    "straight-line": {
+      "name": "直线法",
+      "description": "平均分摊到各个会计期间"
+    },
+    "double-declining": {
+      "name": "双倍余额递减法",
+      "description": "加速折旧方法"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "id": "electricity-calculator",
+  "name": "电费计算器",
+  "description": "计算居民阶梯电价、峰谷电价等",
+  "category": "lifestyle",
+  "icon": "⚡",
+  "tags": ["电费", "阶梯电价", "峰谷电价"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持以下电价计算：</p><ul><li><strong>居民阶梯电价</strong>：根据用电量分档计费</li><li><strong>峰谷电价</strong>：分时段计费</li><li><strong>工商业电价</strong>：固定电价计费</li></ul><h3>阶梯电价说明</h3><ul><li>第一档：0-240度，基础电价</li><li>第二档：241-400度，加价0.05元/度</li><li>第三档：401度以上，加价0.30元/度</li></ul><h3>峰谷电价说明</h3><ul><li>峰时段：8:00-22:00，电价较高</li><li>谷时段：22:00-次日8:00，电价较低</li></ul>",
+  "fields": [
+    {
+      "name": "priceType",
+      "label": "电价类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择电价类型",
+      "options": [
+        { "value": "tiered", "label": "居民阶梯电价" },
+        { "value": "timeOfUse", "label": "峰谷电价" },
+        { "value": "commercial", "label": "工商业电价" }
+      ],
+      "help": "不同电价类型适用不同的计费方式"
+    },
+    {
+      "name": "region",
+      "label": "所在地区",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择地区",
+      "options": [
+        { "value": "beijing", "label": "北京" },
+        { "value": "shanghai", "label": "上海" },
+        { "value": "guangzhou", "label": "广州" },
+        { "value": "shenzhen", "label": "深圳" },
+        { "value": "default", "label": "其他地区" }
+      ],
+      "help": "不同地区的电价标准可能不同"
+    },
+    {
+      "name": "totalUsage",
+      "label": "总用电量",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入用电量",
+      "min": 0,
+      "max": 10000,
+      "help": "本月总用电量，单位：度(kWh)"
+    },
+    {
+      "name": "peakUsage",
+      "label": "峰时用电量",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入峰时用电量",
+      "min": 0,
+      "help": "峰时段用电量，仅峰谷电价需要填写",
+      "showWhen": {
+        "field": "priceType",
+        "value": "timeOfUse"
+      }
+    },
+    {
+      "name": "valleyUsage",
+      "label": "谷时用电量",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入谷时用电量",
+      "min": 0,
+      "help": "谷时段用电量，仅峰谷电价需要填写",
+      "showWhen": {
+        "field": "priceType",
+        "value": "timeOfUse"
+      }
+    },
+    {
+      "name": "lastMonthUsage",
+      "label": "上月用电量",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入上月用电量",
+      "min": 0,
+      "help": "用于计算用电量变化，可选填"
+    }
+  ],
+  "defaultValues": {
+    "priceType": "tiered",
+    "region": "default",
+    "totalUsage": "",
+    "peakUsage": "",
+    "valleyUsage": "",
+    "lastMonthUsage": ""
+  },
+  "priceConfig": {
+    "tiered": {
+      "beijing": {
+        "basePrice": 0.4883,
+        "tiers": [
+          { "min": 0, "max": 240, "surcharge": 0 },
+          { "min": 241, "max": 400, "surcharge": 0.05 },
+          { "min": 401, "max": Infinity, "surcharge": 0.30 }
+        ]
+      },
+      "shanghai": {
+        "basePrice": 0.617,
+        "tiers": [
+          { "min": 0, "max": 260, "surcharge": 0 },
+          { "min": 261, "max": 400, "surcharge": 0.05 },
+          { "min": 401, "max": Infinity, "surcharge": 0.30 }
+        ]
+      },
+      "default": {
+        "basePrice": 0.56,
+        "tiers": [
+          { "min": 0, "max": 240, "surcharge": 0 },
+          { "min": 241, "max": 400, "surcharge": 0.05 },
+          { "min": 401, "max": Infinity, "surcharge": 0.30 }
+        ]
+      }
+    },
+    "timeOfUse": {
+      "beijing": {
+        "peakPrice": 0.5583,
+        "valleyPrice": 0.3583
+      },
+      "shanghai": {
+        "peakPrice": 0.617,
+        "valleyPrice": 0.307
+      },
+      "default": {
+        "peakPrice": 0.65,
+        "valleyPrice": 0.35
+      }
+    },
+    "commercial": {
+      "beijing": {
+        "price": 0.8595
+      },
+      "shanghai": {
+        "price": 0.868
+      },
+      "default": {
+        "price": 0.85
+      }
+    }
+  }
+}

@@ -1,0 +1,180 @@
+<!--计算器基础组件模板-->
+<view class="calculator-base">
+  <!-- 计算器标题 -->
+  <view class="calculator-header">
+    <view class="title">{{config.name}}</view>
+    <view class="description">{{config.description}}</view>
+    <view class="help-btn" bindtap="showHelp" wx:if="{{config.help}}">
+      <text class="icon">❓</text>
+    </view>
+  </view>
+
+  <!-- 表单输入区域 -->
+  <view class="calculator-form" wx:if="{{type === 'form'}}">
+    <view class="form-group" wx:for="{{config.fields}}" wx:key="name">
+      <view class="form-label">
+        {{item.label}}
+        <text class="required" wx:if="{{item.required}}">*</text>
+      </view>
+      
+      <!-- 数字输入 -->
+      <input 
+        wx:if="{{item.type === 'number'}}"
+        class="form-input {{errors[item.name] ? 'error' : ''}}"
+        type="digit"
+        placeholder="{{item.placeholder}}"
+        value="{{formData[item.name]}}"
+        data-field="{{item.name}}"
+        bindinput="onInputChange"
+      />
+      
+      <!-- 文本输入 -->
+      <input 
+        wx:elif="{{item.type === 'text'}}"
+        class="form-input {{errors[item.name] ? 'error' : ''}}"
+        type="text"
+        placeholder="{{item.placeholder}}"
+        value="{{formData[item.name]}}"
+        data-field="{{item.name}}"
+        bindinput="onInputChange"
+      />
+      
+      <!-- 选择器 -->
+      <picker 
+        wx:elif="{{item.type === 'select'}}"
+        class="form-picker {{errors[item.name] ? 'error' : ''}}"
+        range="{{item.options}}"
+        range-key="label"
+        value="{{formData[item.name]}}"
+        data-field="{{item.name}}"
+        bindchange="onInputChange"
+      >
+        <view class="picker-text">
+          {{formData[item.name] ? item.options[formData[item.name]].label : item.placeholder}}
+        </view>
+      </picker>
+      
+      <!-- 开关 -->
+      <switch 
+        wx:elif="{{item.type === 'switch'}}"
+        class="form-switch"
+        checked="{{formData[item.name]}}"
+        data-field="{{item.name}}"
+        bindchange="onInputChange"
+      />
+      
+      <!-- 错误提示 -->
+      <view class="error-message" wx:if="{{errors[item.name]}}">
+        {{errors[item.name]}}
+      </view>
+      
+      <!-- 字段说明 -->
+      <view class="field-help" wx:if="{{item.help}}">
+        {{item.help}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="calculator-actions">
+    <button 
+      class="btn btn-primary" 
+      bindtap="calculate"
+      loading="{{loading}}"
+      disabled="{{loading}}"
+    >
+      {{loading ? '计算中...' : '开始计算'}}
+    </button>
+    <button class="btn btn-secondary" bindtap="reset">重置</button>
+  </view>
+
+  <!-- 计算结果 -->
+  <view class="calculator-result" wx:if="{{showResult && result}}">
+    <view class="result-header">
+      <text class="result-title">计算结果</text>
+      <view class="result-actions">
+        <button class="btn-icon" bindtap="shareResult">
+          <text class="icon">📤</text>
+        </button>
+      </view>
+    </view>
+    
+    <view class="result-content">
+      <!-- 主要结果 -->
+      <view class="result-main" wx:if="{{result.main}}">
+        <view class="result-label">{{result.main.label}}</view>
+        <view class="result-value">{{result.main.value}}</view>
+        <view class="result-unit" wx:if="{{result.main.unit}}">{{result.main.unit}}</view>
+      </view>
+      
+      <!-- 详细结果 -->
+      <view class="result-details" wx:if="{{result.details}}">
+        <view class="detail-item" wx:for="{{result.details}}" wx:key="label">
+          <view class="detail-label">{{item.label}}</view>
+          <view class="detail-value">{{item.value}}</view>
+          <view class="detail-unit" wx:if="{{item.unit}}">{{item.unit}}</view>
+        </view>
+      </view>
+      
+      <!-- 计算说明 -->
+      <view class="result-explanation" wx:if="{{result.explanation}}">
+        <view class="explanation-title">计算说明</view>
+        <view class="explanation-content">{{result.explanation}}</view>
+      </view>
+      
+      <!-- 建议提示 -->
+      <view class="result-tips" wx:if="{{result.tips}}">
+        <view class="tips-title">温馨提示</view>
+        <view class="tip-item" wx:for="{{result.tips}}" wx:key="*this">
+          <text class="tip-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="calculator-history" wx:if="{{showHistory && history.length > 0}}">
+    <view class="history-header">
+      <text class="history-title">历史记录</text>
+    </view>
+    <view class="history-list">
+      <view 
+        class="history-item" 
+        wx:for="{{history}}" 
+        wx:key="id"
+        data-index="{{index}}"
+        bindtap="useHistory"
+      >
+        <view class="history-content">
+          <view class="history-time">{{item.timestamp}}</view>
+          <view class="history-summary">
+            <text wx:if="{{item.result.main}}">{{item.result.main.label}}: {{item.result.main.value}}</text>
+          </view>
+        </view>
+        <view class="history-actions">
+          <button 
+            class="btn-icon delete" 
+            data-index="{{index}}"
+            bindtap="deleteHistory"
+            catchtap="deleteHistory"
+          >
+            <text class="icon">🗑️</text>
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 帮助弹窗 -->
+  <view class="help-modal" wx:if="{{showHelp}}" bindtap="hideHelp">
+    <view class="help-content" catchtap="">
+      <view class="help-header">
+        <text class="help-title">使用说明</text>
+        <button class="btn-close" bindtap="hideHelp">✕</button>
+      </view>
+      <view class="help-body">
+        <rich-text nodes="{{config.help}}"></rich-text>
+      </view>
+    </view>
+  </view>
+</view>

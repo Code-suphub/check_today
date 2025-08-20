@@ -1,0 +1,361 @@
+/* 五险一金计算器页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #4caf50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 五险一金计算器特定样式 */
+.social-insurance-calculator {
+  /* 可以添加五险一金计算器特有的样式 */
+}
+
+/* 保险类型说明 */
+.insurance-types-info {
+  background: #e8f5e8;
+  border: 2rpx solid #4caf50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.insurance-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.insurance-title::before {
+  content: "🛡️";
+  margin-right: 8rpx;
+}
+
+.insurance-item {
+  font-size: 24rpx;
+  color: #2e7d32;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.insurance-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #4caf50;
+}
+
+/* 缴费比例说明 */
+.contribution-rates {
+  background: #fff3e0;
+  border: 2rpx solid #ff9800;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.rates-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.rates-title::before {
+  content: "📊";
+  margin-right: 8rpx;
+}
+
+.rate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  color: #e65100;
+  border-bottom: 1rpx solid #ffcc02;
+}
+
+.rate-item:last-child {
+  border-bottom: none;
+}
+
+.rate-name {
+  font-weight: 500;
+}
+
+.rate-percentage {
+  font-weight: bold;
+}
+
+/* 缴费基数说明 */
+.contribution-base-info {
+  background: #e3f2fd;
+  border: 2rpx solid #2196f3;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.base-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1976d2;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.base-title::before {
+  content: "💰";
+  margin-right: 8rpx;
+}
+
+.base-content {
+  font-size: 24rpx;
+  color: #1976d2;
+  line-height: 1.5;
+}
+
+/* 计算结果特殊样式 */
+.social-insurance-result {
+  /* 五险一金计算结果的特殊样式 */
+}
+
+.personal-amount {
+  color: #f44336;
+  font-weight: bold;
+}
+
+.company-amount {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.total-amount {
+  color: #2196f3;
+  font-weight: bold;
+}
+
+/* 保险项目分解 */
+.insurance-breakdown {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 15rpx;
+  margin: 10rpx 0;
+}
+
+.breakdown-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 15rpx;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.breakdown-name {
+  flex: 1;
+  font-size: 24rpx;
+  color: #495057;
+  font-weight: 500;
+}
+
+.breakdown-rates {
+  flex: 1;
+  text-align: center;
+  font-size: 22rpx;
+  color: #6c757d;
+}
+
+.breakdown-amounts {
+  flex: 1;
+  text-align: right;
+  font-size: 22rpx;
+  color: #495057;
+}
+
+.personal-rate {
+  color: #f44336;
+}
+
+.company-rate {
+  color: #4caf50;
+}
+
+/* 地区标识 */
+.region-badge {
+  display: inline-block;
+  background: linear-gradient(45deg, #4caf50, #8bc34a);
+  color: white;
+  padding: 5rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+/* 保险类型图标 */
+.insurance-icons {
+  display: flex;
+  justify-content: space-around;
+  margin: 20rpx 0;
+  padding: 20rpx;
+  background: white;
+  border-radius: 12rpx;
+}
+
+.insurance-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.icon-symbol {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: white;
+}
+
+.icon-symbol.pension {
+  background: #ff9800;
+}
+
+.icon-symbol.medical {
+  background: #f44336;
+}
+
+.icon-symbol.unemployment {
+  background: #9c27b0;
+}
+
+.icon-symbol.work-injury {
+  background: #607d8b;
+}
+
+.icon-symbol.maternity {
+  background: #e91e63;
+}
+
+.icon-symbol.housing-fund {
+  background: #4caf50;
+}
+
+.icon-name {
+  font-size: 20rpx;
+  color: #666;
+  text-align: center;
+}
+
+/* 工资对比 */
+.wage-comparison {
+  display: flex;
+  justify-content: space-between;
+  margin: 20rpx 0;
+  padding: 20rpx;
+  background: white;
+  border-radius: 12rpx;
+}
+
+.wage-item {
+  text-align: center;
+  flex: 1;
+}
+
+.wage-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.wage-amount {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.wage-amount.gross {
+  color: #2196f3;
+}
+
+.wage-amount.net {
+  color: #4caf50;
+}
+
+.wage-amount.deduction {
+  color: #f44336;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .rate-item,
+  .breakdown-item {
+    font-size: 22rpx;
+  }
+  
+  .insurance-item,
+  .base-content {
+    font-size: 22rpx;
+  }
+  
+  .insurance-icons {
+    flex-wrap: wrap;
+    gap: 15rpx;
+  }
+  
+  .wage-comparison {
+    flex-direction: column;
+    gap: 15rpx;
+  }
+}

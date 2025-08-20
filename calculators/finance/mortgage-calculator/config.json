@@ -1,0 +1,227 @@
+{
+  "id": "mortgage-calculator",
+  "name": "房贷计算器",
+  "description": "计算等额本息、等额本金房贷，支持提前还款和组合贷款",
+  "category": "finance",
+  "icon": "🏠",
+  "tags": ["房贷", "等额本息", "等额本金", "提前还款", "组合贷"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持房贷计算，包括：</p><ul><li><strong>等额本息</strong>：每月还款金额相同</li><li><strong>等额本金</strong>：每月还款本金相同，利息递减</li><li><strong>组合贷款</strong>：商业贷款+公积金贷款</li><li><strong>提前还款</strong>：计算提前还款节省的利息</li></ul><h3>贷款类型</h3><ul><li>首套房贷款：利率4.9%，首付20%起</li><li>二套房贷款：利率5.4%，首付40%起</li><li>公积金贷款：利率3.1%，额度有限</li><li>商业贷款：利率4.9%，额度较高</li></ul><h3>计算公式</h3><ul><li>等额本息月供 = 本金 × [月利率×(1+月利率)^还款月数] ÷ [(1+月利率)^还款月数-1]</li><li>等额本金月供 = 本金÷还款月数 + (本金-已还本金)×月利率</li></ul>",
+  "fields": [
+    {
+      "name": "loanType",
+      "label": "贷款类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择贷款类型",
+      "options": [
+        { "value": "first_home", "label": "首套房贷款" },
+        { "value": "second_home", "label": "二套房贷款" },
+        { "value": "commercial", "label": "商业贷款" },
+        { "value": "provident_fund", "label": "公积金贷款" },
+        { "value": "combination", "label": "组合贷款" }
+      ],
+      "help": "不同贷款类型的利率和政策不同"
+    },
+    {
+      "name": "housePrice",
+      "label": "房屋总价",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入房屋总价",
+      "min": 100000,
+      "max": 100000000,
+      "help": "房屋购买总价，用于计算首付和贷款金额，单位：元"
+    },
+    {
+      "name": "downPaymentRatio",
+      "label": "首付比例",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择首付比例",
+      "options": [
+        { "value": "0.20", "label": "20%" },
+        { "value": "0.30", "label": "30%" },
+        { "value": "0.40", "label": "40%" },
+        { "value": "0.50", "label": "50%" },
+        { "value": "0.60", "label": "60%" },
+        { "value": "0.70", "label": "70%" }
+      ],
+      "help": "首付款占房屋总价的比例"
+    },
+    {
+      "name": "loanAmount",
+      "label": "贷款金额",
+      "type": "number",
+      "required": false,
+      "placeholder": "自动计算或手动输入",
+      "min": 10000,
+      "max": 50000000,
+      "help": "贷款金额，不填则根据房价和首付比例自动计算，单位：元"
+    },
+    {
+      "name": "loanYears",
+      "label": "贷款年限",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择贷款年限",
+      "options": [
+        { "value": "10", "label": "10年" },
+        { "value": "15", "label": "15年" },
+        { "value": "20", "label": "20年" },
+        { "value": "25", "label": "25年" },
+        { "value": "30", "label": "30年" }
+      ],
+      "help": "贷款期限，年限越长月供越低但总利息越高"
+    },
+    {
+      "name": "interestRate",
+      "label": "贷款利率",
+      "type": "number",
+      "required": false,
+      "placeholder": "自动获取或手动输入",
+      "min": 0.01,
+      "max": 0.20,
+      "step": 0.001,
+      "help": "年利率，不填则根据贷款类型自动设置，单位：小数（如0.049表示4.9%）"
+    },
+    {
+      "name": "repaymentType",
+      "label": "还款方式",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择还款方式",
+      "options": [
+        { "value": "equal_payment", "label": "等额本息" },
+        { "value": "equal_principal", "label": "等额本金" }
+      ],
+      "help": "等额本息月供固定，等额本金前期月供高后期递减"
+    },
+    {
+      "name": "region",
+      "label": "所在城市",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择城市",
+      "options": [
+        { "value": "beijing", "label": "北京" },
+        { "value": "shanghai", "label": "上海" },
+        { "value": "guangzhou", "label": "广州" },
+        { "value": "shenzhen", "label": "深圳" },
+        { "value": "default", "label": "其他城市" }
+      ],
+      "help": "不同城市的房贷政策可能不同"
+    },
+    {
+      "name": "calculatePrepayment",
+      "label": "计算提前还款",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "是否计算提前还款的节省利息"
+    },
+    {
+      "name": "prepaymentMonth",
+      "label": "提前还款时间",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入还款月份",
+      "min": 1,
+      "max": 360,
+      "help": "第几个月提前还款，单位：月",
+      "showWhen": {
+        "field": "calculatePrepayment",
+        "value": true
+      }
+    },
+    {
+      "name": "prepaymentAmount",
+      "label": "提前还款金额",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入提前还款金额",
+      "min": 10000,
+      "help": "提前还款的金额，单位：元",
+      "showWhen": {
+        "field": "calculatePrepayment",
+        "value": true
+      }
+    }
+  ],
+  "defaultValues": {
+    "loanType": "first_home",
+    "housePrice": "",
+    "downPaymentRatio": "0.30",
+    "loanAmount": "",
+    "loanYears": "30",
+    "interestRate": "",
+    "repaymentType": "equal_payment",
+    "region": "beijing",
+    "calculatePrepayment": false,
+    "prepaymentMonth": "",
+    "prepaymentAmount": ""
+  },
+  "loanTypeConfig": {
+    "first_home": {
+      "name": "首套房贷款",
+      "baseRate": 0.049,
+      "minDownPayment": 0.20,
+      "maxAmount": 10000000,
+      "maxYears": 30
+    },
+    "second_home": {
+      "name": "二套房贷款",
+      "baseRate": 0.054,
+      "minDownPayment": 0.40,
+      "maxAmount": 8000000,
+      "maxYears": 30
+    },
+    "commercial": {
+      "name": "商业贷款",
+      "baseRate": 0.049,
+      "minDownPayment": 0.30,
+      "maxAmount": 20000000,
+      "maxYears": 20
+    },
+    "provident_fund": {
+      "name": "公积金贷款",
+      "baseRate": 0.031,
+      "minDownPayment": 0.20,
+      "maxAmount": 1200000,
+      "maxYears": 30
+    },
+    "combination": {
+      "name": "组合贷款",
+      "commercialRate": 0.049,
+      "providentRate": 0.031,
+      "minDownPayment": 0.20,
+      "maxAmount": 15000000,
+      "maxYears": 30
+    }
+  },
+  "regionalPolicies": {
+    "beijing": {
+      "name": "北京",
+      "firstHomeRate": 0.049,
+      "secondHomeRate": 0.054,
+      "maxLoanAmount": 7500000,
+      "minDownPayment": { "firstHome": 0.35, "secondHome": 0.60 }
+    },
+    "shanghai": {
+      "name": "上海",
+      "firstHomeRate": 0.049,
+      "secondHomeRate": 0.054,
+      "maxLoanAmount": 8000000,
+      "minDownPayment": { "firstHome": 0.30, "secondHome": 0.50 }
+    },
+    "default": {
+      "name": "其他城市",
+      "firstHomeRate": 0.049,
+      "secondHomeRate": 0.054,
+      "maxLoanAmount": 10000000,
+      "minDownPayment": { "firstHome": 0.20, "secondHome": 0.40 }
+    }
+  }
+}

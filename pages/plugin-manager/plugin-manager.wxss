@@ -1,0 +1,276 @@
+/* 插件管理页面样式 */
+.plugin-manager {
+  padding: 40rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: #ffffff;
+}
+
+/* 页面标题 */
+.plugin-manager__header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.plugin-manager__title {
+  display: block;
+  font-size: 56rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+}
+
+.plugin-manager__subtitle {
+  display: block;
+  font-size: 28rpx;
+  opacity: 0.8;
+}
+
+/* 统计信息 */
+.plugin-manager__stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 60rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  padding: 40rpx 20rpx;
+  backdrop-filter: blur(10rpx);
+}
+
+.stats-item {
+  text-align: center;
+  flex: 1;
+}
+
+.stats-number {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.stats-label {
+  display: block;
+  font-size: 24rpx;
+  opacity: 0.7;
+}
+
+.stats-item--enabled .stats-number {
+  color: #2ecc71;
+}
+
+.stats-item--disabled .stats-number {
+  color: #e74c3c;
+}
+
+/* 快捷操作 */
+.plugin-manager__actions {
+  display: flex;
+  gap: 20rpx;
+  margin-bottom: 60rpx;
+}
+
+.action-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx 20rpx;
+  color: #ffffff;
+  font-size: 26rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  backdrop-filter: blur(10rpx);
+  transition: all 0.3s ease;
+}
+
+.action-btn:active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(0.98);
+}
+
+.action-btn[disabled] {
+  opacity: 0.5;
+}
+
+.action-btn__icon {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.action-btn__text {
+  font-size: 22rpx;
+}
+
+.action-btn--enable {
+  background: rgba(46, 204, 113, 0.3);
+}
+
+.action-btn--disable {
+  background: rgba(231, 76, 60, 0.3);
+}
+
+.action-btn--reset {
+  background: rgba(52, 152, 219, 0.3);
+}
+
+/* 分类选择 */
+.plugin-manager__categories {
+  margin-bottom: 40rpx;
+}
+
+.categories-scroll {
+  white-space: nowrap;
+}
+
+.categories-list {
+  display: flex;
+  gap: 20rpx;
+  padding: 10rpx 0;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 16rpx;
+  min-width: 120rpx;
+  backdrop-filter: blur(10rpx);
+  transition: all 0.3s ease;
+}
+
+.category-item--active {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.05);
+}
+
+.category-icon {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+}
+
+.category-name {
+  font-size: 24rpx;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 插件列表 */
+.plugin-manager__content {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  backdrop-filter: blur(10rpx);
+  overflow: hidden;
+}
+
+.plugin-list {
+  height: 600rpx;
+}
+
+.plugin-section {
+  padding: 20rpx;
+}
+
+.plugin-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 20rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+  backdrop-filter: blur(5rpx);
+}
+
+.plugin-info {
+  flex: 1;
+}
+
+.plugin-name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+}
+
+.plugin-id {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.6;
+}
+
+.plugin-toggle {
+  margin-left: 20rpx;
+}
+
+.plugin-switch {
+  transform: scale(1.2);
+}
+
+.plugin-switch--enabled {
+  /* 启用状态的开关样式 */
+}
+
+.plugin-switch--disabled {
+  /* 禁用状态的开关样式 */
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  opacity: 0.7;
+}
+
+/* 加载覆盖层 */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  border-top: 4rpx solid #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.loading-text {
+  color: #ffffff;
+  font-size: 28rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

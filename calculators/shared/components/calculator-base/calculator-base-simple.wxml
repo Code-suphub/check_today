@@ -1,0 +1,81 @@
+<!--简化版计算器基础组件-->
+<view class="calculator-base">
+  <!-- 标题 -->
+  <view class="calculator-header" wx:if="{{config}}">
+    <text class="calculator-title">{{config.name}}</text>
+    <text class="calculator-description">{{config.description}}</text>
+  </view>
+
+  <!-- 表单 -->
+  <view class="calculator-form" wx:if="{{config && config.fields}}">
+    <view 
+      class="form-field" 
+      wx:for="{{config.fields}}" 
+      wx:key="name"
+    >
+      <view class="field-label">
+        {{item.label}}
+        <text class="required" wx:if="{{item.required}}">*</text>
+      </view>
+      
+      <!-- 数字输入 -->
+      <input 
+        wx:if="{{item.type === 'number'}}"
+        class="field-input"
+        type="number"
+        placeholder="{{item.placeholder}}"
+        value="{{formData[item.name]}}"
+        data-field="{{item.name}}"
+        bindinput="onInputChange"
+      />
+      
+      <!-- 选择器 -->
+      <picker
+        wx:elif="{{item.type === 'select'}}"
+        class="field-picker"
+        range="{{item.options}}"
+        range-key="label"
+        data-field="{{item.name}}"
+        data-options="{{item.options}}"
+        bindchange="onInputChange"
+      >
+        <view class="picker-text">
+          {{formData[item.name] || item.placeholder}}
+        </view>
+      </picker>
+      
+      <!-- 帮助文本 -->
+      <text class="field-help" wx:if="{{item.help}}">{{item.help}}</text>
+    </view>
+  </view>
+
+  <!-- 计算按钮 -->
+  <view class="calculator-actions">
+    <button 
+      class="btn-calculate" 
+      bindtap="onCalculateClick"
+      loading="{{loading}}"
+    >
+      {{loading ? '计算中...' : '开始计算'}}
+    </button>
+  </view>
+
+  <!-- 计算结果 -->
+  <view class="calculator-result" wx:if="{{showResult && result}}">
+    <view class="result-main">
+      <text class="result-label">{{result.main.label}}</text>
+      <text class="result-value">{{result.main.value}} {{result.main.unit}}</text>
+    </view>
+    
+    <view class="result-details" wx:if="{{result.details}}">
+      <view 
+        class="detail-item" 
+        wx:for="{{result.details}}" 
+        wx:key="label"
+      >
+        <text class="detail-label">{{item.label}}</text>
+        <text class="detail-value">{{item.value}} {{item.unit}}</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,175 @@
+{
+  "id": "pension-calculator",
+  "name": "退休金计算器",
+  "description": "计算基础养老金和个人账户养老金，支持退休规划和预测",
+  "category": "insurance",
+  "icon": "👴",
+  "tags": ["退休", "养老金", "退休规划", "社保"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持退休金计算，包括：</p><ul><li><strong>基础养老金</strong>：由社会统筹基金支付</li><li><strong>个人账户养老金</strong>：由个人账户基金支付</li><li><strong>退休规划</strong>：预测未来退休金水平</li><li><strong>缴费建议</strong>：优化缴费策略</li></ul><h3>计算公式</h3><ul><li>基础养老金 = (社会平均工资 + 本人指数化月平均缴费工资) ÷ 2 × 缴费年限 × 1%</li><li>个人账户养老金 = 个人账户储存额 ÷ 计发月数</li><li>月退休金 = 基础养老金 + 个人账户养老金</li></ul><h3>重要提醒</h3><ul><li>缴费年限至少15年才能享受基础养老金</li><li>缴费年限越长，退休金越高</li><li>个人账户余额会产生利息收益</li></ul>",
+  "fields": [
+    {
+      "name": "currentAge",
+      "label": "当前年龄",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入当前年龄",
+      "min": 18,
+      "max": 70,
+      "help": "您的当前年龄，用于计算缴费年限"
+    },
+    {
+      "name": "retirementAge",
+      "label": "退休年龄",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择退休年龄",
+      "options": [
+        { "value": "50", "label": "50岁（女工人）" },
+        { "value": "55", "label": "55岁（女干部）" },
+        { "value": "60", "label": "60岁（男性/延迟退休女性）" },
+        { "value": "65", "label": "65岁（延迟退休）" }
+      ],
+      "help": "法定退休年龄，不同性别和职业有不同标准"
+    },
+    {
+      "name": "region",
+      "label": "参保地区",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择参保地区",
+      "options": [
+        { "value": "beijing", "label": "北京" },
+        { "value": "shanghai", "label": "上海" },
+        { "value": "guangzhou", "label": "广州" },
+        { "value": "shenzhen", "label": "深圳" },
+        { "value": "default", "label": "其他地区" }
+      ],
+      "help": "不同地区的社会平均工资不同"
+    },
+    {
+      "name": "currentSalary",
+      "label": "当前月薪",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入当前月薪",
+      "min": 0,
+      "max": 100000,
+      "help": "税前月工资收入，用于计算缴费基数，单位：元"
+    },
+    {
+      "name": "paymentBase",
+      "label": "缴费基数",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入缴费基数",
+      "min": 0,
+      "help": "社保缴费基数，不填则使用当前月薪，单位：元"
+    },
+    {
+      "name": "existingPaymentYears",
+      "label": "已缴费年限",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入已缴费年限",
+      "min": 0,
+      "max": 50,
+      "help": "已经缴纳社保的年限，单位：年"
+    },
+    {
+      "name": "personalAccountBalance",
+      "label": "个人账户余额",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入个人账户余额",
+      "min": 0,
+      "help": "当前个人账户累计余额，不填则自动计算，单位：元"
+    },
+    {
+      "name": "salaryGrowthRate",
+      "label": "工资增长率",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择工资增长率",
+      "options": [
+        { "value": "0.03", "label": "3%（保守）" },
+        { "value": "0.05", "label": "5%（一般）" },
+        { "value": "0.07", "label": "7%（乐观）" },
+        { "value": "0.10", "label": "10%（高增长）" }
+      ],
+      "default": "0.05",
+      "help": "预期年工资增长率，影响未来缴费基数"
+    },
+    {
+      "name": "accountInterestRate",
+      "label": "个人账户利率",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择个人账户利率",
+      "options": [
+        { "value": "0.03", "label": "3%（保守）" },
+        { "value": "0.06", "label": "6%（当前）" },
+        { "value": "0.08", "label": "8%（乐观）" }
+      ],
+      "default": "0.06",
+      "help": "个人账户年利率，影响账户余额增长"
+    }
+  ],
+  "defaultValues": {
+    "currentAge": "",
+    "retirementAge": "60",
+    "region": "beijing",
+    "currentSalary": "",
+    "paymentBase": "",
+    "existingPaymentYears": "",
+    "personalAccountBalance": "",
+    "salaryGrowthRate": "0.05",
+    "accountInterestRate": "0.06"
+  },
+  "retirementAges": {
+    "male": {
+      "normal": 60,
+      "delayed": 65
+    },
+    "female": {
+      "worker": 50,
+      "cadre": 55,
+      "delayed": 60
+    }
+  },
+  "calculationMonths": {
+    "50": 195,
+    "55": 170,
+    "60": 139,
+    "65": 101
+  },
+  "regionalData": {
+    "beijing": {
+      "socialAverageSalary": 11518,
+      "minPaymentBase": 5360,
+      "maxPaymentBase": 31884
+    },
+    "shanghai": {
+      "socialAverageSalary": 11396,
+      "minPaymentBase": 5975,
+      "maxPaymentBase": 31014
+    },
+    "guangzhou": {
+      "socialAverageSalary": 9129,
+      "minPaymentBase": 2300,
+      "maxPaymentBase": 33786
+    },
+    "shenzhen": {
+      "socialAverageSalary": 11620,
+      "minPaymentBase": 2360,
+      "maxPaymentBase": 34860
+    },
+    "default": {
+      "socialAverageSalary": 8000,
+      "minPaymentBase": 3000,
+      "maxPaymentBase": 25000
+    }
+  }
+}

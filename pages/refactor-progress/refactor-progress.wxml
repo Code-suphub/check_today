@@ -1,0 +1,167 @@
+<!--重构进度页面-->
+<view class="progress-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">重构进度</text>
+    <view class="header-actions">
+      <button class="btn-refresh" bindtap="onRefresh">🔄</button>
+      <button class="btn-export" bindtap="exportReport">📊</button>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 进度内容 -->
+  <view wx:else class="progress-content">
+    <!-- 整体进度 -->
+    <view class="overall-progress">
+      <view class="progress-header">
+        <text class="section-title">整体进度</text>
+        <text class="completion-rate">{{progressReport.overall.completionRate}}%</text>
+      </view>
+      
+      <view class="progress-bar">
+        <view 
+          class="progress-fill" 
+          style="width: {{progressReport.overall.completionRate}}%"
+        ></view>
+      </view>
+      
+      <view class="progress-stats">
+        <view class="stat-item">
+          <text class="stat-label">总数</text>
+          <text class="stat-value">{{progressReport.overall.total}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">已完成</text>
+          <text class="stat-value completed">{{progressReport.overall.completed}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">进行中</text>
+          <text class="stat-value in-progress">{{progressReport.overall.inProgress}}</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-label">待开始</text>
+          <text class="stat-value pending">{{progressReport.overall.pending}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 分类进度 -->
+    <view class="category-progress">
+      <view class="section-title">分类进度</view>
+      <view class="category-list">
+        <view 
+          class="category-item" 
+          wx:for="{{progressReport.categories}}" 
+          wx:key="id"
+        >
+          <view class="category-header">
+            <text class="category-name">{{item.name}}</text>
+            <text class="category-rate">{{item.completionRate}}%</text>
+          </view>
+          <view class="category-progress-bar">
+            <view 
+              class="category-progress-fill" 
+              style="width: {{item.completionRate}}%"
+            ></view>
+          </view>
+          <view class="category-stats">
+            <text class="category-stat">{{item.completed}}/{{item.total}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 筛选器 -->
+    <view class="filters">
+      <view class="filter-group">
+        <text class="filter-label">类别:</text>
+        <picker 
+          range="{{categoryOptions}}" 
+          range-key="label"
+          bindchange="onCategoryChange"
+        >
+          <view class="filter-picker">
+            {{categoryOptions[0].label}}
+          </view>
+        </picker>
+      </view>
+      
+      <view class="filter-group">
+        <text class="filter-label">状态:</text>
+        <picker 
+          range="{{statusOptions}}" 
+          range-key="label"
+          bindchange="onStatusChange"
+        >
+          <view class="filter-picker">
+            {{statusOptions[0].label}}
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 计算器列表 -->
+    <view class="calculator-list">
+      <view class="section-title">
+        计算器列表 ({{filteredCalculators.length}})
+      </view>
+      
+      <view 
+        class="calculator-item" 
+        wx:for="{{filteredCalculators}}" 
+        wx:key="id"
+        data-calculator-id="{{item.id}}"
+        bindtap="viewCalculatorDetail"
+      >
+        <view class="calculator-info">
+          <view class="calculator-name">{{item.name}}</view>
+          <view class="calculator-category">{{item.category}}</view>
+        </view>
+        
+        <view class="calculator-status">
+          <view 
+            class="status-badge {{item.refactorStatus}}"
+            style="background-color: {{getStatusColor(item.refactorStatus)}}"
+          >
+            {{item.refactorStatus}}
+          </view>
+          <view 
+            class="test-status {{item.testStatus}}"
+          >
+            {{item.testStatus}}
+          </view>
+        </view>
+        
+        <view class="calculator-actions">
+          <button 
+            class="btn-action" 
+            data-calculator-id="{{item.id}}"
+            bindtap="updateCalculatorStatus"
+            catchtap="updateCalculatorStatus"
+          >
+            更新
+          </button>
+          <button 
+            class="btn-action issue" 
+            data-calculator-id="{{item.id}}"
+            bindtap="addIssue"
+            catchtap="addIssue"
+          >
+            问题
+          </button>
+        </view>
+      </view>
+      
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{filteredCalculators.length === 0}}">
+        <text class="empty-text">暂无符合条件的计算器</text>
+      </view>
+    </view>
+  </view>
+</view>

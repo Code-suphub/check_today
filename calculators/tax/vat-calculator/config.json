@@ -1,0 +1,158 @@
+{
+  "id": "vat-calculator",
+  "name": "增值税计算器",
+  "description": "一般纳税人和小规模纳税人增值税计算，支持含税价转换和优惠政策",
+  "category": "tax",
+  "icon": "📊",
+  "tags": ["税务", "增值税", "一般纳税人", "小规模纳税人"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持增值税计算，包括：</p><ul><li><strong>一般纳税人</strong>：可抵扣进项税额，适用13%、9%、6%等税率</li><li><strong>小规模纳税人</strong>：简易计税，适用3%征收率</li><li><strong>含税价转换</strong>：含税价和不含税价相互转换</li><li><strong>优惠政策</strong>：小规模纳税人月销售额15万元以下免征增值税</li></ul><h3>税率说明</h3><ul><li>13%：货物销售、加工修理修配劳务</li><li>9%：交通运输、邮政、基础电信、建筑、不动产租赁</li><li>6%：增值电信、金融、现代服务、生活服务</li><li>3%：小规模纳税人征收率</li></ul>",
+  "fields": [
+    {
+      "name": "taxpayerType",
+      "label": "纳税人类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择纳税人类型",
+      "options": [
+        { "value": "general", "label": "一般纳税人" },
+        { "value": "small", "label": "小规模纳税人" }
+      ],
+      "help": "不同纳税人类型适用不同的计税方法"
+    },
+    {
+      "name": "businessType",
+      "label": "业务类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择业务类型",
+      "options": [
+        { "value": "goods", "label": "货物销售" },
+        { "value": "services", "label": "现代服务业" },
+        { "value": "transport", "label": "交通运输" },
+        { "value": "construction", "label": "建筑服务" },
+        { "value": "finance", "label": "金融服务" }
+      ],
+      "help": "不同业务类型适用不同的税率"
+    },
+    {
+      "name": "salesAmount",
+      "label": "销售额",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入销售额",
+      "min": 0,
+      "max": 100000000,
+      "help": "销售商品或提供服务的金额，单位：元"
+    },
+    {
+      "name": "isIncludingTax",
+      "label": "是否含税价格",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "选择输入的销售额是否包含增值税"
+    },
+    {
+      "name": "inputTax",
+      "label": "进项税额",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入进项税额",
+      "min": 0,
+      "help": "可抵扣的进项税额，仅一般纳税人适用，单位：元",
+      "showWhen": {
+        "field": "taxpayerType",
+        "value": "general"
+      }
+    },
+    {
+      "name": "hasPreferentialPolicy",
+      "label": "享受优惠政策",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "小规模纳税人月销售额15万元以下免征增值税",
+      "showWhen": {
+        "field": "taxpayerType",
+        "value": "small"
+      }
+    },
+    {
+      "name": "calculationType",
+      "label": "计算类型",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择计算类型",
+      "options": [
+        { "value": "vat", "label": "增值税计算" },
+        { "value": "conversion", "label": "含税价转换" }
+      ],
+      "default": "vat",
+      "help": "选择计算增值税还是进行含税价转换"
+    }
+  ],
+  "defaultValues": {
+    "taxpayerType": "general",
+    "businessType": "goods",
+    "salesAmount": "",
+    "isIncludingTax": false,
+    "inputTax": "",
+    "hasPreferentialPolicy": false,
+    "calculationType": "vat"
+  },
+  "taxRates": {
+    "general": {
+      "goods": 0.13,
+      "services": 0.06,
+      "transport": 0.09,
+      "construction": 0.09,
+      "finance": 0.06
+    },
+    "small": {
+      "standard": 0.03,
+      "preferential": 0.01
+    }
+  },
+  "businessTypes": {
+    "goods": {
+      "name": "货物销售",
+      "generalRate": 0.13,
+      "smallRate": 0.03,
+      "description": "销售货物、加工修理修配劳务"
+    },
+    "services": {
+      "name": "现代服务业",
+      "generalRate": 0.06,
+      "smallRate": 0.03,
+      "description": "咨询、技术服务等现代服务业"
+    },
+    "transport": {
+      "name": "交通运输",
+      "generalRate": 0.09,
+      "smallRate": 0.03,
+      "description": "交通运输、邮政服务"
+    },
+    "construction": {
+      "name": "建筑服务",
+      "generalRate": 0.09,
+      "smallRate": 0.03,
+      "description": "建筑、不动产租赁服务"
+    },
+    "finance": {
+      "name": "金融服务",
+      "generalRate": 0.06,
+      "smallRate": 0.03,
+      "description": "金融服务"
+    }
+  },
+  "preferentialPolicy": {
+    "smallScale": {
+      "monthlyThreshold": 150000,
+      "quarterlyThreshold": 450000,
+      "description": "小规模纳税人月销售额15万元以下免征增值税"
+    }
+  }
+}

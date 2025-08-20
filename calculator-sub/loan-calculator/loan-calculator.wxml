@@ -363,13 +363,7 @@
       </view>
     </view>
 
-    <!-- 其他贷款类型提示 -->
-    <view wx:else class="input-group">
-      <view class="coming-soon">
-        <text class="coming-soon-text">该贷款类型正在开发中，敬请期待！</text>
-        <text class="coming-soon-desc">目前支持消费贷款、信用卡分期和车贷计算</text>
-      </view>
-    </view>
+    <!-- 所有贷款类型都已实现，移除待开发提示 -->
   </view>
 
   <!-- 计算按钮 -->

@@ -1,0 +1,391 @@
+/* 投资收益计算器页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #4caf50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 投资收益计算器特定样式 */
+.investment-calculator {
+  /* 可以添加投资收益计算器特有的样式 */
+}
+
+/* 投资类型说明 */
+.investment-types-info {
+  background: #e8f5e8;
+  border: 2rpx solid #4caf50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.types-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.types-title::before {
+  content: "📈";
+  margin-right: 8rpx;
+}
+
+.type-item {
+  font-size: 24rpx;
+  color: #2e7d32;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.type-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #4caf50;
+}
+
+/* 风险等级说明 */
+.risk-levels {
+  background: #fff3e0;
+  border: 2rpx solid #ff9800;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.risk-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.risk-title::before {
+  content: "⚠️";
+  margin-right: 8rpx;
+}
+
+.risk-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  color: #e65100;
+  border-bottom: 1rpx solid #ffcc02;
+}
+
+.risk-item:last-child {
+  border-bottom: none;
+}
+
+.risk-level {
+  font-weight: 500;
+}
+
+.risk-range {
+  font-weight: bold;
+  color: #bf360c;
+}
+
+/* 复利说明 */
+.compound-interest-info {
+  background: #e3f2fd;
+  border: 2rpx solid #2196f3;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.compound-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1976d2;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.compound-title::before {
+  content: "💎";
+  margin-right: 8rpx;
+}
+
+.compound-formula {
+  font-size: 22rpx;
+  color: #1976d2;
+  font-family: monospace;
+  background: rgba(33, 150, 243, 0.1);
+  padding: 10rpx;
+  border-radius: 6rpx;
+  margin: 8rpx 0;
+}
+
+/* 计算结果特殊样式 */
+.investment-result {
+  /* 投资收益计算结果的特殊样式 */
+}
+
+.total-return {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.return-rate {
+  color: #2196f3;
+  font-weight: bold;
+}
+
+.risk-warning {
+  color: #f44336;
+  font-weight: bold;
+}
+
+/* 投资类型标识 */
+.investment-type-badge {
+  display: inline-block;
+  padding: 5rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+.investment-type-badge.lump-sum {
+  background: linear-gradient(45deg, #4caf50, #8bc34a);
+  color: white;
+}
+
+.investment-type-badge.regular {
+  background: linear-gradient(45deg, #2196f3, #03a9f4);
+  color: white;
+}
+
+.investment-type-badge.stock {
+  background: linear-gradient(45deg, #f44336, #e57373);
+  color: white;
+}
+
+.investment-type-badge.fund {
+  background: linear-gradient(45deg, #9c27b0, #e91e63);
+  color: white;
+}
+
+/* 收益分解 */
+.return-breakdown {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 15rpx;
+  margin: 10rpx 0;
+}
+
+.breakdown-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 15rpx;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.breakdown-label {
+  flex: 1;
+  font-size: 24rpx;
+  color: #495057;
+  font-weight: 500;
+}
+
+.breakdown-value {
+  flex: 1;
+  text-align: right;
+  font-size: 24rpx;
+  color: #495057;
+  font-weight: bold;
+}
+
+/* 风险指示器 */
+.risk-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: 15rpx 0;
+  padding: 15rpx;
+  background: white;
+  border-radius: 12rpx;
+}
+
+.risk-icon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: white;
+}
+
+.risk-icon.conservative {
+  background: #4caf50;
+}
+
+.risk-icon.balanced {
+  background: #ff9800;
+}
+
+.risk-icon.aggressive {
+  background: #f44336;
+}
+
+.risk-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.risk-description {
+  font-size: 22rpx;
+  color: #666;
+  margin-top: 5rpx;
+}
+
+/* 投资建议 */
+.investment-suggestions {
+  background: #f3e5f5;
+  border: 2rpx solid #9c27b0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.suggestion-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #7b1fa2;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.suggestion-title::before {
+  content: "💡";
+  margin-right: 8rpx;
+}
+
+.suggestion-item {
+  font-size: 24rpx;
+  color: #7b1fa2;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.suggestion-item::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: #9c27b0;
+  font-weight: bold;
+}
+
+/* 收益趋势图 */
+.return-trend {
+  background: white;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.trend-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15rpx;
+  text-align: center;
+}
+
+.trend-chart {
+  height: 200rpx;
+  background: linear-gradient(to right, #4caf50, #2196f3);
+  border-radius: 8rpx;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trend-placeholder {
+  color: white;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .risk-item,
+  .breakdown-item {
+    font-size: 22rpx;
+  }
+  
+  .type-item,
+  .suggestion-item {
+    font-size: 22rpx;
+  }
+  
+  .compound-formula {
+    font-size: 20rpx;
+  }
+  
+  .risk-indicator {
+    flex-direction: column;
+    text-align: center;
+  }
+}

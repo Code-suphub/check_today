@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "电费计算器",
+  "navigationBarBackgroundColor": "#f39c12",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple"
+  }
+}

@@ -1,0 +1,320 @@
+/* 增值税计算器页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #9c27b0;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 增值税计算器特定样式 */
+.vat-calculator {
+  /* 可以添加增值税计算器特有的样式 */
+}
+
+/* 纳税人类型说明 */
+.taxpayer-type-info {
+  background: #f3e5f5;
+  border: 2rpx solid #9c27b0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.taxpayer-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #7b1fa2;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.taxpayer-title::before {
+  content: "📊";
+  margin-right: 8rpx;
+}
+
+.taxpayer-item {
+  font-size: 24rpx;
+  color: #7b1fa2;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.taxpayer-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #9c27b0;
+}
+
+/* 税率说明 */
+.tax-rate-guide {
+  background: #e8f5e8;
+  border: 2rpx solid #4caf50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.rate-guide-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.rate-guide-title::before {
+  content: "📋";
+  margin-right: 8rpx;
+}
+
+.rate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  color: #2e7d32;
+  border-bottom: 1rpx solid #a5d6a7;
+}
+
+.rate-item:last-child {
+  border-bottom: none;
+}
+
+.rate-percentage {
+  font-weight: bold;
+  color: #1b5e20;
+}
+
+/* 优惠政策说明 */
+.preferential-policy {
+  background: #fff3e0;
+  border: 2rpx solid #ff9800;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.policy-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.policy-title::before {
+  content: "🎁";
+  margin-right: 8rpx;
+}
+
+.policy-content {
+  font-size: 24rpx;
+  color: #e65100;
+  line-height: 1.5;
+}
+
+/* 计算结果特殊样式 */
+.vat-result {
+  /* 增值税计算结果的特殊样式 */
+}
+
+.vat-amount {
+  color: #9c27b0;
+  font-weight: bold;
+}
+
+.savings-amount {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.tax-rate {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+/* 纳税人类型标识 */
+.taxpayer-badge {
+  display: inline-block;
+  padding: 5rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+.taxpayer-badge.general {
+  background: linear-gradient(45deg, #9c27b0, #e91e63);
+  color: white;
+}
+
+.taxpayer-badge.small {
+  background: linear-gradient(45deg, #4caf50, #8bc34a);
+  color: white;
+}
+
+/* 税额分解 */
+.tax-breakdown {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 15rpx;
+  margin: 10rpx 0;
+}
+
+.breakdown-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 15rpx;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.breakdown-label {
+  color: #495057;
+}
+
+.breakdown-value {
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* 含税价转换提示 */
+.price-conversion-tip {
+  background: #e1f5fe;
+  border: 2rpx solid #03a9f4;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.conversion-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #0277bd;
+  margin-bottom: 10rpx;
+}
+
+.conversion-formula {
+  font-size: 22rpx;
+  color: #0277bd;
+  font-family: monospace;
+  background: rgba(3, 169, 244, 0.1);
+  padding: 10rpx;
+  border-radius: 6rpx;
+  margin: 8rpx 0;
+}
+
+/* 业务类型指示器 */
+.business-type-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: 15rpx 0;
+}
+
+.business-icon {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16rpx;
+}
+
+.business-icon.goods {
+  background: #ff5722;
+  color: white;
+}
+
+.business-icon.services {
+  background: #2196f3;
+  color: white;
+}
+
+.business-icon.transport {
+  background: #ff9800;
+  color: white;
+}
+
+.business-icon.construction {
+  background: #795548;
+  color: white;
+}
+
+.business-icon.finance {
+  background: #9c27b0;
+  color: white;
+}
+
+.business-name {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .rate-item,
+  .breakdown-item {
+    font-size: 22rpx;
+  }
+  
+  .taxpayer-item,
+  .policy-content {
+    font-size: 22rpx;
+  }
+  
+  .conversion-formula {
+    font-size: 20rpx;
+  }
+}

@@ -1,0 +1,379 @@
+/* 重构进度页面样式 */
+
+.progress-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+}
+
+/* 页面标题 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.header-actions {
+  display: flex;
+  gap: 15rpx;
+}
+
+.btn-refresh,
+.btn-export {
+  width: 60rpx;
+  height: 60rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400rpx;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 整体进度 */
+.overall-progress {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.completion-rate {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #667eea;
+}
+
+.progress-bar {
+  height: 20rpx;
+  background: #e1e8ed;
+  border-radius: 10rpx;
+  overflow: hidden;
+  margin-bottom: 25rpx;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  border-radius: 10rpx;
+  transition: width 0.3s ease;
+}
+
+.progress-stats {
+  display: flex;
+  justify-content: space-between;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.stat-value.completed {
+  color: #27ae60;
+}
+
+.stat-value.in-progress {
+  color: #f39c12;
+}
+
+.stat-value.pending {
+  color: #999;
+}
+
+/* 分类进度 */
+.category-progress {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.category-list {
+  margin-top: 25rpx;
+}
+
+.category-item {
+  margin-bottom: 30rpx;
+}
+
+.category-item:last-child {
+  margin-bottom: 0;
+}
+
+.category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.category-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.category-rate {
+  font-size: 28rpx;
+  color: #667eea;
+  font-weight: bold;
+}
+
+.category-progress-bar {
+  height: 12rpx;
+  background: #e1e8ed;
+  border-radius: 6rpx;
+  overflow: hidden;
+  margin-bottom: 10rpx;
+}
+
+.category-progress-fill {
+  height: 100%;
+  background: #667eea;
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+}
+
+.category-stats {
+  text-align: right;
+}
+
+.category-stat {
+  font-size: 24rpx;
+  color: #666;
+}
+
+/* 筛选器 */
+.filters {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+  display: flex;
+  gap: 30rpx;
+}
+
+.filter-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+
+.filter-label {
+  font-size: 28rpx;
+  color: #333;
+  white-space: nowrap;
+}
+
+.filter-picker {
+  flex: 1;
+  height: 60rpx;
+  border: 2rpx solid #e1e8ed;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: #333;
+  background: #fafbfc;
+}
+
+/* 计算器列表 */
+.calculator-list {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.calculator-item {
+  display: flex;
+  align-items: center;
+  padding: 25rpx 0;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.calculator-item:last-child {
+  border-bottom: none;
+}
+
+.calculator-info {
+  flex: 1;
+}
+
+.calculator-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.calculator-category {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.calculator-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  margin: 0 20rpx;
+}
+
+.status-badge {
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  color: white;
+  font-weight: 500;
+}
+
+.status-badge.pending {
+  background-color: #999;
+}
+
+.status-badge.in-progress {
+  background-color: #f39c12;
+}
+
+.status-badge.completed {
+  background-color: #27ae60;
+}
+
+.status-badge.tested {
+  background-color: #3498db;
+}
+
+.test-status {
+  font-size: 20rpx;
+  color: #666;
+}
+
+.calculator-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.btn-action {
+  width: 80rpx;
+  height: 50rpx;
+  border-radius: 25rpx;
+  font-size: 22rpx;
+  border: none;
+  background: #667eea;
+  color: white;
+}
+
+.btn-action.issue {
+  background: #e74c3c;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 80rpx 0;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .filters {
+    flex-direction: column;
+    gap: 20rpx;
+  }
+  
+  .calculator-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15rpx;
+  }
+  
+  .calculator-status {
+    flex-direction: row;
+    margin: 0;
+  }
+  
+  .calculator-actions {
+    flex-direction: row;
+    align-self: stretch;
+    justify-content: flex-end;
+  }
+}

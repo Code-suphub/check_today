@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "几何计算器",
+  "navigationBarBackgroundColor": "#795548",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple"
+  }
+}

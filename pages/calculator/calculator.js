@@ -2,6 +2,14 @@
 const drugHelpService = require('../../services/drug-help-service');
 const configManager = require('../../services/config-manager');
 
+// 五险一金计算器已迁移到独立模块，这里用条件加载
+let SocialInsuranceCalculator = null;
+try {
+  SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
+} catch (error) {
+  console.log('五险一金计算器已迁移到独立模块');
+}
+
 Page({
   data: {
     calculatorId: '',
@@ -92,8 +100,11 @@ Page({
         break;
 
       case 'social-insurance':
-        this.initSocialInsuranceCalculator();
-        break;
+        // 五险一金计算器已迁移到独立页面
+        wx.navigateTo({
+          url: '/calculators/insurance/social-insurance/index'
+        });
+        return;
 
       case 'medical-reimbursement':
         this.initMedicalInsuranceCalculator();
@@ -125,7 +136,12 @@ Page({
         break;
 
       case 'weight-loss-calculator':
-        this.initWeightLossCalculator();
+        // 减肥计算器合并到健康计算器
+        this.initHealthCalculator();
+        this.setData({
+          'formData.calculationMode': 'weightloss',
+          calculatorTitle: '健康与减肥计算器'
+        });
         break;
 
       case 'house-area-calculator':
@@ -141,8 +157,9 @@ Page({
         break;
 
       case 'retirement-planning-calculator':
-        this.initRetirementPlanningCalculator();
-        break;
+        // 养老规划计算器合并到退休金计算器
+        wx.navigateTo({ url: `/calculator-sub/pension-calculator/pension-calculator?mode=planning` });
+        return;
 
       case 'childcare-cost-calculator':
         this.initChildcareCostCalculator();
@@ -614,77 +631,89 @@ Page({
           result = await calculator.calculateRenovationBudget(f);
           break;
         case 'health-calculator':
-          result = await calculator.calculateBMI(formData);
-          // 依据 BMI 分类生成建议
-          if (result && typeof result.bmi === 'number') {
-            const advice = [];
-            if (result.bmi < 18.5) {
-              advice.push('适度增加总热量摄入，优选优质蛋白与复合碳水');
-              advice.push('每周进行2-3次力量训练，促进肌肉增长');
-              advice.push('关注微量营养素与睡眠，必要时咨询医生/营养师');
-            } else if (result.bmi < 24) {
-              advice.push('体重处于正常范围，保持均衡饮食与规律运动');
-              advice.push('每周150分钟中等强度有氧+2次力量训练');
-            } else if (result.bmi < 28) {
-              advice.push('适度降低每日热量摄入（建议-300~-500kcal）');
-              advice.push('每周≥150分钟有氧运动，配合力量训练以保护肌肉');
-              advice.push('控制精制糖、油炸食品与含糖饮料');
-            } else {
-              advice.push('建议在医生指导下进行体重管理与代谢评估');
-              advice.push('逐步建立饮食与运动计划，避免过度节食');
-              advice.push('关注血压、血脂、血糖等指标');
+          const { calculationMode } = formData;
+          
+          if (calculationMode === 'weightloss') {
+            // 减肥计划模式
+            // 若未填写每周目标(weeklyGoal)，依据目标周期推导
+            if (!formData.weeklyGoal && formData.currentWeight && formData.targetWeight && formData.targetTimeWeeks) {
+              const cw = Number(formData.currentWeight);
+              const tw = Number(formData.targetWeight);
+              const weeks = Number(formData.targetTimeWeeks);
+              if (!isNaN(cw) && !isNaN(tw) && !isNaN(weeks) && weeks > 0 && cw > tw) {
+                const perWeek = (cw - tw) / weeks;
+                formData.weeklyGoal = Math.max(0.1, Math.min(1, parseFloat(perWeek.toFixed(2))));
+              }
             }
+            result = await calculator.createWeightLossPlan(formData);
+            result.calculationType = 'weightloss';
+          } else {
+            // BMI计算模式（默认）
+            result = await calculator.calculateBMI(formData);
+            result.calculationType = 'bmi';
+            
+            // 依据 BMI 分类生成建议
+            if (result && typeof result.bmi === 'number') {
+              const advice = [];
+              if (result.bmi < 18.5) {
+                advice.push('适度增加总热量摄入，优选优质蛋白与复合碳水');
+                advice.push('每周进行2-3次力量训练，促进肌肉增长');
+                advice.push('关注微量营养素与睡眠，必要时咨询医生/营养师');
+              } else if (result.bmi < 24) {
+                advice.push('体重处于正常范围，保持均衡饮食与规律运动');
+                advice.push('每周150分钟中等强度有氧+2次力量训练');
+              } else if (result.bmi < 28) {
+                advice.push('适度降低每日热量摄入（建议-300~-500kcal）');
+                advice.push('每周≥150分钟有氧运动，配合力量训练以保护肌肉');
+                advice.push('控制精制糖、油炸食品与含糖饮料');
+              } else {
+                advice.push('建议在医生指导下进行体重管理与代谢评估');
+                advice.push('逐步建立饮食与运动计划，避免过度节食');
+                advice.push('关注血压、血脂、血糖等指标');
+              }
 
-            // 高级参数细化建议
-            const { age, gender, bodyFat, waist, isPregnant } = this.data.formData || {};
-            if (age) {
-              const a = Number(age);
-              if (!isNaN(a)) {
-                if (a < 18) {
-                  advice.push('未成年人以健康成长为先，避免极端节食/减重方案');
-                } else if (a >= 45) {
-                  advice.push('建议按年体检，关注血压/血脂/血糖与骨密度');
+              // 高级参数细化建议
+              const { age, gender, bodyFat, waist, isPregnant } = this.data.formData || {};
+              if (age) {
+                const a = Number(age);
+                if (!isNaN(a)) {
+                  if (a < 18) {
+                    advice.push('未成年人以健康成长为先，避免极端节食/减重方案');
+                  } else if (a >= 45) {
+                    advice.push('建议按年体检，关注血压/血脂/血糖与骨密度');
+                  }
                 }
               }
-            }
-            if (gender === 'female') {
-              advice.push('女性可关注铁、钙、叶酸等微量营养素摄入');
-              if (isPregnant) {
-                advice.push('孕期优先咨询产科医生/营养师，合理增重与均衡饮食');
-              }
-            }
-            if (bodyFat) {
-              const bf = Number(bodyFat);
-              if (!isNaN(bf)) {
-                if (gender === 'male' && bf >= 25) advice.push('体脂率偏高：增加力量训练与蛋白摄入，降低糖脂高能量零食');
-                if (gender === 'female' && bf >= 32) advice.push('体脂率偏高：循序渐进控制能量，结合有氧+抗阻训练');
-              }
-            }
-            if (waist) {
-              const w = Number(waist);
-              if (!isNaN(w)) {
-                const riskMale = w >= 90; // cm
-                const riskFemale = w >= 85;
-                if ((gender === 'male' && riskMale) || (gender === 'female' && riskFemale)) {
-                  advice.push('腰围偏高：中心性肥胖风险增加，建议重点控制腹部脂肪');
+              if (gender === 'female') {
+                advice.push('女性可关注铁、钙、叶酸等微量营养素摄入');
+                if (isPregnant) {
+                  advice.push('孕期优先咨询产科医生/营养师，合理增重与均衡饮食');
                 }
               }
+              if (bodyFat) {
+                const bf = Number(bodyFat);
+                if (!isNaN(bf)) {
+                  if (gender === 'male' && bf >= 25) advice.push('体脂率偏高：增加力量训练与蛋白摄入，降低糖脂高能量零食');
+                  if (gender === 'female' && bf >= 32) advice.push('体脂率偏高：循序渐进控制能量，结合有氧+抗阻训练');
+                }
+              }
+              if (waist) {
+                const w = Number(waist);
+                if (!isNaN(w)) {
+                  const riskMale = w >= 90; // cm
+                  const riskFemale = w >= 85;
+                  if ((gender === 'male' && riskMale) || (gender === 'female' && riskFemale)) {
+                    advice.push('腰围偏高：中心性肥胖风险增加，建议重点控制腹部脂肪');
+                  }
+                }
+              }
+              result.suggestions = advice;
             }
-            result.suggestions = advice;
           }
           break;
         case 'weight-loss-calculator':
-          // 若未填写每周目标(weeklyGoal)，依据目标周期推导
-          if (!formData.weeklyGoal && formData.currentWeight && formData.targetWeight && formData.targetTimeWeeks) {
-            const cw = Number(formData.currentWeight);
-            const tw = Number(formData.targetWeight);
-            const weeks = Number(formData.targetTimeWeeks);
-            if (!isNaN(cw) && !isNaN(tw) && !isNaN(weeks) && weeks > 0 && cw > tw) {
-              const perWeek = (cw - tw) / weeks;
-              formData.weeklyGoal = Math.max(0.1, Math.min(1, parseFloat(perWeek.toFixed(2))));
-            }
-          }
-          result = await calculator.createWeightLossPlan(formData);
+          // 减肥计算器已合并到健康计算器中，这里应该不会被调用
+          console.warn('weight-loss-calculator 已合并到 health-calculator');
           break;
         case 'house-area-calculator':
           result = await calculator.calculateHouseArea(formData);
@@ -696,7 +725,8 @@ Page({
           result = await calculator.calculateWeddingCosts(formData);
           break;
         case 'retirement-planning-calculator':
-          result = await calculator.calculateRetirementPlanning(formData);
+          // 养老规划计算器已合并到退休金计算器中，这里应该不会被调用
+          console.warn('retirement-planning-calculator 已合并到 pension-calculator');
           break;
         case 'childcare-cost-calculator':
           result = await calculator.calculateTotalChildcareCost(formData);
@@ -1057,10 +1087,16 @@ Page({
     }
   },
 
-  // 初始化五险一金计算器
+  // 初始化五险一金计算器 (已迁移到独立模块)
   async initSocialInsuranceCalculator() {
     try {
-      const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
+      if (!SocialInsuranceCalculator) {
+        wx.showToast({
+          title: '五险一金计算器已迁移',
+          icon: 'none'
+        });
+        return;
+      }
       this.socialInsuranceCalculator = new SocialInsuranceCalculator();
 
       this.setData({
@@ -1731,7 +1767,6 @@ Page({
     try {
       // 如果没有初始化五险一金计算器，先初始化
       if (!this.socialInsuranceCalculator) {
-        const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
         this.socialInsuranceCalculator = new SocialInsuranceCalculator();
       }
 
@@ -2231,7 +2266,6 @@ Page({
     try {
       // 如果没有初始化五险一金计算器，先初始化
       if (!this.socialInsuranceCalculator) {
-        const SocialInsuranceCalculator = require('../../calculator-sub/services/calculator-social-insurance');
         this.socialInsuranceCalculator = new SocialInsuranceCalculator();
       }
 
@@ -3911,6 +3945,7 @@ Page({
       calculatorType: 'lifestyle',
       calculatorTitle: '健康计算器',
       formData: {
+        // BMI计算字段
         weight: '',
         height: '',
         showHealthAdvanced: false,
@@ -3918,7 +3953,14 @@ Page({
         gender: 'male',
         bodyFat: '',
         waist: '',
-        isPregnant: false
+        isPregnant: false,
+        // 减肥计划字段
+        currentWeight: '',
+        targetWeight: '',
+        activityLevel: 'moderate',
+        targetTimeWeeks: 20,
+        // 计算模式选择
+        calculationMode: 'bmi' // 'bmi' 或 'weightloss'
       },
       // 健康帮助弹窗
       healthHelp: {

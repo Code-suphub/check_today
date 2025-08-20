@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "贷款计算器",
+  "navigationBarBackgroundColor": "#ff9800",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple"
+  }
+}

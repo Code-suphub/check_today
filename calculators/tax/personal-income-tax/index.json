@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "个人所得税计算器",
+  "navigationBarBackgroundColor": "#667eea",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "usingComponents": {
+    "calculator-base": "../../shared/components/calculator-base/calculator-base-simple",
+    "simple-test": "../../shared/components/simple-test/simple-test"
+  }
+}

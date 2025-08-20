@@ -145,6 +145,13 @@ Page({
     });
   },
 
+  // 跳转到插件管理
+  goToPluginManager() {
+    wx.navigateTo({
+      url: '/pages/plugin-manager/plugin-manager'
+    });
+  },
+
   // 意见反馈
   onFeedback() {
     wx.showModal({

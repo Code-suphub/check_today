@@ -1,0 +1,404 @@
+/* 退休金计算器页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #ff9800;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 退休金计算器特定样式 */
+.pension-calculator {
+  /* 可以添加退休金计算器特有的样式 */
+}
+
+/* 退休政策说明 */
+.pension-policy-info {
+  background: #fff3e0;
+  border: 2rpx solid #ff9800;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.policy-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.policy-title::before {
+  content: "👴";
+  margin-right: 8rpx;
+}
+
+.policy-item {
+  font-size: 24rpx;
+  color: #e65100;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.policy-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #ff9800;
+}
+
+/* 计算公式说明 */
+.formula-explanation {
+  background: #e8f5e8;
+  border: 2rpx solid #4caf50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.formula-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.formula-title::before {
+  content: "📊";
+  margin-right: 8rpx;
+}
+
+.formula-item {
+  font-size: 22rpx;
+  color: #2e7d32;
+  line-height: 1.6;
+  margin-bottom: 10rpx;
+  font-family: monospace;
+  background: rgba(76, 175, 80, 0.1);
+  padding: 8rpx;
+  border-radius: 6rpx;
+}
+
+/* 退休年龄说明 */
+.retirement-age-info {
+  background: #e3f2fd;
+  border: 2rpx solid #2196f3;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.age-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1976d2;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.age-title::before {
+  content: "⏰";
+  margin-right: 8rpx;
+}
+
+.age-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  color: #1976d2;
+  border-bottom: 1rpx solid #bbdefb;
+}
+
+.age-item:last-child {
+  border-bottom: none;
+}
+
+.age-category {
+  font-weight: 500;
+}
+
+.age-value {
+  font-weight: bold;
+  color: #0d47a1;
+}
+
+/* 计算结果特殊样式 */
+.pension-result {
+  /* 退休金计算结果的特殊样式 */
+}
+
+.pension-amount {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+.basic-pension {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.personal-account {
+  color: #2196f3;
+  font-weight: bold;
+}
+
+.replacement-rate {
+  color: #9c27b0;
+  font-weight: bold;
+}
+
+/* 退休金组成分解 */
+.pension-breakdown {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 15rpx;
+  margin: 10rpx 0;
+}
+
+.breakdown-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 15rpx;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.breakdown-name {
+  flex: 1;
+  font-size: 24rpx;
+  color: #495057;
+  font-weight: 500;
+}
+
+.breakdown-formula {
+  flex: 1;
+  text-align: center;
+  font-size: 20rpx;
+  color: #6c757d;
+  font-family: monospace;
+}
+
+.breakdown-amount {
+  flex: 1;
+  text-align: right;
+  font-size: 24rpx;
+  color: #495057;
+  font-weight: bold;
+}
+
+/* 缴费年限指示器 */
+.payment-years-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: 15rpx 0;
+  padding: 15rpx;
+  background: white;
+  border-radius: 12rpx;
+}
+
+.years-icon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: white;
+}
+
+.years-icon.sufficient {
+  background: #4caf50;
+}
+
+.years-icon.insufficient {
+  background: #f44336;
+}
+
+.years-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #333;
+}
+
+.years-value {
+  font-size: 28rpx;
+  font-weight: bold;
+}
+
+.years-value.sufficient {
+  color: #4caf50;
+}
+
+.years-value.insufficient {
+  color: #f44336;
+}
+
+/* 替代率指示器 */
+.replacement-rate-indicator {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  padding: 20rpx;
+  background: white;
+  border-radius: 12rpx;
+  margin: 15rpx 0;
+}
+
+.rate-circle {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  font-weight: bold;
+  color: white;
+}
+
+.rate-circle.high {
+  background: linear-gradient(45deg, #4caf50, #8bc34a);
+}
+
+.rate-circle.medium {
+  background: linear-gradient(45deg, #ff9800, #ffc107);
+}
+
+.rate-circle.low {
+  background: linear-gradient(45deg, #f44336, #e57373);
+}
+
+.rate-info {
+  flex: 1;
+}
+
+.rate-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 5rpx;
+}
+
+.rate-description {
+  font-size: 22rpx;
+  color: #999;
+  line-height: 1.4;
+}
+
+/* 地区标识 */
+.region-badge {
+  display: inline-block;
+  background: linear-gradient(45deg, #ff9800, #ffc107);
+  color: white;
+  padding: 5rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+/* 计发月数说明 */
+.calculation-months-info {
+  background: #f3e5f5;
+  border: 2rpx solid #9c27b0;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.months-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #7b1fa2;
+  margin-bottom: 15rpx;
+}
+
+.months-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.months-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8rpx 0;
+  font-size: 22rpx;
+  color: #7b1fa2;
+  border-bottom: 1rpx solid #ce93d8;
+}
+
+.months-row:last-child {
+  border-bottom: none;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .age-item,
+  .breakdown-item {
+    font-size: 22rpx;
+  }
+  
+  .policy-item,
+  .formula-item {
+    font-size: 22rpx;
+  }
+  
+  .breakdown-formula {
+    font-size: 18rpx;
+  }
+  
+  .replacement-rate-indicator {
+    flex-direction: column;
+    text-align: center;
+  }
+}

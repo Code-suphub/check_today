@@ -39,6 +39,14 @@
           <text class="settings__picker-text">{{decimalOptions[decimalIndex]}}</text>
         </picker>
       </view>
+      
+      <view class="settings__item" bindtap="goToPluginManager">
+        <view class="settings__item-content">
+          <text class="settings__item-title">插件管理</text>
+          <text class="settings__item-desc">开启或关闭计算器功能</text>
+        </view>
+        <text class="settings__arrow">></text>
+      </view>
     </view>
 
     <!-- 历史记录设置 -->

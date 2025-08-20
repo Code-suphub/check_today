@@ -1,0 +1,360 @@
+/* 医保报销计算器页面样式 */
+
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 加载状态 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #e1e8ed;
+  border-top: 4rpx solid #f44336;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 30rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 医保报销计算器特定样式 */
+.medical-reimbursement-calculator {
+  /* 可以添加医保报销计算器特有的样式 */
+}
+
+/* 医保政策说明 */
+.medical-policy-info {
+  background: #ffebee;
+  border: 2rpx solid #f44336;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.policy-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #c62828;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.policy-title::before {
+  content: "🏥";
+  margin-right: 8rpx;
+}
+
+.policy-item {
+  font-size: 24rpx;
+  color: #c62828;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+  padding-left: 20rpx;
+  position: relative;
+}
+
+.policy-item::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #f44336;
+}
+
+/* 报销比例说明 */
+.reimbursement-rates {
+  background: #e8f5e8;
+  border: 2rpx solid #4caf50;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.rates-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2e7d32;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.rates-title::before {
+  content: "💰";
+  margin-right: 8rpx;
+}
+
+.rate-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  color: #2e7d32;
+  border-bottom: 1rpx solid #a5d6a7;
+}
+
+.rate-item:last-child {
+  border-bottom: none;
+}
+
+.hospital-level {
+  font-weight: 500;
+}
+
+.rate-percentage {
+  font-weight: bold;
+  color: #1b5e20;
+}
+
+/* 异地就医说明 */
+.remote-treatment-info {
+  background: #fff3e0;
+  border: 2rpx solid #ff9800;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin: 20rpx 0;
+}
+
+.remote-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 15rpx;
+  display: flex;
+  align-items: center;
+}
+
+.remote-title::before {
+  content: "🚗";
+  margin-right: 8rpx;
+}
+
+.remote-content {
+  font-size: 24rpx;
+  color: #e65100;
+  line-height: 1.5;
+}
+
+/* 计算结果特殊样式 */
+.medical-reimbursement-result {
+  /* 医保报销计算结果的特殊样式 */
+}
+
+.reimbursement-amount {
+  color: #4caf50;
+  font-weight: bold;
+}
+
+.personal-payment {
+  color: #f44336;
+  font-weight: bold;
+}
+
+.deductible-amount {
+  color: #ff9800;
+  font-weight: bold;
+}
+
+/* 医保类型标识 */
+.insurance-type-badge {
+  display: inline-block;
+  padding: 5rpx 15rpx;
+  border-radius: 15rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+.insurance-type-badge.employee {
+  background: linear-gradient(45deg, #2196f3, #03a9f4);
+  color: white;
+}
+
+.insurance-type-badge.resident {
+  background: linear-gradient(45deg, #4caf50, #8bc34a);
+  color: white;
+}
+
+/* 就医类型图标 */
+.treatment-type-icons {
+  display: flex;
+  justify-content: space-around;
+  margin: 20rpx 0;
+  padding: 20rpx;
+  background: white;
+  border-radius: 12rpx;
+}
+
+.treatment-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.icon-symbol {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: white;
+}
+
+.icon-symbol.outpatient {
+  background: #2196f3;
+}
+
+.icon-symbol.inpatient {
+  background: #f44336;
+}
+
+.icon-symbol.emergency {
+  background: #ff9800;
+}
+
+.icon-name {
+  font-size: 20rpx;
+  color: #666;
+  text-align: center;
+}
+
+/* 费用分解 */
+.cost-breakdown {
+  background: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 15rpx;
+  margin: 10rpx 0;
+}
+
+.breakdown-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #495057;
+  margin-bottom: 15rpx;
+}
+
+.breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8rpx 0;
+  font-size: 24rpx;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.breakdown-item:last-child {
+  border-bottom: none;
+}
+
+.breakdown-label {
+  color: #495057;
+}
+
+.breakdown-value {
+  color: #6c757d;
+  font-weight: 500;
+}
+
+/* 医院级别指示器 */
+.hospital-level-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: 15rpx 0;
+}
+
+.level-icon {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16rpx;
+  color: white;
+}
+
+.level-icon.tertiary {
+  background: #f44336;
+}
+
+.level-icon.secondary {
+  background: #ff9800;
+}
+
+.level-icon.primary {
+  background: #4caf50;
+}
+
+.level-name {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 异地就医状态 */
+.remote-status {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 15rpx;
+  background: #fff3e0;
+  border-radius: 8rpx;
+  margin: 15rpx 0;
+}
+
+.remote-icon {
+  font-size: 24rpx;
+}
+
+.remote-text {
+  font-size: 24rpx;
+  color: #e65100;
+  font-weight: 500;
+}
+
+.penalty-text {
+  font-size: 22rpx;
+  color: #f44336;
+  margin-left: auto;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .rate-item,
+  .breakdown-item {
+    font-size: 22rpx;
+  }
+  
+  .policy-item,
+  .remote-content {
+    font-size: 22rpx;
+  }
+  
+  .treatment-type-icons {
+    flex-wrap: wrap;
+    gap: 15rpx;
+  }
+}

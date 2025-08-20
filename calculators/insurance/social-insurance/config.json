@@ -1,0 +1,166 @@
+{
+  "id": "social-insurance",
+  "name": "五险一金计算器",
+  "description": "计算养老、医疗、失业、工伤、生育保险和住房公积金，支持不同地区缴费标准",
+  "category": "insurance",
+  "icon": "🛡️",
+  "tags": ["社保", "五险一金", "养老", "医疗", "公积金"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持五险一金计算，包括：</p><ul><li><strong>养老保险</strong>：个人8%，单位16%</li><li><strong>医疗保险</strong>：个人2%，单位6%</li><li><strong>失业保险</strong>：个人0.5%，单位0.5%</li><li><strong>工伤保险</strong>：单位缴费，个人不缴费</li><li><strong>生育保险</strong>：单位缴费，个人不缴费</li><li><strong>住房公积金</strong>：个人和单位各5%-12%</li></ul><h3>缴费基数</h3><ul><li>缴费基数不得低于当地最低工资标准</li><li>缴费基数不得高于当地平均工资的3倍</li><li>一般以上年度月平均工资作为缴费基数</li></ul>",
+  "fields": [
+    {
+      "name": "monthlyWage",
+      "label": "月工资",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入月工资",
+      "min": 0,
+      "max": 100000,
+      "help": "税前月工资收入，单位：元"
+    },
+    {
+      "name": "region",
+      "label": "所在地区",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择地区",
+      "options": [
+        { "value": "beijing", "label": "北京" },
+        { "value": "shanghai", "label": "上海" },
+        { "value": "guangzhou", "label": "广州" },
+        { "value": "shenzhen", "label": "深圳" },
+        { "value": "hangzhou", "label": "杭州" },
+        { "value": "default", "label": "其他地区" }
+      ],
+      "help": "不同地区的缴费比例和基数可能不同"
+    },
+    {
+      "name": "useCustomBase",
+      "label": "自定义缴费基数",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "是否使用自定义的缴费基数"
+    },
+    {
+      "name": "customBase",
+      "label": "缴费基数",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入缴费基数",
+      "min": 0,
+      "max": 100000,
+      "help": "自定义的社保缴费基数，单位：元",
+      "showWhen": {
+        "field": "useCustomBase",
+        "value": true
+      }
+    },
+    {
+      "name": "housingFundRate",
+      "label": "公积金缴费比例",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择公积金比例",
+      "options": [
+        { "value": "0.05", "label": "5%" },
+        { "value": "0.07", "label": "7%" },
+        { "value": "0.08", "label": "8%" },
+        { "value": "0.10", "label": "10%" },
+        { "value": "0.12", "label": "12%" }
+      ],
+      "default": "0.12",
+      "help": "住房公积金缴费比例，个人和单位各承担相同比例"
+    },
+    {
+      "name": "includeSupplementary",
+      "label": "包含补充公积金",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "是否包含补充住房公积金"
+    },
+    {
+      "name": "supplementaryRate",
+      "label": "补充公积金比例",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择补充公积金比例",
+      "options": [
+        { "value": "0.01", "label": "1%" },
+        { "value": "0.02", "label": "2%" },
+        { "value": "0.03", "label": "3%" },
+        { "value": "0.05", "label": "5%" }
+      ],
+      "default": "0.01",
+      "help": "补充住房公积金缴费比例",
+      "showWhen": {
+        "field": "includeSupplementary",
+        "value": true
+      }
+    }
+  ],
+  "defaultValues": {
+    "monthlyWage": "",
+    "region": "default",
+    "useCustomBase": false,
+    "customBase": "",
+    "housingFundRate": "0.12",
+    "includeSupplementary": false,
+    "supplementaryRate": "0.01"
+  },
+  "insuranceRates": {
+    "beijing": {
+      "pension": { "personal": 0.08, "company": 0.16 },
+      "medical": { "personal": 0.02, "company": 0.09 },
+      "unemployment": { "personal": 0.002, "company": 0.008 },
+      "workInjury": { "personal": 0, "company": 0.004 },
+      "maternity": { "personal": 0, "company": 0.008 },
+      "housingFund": { "personal": 0.12, "company": 0.12 },
+      "minBase": 5360,
+      "maxBase": 31884
+    },
+    "shanghai": {
+      "pension": { "personal": 0.08, "company": 0.16 },
+      "medical": { "personal": 0.02, "company": 0.095 },
+      "unemployment": { "personal": 0.005, "company": 0.005 },
+      "workInjury": { "personal": 0, "company": 0.0016 },
+      "maternity": { "personal": 0, "company": 0.01 },
+      "housingFund": { "personal": 0.07, "company": 0.07 },
+      "minBase": 5975,
+      "maxBase": 31014
+    },
+    "guangzhou": {
+      "pension": { "personal": 0.08, "company": 0.14 },
+      "medical": { "personal": 0.02, "company": 0.055 },
+      "unemployment": { "personal": 0.002, "company": 0.0064 },
+      "workInjury": { "personal": 0, "company": 0.0017 },
+      "maternity": { "personal": 0, "company": 0.0085 },
+      "housingFund": { "personal": 0.05, "company": 0.05 },
+      "minBase": 2300,
+      "maxBase": 33786
+    },
+    "shenzhen": {
+      "pension": { "personal": 0.08, "company": 0.13 },
+      "medical": { "personal": 0.02, "company": 0.045 },
+      "unemployment": { "personal": 0.003, "company": 0.007 },
+      "workInjury": { "personal": 0, "company": 0.0014 },
+      "maternity": { "personal": 0, "company": 0.0045 },
+      "housingFund": { "personal": 0.05, "company": 0.05 },
+      "minBase": 2360,
+      "maxBase": 34860
+    },
+    "default": {
+      "pension": { "personal": 0.08, "company": 0.16 },
+      "medical": { "personal": 0.02, "company": 0.06 },
+      "unemployment": { "personal": 0.005, "company": 0.005 },
+      "workInjury": { "personal": 0, "company": 0.005 },
+      "maternity": { "personal": 0, "company": 0.008 },
+      "housingFund": { "personal": 0.12, "company": 0.12 },
+      "minBase": 3000,
+      "maxBase": 25000
+    }
+  }
+}

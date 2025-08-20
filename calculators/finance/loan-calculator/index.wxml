@@ -1,0 +1,16 @@
+<!--贷款计算器页面-->
+<view class="page">
+  <!-- 加载状态 -->
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 计算器内容 -->
+  <calculator-base 
+    wx:else
+    config="{{config}}"
+    type="form"
+    bind:calculate="onCalculate"
+  />
+</view>

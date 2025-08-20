@@ -1,0 +1,152 @@
+{
+  "id": "personal-income-tax",
+  "name": "个人所得税计算器",
+  "description": "计算工资薪金、劳务报酬、稿酬、特许权使用费等个人所得税，支持年度汇算清缴",
+  "category": "tax",
+  "icon": "🧮",
+  "tags": ["税务", "个人", "工资", "薪金", "劳务", "稿酬", "特许权", "汇算清缴"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持以下收入类型的个人所得税计算：</p><ul><li><strong>工资薪金所得</strong>：适用累计预扣法，支持专项附加扣除</li><li><strong>劳务报酬所得</strong>：预扣率20%-40%</li><li><strong>稿酬所得</strong>：减按70%计税</li><li><strong>特许权使用费所得</strong>：预扣率20%</li></ul><h3>专项附加扣除</h3><ul><li>子女教育：1000元/月/子女</li><li>继续教育：400元/月或3600元/年</li><li>大病医疗：超过15000元部分，最高80000元/年</li><li>住房贷款利息：1000元/月，最长20年</li><li>住房租金：800-1500元/月（按城市等级）</li><li>赡养老人：2000元/月（独生子女）或分摊不超过1000元/月</li></ul>",
+  "fields": [
+    {
+      "name": "incomeType",
+      "label": "收入类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择收入类型",
+      "options": [
+        { "value": "salary", "label": "工资薪金所得" },
+        { "value": "laborRemuneration", "label": "劳务报酬所得" },
+        { "value": "royalty", "label": "稿酬所得" },
+        { "value": "licenseFee", "label": "特许权使用费所得" }
+      ],
+      "help": "不同收入类型适用不同的税率和计算方法"
+    },
+    {
+      "name": "monthlyIncome",
+      "label": "月收入金额",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入月收入金额",
+      "min": 0,
+      "max": 1000000,
+      "help": "税前收入金额，单位：元"
+    },
+    {
+      "name": "basicDeduction",
+      "label": "基本减除费用",
+      "type": "number",
+      "required": false,
+      "placeholder": "5000",
+      "default": 5000,
+      "min": 0,
+      "help": "个人所得税基本减除费用标准，目前为5000元/月"
+    },
+    {
+      "name": "socialInsurance",
+      "label": "社保公积金",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "个人缴纳的社会保险费和住房公积金"
+    },
+    {
+      "name": "childEducation",
+      "label": "子女教育",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "子女教育专项附加扣除，1000元/月/子女"
+    },
+    {
+      "name": "continuingEducation",
+      "label": "继续教育",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "继续教育专项附加扣除，学历教育400元/月，职业资格3600元/年"
+    },
+    {
+      "name": "seriousIllness",
+      "label": "大病医疗",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "大病医疗专项附加扣除，超过15000元部分，最高80000元/年"
+    },
+    {
+      "name": "housingLoanInterest",
+      "label": "住房贷款利息",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "住房贷款利息专项附加扣除，1000元/月，最长20年"
+    },
+    {
+      "name": "housingRent",
+      "label": "住房租金",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "住房租金专项附加扣除，800-1500元/月（按城市等级），与住房贷款利息互斥"
+    },
+    {
+      "name": "elderlySupport",
+      "label": "赡养老人",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "default": 0,
+      "min": 0,
+      "help": "赡养老人专项附加扣除，2000元/月（独生子女）或分摊不超过1000元/月"
+    }
+  ],
+  "defaultValues": {
+    "incomeType": "salary",
+    "monthlyIncome": "",
+    "basicDeduction": 5000,
+    "socialInsurance": 0,
+    "childEducation": 0,
+    "continuingEducation": 0,
+    "seriousIllness": 0,
+    "housingLoanInterest": 0,
+    "housingRent": 0,
+    "elderlySupport": 0
+  },
+  "taxBrackets": {
+    "salary": [
+      { "min": 0, "max": 36000, "rate": 0.03, "deduction": 0 },
+      { "min": 36000, "max": 144000, "rate": 0.10, "deduction": 2520 },
+      { "min": 144000, "max": 300000, "rate": 0.20, "deduction": 16920 },
+      { "min": 300000, "max": 420000, "rate": 0.25, "deduction": 31920 },
+      { "min": 420000, "max": 660000, "rate": 0.30, "deduction": 52920 },
+      { "min": 660000, "max": 960000, "rate": 0.35, "deduction": 85920 },
+      { "min": 960000, "max": Infinity, "rate": 0.45, "deduction": 181920 }
+    ],
+    "laborRemuneration": [
+      { "min": 0, "max": 20000, "rate": 0.20, "deduction": 0 },
+      { "min": 20000, "max": 50000, "rate": 0.30, "deduction": 2000 },
+      { "min": 50000, "max": Infinity, "rate": 0.40, "deduction": 7000 }
+    ],
+    "royalty": [
+      { "min": 0, "max": Infinity, "rate": 0.20, "deduction": 0, "reduction": 0.7 }
+    ],
+    "licenseFee": [
+      { "min": 0, "max": Infinity, "rate": 0.20, "deduction": 0 }
+    ]
+  }
+}

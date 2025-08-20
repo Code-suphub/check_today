@@ -18,6 +18,9 @@ Page({
       investmentReturn: 0.03,
       inflationRate: 0.03,
       salaryGrowthRate: 0.05,
+      // 养老规划相关字段
+      expectedRetirementIncome: '',
+      calculationMode: 'pension', // 'pension' 或 'planning'
       // 显示用的格式化数据
       investmentReturnDisplay: '3.0',
       inflationRateDisplay: '3.0',
@@ -56,8 +59,18 @@ Page({
     showDetail: false
   },
 
-  onLoad() {
+  onLoad(options) {
     console.log('退休金计算器页面加载');
+    
+    // 检查是否是养老规划模式
+    if (options && options.mode === 'planning') {
+      this.setData({
+        'formData.calculationMode': 'planning'
+      });
+      wx.setNavigationBarTitle({
+        title: '退休金与养老规划计算器'
+      });
+    }
   },
 
   // 输入处理

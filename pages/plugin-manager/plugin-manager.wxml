@@ -1,0 +1,96 @@
+<!--插件管理页面-->
+<view class="plugin-manager">
+  <!-- 页面标题 -->
+  <view class="plugin-manager__header">
+    <text class="plugin-manager__title">插件管理</text>
+    <text class="plugin-manager__subtitle">开启或关闭计算器功能</text>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="plugin-manager__stats">
+    <view class="stats-item">
+      <text class="stats-number">{{totalPlugins}}</text>
+      <text class="stats-label">总计</text>
+    </view>
+    <view class="stats-item stats-item--enabled">
+      <text class="stats-number">{{enabledPlugins}}</text>
+      <text class="stats-label">已启用</text>
+    </view>
+    <view class="stats-item stats-item--disabled">
+      <text class="stats-number">{{disabledPlugins}}</text>
+      <text class="stats-label">已禁用</text>
+    </view>
+  </view>
+
+  <!-- 快捷操作 -->
+  <view class="plugin-manager__actions">
+    <button class="action-btn action-btn--enable" bindtap="onEnableAll" disabled="{{loading}}">
+      <text class="action-btn__icon">✓</text>
+      <text class="action-btn__text">全部启用</text>
+    </button>
+    <button class="action-btn action-btn--disable" bindtap="onDisableAll" disabled="{{loading}}">
+      <text class="action-btn__icon">✕</text>
+      <text class="action-btn__text">全部禁用</text>
+    </button>
+    <button class="action-btn action-btn--reset" bindtap="onReset" disabled="{{loading}}">
+      <text class="action-btn__icon">↻</text>
+      <text class="action-btn__text">重置</text>
+    </button>
+  </view>
+
+  <!-- 分类选择 -->
+  <view class="plugin-manager__categories">
+    <scroll-view class="categories-scroll" scroll-x="true">
+      <view class="categories-list">
+        <view 
+          wx:for="{{categories}}" 
+          wx:key="id"
+          class="category-item {{selectedCategoryId === item.id ? 'category-item--active' : ''}}"
+          data-category-id="{{item.id}}"
+          bindtap="onCategoryChange"
+        >
+          <text class="category-icon">{{item.icon}}</text>
+          <text class="category-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 插件列表 -->
+  <view class="plugin-manager__content">
+    <scroll-view class="plugin-list" scroll-y="true">
+      <view wx:if="{{plugins.length > 0}}" class="plugin-section">
+        <view 
+          wx:for="{{plugins}}" 
+          wx:key="id"
+          class="plugin-item"
+        >
+          <view class="plugin-info">
+            <text class="plugin-name">{{item.name}}</text>
+            <text class="plugin-id">ID: {{item.id}}</text>
+          </view>
+          <view class="plugin-toggle">
+            <switch 
+              class="plugin-switch {{item.enabled ? 'plugin-switch--enabled' : 'plugin-switch--disabled'}}"
+              checked="{{item.enabled}}"
+              data-plugin-id="{{item.id}}"
+              bindchange="onPluginToggle"
+              disabled="{{loading}}"
+            />
+          </view>
+        </view>
+      </view>
+      
+      <view wx:else class="empty-state">
+        <text class="empty-icon">📦</text>
+        <text class="empty-text">该分类下暂无插件</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-overlay">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">处理中...</text>
+  </view>
+</view>

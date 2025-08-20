@@ -1,0 +1,229 @@
+/* 计算器测试页面样式 */
+
+.test-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+}
+
+/* 页面标题 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+  color: white;
+  padding: 30rpx;
+  border-radius: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.btn-progress {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 25rpx;
+  padding: 15rpx 25rpx;
+  font-size: 26rpx;
+}
+
+/* 计算器列表 */
+.calculator-list {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 25rpx;
+}
+
+.calculator-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 25rpx 0;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.calculator-item:last-child {
+  border-bottom: none;
+}
+
+.calculator-info {
+  flex: 1;
+}
+
+.calculator-name {
+  font-size: 30rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.calculator-description {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+  line-height: 1.4;
+}
+
+.calculator-status {
+  font-size: 22rpx;
+  color: #4CAF50;
+  font-weight: 500;
+}
+
+.calculator-actions {
+  display: flex;
+  gap: 15rpx;
+}
+
+.btn-test,
+.btn-open {
+  padding: 15rpx 25rpx;
+  border-radius: 25rpx;
+  font-size: 24rpx;
+  border: none;
+}
+
+.btn-test {
+  background: #2196F3;
+  color: white;
+}
+
+.btn-open {
+  background: #4CAF50;
+  color: white;
+}
+
+/* 测试结果 */
+.test-results {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25rpx;
+}
+
+.btn-clear {
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 20rpx;
+  padding: 10rpx 20rpx;
+  font-size: 22rpx;
+}
+
+.test-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.test-result-item:last-child {
+  border-bottom: none;
+}
+
+.result-info {
+  flex: 1;
+}
+
+.result-name {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 5rpx;
+}
+
+.result-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.result-status {
+  font-size: 24rpx;
+  font-weight: 500;
+  padding: 8rpx 15rpx;
+  border-radius: 15rpx;
+}
+
+.result-status.passed {
+  background: #e8f5e8;
+  color: #4CAF50;
+}
+
+.result-status.failed {
+  background: #ffebee;
+  color: #f44336;
+}
+
+/* 说明信息 */
+.info-section {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.1);
+}
+
+.info-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.info-item {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 响应式设计 */
+@media (max-width: 750rpx) {
+  .calculator-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15rpx;
+  }
+  
+  .calculator-actions {
+    align-self: stretch;
+    justify-content: flex-end;
+  }
+  
+  .test-result-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10rpx;
+  }
+  
+  .result-status {
+    align-self: flex-end;
+  }
+}

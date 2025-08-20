@@ -1,0 +1,201 @@
+{
+  "id": "investment-calculator",
+  "name": "投资收益计算器",
+  "description": "计算股票、基金、定投等投资收益，支持复利计算和风险评估",
+  "category": "finance",
+  "icon": "📈",
+  "tags": ["投资", "收益", "股票", "基金", "复利", "定投"],
+  "popular": true,
+  "version": "1.0.0",
+  "author": "Calculator Team",
+  "help": "<h3>使用说明</h3><p>本计算器支持投资收益计算，包括：</p><ul><li><strong>一次性投资</strong>：计算单笔投资的复利收益</li><li><strong>定期定投</strong>：计算定期投资的累计收益</li><li><strong>股票投资</strong>：计算股票买卖收益和手续费</li><li><strong>基金投资</strong>：计算基金申购赎回收益</li></ul><h3>投资类型</h3><ul><li>股票：高风险高收益，需考虑交易费用</li><li>基金：中等风险，专业管理</li><li>债券：低风险稳定收益</li><li>定投：分散风险，适合长期投资</li></ul><h3>重要提醒</h3><ul><li>投资有风险，入市需谨慎</li><li>历史收益不代表未来表现</li><li>建议分散投资降低风险</li></ul>",
+  "fields": [
+    {
+      "name": "investmentType",
+      "label": "投资类型",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择投资类型",
+      "options": [
+        { "value": "lump_sum", "label": "一次性投资" },
+        { "value": "regular_investment", "label": "定期定投" },
+        { "value": "stock_trading", "label": "股票交易" },
+        { "value": "fund_investment", "label": "基金投资" }
+      ],
+      "help": "不同投资类型的计算方式不同"
+    },
+    {
+      "name": "initialAmount",
+      "label": "初始投资金额",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入初始投资金额",
+      "min": 100,
+      "max": 100000000,
+      "help": "首次投资的金额，单位：元"
+    },
+    {
+      "name": "monthlyAmount",
+      "label": "每月定投金额",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入每月定投金额",
+      "min": 100,
+      "help": "每月定期投资的金额，单位：元",
+      "showWhen": {
+        "field": "investmentType",
+        "value": "regular_investment"
+      }
+    },
+    {
+      "name": "investmentPeriod",
+      "label": "投资期限",
+      "type": "select",
+      "required": true,
+      "placeholder": "请选择投资期限",
+      "options": [
+        { "value": "1", "label": "1年" },
+        { "value": "3", "label": "3年" },
+        { "value": "5", "label": "5年" },
+        { "value": "10", "label": "10年" },
+        { "value": "20", "label": "20年" },
+        { "value": "30", "label": "30年" }
+      ],
+      "help": "投资持有的时间长度"
+    },
+    {
+      "name": "expectedReturn",
+      "label": "预期年化收益率",
+      "type": "number",
+      "required": true,
+      "placeholder": "请输入预期年化收益率",
+      "min": -50,
+      "max": 100,
+      "step": 0.1,
+      "help": "预期的年化收益率，单位：%（如8表示8%）"
+    },
+    {
+      "name": "riskLevel",
+      "label": "风险等级",
+      "type": "select",
+      "required": false,
+      "placeholder": "请选择风险等级",
+      "options": [
+        { "value": "conservative", "label": "保守型（低风险）" },
+        { "value": "balanced", "label": "平衡型（中风险）" },
+        { "value": "aggressive", "label": "激进型（高风险）" }
+      ],
+      "help": "投资风险偏好，影响收益预测"
+    },
+    {
+      "name": "includeInflation",
+      "label": "考虑通胀影响",
+      "type": "switch",
+      "required": false,
+      "default": false,
+      "help": "是否计算通胀对实际收益的影响"
+    },
+    {
+      "name": "inflationRate",
+      "label": "通胀率",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入通胀率",
+      "min": 0,
+      "max": 20,
+      "step": 0.1,
+      "default": 3,
+      "help": "年通胀率，单位：%",
+      "showWhen": {
+        "field": "includeInflation",
+        "value": true
+      }
+    },
+    {
+      "name": "tradingFeeRate",
+      "label": "交易费率",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入交易费率",
+      "min": 0,
+      "max": 5,
+      "step": 0.01,
+      "default": 0.25,
+      "help": "买卖交易的手续费率，单位：%",
+      "showWhen": {
+        "field": "investmentType",
+        "value": "stock_trading"
+      }
+    },
+    {
+      "name": "managementFeeRate",
+      "label": "管理费率",
+      "type": "number",
+      "required": false,
+      "placeholder": "请输入管理费率",
+      "min": 0,
+      "max": 3,
+      "step": 0.01,
+      "default": 1.5,
+      "help": "基金年管理费率，单位：%",
+      "showWhen": {
+        "field": "investmentType",
+        "value": "fund_investment"
+      }
+    }
+  ],
+  "defaultValues": {
+    "investmentType": "lump_sum",
+    "initialAmount": "",
+    "monthlyAmount": "",
+    "investmentPeriod": "5",
+    "expectedReturn": "",
+    "riskLevel": "balanced",
+    "includeInflation": false,
+    "inflationRate": 3,
+    "tradingFeeRate": 0.25,
+    "managementFeeRate": 1.5
+  },
+  "riskProfiles": {
+    "conservative": {
+      "name": "保守型",
+      "expectedReturn": { "min": 3, "max": 6 },
+      "volatility": 0.05,
+      "description": "追求稳定收益，风险较低"
+    },
+    "balanced": {
+      "name": "平衡型",
+      "expectedReturn": { "min": 6, "max": 12 },
+      "volatility": 0.15,
+      "description": "平衡风险与收益"
+    },
+    "aggressive": {
+      "name": "激进型",
+      "expectedReturn": { "min": 10, "max": 25 },
+      "volatility": 0.25,
+      "description": "追求高收益，承担高风险"
+    }
+  },
+  "investmentTypes": {
+    "lump_sum": {
+      "name": "一次性投资",
+      "description": "单笔投资，享受复利增长",
+      "suitableFor": "有一定资金积累，看好长期市场"
+    },
+    "regular_investment": {
+      "name": "定期定投",
+      "description": "定期投资，平摊成本，降低风险",
+      "suitableFor": "工薪族，希望分散投资风险"
+    },
+    "stock_trading": {
+      "name": "股票交易",
+      "description": "股票买卖，需考虑交易成本",
+      "suitableFor": "有一定投资经验，风险承受能力强"
+    },
+    "fund_investment": {
+      "name": "基金投资",
+      "description": "专业管理，分散投资",
+      "suitableFor": "希望专业管理，分散风险"
+    }
+  }
+}
