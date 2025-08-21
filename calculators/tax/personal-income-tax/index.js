@@ -50,6 +50,15 @@ Page({
         injury: { company: 0.5, personal: 0 },
         maternity: { company: 0.8, personal: 0 },
         housingFund: { company: 7, personal: 7 }
+      },
+      // 专项附加扣除配置
+      deductions: {
+        childEducation: 0,
+        continuingEducation: 0,
+        housingLoan: 0,
+        housingRent: 0,
+        elderlySupport: 0,
+        seriousIllness: 0
       }
     },
 
@@ -363,13 +372,13 @@ Page({
     this.saveUserData();
   },
 
-  // 月度专项附加扣除输入
-  onDeductionInput(e) {
+  // 专项附加扣除配置输入
+  onDeductionConfigInput(e) {
     const { field } = e.currentTarget.dataset;
     const { value } = e.detail;
     
     this.setData({
-      [`monthlyForm.deductions.${field}`]: parseFloat(value) || 0
+      [`advancedConfig.deductions.${field}`]: parseFloat(value) || 0
     });
     
     this.saveUserData();
@@ -377,7 +386,8 @@ Page({
 
   // 计算月度个税
   calculateMonthly() {
-    const { salary, deductions } = this.data.monthlyForm;
+    const { salary } = this.data.monthlyForm;
+    const deductions = this.data.advancedConfig.deductions; // 使用高级配置中的专项附加扣除
     
     if (!salary || salary <= 0) {
       wx.showToast({
@@ -519,18 +529,6 @@ Page({
     this.saveUserData();
   },
 
-  // 年度专项附加扣除输入
-  onYearlyDeductionInput(e) {
-    const { field } = e.currentTarget.dataset;
-    const { value } = e.detail;
-    
-    this.setData({
-      [`yearlyForm.deductions.${field}`]: parseFloat(value) || 0
-    });
-    
-    this.saveUserData();
-  },
-
   // 添加年终奖
   addBonus() {
     wx.showModal({
@@ -564,7 +562,7 @@ Page({
           const amount = parseFloat(res.content);
           if (!isNaN(amount) && amount > 0) {
             this.showIncomeTypePicker(amount);
-          } else {
+    } else {
             wx.showToast({
               title: '请输入有效金额',
               icon: 'none'
@@ -717,7 +715,7 @@ Page({
           this.setData({
             'yearlyForm.bonuses': bonuses
           });
-        } else {
+    } else {
           const extraIncomes = this.data.yearlyForm.extraIncomes.map(income => {
             if (income.id === item.id) {
               return { ...income, month: month };
@@ -741,7 +739,8 @@ Page({
 
   // 计算年度个税
   calculateYearly() {
-    const { salary, deductions, bonuses, extraIncomes } = this.data.yearlyForm;
+    const { salary, bonuses, extraIncomes } = this.data.yearlyForm;
+    const deductions = this.data.advancedConfig.deductions; // 使用高级配置中的专项附加扣除
     
     if (!salary || salary <= 0) {
       wx.showToast({
@@ -807,10 +806,22 @@ Page({
       
       // 基于累计收入计算个税（年度汇算）
       const monthlySpecialDeductions = Object.values(monthlyDeductionsForCalc).reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
-      const cumulativeSpecialDeductions = monthlySpecialDeductions * (i + 1) + Math.min(seriousIllnessYearly, 80000); // 大病医疗年度扣除
+      const cumulativeSpecialDeductions = monthlySpecialDeductions * (i + 1) + (i === 11 ? Math.min(seriousIllnessYearly, 80000) : 0); // 大病医疗在12月一次性扣除
+      
+      // 计算累计社保公积金扣除
+      let cumulativeSocialDeductions = 0;
+      for (let j = 0; j <= i; j++) {
+        // 重新计算每月的社保公积金，因为每月可能有不同的收入
+        const monthIncome = salary + 
+          bonuses.filter(bonus => bonus.month === j + 1).reduce((sum, bonus) => sum + bonus.amount, 0) +
+          extraIncomes.filter(income => income.month === j + 1).reduce((sum, income) => sum + income.amount, 0);
+        
+        const monthSocialResult = this.performMonthlyCalculation(monthIncome, monthlyDeductionsForCalc);
+        cumulativeSocialDeductions += (monthSocialResult.personalTotal - monthSocialResult.details.incomeTax);
+      }
       
       const taxableIncome = cumulativeIncome - (i + 1) * this.data.taxConfig.constants.basicDeduction - 
-                           (monthResult.personalTotal - monthResult.details.incomeTax) * (i + 1) - cumulativeSpecialDeductions;
+                           cumulativeSocialDeductions - cumulativeSpecialDeductions;
       
       let cumulativeIncomeTax = 0;
       if (taxableIncome > 0) {
@@ -978,6 +989,14 @@ Page({
               injury: { company: 0.5, personal: 0 },
               maternity: { company: 0.8, personal: 0 },
               housingFund: { company: 7, personal: 7 }
+            },
+            deductions: {
+              childEducation: 0,
+              continuingEducation: 0,
+              housingLoan: 0,
+              housingRent: 0,
+              elderlySupport: 0,
+              seriousIllness: 0
             }
           };
           

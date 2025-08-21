@@ -61,85 +61,7 @@
             />
           </view>
 
-          <!-- 专项附加扣除 -->
-          <view class="deduction-section">
-            <view class="section-subtitle">专项附加扣除</view>
-            
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">子女教育</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="1000元/月/子女" 
-                  value="{{monthlyForm.deductions.childEducation}}" 
-                  data-field="childEducation"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">继续教育</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="400元/月" 
-                  value="{{monthlyForm.deductions.continuingEducation}}" 
-                  data-field="continuingEducation"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-            </view>
 
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">住房贷款利息</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="1000元/月" 
-                  value="{{monthlyForm.deductions.housingLoan}}" 
-                  data-field="housingLoan"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">住房租金</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="800-1500元/月" 
-                  value="{{monthlyForm.deductions.housingRent}}" 
-                  data-field="housingRent"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-            </view>
-
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">赡养老人</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="2000元/月" 
-                  value="{{monthlyForm.deductions.elderlySupport}}" 
-                  data-field="elderlySupport"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">大病医疗</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="年度金额/12" 
-                  value="{{monthlyForm.deductions.seriousIllness}}" 
-                  data-field="seriousIllness"
-                  bindinput="onDeductionInput"
-                />
-              </view>
-            </view>
-          </view>
 
           <!-- 操作按钮 -->
           <view class="action-buttons">
@@ -285,85 +207,7 @@
             />
           </view>
 
-          <!-- 专项附加扣除 -->
-          <view class="deduction-section">
-            <view class="section-subtitle">专项附加扣除（月均金额）</view>
-            
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">子女教育</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="1000元/月/子女" 
-                  value="{{yearlyForm.deductions.childEducation}}" 
-                  data-field="childEducation"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">继续教育</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="400元/月" 
-                  value="{{yearlyForm.deductions.continuingEducation}}" 
-                  data-field="continuingEducation"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-            </view>
 
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">住房贷款利息</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="1000元/月" 
-                  value="{{yearlyForm.deductions.housingLoan}}" 
-                  data-field="housingLoan"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">住房租金</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="800-1500元/月" 
-                  value="{{yearlyForm.deductions.housingRent}}" 
-                  data-field="housingRent"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-            </view>
-
-            <view class="form-row">
-              <view class="form-group half">
-                <text class="label">赡养老人</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="2000元/月" 
-                  value="{{yearlyForm.deductions.elderlySupport}}" 
-                  data-field="elderlySupport"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-              <view class="form-group half">
-                <text class="label">大病医疗</text>
-                <input 
-                  class="input-field" 
-                  type="number" 
-                  placeholder="年度总金额" 
-                  value="{{yearlyForm.deductions.seriousIllness}}" 
-                  data-field="seriousIllness"
-                  bindinput="onYearlyDeductionInput"
-                />
-              </view>
-            </view>
-          </view>
 
           <!-- 年终奖管理 -->
           <view class="bonus-section">
@@ -421,7 +265,7 @@
           <view class="summary-title">年度汇总</view>
           
           <view class="result-card main-result">
-            <view class="result-row">
+            <view class="result-row compact">
               <view class="result-item">
                 <view class="result-label">年度税前</view>
                 <view class="result-value primary">¥{{yearlyResult.grossSalary}}</view>
@@ -432,7 +276,7 @@
               </view>
             </view>
             
-            <view class="result-row">
+            <view class="result-row compact">
               <view class="result-item">
                 <view class="result-label">企业年缴</view>
                 <view class="result-value warning">¥{{yearlyResult.companyTotal}}</view>
@@ -525,13 +369,20 @@
           
           <view class="month-item" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
             <view class="month-header" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
-              <view class="month-info">
+              <view class="month-basic-info">
                 <text class="month-name">{{monthData.month}}月</text>
-                <text class="month-summary">税前: ¥{{monthData.grossSalary}} | 税后: ¥{{monthData.netSalary}}</text>
+                <view class="month-amounts">
+                  <view class="amount-row">
+                    <text class="amount-item">税前: ¥{{monthData.grossSalary}}</text>
+                    <text class="amount-item">税后: ¥{{monthData.netSalary}}</text>
+                  </view>
+                  <view class="amount-row">
+                    <text class="company-total">企业: ¥{{monthData.companyTotal}}</text>
+                    <text class="personal-total">个人: ¥{{monthData.personalTotal}}</text>
+                  </view>
+                </view>
               </view>
               <view class="month-toggle">
-                <text class="company-total">企业: ¥{{monthData.companyTotal}}</text>
-                <text class="personal-total">个人: ¥{{monthData.personalTotal}}</text>
                 <view class="toggle-icon {{monthData.showDetails ? 'expanded' : ''}}">▼</view>
               </view>
             </view>
@@ -622,6 +473,89 @@
         </view>
 
         <view class="config-section">
+          <!-- 专项附加扣除配置 -->
+          <view class="config-group">
+            <view class="config-title">专项附加扣除配置</view>
+            <view class="config-desc">设置专项附加扣除项目，将在计算时自动应用</view>
+            
+            <view class="deduction-config">
+              <view class="form-row">
+                <view class="form-group half">
+                  <text class="config-label">子女教育（元/月）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="1000元/月/子女" 
+                    value="{{advancedConfig.deductions.childEducation}}" 
+                    data-field="childEducation"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+                <view class="form-group half">
+                  <text class="config-label">继续教育（元/月）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="400元/月" 
+                    value="{{advancedConfig.deductions.continuingEducation}}" 
+                    data-field="continuingEducation"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+              </view>
+
+              <view class="form-row">
+                <view class="form-group half">
+                  <text class="config-label">住房贷款利息（元/月）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="1000元/月" 
+                    value="{{advancedConfig.deductions.housingLoan}}" 
+                    data-field="housingLoan"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+                <view class="form-group half">
+                  <text class="config-label">住房租金（元/月）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="800-1500元/月" 
+                    value="{{advancedConfig.deductions.housingRent}}" 
+                    data-field="housingRent"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+              </view>
+
+              <view class="form-row">
+                <view class="form-group half">
+                  <text class="config-label">赡养老人（元/月）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="2000元/月" 
+                    value="{{advancedConfig.deductions.elderlySupport}}" 
+                    data-field="elderlySupport"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+                <view class="form-group half">
+                  <text class="config-label">大病医疗（元/年）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="年度总金额" 
+                    value="{{advancedConfig.deductions.seriousIllness}}" 
+                    data-field="seriousIllness"
+                    bindinput="onDeductionConfigInput"
+                  />
+                </view>
+              </view>
+            </view>
+          </view>
+
           <!-- 地区选择 -->
           <view class="config-group">
             <view class="config-title">地区选择</view>
@@ -648,9 +582,9 @@
               <switch 
                 checked="{{advancedConfig.hasSupplementaryFund}}" 
                 bindchange="onSupplementaryFundChange"
-              />
-            </view>
-            
+  />
+</view>
+
             <view class="config-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
               <text class="config-label">补充公积金比例（%）</text>
               <input 
