@@ -156,7 +156,13 @@ Page({
 
   // 页面滚动监听
   onPageScroll(e) {
-    this.handleStickyHeader(e.scrollTop);
+    // 添加频率控制，避免过于频繁的调用
+    if (!this.scrollCheckTimer) {
+      this.scrollCheckTimer = setTimeout(() => {
+        this.handleStickyHeader(e.scrollTop);
+        this.scrollCheckTimer = null;
+      }, 16); // 约60fps的频率
+    }
   },
 
   // 处理粘性头部显示
@@ -236,12 +242,12 @@ Page({
           }).exec();
         }
       }).exec();
-    }, 30);
+    }, 100); // 增加节流时间，减少抖动
   },
 
   // 处理固定头部逻辑（从checkMonthHeaderPosition中提取出来）
   processStickyHeaderLogic(month, rect, scrollTop) {
-    const shouldShowFixed = rect.top <= 30;
+    const shouldShowFixed = rect.top <= 50; // 增加触发距离，减少抖动
     
     console.log(`🔍 精确检测结果:
       - 目标月份: ${month}月
@@ -281,12 +287,28 @@ Page({
 
   // 手动测试固定头部（用于调试）
   testStickyHeaderManually() {
+    console.log('🧪 手动测试固定头部被点击');
+    
+    // 详细检查当前状态
+    const allMonths = this.data.yearlyResult.monthlyDetails || [];
+    const expandedMonths = allMonths.filter(month => month.showDetails);
+    
+    console.log(`🔍 当前状态检查:`);
+    console.log(`- 总月份数: ${allMonths.length}`);
+    console.log(`- 展开的月份数: ${expandedMonths.length}`);
+    console.log(`- 展开的月份: ${expandedMonths.map(m => m.month + '月').join(', ')}`);
+    console.log(`- 当前固定月份: ${this.data.fixedHeaderMonth || '无'}`);
+    console.log(`- 当前activeTab: ${this.data.activeTab}`);
+    console.log(`- yearlyResult.calculated: ${this.data.yearlyResult.calculated}`);
+    
     // 找到第一个展开的月份
-    const expandedMonth = this.data.yearlyResult.monthlyDetails?.find(month => month.showDetails);
+    const expandedMonth = expandedMonths[0];
     
     if (expandedMonth) {
       const currentFixed = this.data.fixedHeaderMonth;
       const newState = currentFixed === expandedMonth.month ? null : expandedMonth.month;
+      
+      console.log(`✅ 执行手动切换: ${currentFixed || '无'} → ${newState || '无'}`);
       
       this.setData({
         fixedHeaderMonth: newState,
@@ -294,10 +316,11 @@ Page({
       });
       
       wx.showToast({
-        title: newState ? `固定${newState}月头部` : '取消固定头部',
+        title: newState ? `手动固定${newState}月头部` : '手动取消固定头部',
         icon: 'success'
       });
     } else {
+      console.log('❌ 没有找到展开的月份');
       wx.showToast({
         title: '请先展开一个月份的详情',
         icon: 'none'
@@ -1525,10 +1548,20 @@ Page({
   toggleMonthDetails(e) {
     const { month } = e.currentTarget.dataset;
     const monthIndex = parseInt(month) - 1;
+    const currentShowDetails = this.data.yearlyResult.monthlyDetails[monthIndex].showDetails;
     
     this.setData({
-      [`yearlyResult.monthlyDetails[${monthIndex}].showDetails`]: !this.data.yearlyResult.monthlyDetails[monthIndex].showDetails
+      [`yearlyResult.monthlyDetails[${monthIndex}].showDetails`]: !currentShowDetails
     });
+    
+    // 如果是收起详情，立即隐藏固定头部
+    if (currentShowDetails && this.data.fixedHeaderMonth === parseInt(month)) {
+      console.log(`🔄 收起${month}月详情，立即隐藏固定头部`);
+      this.setData({
+        fixedHeaderMonth: null,
+        hasFixedHeader: false
+      });
+    }
   },
 
   // 切换五险一金详情显示
