@@ -615,10 +615,32 @@
 .month-header.sticky-header {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 100 !important;
+  background: white !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
   border-radius: 12px 12px 0 0;
+  border-bottom: 2px solid #667eea;
+  margin-bottom: 0;
+}
+
+/* 为月度明细容器添加相对定位，确保sticky生效 */
+.monthly-details {
+  position: relative;
+}
+
+.month-item {
+  position: relative;
+}
+
+/* 当展开详情时，增强月度头部的视觉效果 */
+.month-header.sticky-header::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 .month-basic-info {
@@ -711,7 +733,46 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: 6px;
-  min-height: 100%; /* 确保等高 */
+  min-height: 100px; /* 设置固定最小高度 */
+  height: 100%; /* 确保等高 */
+  overflow-x: auto; /* 启用横向滚动 */
+  overflow-y: hidden; /* 禁用纵向滚动 */
+}
+
+/* 确保企业和个人缴纳信息对齐 */
+.company-current,
+.personal-current,
+.company-cumulative,
+.personal-cumulative {
+  flex: none; /* 改为不伸缩，保持内容宽度 */
+  min-height: 24px; /* 确保每行等高 */
+  display: flex;
+  align-items: center;
+  white-space: nowrap; /* 防止换行 */
+  min-width: fit-content; /* 确保内容完整显示 */
+}
+
+/* 优化滚动条样式 */
+.current-amounts::-webkit-scrollbar,
+.cumulative-amounts::-webkit-scrollbar {
+  height: 4px;
+}
+
+.current-amounts::-webkit-scrollbar-track,
+.cumulative-amounts::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 2px;
+}
+
+.current-amounts::-webkit-scrollbar-thumb,
+.cumulative-amounts::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 2px;
+}
+
+.current-amounts::-webkit-scrollbar-thumb:hover,
+.cumulative-amounts::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
 
 .current-amounts {
@@ -730,34 +791,41 @@
   margin-bottom: 4px;
 }
 
-.company-current,
-.personal-current,
-.company-cumulative,
-.personal-cumulative {
+/* 保持原有样式基础，增加对齐属性 */
+.company-current {
+  background: #fff3e0;
+  color: #f57c00;
   font-size: 13px;
   padding: 4px 8px;
   border-radius: 6px;
   font-weight: 500;
 }
 
-.company-current {
-  background: #fff3e0;
-  color: #f57c00;
-}
-
 .personal-current {
   background: #ffebee;
   color: #d32f2f;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 .company-cumulative {
   background: #e3f2fd;
   color: #1976d2;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 .personal-cumulative {
   background: #e8f5e8;
   color: #388e3c;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
 .personal-current.single,
@@ -965,6 +1033,14 @@
 .help-btn:hover {
   background: #5a67d8;
   transform: scale(1.1);
+}
+
+/* 标题和帮助按钮的布局 */
+.config-title-with-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 
 /* 自定义税率 */

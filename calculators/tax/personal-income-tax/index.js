@@ -156,13 +156,13 @@ Page({
     await this.loadTaxConfig();
     console.log('税率配置加载完成');
     
-    // 加载用户数据
+    // 初始化年度数据结构（仅结构，不覆盖用户数据）
+    this.initYearlyDataStructure();
+    console.log('年度数据结构初始化完成');
+    
+    // 加载用户数据（会保留年终奖和额外收入）
     await this.loadUserData();
     console.log('用户数据加载完成');
-    
-    // 初始化年度数据
-    this.initYearlyData();
-    console.log('年度数据初始化完成');
 
     // 更新当前城市文本
     this.updateCityText();
@@ -296,14 +296,30 @@ Page({
   async loadUserData() {
     try {
       const monthlyForm = wx.getStorageSync('monthlyForm') || this.data.monthlyForm;
-      const yearlyForm = wx.getStorageSync('yearlyForm') || this.data.yearlyForm;
+      const storedYearlyForm = wx.getStorageSync('yearlyForm') || {};
       const advancedConfig = wx.getStorageSync('advancedConfig') || this.data.advancedConfig;
+      
+      // 确保yearlyForm数据结构完整，合并默认值
+      const yearlyForm = {
+        ...this.data.yearlyForm,
+        ...storedYearlyForm,
+        // 确保数组字段存在
+        bonuses: storedYearlyForm.bonuses || [],
+        extraIncomes: storedYearlyForm.extraIncomes || [],
+        // 确保deductions对象完整
+        deductions: {
+          ...this.data.yearlyForm.deductions,
+          ...(storedYearlyForm.deductions || {})
+        }
+      };
       
       this.setData({ 
         monthlyForm,
         yearlyForm,
         advancedConfig
       });
+      
+
     } catch (error) {
       console.error('加载用户数据失败:', error);
     }
@@ -320,39 +336,42 @@ Page({
     }
   },
 
-  // 初始化年度数据
-  initYearlyData() {
-    const monthlyDetails = [];
-    for (let i = 0; i < 12; i++) {
-      monthlyDetails.push({
-        month: i + 1,
-        grossSalary: 0,
-        netSalary: 0,
-        totalTax: 0,
-        companyTotal: 0,
-        personalTotal: 0,
-        showDetails: false,
-        cumulativeIncome: 0,
-        cumulativeTax: 0,
-        cumulativeCompany: 0,
-        cumulativePersonal: 0,
-        details: {
-          pension: { company: 0, personal: 0 },
-          medical: { company: 0, personal: 0 },
-          unemployment: { company: 0, personal: 0 },
-          injury: { company: 0, personal: 0 },
-          maternity: { company: 0, personal: 0 },
-          housingFund: { company: 0, personal: 0 },
-          supplementaryFund: { company: 0, personal: 0 },
-          incomeTax: 0,
-          specialDeductions: 0
-        }
+  // 初始化年度数据结构（不覆盖用户数据）
+  initYearlyDataStructure() {
+    // 只初始化结果数据结构，保留用户的年终奖和额外收入
+    if (!this.data.yearlyResult.monthlyDetails || this.data.yearlyResult.monthlyDetails.length === 0) {
+      const monthlyDetails = [];
+      for (let i = 0; i < 12; i++) {
+        monthlyDetails.push({
+          month: i + 1,
+          grossSalary: 0,
+          netSalary: 0,
+          totalTax: 0,
+          companyTotal: 0,
+          personalTotal: 0,
+          showDetails: false,
+          cumulativeIncome: 0,
+          cumulativeTax: 0,
+          cumulativeCompany: 0,
+          cumulativePersonal: 0,
+          details: {
+            pension: { company: 0, personal: 0 },
+            medical: { company: 0, personal: 0 },
+            unemployment: { company: 0, personal: 0 },
+            injury: { company: 0, personal: 0 },
+            maternity: { company: 0, personal: 0 },
+            housingFund: { company: 0, personal: 0 },
+            supplementaryFund: { company: 0, personal: 0 },
+            incomeTax: 0,
+            specialDeductions: 0
+          }
+        });
+      }
+      
+      this.setData({
+        'yearlyResult.monthlyDetails': monthlyDetails
       });
     }
-    
-    this.setData({
-      'yearlyResult.monthlyDetails': monthlyDetails
-    });
   },
 
   // 更新城市文本
@@ -465,6 +484,18 @@ Page({
     };
     
     return helpData[type] || { title: '帮助信息', content: '暂无相关帮助信息' };
+  },
+
+  // 显示地区税率帮助
+  showRegionalHelp(e) {
+    const { type } = e.currentTarget.dataset;
+    
+    wx.showModal({
+      title: '地区税率说明',
+      content: '不同地区的社保和公积金缴费比例及上限不同：\n\n• 默认：通用税率，适用于大部分地区\n• 上海：社保基数6520-34188元，公积金基数2590-34188元\n• 北京：社保基数5869-31884元，公积金基数2320-31884元\n• 广州：社保基数2300-22941元，公积金基数1550-26892元\n• 深圳：社保基数2320-25044元，公积金基数2360-31014元\n\n注意：当工资超过缴费基数上限时，将按上限计算缴费。',
+      showCancel: false,
+      confirmText: '我知道了'
+    });
   },
 
   // 计算月度个税
@@ -682,12 +713,20 @@ Page({
       success: (res) => {
         const month = res.tapIndex + 1;
         if (type === 'bonus') {
+          // 确保bonuses数组存在
+          if (!this.data.yearlyForm.bonuses) {
+            this.setData({
+              'yearlyForm.bonuses': []
+            });
+          }
+          
           const bonuses = [...this.data.yearlyForm.bonuses];
-          bonuses.push({
+          const newBonus = {
             id: Date.now(),
             month: month,
             amount: amount
-          });
+          };
+          bonuses.push(newBonus);
           
           this.setData({
             'yearlyForm.bonuses': bonuses
@@ -724,13 +763,22 @@ Page({
       itemList: months,
       success: (res) => {
         const month = res.tapIndex + 1;
+        
+        // 确保extraIncomes数组存在
+        if (!this.data.yearlyForm.extraIncomes) {
+          this.setData({
+            'yearlyForm.extraIncomes': []
+          });
+        }
+        
         const extraIncomes = [...this.data.yearlyForm.extraIncomes];
-        extraIncomes.push({
+        const newIncome = {
           id: Date.now(),
           month: month,
           amount: amount,
           type: type
-        });
+        };
+        extraIncomes.push(newIncome);
         
         this.setData({
           'yearlyForm.extraIncomes': extraIncomes

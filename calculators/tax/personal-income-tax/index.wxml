@@ -659,8 +659,11 @@
           <view class="config-group">
             <view class="config-header">
               <view class="config-info">
-                <view class="config-title">地区选择</view>
-                <view class="config-desc">不同地区的社保和公积金缴费比例不同</view>
+                <view class="config-title-with-help">
+                  <view class="config-title">地区选择</view>
+                  <view class="help-btn" data-type="regionalRates" bindtap="showRegionalHelp">?</view>
+                </view>
+                <view class="config-desc">不同地区的社保和公积金缴费比例不同，包含缴费上限</view>
               </view>
               <switch 
                 class="config-switch" 
@@ -772,8 +775,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.medical.company}}" 
+                      data-type="medical"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
@@ -784,8 +787,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.personal}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.medical.personal}}" 
+                      data-type="medical"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -801,8 +804,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.unemployment.company}}" 
+                      data-type="unemployment"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
@@ -813,8 +816,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.personal}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.unemployment.personal}}" 
+                      data-type="unemployment"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -830,8 +833,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.injury.company}}" 
+                      data-type="injury"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
@@ -842,8 +845,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.personal}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.injury.personal}}" 
+                      data-type="injury"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -859,8 +862,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.maternity.company}}" 
+                      data-type="maternity"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
@@ -871,8 +874,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.personal}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.maternity.personal}}" 
+                      data-type="maternity"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -888,8 +891,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.housingFund.company}}" 
+                      data-type="housingFund"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
@@ -900,8 +903,8 @@
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.pension.personal}}" 
-                      data-type="pension"
+                      value="{{advancedConfig.customRates.housingFund.personal}}" 
+                      data-type="housingFund"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
