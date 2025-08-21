@@ -948,6 +948,45 @@ Page({
       cumulativeCompany += monthResult.companyTotal;
       cumulativePersonal += monthResult.personalTotal - monthResult.details.incomeTax + monthIncomeTax;
       
+      // 计算累计详情（到本月为止的累计缴费）
+      const cumulativeDetails = {
+        pension: { company: 0, personal: 0 },
+        medical: { company: 0, personal: 0 },
+        unemployment: { company: 0, personal: 0 },
+        injury: { company: 0, personal: 0 },
+        maternity: { company: 0, personal: 0 },
+        housingFund: { company: 0, personal: 0 },
+        supplementaryFund: { company: 0, personal: 0 },
+        incomeTax: 0
+      };
+
+      // 计算从1月到当前月的累计缴费
+      for (let j = 0; j <= i; j++) {
+        const monthIncome = salary + 
+          bonuses.filter(bonus => bonus.month === j + 1).reduce((sum, bonus) => sum + bonus.amount, 0) +
+          extraIncomes.filter(income => income.month === j + 1).reduce((sum, income) => sum + income.amount, 0);
+        
+        const monthSocialResult = this.performMonthlyCalculation(monthIncome, monthlyDeductionsForCalc);
+        
+        cumulativeDetails.pension.company += monthSocialResult.details.pension.company;
+        cumulativeDetails.pension.personal += monthSocialResult.details.pension.personal;
+        cumulativeDetails.medical.company += monthSocialResult.details.medical.company;
+        cumulativeDetails.medical.personal += monthSocialResult.details.medical.personal;
+        cumulativeDetails.unemployment.company += monthSocialResult.details.unemployment.company;
+        cumulativeDetails.unemployment.personal += monthSocialResult.details.unemployment.personal;
+        cumulativeDetails.injury.company += monthSocialResult.details.injury.company;
+        cumulativeDetails.injury.personal += monthSocialResult.details.injury.personal;
+        cumulativeDetails.maternity.company += monthSocialResult.details.maternity.company;
+        cumulativeDetails.maternity.personal += monthSocialResult.details.maternity.personal;
+        cumulativeDetails.housingFund.company += monthSocialResult.details.housingFund.company;
+        cumulativeDetails.housingFund.personal += monthSocialResult.details.housingFund.personal;
+        cumulativeDetails.supplementaryFund.company += monthSocialResult.details.supplementaryFund.company;
+        cumulativeDetails.supplementaryFund.personal += monthSocialResult.details.supplementaryFund.personal;
+      }
+      
+      // 累计个人所得税（到当前月为止）
+      cumulativeDetails.incomeTax = cumulativeTax;
+
       // 更新月度详情
       monthlyDetails[i] = {
         ...monthlyDetails[i],
@@ -963,7 +1002,8 @@ Page({
         details: {
           ...monthResult.details,
           incomeTax: monthIncomeTax
-        }
+        },
+        cumulativeDetails: cumulativeDetails
       };
 
       yearlyGrossSalary += totalMonthIncome;

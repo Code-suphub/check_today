@@ -423,6 +423,40 @@
   margin-bottom: 16px;
 }
 
+/* 新的标题和按钮布局 */
+.section-header-with-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.section-title-center {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+  text-align: left;
+}
+
+.add-btn.compact {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  min-width: auto;
+  width: auto;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.add-btn.compact:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
 .bonus-title,
 .income-title {
   font-size: 16px;
@@ -629,6 +663,89 @@
 .personal-total {
   background: #fee2e2;
   color: #dc2626;
+}
+
+/* 累计缴纳显示样式 */
+.detail-item-with-cumulative {
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.detail-item-with-cumulative .detail-name {
+  background: #f8f9ff;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.detail-content-split {
+  display: flex;
+  min-height: 80px;
+}
+
+.current-amounts,
+.cumulative-amounts {
+  flex: 1;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.current-amounts {
+  border-right: 1px solid #e8e8e8;
+  background: #fafafa;
+}
+
+.cumulative-amounts {
+  background: #f0f4ff;
+}
+
+.amount-title {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.company-current,
+.personal-current,
+.company-cumulative,
+.personal-cumulative {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.company-current {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.personal-current {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.company-cumulative {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.personal-cumulative {
+  background: #e8f5e8;
+  color: #388e3c;
+}
+
+.personal-current.single,
+.personal-cumulative.single {
+  margin-top: 8px;
 }
 
 /* 月度详情 */

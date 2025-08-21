@@ -78,7 +78,7 @@
 
           <!-- 主要结果卡片 -->
           <view class="result-card main-result">
-            <view class="result-row">
+            <view class="result-row compact">
               <view class="result-item">
                 <view class="result-label">税前工资</view>
                 <view class="result-value primary">¥{{monthlyResult.grossSalary}}</view>
@@ -89,7 +89,7 @@
               </view>
             </view>
             
-            <view class="result-row">
+            <view class="result-row compact">
               <view class="result-item">
                 <view class="result-label">企业缴费</view>
                 <view class="result-value warning">¥{{monthlyResult.companyTotal}}</view>
@@ -211,9 +211,9 @@
 
           <!-- 年终奖管理 -->
           <view class="bonus-section">
-            <view class="bonus-header">
-              <view class="bonus-title">年终奖管理</view>
-              <button class="add-bonus-btn" bindtap="addBonus">+ 添加年终奖</button>
+            <view class="section-header-with-btn">
+              <view class="section-title-center">年终奖管理</view>
+              <button class="add-btn compact" bindtap="addBonus">+ 添加年终奖</button>
             </view>
 
             <view class="bonus-list" wx:if="{{yearlyForm.bonuses.length > 0}}">
@@ -233,9 +233,9 @@
 
           <!-- 其他额外收入管理 -->
           <view class="income-section">
-            <view class="income-header">
-              <view class="income-title">其他额外收入</view>
-              <button class="add-income-btn" bindtap="addExtraIncome">+ 添加收入</button>
+            <view class="section-header-with-btn">
+              <view class="section-title-center">其他额外收入</view>
+              <button class="add-btn compact" bindtap="addExtraIncome">+ 添加收入</button>
             </view>
 
             <view class="income-list" wx:if="{{yearlyForm.extraIncomes.length > 0}}">
@@ -397,66 +397,137 @@
               </view>
               
               <view class="month-detail-list">
-                <view class="detail-item">
+                <!-- 养老保险 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">养老保险</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.pension.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.pension.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.pension.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.pension.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.pension.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.pension.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 医疗保险 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">医疗保险</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.medical.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.medical.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.medical.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.medical.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.medical.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.medical.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 失业保险 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">失业保险</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.unemployment.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.unemployment.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.unemployment.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.unemployment.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.unemployment.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.unemployment.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 工伤保险 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">工伤保险</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.injury.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.injury.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.injury.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.injury.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.injury.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.injury.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 生育保险 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">生育保险</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.maternity.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.maternity.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.maternity.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.maternity.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.maternity.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.maternity.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 住房公积金 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">住房公积金</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.housingFund.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.housingFund.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.housingFund.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.housingFund.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.housingFund.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.housingFund.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+                <!-- 补充公积金 -->
+                <view class="detail-item-with-cumulative" wx:if="{{advancedConfig.hasSupplementaryFund}}">
                   <view class="detail-name">补充公积金</view>
-                  <view class="detail-values">
-                    <text class="company-value">企业：¥{{monthData.details.supplementaryFund.company}}</text>
-                    <text class="personal-value">个人：¥{{monthData.details.supplementaryFund.personal}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="company-current">企业：¥{{monthData.details.supplementaryFund.company}}</text>
+                      <text class="personal-current">个人：¥{{monthData.details.supplementaryFund.personal}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="company-cumulative">累计：¥{{monthData.cumulativeDetails.supplementaryFund.company}}</text>
+                      <text class="personal-cumulative">累计：¥{{monthData.cumulativeDetails.supplementaryFund.personal}}</text>
+                    </view>
                   </view>
                 </view>
 
-                <view class="detail-item">
+                <!-- 个人所得税 -->
+                <view class="detail-item-with-cumulative">
                   <view class="detail-name">个人所得税</view>
-                  <view class="detail-values">
-                    <text class="personal-value single">¥{{monthData.details.incomeTax}}</text>
+                  <view class="detail-content-split">
+                    <view class="current-amounts">
+                      <view class="amount-title">当月缴纳</view>
+                      <text class="personal-current single">个人：¥{{monthData.details.incomeTax}}</text>
+                    </view>
+                    <view class="cumulative-amounts">
+                      <view class="amount-title">累计缴纳</view>
+                      <text class="personal-cumulative single">累计：¥{{monthData.cumulativeDetails.incomeTax}}</text>
+                    </view>
                   </view>
                 </view>
               </view>
