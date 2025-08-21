@@ -475,13 +475,26 @@
         <view class="config-section">
           <!-- 专项附加扣除配置 -->
           <view class="config-group">
-            <view class="config-title">专项附加扣除配置</view>
-            <view class="config-desc">设置专项附加扣除项目，将在计算时自动应用</view>
+            <view class="config-header">
+              <view class="config-info">
+                <view class="config-title">专项附加扣除配置</view>
+                <view class="config-desc">设置专项附加扣除项目，将在计算时自动应用</view>
+              </view>
+              <switch 
+                class="config-switch" 
+                checked="{{advancedConfig.useSpecialDeductions}}" 
+                data-field="useSpecialDeductions" 
+                bindchange="onSwitchToggle"
+              />
+            </view>
             
-            <view class="deduction-config">
+            <view class="deduction-config" wx:if="{{advancedConfig.useSpecialDeductions}}">
               <view class="form-row">
                 <view class="form-group half">
-                  <text class="config-label">子女教育（元/月）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">子女教育（元/月）</text>
+                    <view class="help-btn" data-type="childEducation" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -492,7 +505,10 @@
                   />
                 </view>
                 <view class="form-group half">
-                  <text class="config-label">继续教育（元/月）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">继续教育（元/月）</text>
+                    <view class="help-btn" data-type="continuingEducation" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -506,7 +522,10 @@
 
               <view class="form-row">
                 <view class="form-group half">
-                  <text class="config-label">住房贷款利息（元/月）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">住房贷款利息（元/月）</text>
+                    <view class="help-btn" data-type="housingLoan" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -517,7 +536,10 @@
                   />
                 </view>
                 <view class="form-group half">
-                  <text class="config-label">住房租金（元/月）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">住房租金（元/月）</text>
+                    <view class="help-btn" data-type="housingRent" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -531,7 +553,10 @@
 
               <view class="form-row">
                 <view class="form-group half">
-                  <text class="config-label">赡养老人（元/月）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">赡养老人（元/月）</text>
+                    <view class="help-btn" data-type="elderlySupport" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -542,7 +567,10 @@
                   />
                 </view>
                 <view class="form-group half">
-                  <text class="config-label">大病医疗（元/年）</text>
+                  <view class="config-label-with-help">
+                    <text class="config-label">大病医疗（元/年）</text>
+                    <view class="help-btn" data-type="seriousIllness" bindtap="showDeductionHelp">?</view>
+                  </view>
                   <input 
                     class="config-input" 
                     type="number" 
@@ -558,16 +586,27 @@
 
           <!-- 地区选择 -->
           <view class="config-group">
-            <view class="config-title">地区选择</view>
-            <view class="config-desc">不同地区的社保和公积金缴费比例不同</view>
+            <view class="config-header">
+              <view class="config-info">
+                <view class="config-title">地区选择</view>
+                <view class="config-desc">不同地区的社保和公积金缴费比例不同</view>
+              </view>
+              <switch 
+                class="config-switch" 
+                checked="{{advancedConfig.useRegionalRates}}" 
+                data-field="useRegionalRates" 
+                bindchange="onSwitchToggle"
+              />
+            </view>
             
-            <view class="city-selector">
+            <view class="city-selector" wx:if="{{advancedConfig.useRegionalRates}}">
               <view 
                 class="city-item {{advancedConfig.selectedCity === item.value ? 'active' : ''}}"
                 wx:for="{{cityOptions}}" 
                 wx:key="value"
                 data-city="{{item.value}}"
                 bindtap="selectCity"
+                wx:if="{{item.value !== 'default'}}"
               >
                 <text class="city-name">{{item.label}}</text>
               </view>

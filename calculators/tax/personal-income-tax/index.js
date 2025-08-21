@@ -40,9 +40,11 @@ Page({
     // 高级配置
     advancedConfig: {
       selectedCity: 'default', // 选择的城市
+      useRegionalRates: false, // 是否启用地区税率选择
       hasSupplementaryFund: false, // 是否有补充公积金
       supplementaryFundRate: 0, // 补充公积金比例
       useCustomRates: false, // 是否使用自定义税率
+      useSpecialDeductions: false, // 是否启用专项附加扣除
       customRates: {
         pension: { company: 16, personal: 8 },
         medical: { company: 9, personal: 2 },
@@ -384,10 +386,98 @@ Page({
     this.saveUserData();
   },
 
+  // 开关切换事件
+  onSwitchToggle(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`advancedConfig.${field}`]: value
+    });
+
+    // 如果关闭了地区选择，重置为默认
+    if (field === 'useRegionalRates' && !value) {
+      this.setData({
+        'advancedConfig.selectedCity': 'default'
+      });
+    }
+
+    // 如果关闭了专项附加扣除，清零所有扣除
+    if (field === 'useSpecialDeductions' && !value) {
+      this.setData({
+        'advancedConfig.deductions': {
+          childEducation: 0,
+          continuingEducation: 0,
+          housingLoan: 0,
+          housingRent: 0,
+          elderlySupport: 0,
+          seriousIllness: 0
+        }
+      });
+    }
+    
+    this.saveUserData();
+  },
+
+  // 显示专项附加扣除帮助
+  showDeductionHelp(e) {
+    const { type } = e.currentTarget.dataset;
+    const helpInfo = this.getDeductionHelpInfo(type);
+    
+    wx.showModal({
+      title: helpInfo.title,
+      content: helpInfo.content,
+      showCancel: false,
+      confirmText: '我知道了'
+    });
+  },
+
+  // 获取专项附加扣除帮助信息
+  getDeductionHelpInfo(type) {
+    const helpData = {
+      childEducation: {
+        title: '子女教育专项附加扣除',
+        content: '适用条件：有子女接受全日制学历教育（学前教育至博士研究生）。\n\n扣除标准：每个子女每月1000元。\n\n扣除方式：父母可选择一方按100%扣除，或双方各按50%扣除。'
+      },
+      continuingEducation: {
+        title: '继续教育专项附加扣除',
+        content: '适用条件：在职人员接受学历(学位)继续教育或技能人员、专业技术人员职业资格继续教育。\n\n扣除标准：学历教育每月400元（最长48个月），职业资格教育每年3600元。'
+      },
+      housingLoan: {
+        title: '住房贷款利息专项附加扣除',
+        content: '适用条件：本人或配偶使用商业银行或住房公积金个人住房贷款为本人或配偶购买中国境内住房。\n\n扣除标准：每月1000元。\n\n扣除期限：最长不超过240个月。'
+      },
+      housingRent: {
+        title: '住房租金专项附加扣除',
+        content: '适用条件：在主要工作城市租房且本人及配偶在该市无自有住房。\n\n扣除标准：\n• 直辖市、省会城市、计划单列市等：1500元/月\n• 市辖区户籍人口超过100万的城市：1100元/月\n• 其他城市：800元/月'
+      },
+      elderlySupport: {
+        title: '赡养老人专项附加扣除',
+        content: '适用条件：赡养年满60岁的父母或其他法定赡养人。\n\n扣除标准：\n• 独生子女：每月2000元\n• 非独生子女：与兄弟姐妹分摊，每人最高1000元/月\n\n注意：被赡养人需年满60岁。'
+      },
+      seriousIllness: {
+        title: '大病医疗专项附加扣除',
+        content: '适用条件：本人或配偶、未成年子女发生的医药费用支出。\n\n扣除标准：年度内个人负担超过15000元的部分，在80000元限额内据实扣除。\n\n扣除时间：只能在次年汇算清缴时扣除。'
+      }
+    };
+    
+    return helpData[type] || { title: '帮助信息', content: '暂无相关帮助信息' };
+  },
+
   // 计算月度个税
   calculateMonthly() {
     const { salary } = this.data.monthlyForm;
-    const deductions = this.data.advancedConfig.deductions; // 使用高级配置中的专项附加扣除
+    // 根据开关状态决定是否使用专项附加扣除
+    const deductions = this.data.advancedConfig?.useSpecialDeductions ? 
+      (this.data.advancedConfig?.deductions || {}) : 
+      {
+        childEducation: 0,
+        continuingEducation: 0,
+        housingLoan: 0,
+        housingRent: 0,
+        elderlySupport: 0,
+        seriousIllness: 0
+      };
     
     if (!salary || salary <= 0) {
       wx.showToast({
@@ -416,11 +506,17 @@ Page({
   // 执行月度计算
   performMonthlyCalculation(salary, deductions) {
     // 获取税率配置
-    const rates = this.data.advancedConfig.useCustomRates ? 
-      this.data.advancedConfig.customRates : 
-      this.data.taxConfig.cities[this.data.advancedConfig.selectedCity].socialInsurance;
+    let rates, limits;
+    let selectedCity = this.data.advancedConfig.useRegionalRates ? 
+      this.data.advancedConfig.selectedCity : 'default';
     
-    const limits = this.data.taxConfig.cities[this.data.advancedConfig.selectedCity].limits;
+    if (this.data.advancedConfig.useCustomRates) {
+      rates = this.data.advancedConfig.customRates;
+      limits = this.data.taxConfig.cities[selectedCity].limits;
+    } else {
+      rates = this.data.taxConfig.cities[selectedCity].socialInsurance;
+      limits = this.data.taxConfig.cities[selectedCity].limits;
+    }
     
     // 社保基数限制
     const socialBase = Math.min(Math.max(salary, limits.socialBase.min), limits.socialBase.max);
@@ -470,7 +566,8 @@ Page({
                               details.supplementaryFund.personal;
 
     // 计算专项附加扣除总额
-    const specialDeductionsTotal = Object.values(deductions).reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+    const safeDedcutions = deductions || {};
+    const specialDeductionsTotal = Object.values(safeDedcutions).reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
     details.specialDeductions = specialDeductionsTotal;
 
     // 计算应纳税所得额
@@ -740,7 +837,17 @@ Page({
   // 计算年度个税
   calculateYearly() {
     const { salary, bonuses, extraIncomes } = this.data.yearlyForm;
-    const deductions = this.data.advancedConfig.deductions; // 使用高级配置中的专项附加扣除
+    // 根据开关状态决定是否使用专项附加扣除
+    const deductions = this.data.advancedConfig?.useSpecialDeductions ? 
+      (this.data.advancedConfig?.deductions || {}) : 
+      {
+        childEducation: 0,
+        continuingEducation: 0,
+        housingLoan: 0,
+        housingRent: 0,
+        elderlySupport: 0,
+        seriousIllness: 0
+      };
     
     if (!salary || salary <= 0) {
       wx.showToast({
@@ -779,8 +886,9 @@ Page({
     let cumulativePersonal = 0;
 
     // 计算年度专项附加扣除（大病医疗特殊处理）
-    const yearlyDeductions = { ...deductions };
-    const seriousIllnessYearly = parseFloat(deductions.seriousIllness) || 0;
+    const safeDeductions = deductions || {};
+    const yearlyDeductions = { ...safeDeductions };
+    const seriousIllnessYearly = parseFloat(safeDeductions.seriousIllness) || 0;
 
     // 计算每月详情
     for (let i = 0; i < 12; i++) {
@@ -915,14 +1023,36 @@ Page({
     this.setData({
       'advancedConfig.selectedCity': city
     });
+
+    // 如果启用了自定义税率，自动回填该地区的税率
+    if (this.data.advancedConfig.useCustomRates) {
+      const cityRates = this.data.taxConfig.cities[city]?.socialInsurance;
+      if (cityRates) {
+        this.setData({
+          'advancedConfig.customRates': {
+            pension: cityRates.pension,
+            medical: cityRates.medical,
+            unemployment: cityRates.unemployment,
+            injury: cityRates.injury,
+            maternity: cityRates.maternity,
+            housingFund: cityRates.housingFund
+          }
+        });
+        
+        wx.showToast({
+          title: '已自动回填该地区税率',
+          icon: 'success'
+        });
+      }
+    } else {
+      wx.showToast({
+        title: '城市已更换',
+        icon: 'success'
+      });
+    }
     
     this.updateCityText();
     this.saveUserData();
-    
-    wx.showToast({
-      title: '城市已更换',
-      icon: 'success'
-    });
   },
 
   // 补充公积金开关
@@ -979,9 +1109,11 @@ Page({
         if (res.confirm) {
           const defaultConfig = {
             selectedCity: 'default',
+            useRegionalRates: false,
             hasSupplementaryFund: false,
             supplementaryFundRate: 0,
             useCustomRates: false,
+            useSpecialDeductions: false,
             customRates: {
               pension: { company: 16, personal: 8 },
               medical: { company: 9, personal: 2 },
