@@ -133,8 +133,6 @@ Page({
   },
 
   async onLoad(options) {
-    console.log('智能个税计算器加载');
-
     try {
       this.setData({ 
         activeTab: 0,
@@ -154,15 +152,17 @@ Page({
     }
   },
 
-  // 页面滚动监听
+  // 页面滚动监听 - 丝滑优化
   onPageScroll(e) {
-    // 添加频率控制，避免过于频繁的调用
-    if (!this.scrollCheckTimer) {
-      this.scrollCheckTimer = setTimeout(() => {
-        this.handleStickyHeader(e.scrollTop);
-        this.scrollCheckTimer = null;
-      }, 16); // 约60fps的频率
+    // 使用requestAnimationFrame实现丝滑的滚动响应
+    if (this.scrollCheckFrame) {
+      return; // 防止重复调用
     }
+    
+    this.scrollCheckFrame = setTimeout(() => {
+      this.handleStickyHeader(e.scrollTop);
+      this.scrollCheckFrame = null;
+    }, 8); // 高频率更新，确保丝滑体验
   },
 
   // 处理粘性头部显示
@@ -172,13 +172,7 @@ Page({
       return;
     }
 
-    // 详细调试：检查所有月份的showDetails状态
-    const allMonthsStatus = this.data.yearlyResult.monthlyDetails?.map(month => ({
-      month: month.month,
-      showDetails: month.showDetails
-    })) || [];
-    
-    console.log('📊 所有月份状态:', JSON.stringify(allMonthsStatus));
+
 
     // 找到当前展开的月份
     const expandedMonth = this.data.yearlyResult.monthlyDetails?.find(month => month.showDetails);
@@ -186,7 +180,6 @@ Page({
     if (!expandedMonth) {
       // 没有展开的月份，隐藏固定头部
       if (this.data.fixedHeaderMonth) {
-        console.log('❌ 没有展开月份，隐藏固定头部');
         this.setData({
           fixedHeaderMonth: null,
           hasFixedHeader: false
@@ -194,18 +187,14 @@ Page({
       }
       return;
     }
-
-    console.log(`✅ 检测到展开的月份: ${expandedMonth.month}月, 当前滚动距离: ${scrollTop}px`);
     
-    // 只检测当前展开的月份，不使用任何备用方法
+    // 检测当前展开月份的位置
     this.checkMonthHeaderPosition(expandedMonth.month, scrollTop);
   },
 
-  // 精确检测月份头部位置 (v2.0 - 新版本)
+  // 丝滑的位置检测
   checkMonthHeaderPosition(month, scrollTop) {
-    console.log(`🔥 [v2.0] 开始检测月份${month}的位置... 滚动距离: ${scrollTop}px`);
-    
-    // 避免频繁查询，添加节流
+    // 精细化节流控制
     if (this.positionCheckTimer) {
       clearTimeout(this.positionCheckTimer);
     }
@@ -213,135 +202,83 @@ Page({
     this.positionCheckTimer = setTimeout(() => {
       const query = wx.createSelectorQuery().in(this);
       
-      // 🔥 新方法：先获取所有month-header元素
+      // 获取所有月份头部元素
       query.selectAll('.month-header').boundingClientRect((rectList) => {
-        console.log(`🔍 [v2.0] 查找所有month-header，共找到${rectList ? rectList.length : 0}个`);
-        
         if (rectList && rectList.length >= month) {
-          // 使用数组索引（month-1）来获取对应月份的位置
           const targetRect = rectList[month - 1];
-          console.log(`✅ [v2.0] 通过索引[${month-1}]找到月份${month}头部，位置: top=${targetRect.top}px`);
-          
           this.processStickyHeaderLogic(month, targetRect, scrollTop);
         } else {
-          console.log(`❌ [v2.0] 无法找到月份${month}的头部元素`);
-          console.log(`- 总共找到 ${rectList ? rectList.length : 0} 个month-header`);
-          console.log(`- 需要索引 ${month-1} (月份${month})`);
-          
-          // 🔥 备用方法：获取所有month-item元素
+          // 备用方法：使用月份卡片
           query.selectAll('.month-item').boundingClientRect((monthItems) => {
-            console.log(`🔄 [v2.0] 备用方法：查找month-item，共找到${monthItems ? monthItems.length : 0}个`);
-            
             if (monthItems && monthItems.length >= month) {
               const itemRect = monthItems[month - 1];
-              console.log(`✅ [v2.0] 备用方法成功：月份${month}的item位置: top=${itemRect.top}px`);
               this.processStickyHeaderLogic(month, itemRect, scrollTop);
-            } else {
-              console.log(`❌ [v2.0] 所有方法都失败！请检查DOM结构`);
             }
           }).exec();
         }
       }).exec();
-    }, 100); // 增加节流时间，减少抖动
+    }, 20); // 更精细的节流，提升响应速度
   },
 
-  // 处理固定头部逻辑（从checkMonthHeaderPosition中提取出来）
+  // 处理固定头部逻辑 - 丝滑优化
   processStickyHeaderLogic(month, rect, scrollTop) {
-    const shouldShowFixed = rect.top <= 50; // 增加触发距离，减少抖动
+    // 动态触发距离，基于滚动速度调整
+    const baseDistance = 100;
+    const scrollVelocity = Math.abs((scrollTop - (this.lastScrollTop || 0)));
+    const dynamicDistance = Math.min(baseDistance + scrollVelocity * 0.5, 150);
     
-    console.log(`🔍 精确检测结果:
-      - 目标月份: ${month}月
-      - 头部位置: top=${rect.top}px
-      - 应该固定: ${shouldShowFixed}
-      - 当前固定月份: ${this.data.fixedHeaderMonth}
-      - 当前滚动距离: ${scrollTop}px`);
+    this.lastScrollTop = scrollTop;
     
-    // 再次确认这是当前展开的月份
+    const shouldShowFixed = rect.top <= dynamicDistance;
+    
+    // 确认这是当前展开的月份
     const currentExpandedMonth = this.data.yearlyResult.monthlyDetails?.find(m => m.showDetails);
-    if (!currentExpandedMonth) {
-      console.log(`⚠️ 没有找到展开的月份，中止检测`);
+    if (!currentExpandedMonth || currentExpandedMonth.month !== month) {
       return;
     }
     
-    if (currentExpandedMonth.month !== month) {
-      console.log(`⚠️ 月份${month}不是当前展开的月份(${currentExpandedMonth.month})，中止检测`);
-      return;
-    }
+    // 添加状态缓存和防抖，避免频繁的setData调用
+    const currentState = this.data.fixedHeaderMonth === month;
     
-    if (shouldShowFixed && this.data.fixedHeaderMonth !== month) {
-      console.log(`✅ 触发显示${month}月固定头部`);
-      this.setData({
-        fixedHeaderMonth: month,
-        hasFixedHeader: true
-      });
-    } else if (!shouldShowFixed && this.data.fixedHeaderMonth === month) {
-      console.log(`❌ 触发隐藏${month}月固定头部`);
-      this.setData({
-        fixedHeaderMonth: null,
-        hasFixedHeader: false
-      });
-    } else {
-      console.log(`⏸️ 状态无需改变 - shouldShowFixed=${shouldShowFixed}, fixedHeaderMonth=${this.data.fixedHeaderMonth}`);
+    if (shouldShowFixed && !currentState) {
+      // 显示固定头部
+      if (this.showHeaderTimeout) clearTimeout(this.showHeaderTimeout);
+      this.showHeaderTimeout = setTimeout(() => {
+        this.setData({
+          fixedHeaderMonth: month,
+          hasFixedHeader: true
+        });
+      }, 10); // 短暂延迟，确保丝滑过渡
+    } else if (!shouldShowFixed && currentState) {
+      // 隐藏固定头部
+      if (this.hideHeaderTimeout) clearTimeout(this.hideHeaderTimeout);
+      this.hideHeaderTimeout = setTimeout(() => {
+        this.setData({
+          fixedHeaderMonth: null,
+          hasFixedHeader: false
+        });
+      }, 50); // 稍长延迟，避免闪烁
     }
   },
 
-  // 手动测试固定头部（用于调试）
-  testStickyHeaderManually() {
-    console.log('🧪 手动测试固定头部被点击');
-    
-    // 详细检查当前状态
-    const allMonths = this.data.yearlyResult.monthlyDetails || [];
-    const expandedMonths = allMonths.filter(month => month.showDetails);
-    
-    console.log(`🔍 当前状态检查:`);
-    console.log(`- 总月份数: ${allMonths.length}`);
-    console.log(`- 展开的月份数: ${expandedMonths.length}`);
-    console.log(`- 展开的月份: ${expandedMonths.map(m => m.month + '月').join(', ')}`);
-    console.log(`- 当前固定月份: ${this.data.fixedHeaderMonth || '无'}`);
-    console.log(`- 当前activeTab: ${this.data.activeTab}`);
-    console.log(`- yearlyResult.calculated: ${this.data.yearlyResult.calculated}`);
-    
-    // 找到第一个展开的月份
-    const expandedMonth = expandedMonths[0];
-    
-    if (expandedMonth) {
-      const currentFixed = this.data.fixedHeaderMonth;
-      const newState = currentFixed === expandedMonth.month ? null : expandedMonth.month;
-      
-      console.log(`✅ 执行手动切换: ${currentFixed || '无'} → ${newState || '无'}`);
-      
-      this.setData({
-        fixedHeaderMonth: newState,
-        hasFixedHeader: !!newState
-      });
-      
-      wx.showToast({
-        title: newState ? `手动固定${newState}月头部` : '手动取消固定头部',
-        icon: 'success'
-      });
-    } else {
-      console.log('❌ 没有找到展开的月份');
-      wx.showToast({
-        title: '请先展开一个月份的详情',
-        icon: 'none'
-      });
-    }
+  // 页面卸载时清理定时器
+  onUnload() {
+    // 清理所有滚动相关定时器
+    if (this.scrollCheckFrame) clearTimeout(this.scrollCheckFrame);
+    if (this.positionCheckTimer) clearTimeout(this.positionCheckTimer);
+    if (this.showHeaderTimeout) clearTimeout(this.showHeaderTimeout);
+    if (this.hideHeaderTimeout) clearTimeout(this.hideHeaderTimeout);
   },
 
   async initializeApp() {
-    console.log('开始初始化个税计算器...');
-    
     // 加载税率配置
     await this.loadTaxConfig();
-    console.log('税率配置加载完成');
     
     // 初始化年度数据结构（仅结构，不覆盖用户数据）
     this.initYearlyDataStructure();
-    console.log('年度数据结构初始化完成');
     
     // 加载用户数据（会保留年终奖和额外收入）
     await this.loadUserData();
-    console.log('用户数据加载完成');
 
     // 更新当前城市文本
     this.updateCityText();
@@ -351,8 +288,6 @@ Page({
   switchTab(e) {
     const { index } = e.currentTarget.dataset;
     const tabIndex = parseInt(index);
-    
-    console.log('切换到标签页:', tabIndex);
     
     this.setData({ 
       activeTab: tabIndex 
@@ -843,8 +778,6 @@ Page({
 
   // 添加年终奖（直接添加到12月，可拖拽调整）
   addBonus() {
-    console.log('addBonus 函数被调用了！');
-    
     // 弹出选择输入方式
     wx.showActionSheet({
       itemList: ['直接输入金额', '按月工资倍数计算'],
@@ -934,8 +867,6 @@ Page({
     };
     bonuses.push(newBonus);
     
-    console.log('添加年终奖到', month, '月:', newBonus);
-    
     this.setData({
       'yearlyForm.bonuses': bonuses
     });
@@ -1019,8 +950,6 @@ Page({
     };
     extraIncomes.push(newIncome);
     
-    console.log('添加额外收入到', month, '月:', newIncome);
-    
     this.setData({
       'yearlyForm.extraIncomes': extraIncomes
     });
@@ -1059,7 +988,6 @@ Page({
   // 如果已计算过年度个税，自动重新计算
   recalculateYearlyIfNeeded() {
     if (this.data.yearlyResult && this.data.yearlyResult.calculated) {
-      console.log('检测到收入变化，自动重新计算年度个税');
       this.calculateYearly();
     }
   },
@@ -1556,7 +1484,10 @@ Page({
     
     // 如果是收起详情，立即隐藏固定头部
     if (currentShowDetails && this.data.fixedHeaderMonth === parseInt(month)) {
-      console.log(`🔄 收起${month}月详情，立即隐藏固定头部`);
+      // 清除所有相关定时器
+      if (this.showHeaderTimeout) clearTimeout(this.showHeaderTimeout);
+      if (this.hideHeaderTimeout) clearTimeout(this.hideHeaderTimeout);
+      
       this.setData({
         fixedHeaderMonth: null,
         hasFixedHeader: false

@@ -582,36 +582,12 @@
   padding: 20px;
 }
 
-.monthly-title-with-test {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
 .monthly-title {
   font-size: 18px;
   font-weight: 600;
   color: #333;
-}
-
-.test-sticky-btn {
-  padding: 6px 12px;
-  background: #ffa726;
-  color: white;
-  border: none;
-  border-radius: 16px;
-  font-size: 12px;
-  min-width: auto;
-  margin: 0;
-}
-
-.test-sticky-btn::after {
-  border: none;
-}
-
-.test-sticky-btn:active {
-  background: #f57c00;
+  margin-bottom: 20px;
+  text-align: center;
 }
 
 .month-item {
@@ -646,24 +622,32 @@
   z-index: 9999 !important;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
   color: white !important;
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3) !important;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.2) !important;
   border-radius: 0 !important;
   margin: 0 !important;
   padding: 16px !important;
   box-sizing: border-box !important;
-  animation: slideDownFadeIn 0.3s ease-out !important;
-  backdrop-filter: blur(10px) !important;
+  animation: silkySlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+  backdrop-filter: blur(20px) saturate(1.5) !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
 }
 
-/* 固定头部动画 */
-@keyframes slideDownFadeIn {
-  from {
+/* 丝滑的悬浮动画 */
+@keyframes silkySlideIn {
+  0% {
     opacity: 0;
-    transform: translateY(-20px);
+    transform: translateY(-30px) scale(0.95);
+    filter: blur(4px);
   }
-  to {
+  60% {
+    opacity: 0.8;
+    transform: translateY(-2px) scale(1.01);
+    filter: blur(1px);
+  }
+  100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
