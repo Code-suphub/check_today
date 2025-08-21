@@ -166,12 +166,21 @@ Page({
       return;
     }
 
+    // 详细调试：检查所有月份的showDetails状态
+    const allMonthsStatus = this.data.yearlyResult.monthlyDetails?.map(month => ({
+      month: month.month,
+      showDetails: month.showDetails
+    })) || [];
+    
+    console.log('📊 所有月份状态:', JSON.stringify(allMonthsStatus));
+
     // 找到当前展开的月份
     const expandedMonth = this.data.yearlyResult.monthlyDetails?.find(month => month.showDetails);
     
     if (!expandedMonth) {
       // 没有展开的月份，隐藏固定头部
       if (this.data.fixedHeaderMonth) {
+        console.log('❌ 没有展开月份，隐藏固定头部');
         this.setData({
           fixedHeaderMonth: null,
           hasFixedHeader: false
@@ -180,20 +189,118 @@ Page({
       return;
     }
 
-    // 估算月份卡片的位置（基于滚动距离）
-    // 年度汇总大约400px，月度明细标题50px，每个月份卡片大约150px
-    const estimatedCardTop = 450 + (expandedMonth.month - 1) * 150;
-    const shouldShowFixed = scrollTop > estimatedCardTop - 50;
+    console.log(`✅ 检测到展开的月份: ${expandedMonth.month}月, 当前滚动距离: ${scrollTop}px`);
+    
+    // 只检测当前展开的月份，不使用任何备用方法
+    this.checkMonthHeaderPosition(expandedMonth.month, scrollTop);
+  },
 
-    if (shouldShowFixed && this.data.fixedHeaderMonth !== expandedMonth.month) {
+  // 精确检测月份头部位置 (v2.0 - 新版本)
+  checkMonthHeaderPosition(month, scrollTop) {
+    console.log(`🔥 [v2.0] 开始检测月份${month}的位置... 滚动距离: ${scrollTop}px`);
+    
+    // 避免频繁查询，添加节流
+    if (this.positionCheckTimer) {
+      clearTimeout(this.positionCheckTimer);
+    }
+    
+    this.positionCheckTimer = setTimeout(() => {
+      const query = wx.createSelectorQuery().in(this);
+      
+      // 🔥 新方法：先获取所有month-header元素
+      query.selectAll('.month-header').boundingClientRect((rectList) => {
+        console.log(`🔍 [v2.0] 查找所有month-header，共找到${rectList ? rectList.length : 0}个`);
+        
+        if (rectList && rectList.length >= month) {
+          // 使用数组索引（month-1）来获取对应月份的位置
+          const targetRect = rectList[month - 1];
+          console.log(`✅ [v2.0] 通过索引[${month-1}]找到月份${month}头部，位置: top=${targetRect.top}px`);
+          
+          this.processStickyHeaderLogic(month, targetRect, scrollTop);
+        } else {
+          console.log(`❌ [v2.0] 无法找到月份${month}的头部元素`);
+          console.log(`- 总共找到 ${rectList ? rectList.length : 0} 个month-header`);
+          console.log(`- 需要索引 ${month-1} (月份${month})`);
+          
+          // 🔥 备用方法：获取所有month-item元素
+          query.selectAll('.month-item').boundingClientRect((monthItems) => {
+            console.log(`🔄 [v2.0] 备用方法：查找month-item，共找到${monthItems ? monthItems.length : 0}个`);
+            
+            if (monthItems && monthItems.length >= month) {
+              const itemRect = monthItems[month - 1];
+              console.log(`✅ [v2.0] 备用方法成功：月份${month}的item位置: top=${itemRect.top}px`);
+              this.processStickyHeaderLogic(month, itemRect, scrollTop);
+            } else {
+              console.log(`❌ [v2.0] 所有方法都失败！请检查DOM结构`);
+            }
+          }).exec();
+        }
+      }).exec();
+    }, 30);
+  },
+
+  // 处理固定头部逻辑（从checkMonthHeaderPosition中提取出来）
+  processStickyHeaderLogic(month, rect, scrollTop) {
+    const shouldShowFixed = rect.top <= 30;
+    
+    console.log(`🔍 精确检测结果:
+      - 目标月份: ${month}月
+      - 头部位置: top=${rect.top}px
+      - 应该固定: ${shouldShowFixed}
+      - 当前固定月份: ${this.data.fixedHeaderMonth}
+      - 当前滚动距离: ${scrollTop}px`);
+    
+    // 再次确认这是当前展开的月份
+    const currentExpandedMonth = this.data.yearlyResult.monthlyDetails?.find(m => m.showDetails);
+    if (!currentExpandedMonth) {
+      console.log(`⚠️ 没有找到展开的月份，中止检测`);
+      return;
+    }
+    
+    if (currentExpandedMonth.month !== month) {
+      console.log(`⚠️ 月份${month}不是当前展开的月份(${currentExpandedMonth.month})，中止检测`);
+      return;
+    }
+    
+    if (shouldShowFixed && this.data.fixedHeaderMonth !== month) {
+      console.log(`✅ 触发显示${month}月固定头部`);
       this.setData({
-        fixedHeaderMonth: expandedMonth.month,
+        fixedHeaderMonth: month,
         hasFixedHeader: true
       });
-    } else if (!shouldShowFixed && this.data.fixedHeaderMonth === expandedMonth.month) {
+    } else if (!shouldShowFixed && this.data.fixedHeaderMonth === month) {
+      console.log(`❌ 触发隐藏${month}月固定头部`);
       this.setData({
         fixedHeaderMonth: null,
         hasFixedHeader: false
+      });
+    } else {
+      console.log(`⏸️ 状态无需改变 - shouldShowFixed=${shouldShowFixed}, fixedHeaderMonth=${this.data.fixedHeaderMonth}`);
+    }
+  },
+
+  // 手动测试固定头部（用于调试）
+  testStickyHeaderManually() {
+    // 找到第一个展开的月份
+    const expandedMonth = this.data.yearlyResult.monthlyDetails?.find(month => month.showDetails);
+    
+    if (expandedMonth) {
+      const currentFixed = this.data.fixedHeaderMonth;
+      const newState = currentFixed === expandedMonth.month ? null : expandedMonth.month;
+      
+      this.setData({
+        fixedHeaderMonth: newState,
+        hasFixedHeader: !!newState
+      });
+      
+      wx.showToast({
+        title: newState ? `固定${newState}月头部` : '取消固定头部',
+        icon: 'success'
+      });
+    } else {
+      wx.showToast({
+        title: '请先展开一个月份的详情',
+        icon: 'none'
       });
     }
   },

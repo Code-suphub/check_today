@@ -582,12 +582,36 @@
   padding: 20px;
 }
 
+.monthly-title-with-test {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
 .monthly-title {
   font-size: 18px;
   font-weight: 600;
   color: #333;
-  margin-bottom: 20px;
-  text-align: center;
+}
+
+.test-sticky-btn {
+  padding: 6px 12px;
+  background: #ffa726;
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-size: 12px;
+  min-width: auto;
+  margin: 0;
+}
+
+.test-sticky-btn::after {
+  border: none;
+}
+
+.test-sticky-btn:active {
+  background: #f57c00;
 }
 
 .month-item {

@@ -391,9 +391,12 @@
 
         <!-- 月度明细 -->
         <view class="monthly-details" wx:if="{{yearlyResult.calculated}}">
-          <view class="monthly-title">月度明细</view>
+          <view class="monthly-title-with-test">
+            <view class="monthly-title">月度明细</view>
+            <button class="test-sticky-btn" bindtap="testStickyHeaderManually">🧪 测试固定头部</button>
+          </view>
           
-          <view class="month-item {{monthData.showDetails && monthData.month === fixedHeaderMonth ? 'has-fixed-header' : ''}}" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
+          <view class="month-item {{monthData.showDetails && monthData.month === fixedHeaderMonth ? 'has-fixed-header' : ''}}" data-month="{{monthData.month}}" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
             <!-- 快速移动提示（当有收入需要移动时显示） -->
             <view class="month-quick-move" wx:if="{{(yearlyForm.bonuses.length > 0 || yearlyForm.extraIncomes.length > 0) && !monthData.showDetails}}" data-month="{{monthData.month}}" bindtap="showMoveToMonthOptions">
               <view class="quick-move-hint">💰 点击快速移动收入到{{monthData.month}}月</view>
