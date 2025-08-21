@@ -221,35 +221,26 @@
             />
           </view>
 
-
-
-          <!-- 基础测试 -->
-          <view class="test-section">
-            <view class="test-title">🧪 调试工具</view>
-            <button class="test-fixed-btn" bindtap="basicTest">基础测试</button>
-            <button class="test-fixed-btn" bindtap="directAddBonus">直接添加年终奖</button>
-            <button class="test-fixed-btn" bindtap="showDebugInfo">显示调试信息</button>
-          </view>
-          
-          <!-- 调试信息显示 -->
-          <view class="debug-info" wx:if="{{debugInfo}}">
-            <view class="debug-title">📊 调试信息</view>
-            <text class="debug-text">{{debugInfo}}</text>
-          </view>
-
           <!-- 年终奖管理 -->
           <view class="bonus-section">
-            <view class="section-header-with-btn">
-              <view class="section-title-center">年终奖管理</view>
-              <button class="add-btn compact" bindtap="addBonus">+ 添加年终奖</button>
+            <!-- 收缩式标题头 -->
+            <view class="collapsible-header" bindtap="toggleBonusDetails">
+              <view class="section-title-info">
+                <text class="section-title">年终奖管理</text>
+                <text class="bonus-count" wx:if="{{yearlyForm.bonuses.length > 0}}">({{yearlyForm.bonuses.length}}项)</text>
+              </view>
+              <view class="header-actions">
+                <button class="add-btn compact" bindtap="addBonus" catchtap>+ 添加</button>
+                <view class="expand-icon {{showBonusDetails ? 'expanded' : ''}}">▼</view>
+              </view>
             </view>
 
-            <!-- 拖拽式年终奖按钮 -->
-            <view class="draggable-items-area">
+            <!-- 拖拽式年终奖按钮（可收缩） -->
+            <view class="draggable-items-area" wx:if="{{showBonusDetails}}">
               <view class="draggable-item bonus-chip" wx:for="{{yearlyForm.bonuses}}" wx:key="id" data-id="{{item.id}}" data-type="bonus" bindtap="selectMoveTarget">
                 <view class="chip-content">
                   <text class="chip-amount">¥{{item.amount}}</text>
-                  <text class="chip-label">年终奖</text>
+                  <text class="chip-label">{{item.months ? item.months + '个月年终奖' : '年终奖'}}</text>
                   <text class="chip-month">{{item.month}}月</text>
                 </view>
                 <view class="chip-actions">
@@ -261,13 +252,20 @@
 
           <!-- 其他额外收入管理 -->
           <view class="income-section">
-            <view class="section-header-with-btn">
-              <view class="section-title-center">其他额外收入</view>
-              <button class="add-btn compact" bindtap="addExtraIncome">+ 添加收入</button>
+            <!-- 收缩式标题头 -->
+            <view class="collapsible-header" bindtap="toggleExtraIncomeDetails">
+              <view class="section-title-info">
+                <text class="section-title">其他额外收入</text>
+                <text class="income-count" wx:if="{{yearlyForm.extraIncomes.length > 0}}">({{yearlyForm.extraIncomes.length}}项)</text>
+              </view>
+              <view class="header-actions">
+                <button class="add-btn compact" bindtap="addExtraIncome" catchtap>+ 添加</button>
+                <view class="expand-icon {{showExtraIncomeDetails ? 'expanded' : ''}}">▼</view>
+              </view>
             </view>
 
-            <!-- 拖拽式额外收入按钮 -->
-            <view class="draggable-items-area">
+            <!-- 拖拽式额外收入按钮（可收缩） -->
+            <view class="draggable-items-area" wx:if="{{showExtraIncomeDetails}}">
               <view class="draggable-item income-chip" wx:for="{{yearlyForm.extraIncomes}}" wx:key="id" data-id="{{item.id}}" data-type="extraIncome" bindtap="selectMoveTarget">
                 <view class="chip-content">
                   <text class="chip-amount">¥{{item.amount}}</text>
@@ -393,15 +391,12 @@
 
         <!-- 月度明细 -->
         <view class="monthly-details" wx:if="{{yearlyResult.calculated}}">
-          <view class="monthly-title-with-test">
-            <view class="monthly-title">月度明细</view>
-            <button class="test-fixed-btn" bindtap="testFixedHeader">测试固定头部</button>
-          </view>
+          <view class="monthly-title">月度明细</view>
           
           <view class="month-item {{monthData.showDetails && monthData.month === fixedHeaderMonth ? 'has-fixed-header' : ''}}" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
-            <!-- 拖拽目标区域 -->
-            <view class="month-drop-zone" data-month="{{monthData.month}}">
-              <view class="drop-hint">将年终奖/额外收入拖到这里</view>
+            <!-- 快速移动提示（当有收入需要移动时显示） -->
+            <view class="month-quick-move" wx:if="{{(yearlyForm.bonuses.length > 0 || yearlyForm.extraIncomes.length > 0) && !monthData.showDetails}}" data-month="{{monthData.month}}" bindtap="showMoveToMonthOptions">
+              <view class="quick-move-hint">💰 点击快速移动收入到{{monthData.month}}月</view>
             </view>
             
             <view class="month-header" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
@@ -422,7 +417,7 @@
               <!-- 显示当月的年终奖和额外收入 -->
               <view class="month-incomes">
                 <view class="month-bonus" wx:for="{{yearlyForm.bonuses}}" wx:for-item="bonus" wx:key="id" wx:if="{{bonus.month === monthData.month}}">
-                  <text class="income-tag bonus-tag">🎁 ¥{{bonus.amount}}</text>
+                  <text class="income-tag bonus-tag">🎁 {{bonus.months ? bonus.months + '个月' : ''}}¥{{bonus.amount}}</text>
                 </view>
                 <view class="month-extra" wx:for="{{yearlyForm.extraIncomes}}" wx:for-item="extra" wx:key="id" wx:if="{{extra.month === monthData.month}}">
                   <text class="income-tag extra-tag">💰 ¥{{extra.amount}}</text>

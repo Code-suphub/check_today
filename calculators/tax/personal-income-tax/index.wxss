@@ -721,49 +721,7 @@
   margin: 0 4px;
 }
 
-/* 测试区域 */
-.test-section {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 16px 0;
-  padding: 12px;
-  background: #f8f9ff;
-  border-radius: 8px;
-  border: 1px dashed #667eea;
-}
 
-.test-title {
-  width: 100%;
-  font-size: 14px;
-  font-weight: 600;
-  color: #667eea;
-  margin-bottom: 8px;
-}
-
-/* 调试信息区域 */
-.debug-info {
-  margin: 16px 0;
-  padding: 12px;
-  background: #fff5f5;
-  border-radius: 8px;
-  border: 1px solid #fed7d7;
-}
-
-.debug-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #e53e3e;
-  margin-bottom: 8px;
-}
-
-.debug-text {
-  font-size: 12px;
-  color: #4a5568;
-  font-family: monospace;
-  white-space: pre-wrap;
-  display: block;
-}
 
 /* 拖拽式收入按钮区域 */
 .draggable-items-area {
@@ -892,22 +850,29 @@
   font-weight: 500;
 }
 
-/* 月份拖拽目标区域 */
-.month-drop-zone {
-  display: none; /* 默认隐藏，拖拽时显示 */
-  height: 40px;
-  background: #e6fffa;
-  border: 2px dashed #319795;
+/* 快速移动提示区域 */
+.month-quick-move {
+  margin: 4px 0;
+  padding: 8px 12px;
+  background: linear-gradient(135deg, #e6fffa 0%, #f0fff4 100%);
+  border: 1px solid #38d9a9;
   border-radius: 8px;
-  margin: 8px 0;
-  align-items: center;
-  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0.8;
 }
 
-.drop-hint {
-  color: #319795;
+.month-quick-move:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(56, 217, 169, 0.2);
+}
+
+.quick-move-hint {
+  color: #087f5b;
   font-size: 12px;
   text-align: center;
+  font-weight: 500;
 }
 
 /* 月度收入标签 */
@@ -932,6 +897,59 @@
 
 .extra-tag {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* 可收缩标题头 */
+.collapsible-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9ff;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.collapsible-header:hover {
+  background: #f0f0ff;
+}
+
+.section-title-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.bonus-count, .income-count {
+  font-size: 12px;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.expand-icon {
+  font-size: 14px;
+  color: #667eea;
+  transition: transform 0.2s ease;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
 }
 
 .month-basic-info {

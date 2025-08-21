@@ -125,7 +125,11 @@ Page({
     taxConfig: null,
 
     // 当前城市文本
-    currentCityText: '默认'
+    currentCityText: '默认',
+
+    // UI收缩状态
+    showBonusDetails: false,
+    showExtraIncomeDetails: false
   },
 
   async onLoad(options) {
@@ -150,10 +154,49 @@ Page({
     }
   },
 
-  // 暂时禁用滚动监听，改为手动控制
-  // onPageScroll(e) {
-  //   console.log('页面滚动:', e.scrollTop);
-  // },
+  // 页面滚动监听
+  onPageScroll(e) {
+    this.handleStickyHeader(e.scrollTop);
+  },
+
+  // 处理粘性头部显示
+  handleStickyHeader(scrollTop) {
+    // 只有在年度计算结果页面且有展开的月份详情时才处理
+    if (this.data.activeTab !== 1 || !this.data.yearlyResult.calculated) {
+      return;
+    }
+
+    // 找到当前展开的月份
+    const expandedMonth = this.data.yearlyResult.monthlyDetails?.find(month => month.showDetails);
+    
+    if (!expandedMonth) {
+      // 没有展开的月份，隐藏固定头部
+      if (this.data.fixedHeaderMonth) {
+        this.setData({
+          fixedHeaderMonth: null,
+          hasFixedHeader: false
+        });
+      }
+      return;
+    }
+
+    // 估算月份卡片的位置（基于滚动距离）
+    // 年度汇总大约400px，月度明细标题50px，每个月份卡片大约150px
+    const estimatedCardTop = 450 + (expandedMonth.month - 1) * 150;
+    const shouldShowFixed = scrollTop > estimatedCardTop - 50;
+
+    if (shouldShowFixed && this.data.fixedHeaderMonth !== expandedMonth.month) {
+      this.setData({
+        fixedHeaderMonth: expandedMonth.month,
+        hasFixedHeader: true
+      });
+    } else if (!shouldShowFixed && this.data.fixedHeaderMonth === expandedMonth.month) {
+      this.setData({
+        fixedHeaderMonth: null,
+        hasFixedHeader: false
+      });
+    }
+  },
 
   async initializeApp() {
     console.log('开始初始化个税计算器...');
@@ -672,19 +715,33 @@ Page({
   addBonus() {
     console.log('addBonus 函数被调用了！');
     
-    wx.showModal({
-      title: '添加年终奖',
-      editable: true,
-      placeholderText: '请输入金额',
+    // 弹出选择输入方式
+    wx.showActionSheet({
+      itemList: ['直接输入金额', '按月工资倍数计算'],
       success: (res) => {
-        console.log('Modal success callback:', res);
+        if (res.tapIndex === 0) {
+          // 直接输入金额
+          this.inputBonusAmount();
+        } else if (res.tapIndex === 1) {
+          // 按月数计算
+          this.inputBonusMonths();
+        }
+      }
+    });
+  },
+
+  // 直接输入年终奖金额
+  inputBonusAmount() {
+    wx.showModal({
+      title: '输入年终奖金额',
+      editable: true,
+      placeholderText: '请输入金额（元）',
+      success: (res) => {
         if (res.confirm && res.content) {
           const amount = parseFloat(res.content);
-          console.log('解析的金额:', amount);
           if (!isNaN(amount) && amount > 0) {
-            // 直接添加到12月，无需选择月份
             this.directAddBonusToMonth(amount, 12);
-          } else {
+    } else {
             wx.showToast({
               title: '请输入有效金额',
               icon: 'none'
@@ -695,13 +752,55 @@ Page({
     });
   },
 
+  // 按月数计算年终奖
+  inputBonusMonths() {
+    const currentSalary = parseFloat(this.data.yearlyForm.salary);
+    if (!currentSalary || currentSalary <= 0) {
+      wx.showToast({
+        title: '请先设置月薪',
+        icon: 'none'
+      });
+      return;
+    }
+
+    wx.showModal({
+      title: '按月工资倍数计算',
+      content: `当前月薪：¥${currentSalary}`,
+      editable: true,
+      placeholderText: '请输入月数（如13表示13薪）',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const months = parseFloat(res.content);
+          if (!isNaN(months) && months > 0) {
+            const amount = currentSalary * months;
+            wx.showModal({
+              title: '确认年终奖金额',
+              content: `${months}个月工资 = ¥${amount.toFixed(2)}`,
+              success: (confirmRes) => {
+                if (confirmRes.confirm) {
+                  this.directAddBonusToMonth(amount, 12, months);
+                }
+              }
+            });
+    } else {
+            wx.showToast({
+              title: '请输入有效月数',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
   // 直接添加年终奖到指定月份
-  directAddBonusToMonth(amount, month = 12) {
+  directAddBonusToMonth(amount, month = 12, months = null) {
     const bonuses = [...(this.data.yearlyForm.bonuses || [])];
     const newBonus = {
       id: Date.now(),
       month: month,
-      amount: amount
+      amount: amount,
+      months: months // 如果是按月数计算，记录月数
     };
     bonuses.push(newBonus);
     
@@ -714,8 +813,9 @@ Page({
     this.saveUserData();
     this.recalculateYearlyIfNeeded();
     
+    const displayText = months ? `${months}个月年终奖` : '年终奖';
     wx.showToast({
-      title: `年终奖已添加到${month}月`,
+      title: `${displayText}已添加到${month}月`,
       icon: 'success'
     });
   },
@@ -754,7 +854,7 @@ Page({
           if (!isNaN(amount) && amount > 0) {
             // 选择收入类型后直接添加到12月
             this.selectIncomeTypeAndAdd(amount);
-          } else {
+    } else {
             wx.showToast({
               title: '请输入有效金额',
               icon: 'none'
@@ -1334,64 +1434,6 @@ Page({
     });
   },
 
-  // 基础功能测试
-  basicTest() {
-    console.log('基础测试函数被调用');
-    console.log('当前activeTab:', this.data.activeTab);
-    console.log('当前yearlyForm:', this.data.yearlyForm);
-    
-    wx.showToast({
-      title: '基础测试成功！',
-      icon: 'success'
-    });
-  },
-
-  // 直接添加年终奖（绕过模态框）
-  directAddBonus() {
-    console.log('直接添加年终奖');
-    
-    const bonuses = [...(this.data.yearlyForm.bonuses || [])];
-    const newBonus = {
-      id: Date.now(),
-      month: 12,
-      amount: 50000
-    };
-    bonuses.push(newBonus);
-    
-    console.log('准备添加年终奖:', newBonus);
-    console.log('新的bonuses数组:', bonuses);
-    
-    this.setData({
-      'yearlyForm.bonuses': bonuses,
-      debugInfo: `年终奖数量: ${bonuses.length}, 最新: ${newBonus.amount}元/${newBonus.month}月`
-    }, () => {
-      console.log('setData完成，当前bonuses:', this.data.yearlyForm.bonuses);
-    });
-    
-    this.saveUserData();
-    
-    wx.showToast({
-      title: '直接添加年终奖成功！',
-      icon: 'success'
-    });
-  },
-
-  // 显示调试信息
-  showDebugInfo() {
-    const info = {
-      activeTab: this.data.activeTab,
-      bonusCount: this.data.yearlyForm.bonuses?.length || 0,
-      extraIncomeCount: this.data.yearlyForm.extraIncomes?.length || 0,
-      fixedHeaderMonth: this.data.fixedHeaderMonth
-    };
-    
-    this.setData({
-      debugInfo: JSON.stringify(info, null, 2)
-    });
-    
-    console.log('调试信息:', info);
-  },
-
   // 选择移动目标（点击收入按钮时）
   selectMoveTarget(e) {
     const { id, type } = e.currentTarget.dataset;
@@ -1410,23 +1452,69 @@ Page({
     });
   },
 
-  // 测试固定头部功能（强制显示）
-  testFixedHeader() {
-    console.log('testFixedHeader 被调用');
-    
-    // 强制切换固定头部状态，不依赖其他条件
-    const newState = this.data.fixedHeaderMonth ? null : 3; // 强制显示3月
-    
+  // 切换年终奖详情显示
+  toggleBonusDetails() {
     this.setData({
-      fixedHeaderMonth: newState,
-      hasFixedHeader: !!newState // 添加控制类名的标志
-    }, () => {
-      console.log('固定头部状态已更新为:', this.data.fixedHeaderMonth);
+      showBonusDetails: !this.data.showBonusDetails
+    });
+  },
+
+  // 切换额外收入详情显示
+  toggleExtraIncomeDetails() {
+    this.setData({
+      showExtraIncomeDetails: !this.data.showExtraIncomeDetails
+    });
+  },
+
+  // 显示移动到指定月份的选项
+  showMoveToMonthOptions(e) {
+    const { month } = e.currentTarget.dataset;
+    const targetMonth = parseInt(month);
+    
+    // 构建可移动的收入列表
+    const moveOptions = [];
+    
+    // 添加年终奖选项
+    this.data.yearlyForm.bonuses.forEach(bonus => {
+      if (bonus.month !== targetMonth) {
+        const label = bonus.months ? `${bonus.months}个月年终奖 (¥${bonus.amount})` : `年终奖 (¥${bonus.amount})`;
+        moveOptions.push({
+          label: label,
+          id: bonus.id,
+          type: 'bonus'
+        });
+      }
     });
     
-    wx.showToast({
-      title: newState ? '固定头部已强制开启(3月)' : '固定头部已关闭',
-      icon: 'success'
+    // 添加额外收入选项
+    this.data.yearlyForm.extraIncomes.forEach(income => {
+      if (income.month !== targetMonth) {
+        moveOptions.push({
+          label: `${income.type} (¥${income.amount})`,
+          id: income.id,
+          type: 'extraIncome'
+        });
+      }
+    });
+    
+    if (moveOptions.length === 0) {
+      wx.showToast({
+        title: `${targetMonth}月已无可移动收入`,
+        icon: 'none'
+      });
+      return;
+    }
+    
+    wx.showActionSheet({
+      itemList: moveOptions.map(option => option.label),
+      success: (res) => {
+        const selectedOption = moveOptions[res.tapIndex];
+        if (selectedOption.type === 'bonus') {
+          this.moveBonusToMonth(selectedOption.id, targetMonth);
+        } else if (selectedOption.type === 'extraIncome') {
+          this.moveExtraIncomeToMonth(selectedOption.id, targetMonth);
+        }
+      }
     });
   },
 
