@@ -567,7 +567,7 @@
                     <view class="help-btn" data-type="childEducation" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="1000元/月/子女" 
                     value="{{advancedConfig.deductions.childEducation}}" 
@@ -581,7 +581,7 @@
                     <view class="help-btn" data-type="continuingEducation" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="400元/月" 
                     value="{{advancedConfig.deductions.continuingEducation}}" 
@@ -598,7 +598,7 @@
                     <view class="help-btn" data-type="housingLoan" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="1000元/月" 
                     value="{{advancedConfig.deductions.housingLoan}}" 
@@ -612,7 +612,7 @@
                     <view class="help-btn" data-type="housingRent" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="800-1500元/月" 
                     value="{{advancedConfig.deductions.housingRent}}" 
@@ -629,7 +629,7 @@
                     <view class="help-btn" data-type="elderlySupport" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="2000元/月" 
                     value="{{advancedConfig.deductions.elderlySupport}}" 
@@ -643,7 +643,7 @@
                     <view class="help-btn" data-type="seriousIllness" bindtap="showDeductionHelp">?</view>
                   </view>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="年度总金额" 
                     value="{{advancedConfig.deductions.seriousIllness}}" 
@@ -700,7 +700,7 @@
                 <view class="form-group half">
                   <text class="config-label">企业补充公积金比例（%）</text>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="企业比例" 
                     value="{{advancedConfig.supplementaryFundRates.company}}" 
@@ -711,7 +711,7 @@
                 <view class="form-group half">
                   <text class="config-label">个人补充公积金比例（%）</text>
                   <input 
-                    class="config-input" 
+                    class="input-field" 
                     type="number" 
                     placeholder="个人比例" 
                     value="{{advancedConfig.supplementaryFundRates.personal}}" 
@@ -738,18 +738,19 @@
               <view class="rate-category">
                 <view class="rate-title">养老保险（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
-                      class="rate-input" 
-                      type="number" 
-                      value="{{advancedConfig.customRates.pension.company}}" 
-                      data-type="pension"
-                      data-side="company"
-                      bindinput="onCustomRateInput"
-                    />
+                          class="rate-input" 
+                          type="number" 
+                          value="{{advancedConfig.customRates.pension.company}}" 
+                          data-type="pension"
+                          data-side="company"
+                          bindinput="onCustomRateInput"
+                        />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
@@ -766,24 +767,25 @@
               <view class="rate-category">
                 <view class="rate-title">医疗保险（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.medical.company}}" 
-                      data-type="medical"
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.medical.personal}}" 
-                      data-type="medical"
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -794,24 +796,25 @@
               <view class="rate-category">
                 <view class="rate-title">失业保险（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.unemployment.company}}" 
-                      data-type="unemployment"
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.unemployment.personal}}" 
-                      data-type="unemployment"
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -822,24 +825,25 @@
               <view class="rate-category">
                 <view class="rate-title">工伤保险（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.injury.company}}" 
-                      data-type="injury"
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.injury.personal}}" 
-                      data-type="injury"
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -850,24 +854,25 @@
               <view class="rate-category">
                 <view class="rate-title">生育保险（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.maternity.company}}" 
-                      data-type="maternity"
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.maternity.personal}}" 
-                      data-type="maternity"
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />
@@ -878,24 +883,25 @@
               <view class="rate-category">
                 <view class="rate-title">住房公积金（%）</view>
                 <view class="rate-row">
-                  <view class="rate-item">
+                  <view class="rate-card">
                     <text class="rate-label">企业</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.housingFund.company}}" 
-                      data-type="housingFund"
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
                       data-side="company"
                       bindinput="onCustomRateInput"
                     />
                   </view>
-                  <view class="rate-item">
+
+                  <view class="rate-card">
                     <text class="rate-label">个人</text>
                     <input 
                       class="rate-input" 
                       type="number" 
-                      value="{{advancedConfig.customRates.housingFund.personal}}" 
-                      data-type="housingFund"
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
                       data-side="personal"
                       bindinput="onCustomRateInput"
                     />

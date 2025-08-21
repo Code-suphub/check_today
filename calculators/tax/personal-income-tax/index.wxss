@@ -161,13 +161,15 @@
 
 .input-field {
   width: 100%;
-  padding: 12px 16px;
+  height: 36px;
+  line-height: 36px;   /* 与 height 相同 */
+  padding: 0 16px;     /* 去掉上下 padding，避免被撑开 */
   border: 2px solid #e8e8e8;
   border-radius: 12px;
   font-size: 16px;
   background: #fafafa;
-  transition: all 0.3s ease;
   box-sizing: border-box;
+  text-align: left;    /* 如需水平居中改为 center */
 }
 
 .input-field:focus {
@@ -991,11 +993,6 @@
   margin-bottom: 12px;
 }
 
-.rate-row {
-  display: flex;
-  gap: 16px;
-}
-
 .rate-item {
   flex: 1;
   display: flex;
@@ -1010,7 +1007,19 @@
 }
 
 .rate-input {
-  padding: 8px 12px;
+  flex: 1 1 0;
+  max-width: 90px;
+  padding: 8px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+  line-height: 1; 
+}
+
+.rate-input {
+  width: 100%;
+  height: 100%;
   border: 1px solid #e8e8e8;
   border-radius: 8px;
   font-size: 14px;
@@ -1132,6 +1141,24 @@
   color: #6b7280;
 }
 
+.rate-row {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+}
+
+.rate-card {
+  flex: 1;
+  display: flex;
+  align-items: center;   /* 垂直居中 */
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
 /* 响应式设计 */
 @media (max-width: 480px) {
   .result-row {
@@ -1181,10 +1208,6 @@
     min-width: auto;
   }
   
-  .rate-row {
-    flex-direction: column;
-    gap: 12px;
-  }
   
   .cumulative-info {
     flex-direction: column;
