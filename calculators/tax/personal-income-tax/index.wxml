@@ -1,5 +1,19 @@
 <!--智能个税计算器-->
 <view class="page">
+  <!-- 全局固定头部 -->
+  <view wx:if="{{fixedHeaderMonth}}" class="global-fixed-header" data-month="{{fixedHeaderMonth}}" bindtap="toggleMonthDetails">
+    <view class="fixed-header-content">
+      <view class="fixed-month-info">
+        <text class="fixed-month-name">{{fixedHeaderMonth}}月详情</text>
+        <text class="close-hint">👆 点击收起</text>
+      </view>
+      <view class="fixed-month-summary" wx:for="{{yearlyResult.monthlyDetails}}" wx:for-item="monthItem" wx:if="{{monthItem.month === fixedHeaderMonth}}" wx:key="month">
+        <text class="fixed-summary-item">税前: ¥{{monthItem.grossSalary}}</text>
+        <text class="fixed-summary-item">税后: ¥{{monthItem.netSalary}}</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 加载状态 -->
   <view class="loading" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
@@ -7,7 +21,7 @@
   </view>
 
   <!-- 主要内容 -->
-  <view class="main-content" wx:else>
+  <view class="main-content {{hasFixedHeader ? 'has-fixed-header' : ''}}" wx:else>
     <!-- 顶部导航 -->
     <view class="tab-bar">
       <view 
@@ -209,6 +223,20 @@
 
 
 
+          <!-- 基础测试 -->
+          <view class="test-section">
+            <view class="test-title">🧪 调试工具</view>
+            <button class="test-fixed-btn" bindtap="basicTest">基础测试</button>
+            <button class="test-fixed-btn" bindtap="directAddBonus">直接添加年终奖</button>
+            <button class="test-fixed-btn" bindtap="showDebugInfo">显示调试信息</button>
+          </view>
+          
+          <!-- 调试信息显示 -->
+          <view class="debug-info" wx:if="{{debugInfo}}">
+            <view class="debug-title">📊 调试信息</view>
+            <text class="debug-text">{{debugInfo}}</text>
+          </view>
+
           <!-- 年终奖管理 -->
           <view class="bonus-section">
             <view class="section-header-with-btn">
@@ -216,16 +244,16 @@
               <button class="add-btn compact" bindtap="addBonus">+ 添加年终奖</button>
             </view>
 
-            <view class="bonus-list" wx:if="{{yearlyForm.bonuses.length > 0}}">
-              <view class="bonus-item" wx:for="{{yearlyForm.bonuses}}" wx:key="id">
-                <view class="bonus-info">
-                  <text class="bonus-month">{{item.month}}月</text>
-                  <text class="bonus-amount">¥{{item.amount}}</text>
-                  <text class="bonus-type">年终奖</text>
+            <!-- 拖拽式年终奖按钮 -->
+            <view class="draggable-items-area">
+              <view class="draggable-item bonus-chip" wx:for="{{yearlyForm.bonuses}}" wx:key="id" data-id="{{item.id}}" data-type="bonus" bindtap="selectMoveTarget">
+                <view class="chip-content">
+                  <text class="chip-amount">¥{{item.amount}}</text>
+                  <text class="chip-label">年终奖</text>
+                  <text class="chip-month">{{item.month}}月</text>
                 </view>
-                <view class="bonus-actions">
-                  <text class="move-btn" data-id="{{item.id}}" bindtap="moveBonus">移动</text>
-                  <text class="remove-btn" data-id="{{item.id}}" bindtap="removeBonus">删除</text>
+                <view class="chip-actions">
+                  <text class="chip-remove" data-id="{{item.id}}" bindtap="removeBonus" catchtap>✕</text>
                 </view>
               </view>
             </view>
@@ -238,16 +266,16 @@
               <button class="add-btn compact" bindtap="addExtraIncome">+ 添加收入</button>
             </view>
 
-            <view class="income-list" wx:if="{{yearlyForm.extraIncomes.length > 0}}">
-              <view class="income-item" wx:for="{{yearlyForm.extraIncomes}}" wx:key="id">
-                <view class="income-info">
-                  <text class="income-month">{{item.month}}月</text>
-                  <text class="income-amount">¥{{item.amount}}</text>
-                  <text class="income-type">{{item.type}}</text>
+            <!-- 拖拽式额外收入按钮 -->
+            <view class="draggable-items-area">
+              <view class="draggable-item income-chip" wx:for="{{yearlyForm.extraIncomes}}" wx:key="id" data-id="{{item.id}}" data-type="extraIncome" bindtap="selectMoveTarget">
+                <view class="chip-content">
+                  <text class="chip-amount">¥{{item.amount}}</text>
+                  <text class="chip-label">{{item.type}}</text>
+                  <text class="chip-month">{{item.month}}月</text>
                 </view>
-                <view class="income-actions">
-                  <text class="move-btn" data-id="{{item.id}}" bindtap="moveExtraIncome">移动</text>
-                  <text class="remove-btn" data-id="{{item.id}}" bindtap="removeExtraIncome">删除</text>
+                <view class="chip-actions">
+                  <text class="chip-remove" data-id="{{item.id}}" bindtap="removeExtraIncome" catchtap>✕</text>
                 </view>
               </view>
             </view>
@@ -365,10 +393,18 @@
 
         <!-- 月度明细 -->
         <view class="monthly-details" wx:if="{{yearlyResult.calculated}}">
-          <view class="monthly-title">月度明细</view>
+          <view class="monthly-title-with-test">
+            <view class="monthly-title">月度明细</view>
+            <button class="test-fixed-btn" bindtap="testFixedHeader">测试固定头部</button>
+          </view>
           
-          <view class="month-item" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
-            <view class="month-header {{monthData.showDetails ? 'sticky-header' : ''}}" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
+          <view class="month-item {{monthData.showDetails && monthData.month === fixedHeaderMonth ? 'has-fixed-header' : ''}}" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
+            <!-- 拖拽目标区域 -->
+            <view class="month-drop-zone" data-month="{{monthData.month}}">
+              <view class="drop-hint">将年终奖/额外收入拖到这里</view>
+            </view>
+            
+            <view class="month-header" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
               <view class="month-basic-info">
                 <text class="month-name">{{monthData.month}}月</text>
                 <view class="month-amounts">
@@ -382,6 +418,17 @@
                   </view>
                 </view>
               </view>
+              
+              <!-- 显示当月的年终奖和额外收入 -->
+              <view class="month-incomes">
+                <view class="month-bonus" wx:for="{{yearlyForm.bonuses}}" wx:for-item="bonus" wx:key="id" wx:if="{{bonus.month === monthData.month}}">
+                  <text class="income-tag bonus-tag">🎁 ¥{{bonus.amount}}</text>
+                </view>
+                <view class="month-extra" wx:for="{{yearlyForm.extraIncomes}}" wx:for-item="extra" wx:key="id" wx:if="{{extra.month === monthData.month}}">
+                  <text class="income-tag extra-tag">💰 ¥{{extra.amount}}</text>
+                </view>
+              </view>
+              
               <view class="month-toggle">
                 <view class="toggle-icon {{monthData.showDetails ? 'expanded' : ''}}">▼</view>
               </view>
@@ -391,12 +438,20 @@
             <view class="month-details" wx:if="{{monthData.showDetails}}">
               <view class="cumulative-info">
                 <text class="cumulative-label">累计收入: ¥{{monthData.cumulativeIncome}}</text>
+                <text class="cumulative-label">累计税后: ¥{{monthData.cumulativeAfterTax}}</text>
                 <text class="cumulative-label">累计个税: ¥{{monthData.cumulativeTax}}</text>
                 <text class="cumulative-label">累计企业缴费: ¥{{monthData.cumulativeCompany}}</text>
                 <text class="cumulative-label">累计个人缴费: ¥{{monthData.cumulativePersonal}}</text>
               </view>
+
+              <!-- 五险一金详情展开按钮 -->
+              <view class="insurance-toggle" data-month="{{monthData.month}}" bindtap="toggleInsuranceDetails">
+                <text class="toggle-text">五险一金详情</text>
+                <text class="toggle-icon">{{monthData.showInsuranceDetails ? '收起' : '展开'}}</text>
+              </view>
               
-              <view class="month-detail-list">
+              <!-- 五险一金详情列表 -->
+              <view class="month-detail-list" wx:if="{{monthData.showInsuranceDetails}}">
                 <!-- 养老保险 -->
                 <view class="detail-item-with-cumulative">
                   <view class="detail-name">养老保险</view>

@@ -612,18 +612,66 @@
   background: #f0f0ff;
 }
 
-.month-header.sticky-header {
-  position: sticky;
-  top: 0;
-  z-index: 100 !important;
-  background: white !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-  border-radius: 12px 12px 0 0;
-  border-bottom: 2px solid #667eea;
-  margin-bottom: 0;
+/* 全局固定头部 */
+.global-fixed-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 9999 !important;
+  background: #667eea !important;
+  color: white !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
 }
 
-/* 为月度明细容器添加相对定位，确保sticky生效 */
+/* 固定头部内容布局 */
+.fixed-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fixed-month-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fixed-month-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+}
+
+.fixed-month-summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.fixed-summary-item {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* 动画效果 */
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 为月度明细容器添加相对定位 */
 .monthly-details {
   position: relative;
 }
@@ -632,15 +680,258 @@
   position: relative;
 }
 
-/* 当展开详情时，增强月度头部的视觉效果 */
-.month-header.sticky-header::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
+/* 当有固定头部时，为主内容添加顶部间距 */
+.page:has(.global-fixed-header) .main-content {
+  padding-top: 80px; /* 为固定头部预留空间 */
+}
+
+/* 兼容性：如果不支持:has，则用类名控制 */
+.main-content.has-fixed-header {
+  padding-top: 80px;
+}
+
+.close-hint {
+  font-size: 12px;
+  color: #999;
+  margin-left: 8px;
+}
+
+/* 固定头部中的关闭提示 */
+.fixed-header .close-hint {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+}
+
+/* 月度明细标题区域 */
+.monthly-title-with-test {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.test-fixed-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  min-width: auto;
+  margin: 0 4px;
+}
+
+/* 测试区域 */
+.test-section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 12px;
+  background: #f8f9ff;
+  border-radius: 8px;
+  border: 1px dashed #667eea;
+}
+
+.test-title {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: #667eea;
+  margin-bottom: 8px;
+}
+
+/* 调试信息区域 */
+.debug-info {
+  margin: 16px 0;
+  padding: 12px;
+  background: #fff5f5;
+  border-radius: 8px;
+  border: 1px solid #fed7d7;
+}
+
+.debug-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e53e3e;
+  margin-bottom: 8px;
+}
+
+.debug-text {
+  font-size: 12px;
+  color: #4a5568;
+  font-family: monospace;
+  white-space: pre-wrap;
+  display: block;
+}
+
+/* 拖拽式收入按钮区域 */
+.draggable-items-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 12px;
+  background: #f8f9ff;
+  border-radius: 12px;
+  border: 2px dashed #c3caea;
+  min-height: 60px;
+  align-items: center;
+}
+
+.draggable-items-area:empty::before {
+  content: '将在这里显示年终奖和额外收入';
+  color: #a0aec0;
+  font-size: 14px;
+  width: 100%;
+  text-align: center;
+}
+
+/* 拖拽式收入按钮（芯片样式） */
+.draggable-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: move;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.draggable-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.bonus-chip {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.income-chip {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.chip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: 8px;
+}
+
+.chip-amount {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chip-label {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.chip-month {
+  font-size: 11px;
+  opacity: 0.8;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 2px 6px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.chip-actions {
+  display: flex;
+  align-items: center;
+}
+
+.chip-remove {
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.chip-remove:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* 五险一金详情展开按钮 */
+.insurance-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  margin: 12px 0;
+  background: #f8f9ff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.insurance-toggle:hover {
+  background: #f0f0ff;
+}
+
+.toggle-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.toggle-icon {
+  font-size: 12px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+/* 月份拖拽目标区域 */
+.month-drop-zone {
+  display: none; /* 默认隐藏，拖拽时显示 */
+  height: 40px;
+  background: #e6fffa;
+  border: 2px dashed #319795;
+  border-radius: 8px;
+  margin: 8px 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-hint {
+  color: #319795;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* 月度收入标签 */
+.month-incomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.income-tag {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  color: white;
+  font-weight: 500;
+}
+
+.bonus-tag {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.extra-tag {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
 }
 
 .month-basic-info {
