@@ -1,4 +1,4 @@
-<!--个人所得税计算器页面-->
+<!--智能个税计算器-->
 <view class="page">
   <!-- 加载状态 -->
   <view class="loading" wx:if="{{loading}}">
@@ -6,11 +6,870 @@
     <text class="loading-text">加载中...</text>
   </view>
 
-  <!-- 计算器内容 -->
-  <calculator-base
-    wx:else
-    config="{{config}}"
-    type="form"
-    bind:calculate="onCalculate"
-  />
+  <!-- 主要内容 -->
+  <view class="main-content" wx:else>
+    <!-- 顶部导航 -->
+    <view class="tab-bar">
+      <view 
+        class="tab-item {{activeTab == 0 ? 'active' : ''}}"
+        data-index="0"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">📊</view>
+        <text class="tab-text">月度计算</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 1 ? 'active' : ''}}"
+        data-index="1"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">📈</view>
+        <text class="tab-text">年度计算</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 2 ? 'active' : ''}}"
+        data-index="2"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">⚙️</view>
+        <text class="tab-text">高级配置</text>
+      </view>
+    </view>
+
+    <!-- 内容区域 -->
+    <view class="content-area">
+      <!-- 月度计算模块 -->
+      <view class="module-section" wx:if="{{activeTab == 0}}">
+        <view class="section-header">
+          <view class="section-title">月度个税计算</view>
+          <view class="section-subtitle">计算单月工资税费详情</view>
+        </view>
+
+        <!-- 基础信息输入 -->
+        <view class="input-section">
+          <view class="section-subtitle">基础信息</view>
+          
+          <view class="form-group">
+            <text class="label">月薪（税前）</text>
+            <input 
+              class="input-field" 
+              type="number" 
+              placeholder="请输入月薪" 
+              value="{{monthlyForm.salary}}" 
+              data-field="salary"
+              bindinput="onMonthlyInput"
+            />
+          </view>
+
+          <!-- 专项附加扣除 -->
+          <view class="deduction-section">
+            <view class="section-subtitle">专项附加扣除</view>
+            
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">子女教育</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="1000元/月/子女" 
+                  value="{{monthlyForm.deductions.childEducation}}" 
+                  data-field="childEducation"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">继续教育</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="400元/月" 
+                  value="{{monthlyForm.deductions.continuingEducation}}" 
+                  data-field="continuingEducation"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+            </view>
+
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">住房贷款利息</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="1000元/月" 
+                  value="{{monthlyForm.deductions.housingLoan}}" 
+                  data-field="housingLoan"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">住房租金</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="800-1500元/月" 
+                  value="{{monthlyForm.deductions.housingRent}}" 
+                  data-field="housingRent"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+            </view>
+
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">赡养老人</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="2000元/月" 
+                  value="{{monthlyForm.deductions.elderlySupport}}" 
+                  data-field="elderlySupport"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">大病医疗</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="年度金额/12" 
+                  value="{{monthlyForm.deductions.seriousIllness}}" 
+                  data-field="seriousIllness"
+                  bindinput="onDeductionInput"
+                />
+              </view>
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="action-buttons">
+            <button class="config-btn secondary" bindtap="openAdvancedConfig">高级配置</button>
+            <button class="calculate-btn primary" bindtap="calculateMonthly">计算月度个税</button>
+          </view>
+        </view>
+
+        <!-- 计算结果 -->
+        <view class="result-section" wx:if="{{monthlyResult.calculated}}">
+          <view class="result-header">
+            <view class="result-title">月度计算结果</view>
+          </view>
+
+          <!-- 主要结果卡片 -->
+          <view class="result-card main-result">
+            <view class="result-row">
+              <view class="result-item">
+                <view class="result-label">税前工资</view>
+                <view class="result-value primary">¥{{monthlyResult.grossSalary}}</view>
+              </view>
+              <view class="result-item">
+                <view class="result-label">税后工资</view>
+                <view class="result-value success">¥{{monthlyResult.netSalary}}</view>
+              </view>
+            </view>
+            
+            <view class="result-row">
+              <view class="result-item">
+                <view class="result-label">企业缴费</view>
+                <view class="result-value warning">¥{{monthlyResult.companyTotal}}</view>
+              </view>
+              <view class="result-item">
+                <view class="result-label">个人缴费</view>
+                <view class="result-value danger">¥{{monthlyResult.personalTotal}}</view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 详情按钮 -->
+          <view class="detail-toggle" data-type="monthly" bindtap="toggleDetails">
+            <text class="toggle-text">{{monthlyResult.showDetails ? '收起详情' : '查看详情'}}</text>
+            <view class="toggle-icon {{monthlyResult.showDetails ? 'expanded' : ''}}">▼</view>
+          </view>
+
+          <!-- 详细明细 -->
+          <view class="details-section" wx:if="{{monthlyResult.showDetails}}">
+            <view class="details-title">缴费明细</view>
+            
+            <view class="detail-item">
+              <view class="detail-name">养老保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.pension.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.pension.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">医疗保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.medical.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.medical.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">失业保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.unemployment.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.unemployment.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">工伤保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.injury.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.injury.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">生育保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.maternity.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.maternity.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">住房公积金</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.housingFund.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.housingFund.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+              <view class="detail-name">补充公积金</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{monthlyResult.details.supplementaryFund.company}}</text>
+                <text class="personal-value">个人：¥{{monthlyResult.details.supplementaryFund.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">个人所得税</view>
+              <view class="detail-values">
+                <text class="personal-value single">¥{{monthlyResult.details.incomeTax}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item" wx:if="{{monthlyResult.details.specialDeductions > 0}}">
+              <view class="detail-name">专项附加扣除</view>
+              <view class="detail-values">
+                <text class="deduction-value single">-¥{{monthlyResult.details.specialDeductions}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 年度计算模块 -->
+      <view class="module-section" wx:if="{{activeTab == 1}}">
+        <view class="section-header">
+          <view class="section-title">年度个税计算</view>
+          <view class="section-subtitle">全年累计税费计算，支持年终奖和额外收入</view>
+        </view>
+
+        <!-- 基础信息输入 -->
+        <view class="input-section">
+          <view class="section-subtitle">基础信息</view>
+          
+          <view class="form-group">
+            <text class="label">月薪（税前）</text>
+            <input 
+              class="input-field" 
+              type="number" 
+              placeholder="请输入月薪" 
+              value="{{yearlyForm.salary}}" 
+              data-field="salary"
+              bindinput="onYearlyInput"
+            />
+          </view>
+
+          <!-- 专项附加扣除 -->
+          <view class="deduction-section">
+            <view class="section-subtitle">专项附加扣除（月均金额）</view>
+            
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">子女教育</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="1000元/月/子女" 
+                  value="{{yearlyForm.deductions.childEducation}}" 
+                  data-field="childEducation"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">继续教育</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="400元/月" 
+                  value="{{yearlyForm.deductions.continuingEducation}}" 
+                  data-field="continuingEducation"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+            </view>
+
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">住房贷款利息</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="1000元/月" 
+                  value="{{yearlyForm.deductions.housingLoan}}" 
+                  data-field="housingLoan"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">住房租金</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="800-1500元/月" 
+                  value="{{yearlyForm.deductions.housingRent}}" 
+                  data-field="housingRent"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+            </view>
+
+            <view class="form-row">
+              <view class="form-group half">
+                <text class="label">赡养老人</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="2000元/月" 
+                  value="{{yearlyForm.deductions.elderlySupport}}" 
+                  data-field="elderlySupport"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+              <view class="form-group half">
+                <text class="label">大病医疗</text>
+                <input 
+                  class="input-field" 
+                  type="number" 
+                  placeholder="年度总金额" 
+                  value="{{yearlyForm.deductions.seriousIllness}}" 
+                  data-field="seriousIllness"
+                  bindinput="onYearlyDeductionInput"
+                />
+              </view>
+            </view>
+          </view>
+
+          <!-- 年终奖管理 -->
+          <view class="bonus-section">
+            <view class="bonus-header">
+              <view class="bonus-title">年终奖管理</view>
+              <button class="add-bonus-btn" bindtap="addBonus">+ 添加年终奖</button>
+            </view>
+
+            <view class="bonus-list" wx:if="{{yearlyForm.bonuses.length > 0}}">
+              <view class="bonus-item" wx:for="{{yearlyForm.bonuses}}" wx:key="id">
+                <view class="bonus-info">
+                  <text class="bonus-month">{{item.month}}月</text>
+                  <text class="bonus-amount">¥{{item.amount}}</text>
+                  <text class="bonus-type">年终奖</text>
+                </view>
+                <view class="bonus-actions">
+                  <text class="move-btn" data-id="{{item.id}}" bindtap="moveBonus">移动</text>
+                  <text class="remove-btn" data-id="{{item.id}}" bindtap="removeBonus">删除</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 其他额外收入管理 -->
+          <view class="income-section">
+            <view class="income-header">
+              <view class="income-title">其他额外收入</view>
+              <button class="add-income-btn" bindtap="addExtraIncome">+ 添加收入</button>
+            </view>
+
+            <view class="income-list" wx:if="{{yearlyForm.extraIncomes.length > 0}}">
+              <view class="income-item" wx:for="{{yearlyForm.extraIncomes}}" wx:key="id">
+                <view class="income-info">
+                  <text class="income-month">{{item.month}}月</text>
+                  <text class="income-amount">¥{{item.amount}}</text>
+                  <text class="income-type">{{item.type}}</text>
+                </view>
+                <view class="income-actions">
+                  <text class="move-btn" data-id="{{item.id}}" bindtap="moveExtraIncome">移动</text>
+                  <text class="remove-btn" data-id="{{item.id}}" bindtap="removeExtraIncome">删除</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="action-buttons">
+            <button class="config-btn secondary" bindtap="openAdvancedConfig">高级配置</button>
+            <button class="calculate-btn primary" bindtap="calculateYearly">计算年度个税</button>
+          </view>
+        </view>
+
+        <!-- 年度汇总结果 -->
+        <view class="yearly-summary" wx:if="{{yearlyResult.calculated}}">
+          <view class="summary-title">年度汇总</view>
+          
+          <view class="result-card main-result">
+            <view class="result-row">
+              <view class="result-item">
+                <view class="result-label">年度税前</view>
+                <view class="result-value primary">¥{{yearlyResult.grossSalary}}</view>
+              </view>
+              <view class="result-item">
+                <view class="result-label">年度税后</view>
+                <view class="result-value success">¥{{yearlyResult.netSalary}}</view>
+              </view>
+            </view>
+            
+            <view class="result-row">
+              <view class="result-item">
+                <view class="result-label">企业年缴</view>
+                <view class="result-value warning">¥{{yearlyResult.companyTotal}}</view>
+              </view>
+              <view class="result-item">
+                <view class="result-label">个人年缴</view>
+                <view class="result-value danger">¥{{yearlyResult.personalTotal}}</view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 年度详情按钮 -->
+          <view class="detail-toggle" data-type="yearly" bindtap="toggleDetails">
+            <text class="toggle-text">{{yearlyResult.showDetails ? '收起年度详情' : '查看年度详情'}}</text>
+            <view class="toggle-icon {{yearlyResult.showDetails ? 'expanded' : ''}}">▼</view>
+          </view>
+
+          <!-- 年度详细明细 -->
+          <view class="yearly-details" wx:if="{{yearlyResult.showDetails}}">
+            <view class="details-title">年度缴费明细</view>
+            
+            <view class="detail-item">
+              <view class="detail-name">养老保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.pension.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.pension.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">医疗保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.medical.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.medical.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">失业保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.unemployment.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.unemployment.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">工伤保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.injury.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.injury.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">生育保险</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.maternity.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.maternity.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">住房公积金</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.housingFund.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.housingFund.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+              <view class="detail-name">补充公积金</view>
+              <view class="detail-values">
+                <text class="company-value">企业：¥{{yearlyResult.yearlyDetails.supplementaryFund.company}}</text>
+                <text class="personal-value">个人：¥{{yearlyResult.yearlyDetails.supplementaryFund.personal}}</text>
+              </view>
+            </view>
+
+            <view class="detail-item">
+              <view class="detail-name">个人所得税</view>
+              <view class="detail-values">
+                <text class="personal-value single">¥{{yearlyResult.yearlyDetails.incomeTax}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 月度明细 -->
+        <view class="monthly-details" wx:if="{{yearlyResult.calculated}}">
+          <view class="monthly-title">月度明细</view>
+          
+          <view class="month-item" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
+            <view class="month-header" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
+              <view class="month-info">
+                <text class="month-name">{{monthData.month}}月</text>
+                <text class="month-summary">税前: ¥{{monthData.grossSalary}} | 税后: ¥{{monthData.netSalary}}</text>
+              </view>
+              <view class="month-toggle">
+                <text class="company-total">企业: ¥{{monthData.companyTotal}}</text>
+                <text class="personal-total">个人: ¥{{monthData.personalTotal}}</text>
+                <view class="toggle-icon {{monthData.showDetails ? 'expanded' : ''}}">▼</view>
+              </view>
+            </view>
+
+            <!-- 月度详情 -->
+            <view class="month-details" wx:if="{{monthData.showDetails}}">
+              <view class="cumulative-info">
+                <text class="cumulative-label">累计收入: ¥{{monthData.cumulativeIncome}}</text>
+                <text class="cumulative-label">累计个税: ¥{{monthData.cumulativeTax}}</text>
+                <text class="cumulative-label">累计企业缴费: ¥{{monthData.cumulativeCompany}}</text>
+                <text class="cumulative-label">累计个人缴费: ¥{{monthData.cumulativePersonal}}</text>
+              </view>
+              
+              <view class="month-detail-list">
+                <view class="detail-item">
+                  <view class="detail-name">养老保险</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.pension.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.pension.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">医疗保险</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.medical.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.medical.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">失业保险</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.unemployment.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.unemployment.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">工伤保险</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.injury.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.injury.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">生育保险</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.maternity.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.maternity.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">住房公积金</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.housingFund.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.housingFund.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+                  <view class="detail-name">补充公积金</view>
+                  <view class="detail-values">
+                    <text class="company-value">企业：¥{{monthData.details.supplementaryFund.company}}</text>
+                    <text class="personal-value">个人：¥{{monthData.details.supplementaryFund.personal}}</text>
+                  </view>
+                </view>
+
+                <view class="detail-item">
+                  <view class="detail-name">个人所得税</view>
+                  <view class="detail-values">
+                    <text class="personal-value single">¥{{monthData.details.incomeTax}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 高级配置模块 -->
+      <view class="module-section" wx:if="{{activeTab == 2}}">
+        <view class="section-header">
+          <view class="section-title">高级配置</view>
+          <view class="section-subtitle">自定义税率和地区设置</view>
+        </view>
+
+        <view class="config-section">
+          <!-- 地区选择 -->
+          <view class="config-group">
+            <view class="config-title">地区选择</view>
+            <view class="config-desc">不同地区的社保和公积金缴费比例不同</view>
+            
+            <view class="city-selector">
+              <view 
+                class="city-item {{advancedConfig.selectedCity === item.value ? 'active' : ''}}"
+                wx:for="{{cityOptions}}" 
+                wx:key="value"
+                data-city="{{item.value}}"
+                bindtap="selectCity"
+              >
+                <text class="city-name">{{item.label}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 补充公积金设置 -->
+          <view class="config-group">
+            <view class="config-title">补充公积金</view>
+            <view class="config-item switch-item">
+              <text class="config-label">启用补充公积金</text>
+              <switch 
+                checked="{{advancedConfig.hasSupplementaryFund}}" 
+                bindchange="onSupplementaryFundChange"
+              />
+            </view>
+            
+            <view class="config-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+              <text class="config-label">补充公积金比例（%）</text>
+              <input 
+                class="config-input" 
+                type="number" 
+                placeholder="请输入比例" 
+                value="{{advancedConfig.supplementaryFundRate}}" 
+                bindinput="onSupplementaryFundRateInput"
+              />
+            </view>
+          </view>
+
+          <!-- 自定义税率设置 -->
+          <view class="config-group">
+            <view class="config-title">自定义税率</view>
+            <view class="config-item switch-item">
+              <text class="config-label">启用自定义税率</text>
+              <switch 
+                checked="{{advancedConfig.useCustomRates}}" 
+                bindchange="onCustomRatesChange"
+              />
+            </view>
+
+            <view class="custom-rates-section" wx:if="{{advancedConfig.useCustomRates}}">
+              <view class="rate-category">
+                <view class="rate-title">养老保险（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.pension.company}}" 
+                      data-type="pension"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.pension.personal}}" 
+                      data-type="pension"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+
+              <view class="rate-category">
+                <view class="rate-title">医疗保险（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.medical.company}}" 
+                      data-type="medical"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.medical.personal}}" 
+                      data-type="medical"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+
+              <view class="rate-category">
+                <view class="rate-title">失业保险（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.unemployment.company}}" 
+                      data-type="unemployment"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.unemployment.personal}}" 
+                      data-type="unemployment"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+
+              <view class="rate-category">
+                <view class="rate-title">工伤保险（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.injury.company}}" 
+                      data-type="injury"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.injury.personal}}" 
+                      data-type="injury"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+
+              <view class="rate-category">
+                <view class="rate-title">生育保险（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.maternity.company}}" 
+                      data-type="maternity"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.maternity.personal}}" 
+                      data-type="maternity"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+
+              <view class="rate-category">
+                <view class="rate-title">住房公积金（%）</view>
+                <view class="rate-row">
+                  <view class="rate-item">
+                    <text class="rate-label">企业</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.housingFund.company}}" 
+                      data-type="housingFund"
+                      data-side="company"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                  <view class="rate-item">
+                    <text class="rate-label">个人</text>
+                    <input 
+                      class="rate-input" 
+                      type="number" 
+                      value="{{advancedConfig.customRates.housingFund.personal}}" 
+                      data-type="housingFund"
+                      data-side="personal"
+                      bindinput="onCustomRateInput"
+                    />
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="config-actions">
+            <button class="reset-btn" bindtap="resetConfig">重置为默认</button>
+            <button class="save-btn" bindtap="saveConfig">保存配置</button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 高级配置弹窗 -->
+  <view class="config-modal" wx:if="{{showConfigModal}}" bindtap="closeConfigModal">
+    <view class="config-modal-content" catchtap="">
+      <view class="config-modal-header">
+        <text class="config-modal-title">高级配置</text>
+        <text class="config-modal-close" bindtap="closeConfigModal">×</text>
+      </view>
+      <view class="config-modal-body">
+        <text class="config-modal-desc">当前地区：{{currentCityText}}</text>
+        <text class="config-modal-desc">如需修改配置，请前往"高级配置"标签页</text>
+      </view>
+      <view class="config-modal-footer">
+        <button class="modal-btn primary" bindtap="goToAdvancedConfig">前往配置</button>
+        <button class="modal-btn secondary" bindtap="closeConfigModal">关闭</button>
+      </view>
+    </view>
+  </view>
 </view>

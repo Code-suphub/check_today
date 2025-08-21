@@ -1,8 +1,10 @@
-/* 个人所得税计算器页面样式 */
+/* 智能个税计算器样式 */
 
+/* 全局样式 */
 .page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* 加载状态 */
@@ -12,105 +14,962 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: #f5f5f5;
+  color: white;
 }
 
 .loading-spinner {
-  width: 60rpx;
-  height: 60rpx;
-  border: 4rpx solid #e1e8ed;
-  border-top: 4rpx solid #667eea;
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
+  border-top-color: white;
   animation: spin 1s linear infinite;
-  margin-bottom: 30rpx;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  to { transform: rotate(360deg); }
 }
 
 .loading-text {
-  font-size: 28rpx;
+  margin-top: 16px;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+/* 主要内容 */
+.main-content {
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* 标签页导航 */
+.tab-bar {
+  display: flex;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 8px 16px;
+  margin: 16px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 16px;
+  z-index: 100;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 8px;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+
+.tab-item.active {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+.tab-icon {
+  font-size: 20px;
+  margin-bottom: 4px;
+  transition: transform 0.3s ease;
+}
+
+.tab-item.active .tab-icon {
+  transform: scale(1.1);
+}
+
+.tab-text {
+  font-size: 12px;
+  font-weight: 500;
   color: #666;
+  transition: color 0.3s ease;
 }
 
-/* 税务计算器特定样式 */
-.tax-calculator {
-  /* 可以添加税务计算器特有的样式 */
+.tab-item.active .tab-text {
+  color: white;
+  font-weight: 600;
 }
 
-/* 税率说明 */
-.tax-rate-info {
-  background: #fff3cd;
-  border: 2rpx solid #ffeaa7;
-  border-radius: 12rpx;
-  padding: 20rpx;
-  margin: 20rpx 0;
+/* 内容区域 */
+.content-area {
+  padding: 0 16px;
 }
 
-.tax-rate-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #856404;
-  margin-bottom: 15rpx;
+.module-section {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 }
 
-.tax-rate-item {
+/* 区域标题 */
+.section-header {
+  padding: 24px 20px 16px;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.section-subtitle {
+  font-size: 14px;
+  opacity: 0.9;
+  margin-bottom: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 输入区域 */
+.input-section {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group.half {
+  flex: 1;
+  margin-right: 10px;
+}
+
+.form-group.half:last-child {
+  margin-right: 0;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input-field {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e8e8e8;
+  border-radius: 12px;
+  font-size: 16px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.input-field:focus {
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* 专项附加扣除区域 */
+.deduction-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.calculate-btn {
+  flex: 2;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.calculate-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.config-btn {
+  flex: 1;
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  border: 2px solid #667eea;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.config-btn:active {
+  background: rgba(102, 126, 234, 0.2);
+}
+
+/* 计算结果 */
+.result-section {
+  padding: 20px;
+  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.result-header {
   display: flex;
   justify-content: space-between;
-  padding: 8rpx 0;
-  font-size: 24rpx;
-  color: #856404;
-  border-bottom: 1rpx solid #ffeaa7;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
-.tax-rate-item:last-child {
+.result-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 主要结果卡片 */
+.result-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.main-result {
+  border: 2px solid #667eea;
+}
+
+.result-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.result-row:last-child {
+  margin-bottom: 0;
+}
+
+.result-item {
+  flex: 1;
+  text-align: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f8f9ff;
+}
+
+.result-label {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.result-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.result-value.primary {
+  color: #667eea;
+}
+
+.result-value.success {
+  color: #22c55e;
+}
+
+.result-value.warning {
+  color: #f59e0b;
+}
+
+.result-value.danger {
+  color: #ef4444;
+}
+
+/* 详情切换按钮 */
+.detail-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 16px;
+}
+
+.detail-toggle:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+}
+
+.toggle-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #667eea;
+}
+
+.toggle-icon {
+  font-size: 12px;
+  color: #667eea;
+  transition: transform 0.3s ease;
+}
+
+.toggle-icon.expanded {
+  transform: rotate(180deg);
+}
+
+/* 详细明细 */
+.details-section {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.details-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.detail-item:last-child {
   border-bottom: none;
 }
 
-/* 专项附加扣除说明 */
-.deduction-info {
-  background: #d1ecf1;
-  border: 2rpx solid #bee5eb;
-  border-radius: 12rpx;
-  padding: 20rpx;
-  margin: 20rpx 0;
+.detail-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
 }
 
-.deduction-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #0c5460;
-  margin-bottom: 15rpx;
+.detail-values {
+  display: flex;
+  gap: 16px;
+  align-items: center;
 }
 
-.deduction-item {
-  font-size: 24rpx;
-  color: #0c5460;
-  line-height: 1.5;
-  margin-bottom: 8rpx;
+.company-value {
+  font-size: 14px;
+  color: #f59e0b;
+  font-weight: 500;
 }
 
-/* 计算结果特殊样式 */
-.tax-result {
-  /* 税务计算结果的特殊样式 */
+.personal-value {
+  font-size: 14px;
+  color: #ef4444;
+  font-weight: 500;
 }
 
-.tax-amount {
-  color: #e74c3c;
-  font-weight: bold;
+.personal-value.single {
+  color: #667eea;
+  font-size: 16px;
 }
 
-.after-tax-amount {
-  color: #27ae60;
-  font-weight: bold;
+.deduction-value.single {
+  color: #22c55e;
+  font-size: 16px;
+}
+
+/* 年终奖和收入管理 */
+.bonus-section,
+.income-section {
+  padding: 20px;
+  background: #f8f9ff;
+  border-top: 1px solid #e8e8e8;
+  margin-top: 24px;
+}
+
+.bonus-header,
+.income-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.bonus-title,
+.income-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.add-bonus-btn,
+.add-income-btn {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bonus-list,
+.income-list {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.bonus-item,
+.income-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.bonus-item:last-child,
+.income-item:last-child {
+  border-bottom: none;
+}
+
+.bonus-info,
+.income-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.bonus-month,
+.income-month {
+  background: #667eea;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bonus-amount,
+.income-amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.bonus-type,
+.income-type {
+  font-size: 14px;
+  color: #666;
+}
+
+.bonus-actions,
+.income-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.move-btn,
+.remove-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.move-btn {
+  color: #667eea;
+  background: #f0f0ff;
+}
+
+.remove-btn {
+  color: #ef4444;
+  background: #fef2f2;
+}
+
+/* 年度汇总 */
+.yearly-summary {
+  padding: 20px;
+}
+
+.summary-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* 年度详情 */
+.yearly-details {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* 月度明细 */
+.monthly-details {
+  padding: 20px;
+}
+
+.monthly-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.month-item {
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.month-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9ff;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.month-header:hover {
+  background: #f0f0ff;
+}
+
+.month-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.month-name {
+  background: #667eea;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.month-summary {
+  font-size: 14px;
+  color: #666;
+}
+
+.month-toggle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.company-total,
+.personal-total {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.company-total {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.personal-total {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* 月度详情 */
+.month-details {
+  padding: 16px;
+  background: white;
+  border-top: 1px solid #f0f0f0;
+}
+
+.cumulative-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f8f9ff;
+  border-radius: 8px;
+}
+
+.cumulative-label {
+  font-size: 13px;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.month-detail-list {
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* 高级配置 */
+.config-section {
+  padding: 20px;
+}
+
+.config-group {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.config-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.config-desc {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+.config-item {
+  margin-bottom: 16px;
+}
+
+.config-item.switch-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+}
+
+.config-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.config-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fafafa;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.config-input:focus {
+  border-color: #667eea;
+  background: white;
+}
+
+/* 城市选择器 */
+.city-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.city-item {
+  flex: 1;
+  min-width: 80px;
+  padding: 12px 16px;
+  background: #f8f9ff;
+  border: 2px solid #e8e8e8;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.city-item.active {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  border-color: #667eea;
+}
+
+.city-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.city-item.active .city-name {
+  color: white;
+}
+
+/* 自定义税率 */
+.custom-rates-section {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f8f9ff;
+  border-radius: 12px;
+}
+
+.rate-category {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.rate-category:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.rate-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+.rate-row {
+  display: flex;
+  gap: 16px;
+}
+
+.rate-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rate-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.rate-input {
+  padding: 8px 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.rate-input:focus {
+  border-color: #667eea;
+}
+
+/* 配置操作按钮 */
+.config-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.reset-btn,
+.save-btn {
+  flex: 1;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.reset-btn {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: white;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+}
+
+/* 配置弹窗 */
+.config-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.config-modal-content {
+  background: white;
+  border-radius: 16px;
+  padding: 0;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+}
+
+.config-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.config-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.config-modal-close {
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.config-modal-body {
+  padding: 20px;
+}
+
+.config-modal-desc {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.config-modal-footer {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.modal-btn.primary {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+}
+
+.modal-btn.secondary {
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 /* 响应式设计 */
-@media (max-width: 750rpx) {
-  .tax-rate-item,
-  .deduction-item {
-    font-size: 22rpx;
+@media (max-width: 480px) {
+  .result-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .tab-text {
+    font-size: 10px;
+  }
+  
+  .section-title {
+    font-size: 20px;
+  }
+  
+  .result-value {
+    font-size: 18px;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .bonus-info,
+  .income-info {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+  }
+  
+  .detail-values {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+  }
+  
+  .city-selector {
+    flex-direction: column;
+  }
+  
+  .city-item {
+    min-width: auto;
+  }
+  
+  .rate-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .cumulative-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .month-toggle {
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
   }
 }

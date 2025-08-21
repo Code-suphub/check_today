@@ -1,0 +1,117 @@
+{
+  "cities": {
+    "default": {
+      "name": "默认地区",
+      "socialInsurance": {
+        "pension": { "company": 16, "personal": 8 },
+        "medical": { "company": 9, "personal": 2 },
+        "unemployment": { "company": 0.7, "personal": 0.3 },
+        "injury": { "company": 0.5, "personal": 0 },
+        "maternity": { "company": 0.8, "personal": 0 },
+        "housingFund": { "company": 7, "personal": 7 }
+      },
+      "limits": {
+        "socialBase": { "min": 3000, "max": 25000 },
+        "housingFundBase": { "min": 2320, "max": 25000 }
+      }
+    },
+    "shanghai": {
+      "name": "上海",
+      "socialInsurance": {
+        "pension": { "company": 16, "personal": 8 },
+        "medical": { "company": 9.5, "personal": 2 },
+        "unemployment": { "company": 0.5, "personal": 0.5 },
+        "injury": { "company": 0.26, "personal": 0 },
+        "maternity": { "company": 1, "personal": 0 },
+        "housingFund": { "company": 7, "personal": 7 }
+      },
+      "limits": {
+        "socialBase": { "min": 6520, "max": 34188 },
+        "housingFundBase": { "min": 2590, "max": 34188 }
+      }
+    },
+    "beijing": {
+      "name": "北京",
+      "socialInsurance": {
+        "pension": { "company": 16, "personal": 8 },
+        "medical": { "company": 9.8, "personal": 2 },
+        "unemployment": { "company": 0.8, "personal": 0.2 },
+        "injury": { "company": 0.4, "personal": 0 },
+        "maternity": { "company": 0.8, "personal": 0 },
+        "housingFund": { "company": 12, "personal": 12 }
+      },
+      "limits": {
+        "socialBase": { "min": 5869, "max": 31884 },
+        "housingFundBase": { "min": 2320, "max": 31884 }
+      }
+    },
+    "guangzhou": {
+      "name": "广州",
+      "socialInsurance": {
+        "pension": { "company": 14, "personal": 8 },
+        "medical": { "company": 5.2, "personal": 2 },
+        "unemployment": { "company": 0.8, "personal": 0.2 },
+        "injury": { "company": 0.2, "personal": 0 },
+        "maternity": { "company": 0.85, "personal": 0 },
+        "housingFund": { "company": 5, "personal": 5 }
+      },
+      "limits": {
+        "socialBase": { "min": 2300, "max": 33786 },
+        "housingFundBase": { "min": 1895, "max": 33786 }
+      }
+    },
+    "shenzhen": {
+      "name": "深圳",
+      "socialInsurance": {
+        "pension": { "company": 13, "personal": 8 },
+        "medical": { "company": 4.2, "personal": 2 },
+        "unemployment": { "company": 0.7, "personal": 0.3 },
+        "injury": { "company": 0.17, "personal": 0 },
+        "maternity": { "company": 0.45, "personal": 0 },
+        "housingFund": { "company": 5, "personal": 5 }
+      },
+      "limits": {
+        "socialBase": { "min": 2360, "max": 34860 },
+        "housingFundBase": { "min": 2360, "max": 34860 }
+      }
+    }
+  },
+  "incomeTax": {
+    "monthlyBrackets": [
+      { "min": 0, "max": 3000, "rate": 3, "deduction": 0 },
+      { "min": 3000, "max": 12000, "rate": 10, "deduction": 210 },
+      { "min": 12000, "max": 25000, "rate": 20, "deduction": 1410 },
+      { "min": 25000, "max": 35000, "rate": 25, "deduction": 2660 },
+      { "min": 35000, "max": 55000, "rate": 30, "deduction": 4410 },
+      { "min": 55000, "max": 80000, "rate": 35, "deduction": 7160 },
+      { "min": 80000, "max": Infinity, "rate": 45, "deduction": 15160 }
+    ],
+    "yearlyBrackets": [
+      { "min": 0, "max": 36000, "rate": 3, "deduction": 0 },
+      { "min": 36000, "max": 144000, "rate": 10, "deduction": 2520 },
+      { "min": 144000, "max": 300000, "rate": 20, "deduction": 16920 },
+      { "min": 300000, "max": 420000, "rate": 25, "deduction": 31920 },
+      { "min": 420000, "max": 660000, "rate": 30, "deduction": 52920 },
+      { "min": 660000, "max": 960000, "rate": 35, "deduction": 85920 },
+      { "min": 960000, "max": Infinity, "rate": 45, "deduction": 181920 }
+    ]
+  },
+  "constants": {
+    "basicDeduction": 5000,
+    "additionalDeductions": {
+      "childEducation": 1000,
+      "continuingEducation": 400,
+      "seriousIllnessMax": 80000,
+      "housingLoanInterest": 1000,
+      "housingRent": {
+        "cityLevel1": 1500,
+        "cityLevel2": 1100,
+        "cityLevel3": 800
+      },
+      "elderlySupport": {
+        "onlyChild": 2000,
+        "nonOnlyChild": 1000
+      }
+    }
+  }
+}

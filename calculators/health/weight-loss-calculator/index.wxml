@@ -1,16 +1,817 @@
-<!--减肥计算器页面-->
+<!--智能健身管理器-->
 <view class="page">
   <!-- 加载状态 -->
   <view class="loading" wx:if="{{loading}}">
     <view class="loading-spinner"></view>
-    <text class="loading-text">加载中...</text>
+    <text class="loading-text">初始化中...</text>
   </view>
 
-  <!-- 计算器内容 -->
-  <calculator-base 
-    wx:else
-    config="{{config}}"
-    type="form"
-    bind:calculate="onCalculate"
-  />
+  <!-- 主要内容 -->
+  <view class="main-content" wx:else>
+    <!-- 顶部导航 -->
+    <view class="tab-bar">
+      <view 
+        class="tab-item {{activeTab == 0 ? 'active' : ''}}"
+        data-index="0"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">👤</view>
+        <text class="tab-text">用户档案</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 1 ? 'active' : ''}}"
+        data-index="1"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">📝</view>
+        <text class="tab-text">每日记录</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 2 ? 'active' : ''}}"
+        data-index="2"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">📊</view>
+        <text class="tab-text">数据分析</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 3 ? 'active' : ''}}"
+        data-index="3"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">📚</view>
+        <text class="tab-text">知识中心</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab == 4 ? 'active' : ''}}"
+        data-index="4"
+        bindtap="switchTab"
+      >
+        <view class="tab-icon">⚙️</view>
+        <text class="tab-text">设置</text>
+      </view>
+    </view>
+
+    <!-- 内容区域 -->
+    <view class="content-area">
+      <!-- 用户档案模块 -->
+      <view class="module-section" wx:if="{{activeTab == 0}}">
+        <view class="section-header">
+          <view class="section-title">基础信息</view>
+          <view class="section-subtitle">输入您的基本信息来计算代谢数据</view>
+        </view>
+
+        <view class="profile-form">
+          <view class="form-row">
+            <view class="form-group">
+              <text class="label">身高 (cm)</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.height}}"
+                data-field="height"
+                bindinput="onProfileInput"
+                placeholder="请输入身高"
+              />
+            </view>
+            <view class="form-group">
+              <text class="label">体重 (kg)</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.weight}}"
+                data-field="weight"
+                bindinput="onProfileInput"
+                placeholder="请输入体重"
+              />
+            </view>
+          </view>
+
+          <view class="form-row">
+            <view class="form-group">
+              <text class="label">年龄</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.age}}"
+                data-field="age"
+                bindinput="onProfileInput"
+                placeholder="请输入年龄"
+              />
+            </view>
+            <view class="form-group">
+              <text class="label">性别</text>
+              <picker 
+                class="picker" 
+                range="['男性', '女性']"
+                value="{{userProfile.gender === 'male' ? 0 : 1}}"
+                data-field="gender"
+                bindchange="onProfileInput"
+              >
+                <view class="picker-text">{{userProfile.gender === 'male' ? '男性' : '女性'}}</view>
+              </picker>
+            </view>
+          </view>
+
+          <view class="form-group">
+            <text class="label">活动水平</text>
+            <picker 
+              class="picker" 
+              range="{{activityLevelOptions}}"
+              value="{{activityLevelIndex}}"
+              data-field="activityLevel"
+              bindchange="onProfileInput"
+            >
+              <view class="picker-text">{{activityLevelText}}</view>
+            </picker>
+          </view>
+
+          <button class="save-btn" bindtap="saveUserProfile">保存档案</button>
+        </view>
+
+        <!-- 代谢数据展示 -->
+        <view class="metabolism-display" wx:if="{{metabolismData.bmr > 0}}">
+          <view class="section-title">您的身体数据</view>
+          
+          <view class="data-cards">
+            <view class="data-card highlight">
+              <view class="data-value">{{metabolismData.bmr}}</view>
+              <view class="data-label">基础代谢率 (kcal)</view>
+            </view>
+            <view class="data-card highlight">
+              <view class="data-value">{{metabolismData.tdee}}</view>
+              <view class="data-label">每日总消耗 (kcal)</view>
+            </view>
+            <view class="data-card {{metabolismData.bmiCategory === '正常' ? 'success' : metabolismData.bmiCategory === '偏瘦' ? 'warning' : 'danger'}}">
+              <view class="data-value">{{metabolismData.bmi}}</view>
+              <view class="data-label">BMI指数</view>
+              <view class="data-category">{{metabolismData.bmiCategory}}</view>
+            </view>
+            <view class="data-card {{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好' ? 'success' : metabolismData.bodyFatCategory === '一般' ? 'warning' : 'danger'}}">
+              <view class="data-value">{{metabolismData.bodyFat}}%</view>
+              <view class="data-label">体脂率</view>
+              <view class="data-category">{{metabolismData.bodyFatCategory}}</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.waterContent}}%</view>
+              <view class="data-label">水分含量</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.idealWeight}}kg</view>
+              <view class="data-label">理想体重</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.leanBodyMass}}kg</view>
+              <view class="data-label">瘦体重</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.metabolicAge}}</view>
+              <view class="data-label">代谢年龄</view>
+            </view>
+          </view>
+
+          <!-- 健康建议卡片 -->
+          <view class="health-advice" wx:if="{{metabolismData.bmr > 0}}">
+            <view class="advice-title">💡 健康建议</view>
+            <view class="advice-content">
+              <text wx:if="{{metabolismData.bmiCategory === '偏瘦'}}">
+                您的BMI偏低，建议适当增加营养摄入，进行力量训练增加肌肉量。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '正常'}}">
+                您的BMI在正常范围内，请保持现有的健康生活方式。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '超重'}}">
+                您的BMI超重，建议控制饮食并增加有氧运动。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '肥胖'}}">
+                您的BMI显示肥胖，强烈建议咨询专业医生制定减重计划。
+              </text>
+              
+              <text wx:if="{{metabolismData.bodyFatCategory === '偏高'}}">
+                体脂率较高，建议增加有氧运动和力量训练。
+              </text>
+              <text wx:elif="{{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好'}}">
+                体脂率很棒，继续保持！
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 每日记录模块 -->
+      <view class="module-section" wx:if="{{activeTab == 1}}">
+        <view class="section-header">
+          <view class="section-title">今日记录</view>
+          <view class="section-subtitle">{{dailyRecord.date}}</view>
+        </view>
+
+        <!-- 食物记录 -->
+        <view class="record-section">
+          <view class="subsection-header">
+            <text class="subsection-title">🍎 食物摄入</text>
+            <view class="action-buttons">
+              <button class="add-btn" bindtap="addFood">添加食物</button>
+            </view>
+          </view>
+
+          <!-- 快速添加常见食物 -->
+          <view class="quick-add-section" wx:if="{{dailyRecord.foods.length === 0}}">
+            <text class="quick-add-title">快速添加:</text>
+            <view class="quick-food-buttons">
+              <button class="quick-btn" bindtap="quickAddFood" data-name="白米饭(100g)" data-calories="130">米饭</button>
+              <button class="quick-btn" bindtap="quickAddFood" data-name="鸡蛋(1个)" data-calories="70">鸡蛋</button>
+              <button class="quick-btn" bindtap="quickAddFood" data-name="苹果(中等)" data-calories="80">苹果</button>
+              <button class="quick-btn" bindtap="quickAddFood" data-name="牛奶(250ml)" data-calories="150">牛奶</button>
+            </view>
+          </view>
+
+          <view class="food-list">
+            <view class="food-item" wx:for="{{dailyRecord.foods}}" wx:key="index">
+              <view class="food-info">
+                <text class="food-name">{{item.name}}</text>
+                <text class="food-calories">{{item.calories}} kcal</text>
+                <text class="food-time">{{item.time}}</text>
+              </view>
+              <view class="item-actions">
+                <view class="edit-btn" bindtap="editFood" data-index="{{index}}">✏️</view>
+                <view class="remove-btn" bindtap="removeFood" data-index="{{index}}">×</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="summary-card">
+            <view class="summary-info">
+              <text class="summary-main">总摄入: {{dailyRecord.totalCalories}} kcal</text>
+              <text class="summary-sub">目标: {{metabolismData.tdee}} kcal</text>
+            </view>
+            <view class="progress-bar">
+              <view class="progress-fill" style="width: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%"></view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 水分记录 -->
+        <view class="record-section">
+          <view class="subsection-header">
+            <text class="subsection-title">💧 水分摄入</text>
+          </view>
+          <view class="water-input">
+            <input 
+              class="input" 
+              type="number" 
+              value="{{dailyRecord.water}}"
+              bindinput="updateWater"
+              placeholder="请输入水分摄入量(ml)"
+            />
+            <text class="unit">ml</text>
+          </view>
+        </view>
+
+        <!-- 运动记录 -->
+        <view class="record-section">
+          <view class="subsection-header">
+            <text class="subsection-title">🏃‍♂️ 运动记录</text>
+            <button class="add-btn" bindtap="addExercise">添加运动</button>
+          </view>
+
+          <view class="exercise-list">
+            <view class="exercise-item" wx:for="{{dailyRecord.exercises}}" wx:key="index">
+              <view class="exercise-info">
+                <text class="exercise-name">{{item.name}}</text>
+                <text class="exercise-duration">{{item.duration}} 分钟</text>
+                <text class="exercise-calories">消耗 {{item.calories}} kcal</text>
+                <text class="exercise-time">{{item.time}}</text>
+              </view>
+              <view class="remove-btn" bindtap="removeExercise" data-index="{{index}}">×</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 今日体重 -->
+        <view class="record-section">
+          <view class="subsection-header">
+            <text class="subsection-title">⚖️ 今日体重</text>
+          </view>
+          <view class="weight-input">
+            <input 
+              class="input" 
+              type="number" 
+              value="{{dailyRecord.actualWeight}}"
+              bindinput="updateActualWeight"
+              placeholder="请输入今日体重"
+            />
+            <text class="unit">kg</text>
+          </view>
+        </view>
+
+        <!-- 预测分析 -->
+        <view class="prediction-card">
+          <view class="prediction-title">今日预测</view>
+          <view class="prediction-data">
+            <view class="prediction-item">
+              <text class="prediction-label">热量缺口:</text>
+              <text class="prediction-value {{dailyRecord.calorieDeficit > 0 ? 'positive' : 'negative'}}">
+                {{dailyRecord.calorieDeficit}} kcal
+              </text>
+            </view>
+            <view class="prediction-item">
+              <text class="prediction-label">预测体重变化:</text>
+              <text class="prediction-value {{dailyRecord.predictedWeightChange < 0 ? 'positive' : 'negative'}}">
+                {{dailyRecord.predictedWeightChange > 0 ? '+' : ''}}{{dailyRecord.predictedWeightChange}} kg
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 数据分析模块 -->
+      <view class="module-section" wx:if="{{activeTab == 2}}">
+        <view class="section-header">
+          <view class="section-title">数据分析</view>
+          <view class="section-subtitle">查看您的健身进度</view>
+        </view>
+
+        <!-- 时间范围选择 -->
+        <view class="chart-controls">
+          <view class="control-group">
+            <text class="control-label">时间范围:</text>
+            <view class="control-tabs">
+              <view 
+                class="control-tab {{chartConfig.timeRange === 'week' ? 'active' : ''}}"
+                data-range="week"
+                bindtap="switchTimeRange"
+              >一周</view>
+              <view 
+                class="control-tab {{chartConfig.timeRange === 'month' ? 'active' : ''}}"
+                data-range="month"
+                bindtap="switchTimeRange"
+              >一月</view>
+              <view 
+                class="control-tab {{chartConfig.timeRange === 'quarter' ? 'active' : ''}}"
+                data-range="quarter"
+                bindtap="switchTimeRange"
+              >三月</view>
+            </view>
+          </view>
+
+          <view class="control-group">
+            <text class="control-label">图表类型:</text>
+            <view class="control-tabs">
+              <view 
+                class="control-tab {{chartConfig.chartType === 'weight' ? 'active' : ''}}"
+                data-type="weight"
+                bindtap="switchChartType"
+              >体重</view>
+              <view 
+                class="control-tab {{chartConfig.chartType === 'calories' ? 'active' : ''}}"
+                data-type="calories"
+                bindtap="switchChartType"
+              >热量</view>
+              <view 
+                class="control-tab {{chartConfig.chartType === 'exercise' ? 'active' : ''}}"
+                data-type="exercise"
+                bindtap="switchChartType"
+              >运动</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 图表显示区域 -->
+        <view class="chart-container">
+          <view class="chart-content" wx:if="{{chartData}}">
+            <!-- 体重变化图表 -->
+            <view class="chart-section" wx:if="{{chartConfig.chartType === 'weight'}}">
+              <text class="chart-title">体重变化趋势</text>
+              <view class="weight-chart">
+                <view class="chart-data" wx:for="{{chartData.dates}}" wx:key="index">
+                  <view class="data-point">
+                    <view class="actual-weight" wx:if="{{chartData.actualWeights[index]}}">
+                      <text class="weight-value">{{chartData.actualWeights[index]}}kg</text>
+                      <view class="weight-dot actual"></view>
+                    </view>
+                    <view class="predicted-weight">
+                      <text class="weight-value predicted">{{chartData.predictedWeights[index]}}kg</text>
+                      <view class="weight-dot predicted"></view>
+                    </view>
+                    <text class="date-label">{{item}}</text>
+                  </view>
+                </view>
+              </view>
+              
+              <!-- 预测差异柱状图 -->
+              <view class="difference-chart" wx:if="{{chartData.differences.length > 0}}">
+                <text class="chart-subtitle">预测准确性</text>
+                <view class="bar-chart">
+                  <view class="bar-item" wx:for="{{chartData.differences}}" wx:key="index" wx:if="{{item !== null}}">
+                    <view class="bar {{item > 0 ? 'positive' : 'negative'}}" style="height: {{Math.abs(item) * 50}}px;"></view>
+                    <text class="bar-value">{{item > 0 ? '+' : ''}}{{item}}</text>
+                    <text class="bar-date">{{chartData.dates[index]}}</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+
+            <!-- 热量统计图表 -->
+            <view class="chart-section" wx:if="{{chartConfig.chartType === 'calories'}}">
+              <text class="chart-title">热量摄入统计</text>
+              <view class="calorie-chart">
+                <view class="calorie-data" wx:for="{{chartData.dates}}" wx:key="index">
+                  <view class="calorie-bar">
+                    <view class="intake-bar" style="height: {{chartData.intake[index] / 30}}px;"></view>
+                    <view class="deficit-indicator {{chartData.deficit[index] > 0 ? 'positive' : 'negative'}}"></view>
+                  </view>
+                  <text class="calorie-values">
+                    摄入: {{chartData.intake[index]}}kcal<br/>
+                    缺口: {{chartData.deficit[index]}}kcal
+                  </text>
+                  <text class="date-label">{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 运动数据图表 -->
+            <view class="chart-section" wx:if="{{chartConfig.chartType === 'exercise'}}">
+              <text class="chart-title">运动数据统计</text>
+              <view class="exercise-chart">
+                <view class="exercise-data" wx:for="{{chartData.dates}}" wx:key="index">
+                  <view class="exercise-bars">
+                    <view class="duration-bar" style="height: {{chartData.duration[index] * 2}}px;"></view>
+                    <view class="calories-bar" style="height: {{chartData.calories[index] / 5}}px;"></view>
+                  </view>
+                  <text class="exercise-values">
+                    时长: {{chartData.duration[index]}}分钟<br/>
+                    消耗: {{chartData.calories[index]}}kcal
+                  </text>
+                  <text class="date-label">{{item}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <view class="chart-placeholder" wx:else>
+            <text>📊 暂无数据</text>
+            <text class="chart-info">开始记录饮食和运动后，这里将显示您的{{chartConfig.chartType === 'weight' ? '体重变化' : chartConfig.chartType === 'calories' ? '热量统计' : '运动数据'}}图表</text>
+          </view>
+        </view>
+
+        <!-- 数据摘要 -->
+        <view class="data-summary">
+          <view class="summary-title">数据摘要</view>
+          <view class="summary-cards">
+            <view class="summary-card">
+              <view class="summary-value">{{dataSummary.recordDays || historyData.length}}</view>
+              <view class="summary-label">记录天数</view>
+            </view>
+            <view class="summary-card">
+              <view class="summary-value">{{dataSummary.avgCalorieDeficit || 0}}</view>
+              <view class="summary-label">平均热量缺口(kcal)</view>
+            </view>
+            <view class="summary-card">
+              <view class="summary-value">{{dataSummary.totalWeightChange > 0 ? '+' : ''}}{{dataSummary.totalWeightChange || 0}}kg</view>
+              <view class="summary-label">体重变化</view>
+            </view>
+            <view class="summary-card">
+              <view class="summary-value">{{dataSummary.avgExerciseTime || 0}}</view>
+              <view class="summary-label">平均运动时长(分钟)</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 知识中心模块 -->
+      <view class="module-section" wx:if="{{activeTab == 3}}">
+        <view class="section-header">
+          <view class="section-title">知识中心</view>
+          <view class="section-subtitle">学习健身减肥知识</view>
+        </view>
+
+        <!-- 搜索框 -->
+        <view class="search-section">
+          <view class="search-box">
+            <input 
+              class="search-input" 
+              placeholder="搜索文章标题、内容或标签..."
+              value="{{knowledgeCenter.searchKeyword}}"
+              bindinput="searchArticles"
+            />
+            <view class="search-icon">🔍</view>
+          </view>
+        </view>
+
+        <!-- 筛选工具栏 -->
+        <view class="filter-toolbar">
+          <!-- 分类筛选 -->
+          <view class="filter-group">
+            <scroll-view class="knowledge-categories" scroll-x>
+              <view 
+                class="category-tab {{knowledgeCenter.activeCategory === index ? 'active' : ''}}"
+                wx:for="{{knowledgeCenter.categories}}" 
+                wx:key="index"
+                data-index="{{index}}"
+                bindtap="switchKnowledgeCategory"
+              >
+                {{item}}
+              </view>
+            </scroll-view>
+          </view>
+
+          <!-- 难度筛选 -->
+          <view class="difficulty-filter">
+            <text class="filter-label">难度:</text>
+            <view 
+              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === 'all' ? 'active' : ''}}"
+              data-difficulty="all"
+              bindtap="filterByDifficulty"
+            >全部</view>
+            <view 
+              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === '入门' ? 'active' : ''}}"
+              data-difficulty="入门"
+              bindtap="filterByDifficulty"
+            >入门</view>
+            <view 
+              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === '中级' ? 'active' : ''}}"
+              data-difficulty="中级"
+              bindtap="filterByDifficulty"
+            >中级</view>
+          </view>
+
+          <!-- 排序选项 -->
+          <view class="sort-options">
+            <text class="filter-label">排序:</text>
+            <button class="sort-btn" bindtap="sortByPopularity">热度</button>
+            <button class="sort-btn" bindtap="sortByDate">最新</button>
+          </view>
+        </view>
+
+        <!-- 文章列表 -->
+        <view class="article-list">
+          <view 
+            class="article-item"
+            wx:for="{{knowledgeCenter.articles}}" 
+            wx:key="id"
+            data-id="{{item.id}}"
+            bindtap="viewArticle"
+          >
+            <view class="article-header">
+              <text class="article-title">{{item.title}}</text>
+              <view class="article-meta">
+                <text class="article-time">{{item.readTime}}</text>
+                <text class="article-difficulty difficulty-{{item.difficulty}}">{{item.difficulty}}</text>
+              </view>
+            </view>
+            
+            <text class="article-summary">{{item.summary}}</text>
+            
+            <view class="article-footer">
+              <view class="article-tags">
+                <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="tag">{{tag}}</text>
+              </view>
+              
+              <view class="article-stats">
+                <view class="article-author">
+                  <text class="author-icon">👤</text>
+                  <text class="author-name">{{item.author}}</text>
+                </view>
+                <view class="article-likes" data-id="{{item.id}}" bindtap="likeArticle" catchtap="true">
+                  <text class="like-icon">👍</text>
+                  <text class="like-count">{{item.likes}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 空状态 -->
+          <view class="empty-state" wx:if="{{knowledgeCenter.articles.length === 0}}">
+            <text class="empty-icon">📚</text>
+            <text class="empty-text">暂无相关文章</text>
+            <text class="empty-tip">试试调整搜索条件或分类筛选</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 设置中心模块 -->
+      <view class="module-section" wx:if="{{activeTab == 4}}">
+        <view class="section-header">
+          <view class="section-title">设置中心</view>
+          <view class="section-subtitle">个性化您的应用体验</view>
+        </view>
+
+        <!-- 功能模块管理 -->
+        <view class="settings-section">
+          <view class="settings-header">
+            <view class="settings-title">🔧 功能模块</view>
+            <text class="settings-desc">开启或关闭应用模块</text>
+          </view>
+          <view class="module-settings">
+            <view class="module-item">
+              <view class="module-info">
+                <text class="module-name">👤 用户档案</text>
+                <text class="module-desc">管理个人信息和身体数据</text>
+              </view>
+              <switch 
+                checked="{{settings.modules.profile.enabled}}" 
+                data-module="profile"
+                bindchange="toggleModule"
+              />
+            </view>
+            <view class="module-item">
+              <view class="module-info">
+                <text class="module-name">📝 每日记录</text>
+                <text class="module-desc">记录饮食、运动和体重</text>
+              </view>
+              <switch 
+                checked="{{settings.modules.daily.enabled}}" 
+                data-module="daily"
+                bindchange="toggleModule"
+              />
+            </view>
+            <view class="module-item">
+              <view class="module-info">
+                <text class="module-name">📊 数据分析</text>
+                <text class="module-desc">查看健身进度和趋势</text>
+              </view>
+              <switch 
+                checked="{{settings.modules.analytics.enabled}}" 
+                data-module="analytics"
+                bindchange="toggleModule"
+              />
+            </view>
+            <view class="module-item">
+              <view class="module-info">
+                <text class="module-name">📚 知识中心</text>
+                <text class="module-desc">学习健身减肥知识</text>
+              </view>
+              <switch 
+                checked="{{settings.modules.knowledge.enabled}}" 
+                data-module="knowledge"
+                bindchange="toggleModule"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- 通知设置 -->
+        <view class="settings-section">
+          <view class="settings-header">
+            <view class="settings-title">🔔 通知提醒</view>
+            <text class="settings-desc">设置应用通知偏好</text>
+          </view>
+          <view class="notification-settings">
+            <view class="notification-item">
+              <view class="notification-info">
+                <text class="notification-name">每日记录提醒</text>
+                <text class="notification-desc">提醒您记录今日饮食和运动</text>
+              </view>
+              <switch 
+                checked="{{settings.notifications.dailyReminder}}" 
+                data-notification="dailyReminder"
+                bindchange="toggleNotification"
+              />
+            </view>
+            <view class="notification-item">
+              <view class="notification-info">
+                <text class="notification-name">体重记录提醒</text>
+                <text class="notification-desc">提醒您定期测量体重</text>
+              </view>
+              <switch 
+                checked="{{settings.notifications.weightReminder}}" 
+                data-notification="weightReminder"
+                bindchange="toggleNotification"
+              />
+            </view>
+            <view class="notification-item">
+              <view class="notification-info">
+                <text class="notification-name">运动提醒</text>
+                <text class="notification-desc">提醒您保持运动习惯</text>
+              </view>
+              <switch 
+                checked="{{settings.notifications.exerciseReminder}}" 
+                data-notification="exerciseReminder"
+                bindchange="toggleNotification"
+              />
+            </view>
+          </view>
+        </view>
+
+        <!-- 单位设置 -->
+        <view class="settings-section">
+          <view class="settings-header">
+            <view class="settings-title">📏 单位设置</view>
+            <text class="settings-desc">选择您偏好的度量单位</text>
+          </view>
+          <view class="unit-settings">
+            <view class="unit-item">
+              <view class="unit-info">
+                <text class="unit-name">体重单位</text>
+                <text class="unit-desc">选择体重显示单位</text>
+              </view>
+              <picker 
+                range="['kg', 'lb']" 
+                value="{{settings.units.weight === 'kg' ? 0 : 1}}"
+                data-unit="weight"
+                bindchange="changeUnit"
+              >
+                <view class="unit-value">{{settings.units.weight}}</view>
+              </picker>
+            </view>
+            <view class="unit-item">
+              <view class="unit-info">
+                <text class="unit-name">身高单位</text>
+                <text class="unit-desc">选择身高显示单位</text>
+              </view>
+              <picker 
+                range="['cm', 'ft']" 
+                value="{{settings.units.height === 'cm' ? 0 : 1}}"
+                data-unit="height"
+                bindchange="changeUnit"
+              >
+                <view class="unit-value">{{settings.units.height}}</view>
+              </picker>
+            </view>
+            <view class="unit-item">
+              <view class="unit-info">
+                <text class="unit-name">热量单位</text>
+                <text class="unit-desc">选择热量显示单位</text>
+              </view>
+              <picker 
+                range="['kcal', 'kJ']" 
+                value="{{settings.units.calories === 'kcal' ? 0 : 1}}"
+                data-unit="calories"
+                bindchange="changeUnit"
+              >
+                <view class="unit-value">{{settings.units.calories}}</view>
+              </picker>
+            </view>
+          </view>
+        </view>
+
+        <!-- 数据管理 -->
+        <view class="settings-section">
+          <view class="settings-header">
+            <view class="settings-title">💾 数据管理</view>
+            <text class="settings-desc">管理您的应用数据</text>
+          </view>
+          <view class="data-management">
+            <view class="data-action-item" bindtap="exportData">
+              <view class="action-icon export">📤</view>
+              <view class="action-info">
+                <text class="action-name">导出数据</text>
+                <text class="action-desc">将所有数据导出为备份文件</text>
+              </view>
+              <view class="action-arrow">›</view>
+            </view>
+            
+            <view class="data-action-item" bindtap="importData">
+              <view class="action-icon import">📥</view>
+              <view class="action-info">
+                <text class="action-name">导入数据</text>
+                <text class="action-desc">从备份文件恢复数据</text>
+              </view>
+              <view class="action-arrow">›</view>
+            </view>
+            
+            <view class="data-action-item" bindtap="resetSettings">
+              <view class="action-icon reset">🔄</view>
+              <view class="action-info">
+                <text class="action-name">重置设置</text>
+                <text class="action-desc">恢复应用默认设置</text>
+              </view>
+              <view class="action-arrow">›</view>
+            </view>
+            
+            <view class="data-action-item danger" bindtap="clearAllData">
+              <view class="action-icon clear">🗑️</view>
+              <view class="action-info">
+                <text class="action-name">清除所有数据</text>
+                <text class="action-desc">永久删除所有用户数据</text>
+              </view>
+              <view class="action-arrow">›</view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 关于应用 -->
+        <view class="settings-section">
+          <view class="settings-header">
+            <view class="settings-title">ℹ️ 关于应用</view>
+            <text class="settings-desc">应用信息和帮助</text>
+          </view>
+          <view class="about-info">
+            <view class="about-item">
+              <text class="about-label">应用版本</text>
+              <text class="about-value">v1.0.0</text>
+            </view>
+            <view class="about-item">
+              <text class="about-label">开发者</text>
+              <text class="about-value">智能健身团队</text>
+            </view>
+            <view class="about-item">
+              <text class="about-label">更新时间</text>
+              <text class="about-value">2024-01-30</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
 </view>

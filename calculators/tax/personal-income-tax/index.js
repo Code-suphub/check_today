@@ -1,32 +1,133 @@
 /**
- * 个人所得税计算器页面
+ * 智能个税计算器
+ * 功能完整的个人所得税计算应用
  */
-
-const refactorTracker = require('../../shared/services/refactor-tracker');
 
 Page({
   data: {
-    config: null,
-    loading: true
+    loading: true,
+    activeTab: 0, // 当前激活的标签页
+    showConfigModal: false, // 配置弹窗显示状态
+
+    // 月度计算表单
+    monthlyForm: {
+      salary: '',
+      deductions: {
+        childEducation: 0,
+        continuingEducation: 0,
+        housingLoan: 0,
+        housingRent: 0,
+        elderlySupport: 0,
+        seriousIllness: 0
+      }
+    },
+
+    // 年度计算表单
+    yearlyForm: {
+      salary: '',
+      deductions: {
+        childEducation: 0,
+        continuingEducation: 0,
+        housingLoan: 0,
+        housingRent: 0,
+        elderlySupport: 0,
+        seriousIllness: 0
+      },
+      bonuses: [], // 年终奖列表
+      extraIncomes: [] // 其他额外收入列表
+    },
+
+    // 高级配置
+    advancedConfig: {
+      selectedCity: 'default', // 选择的城市
+      hasSupplementaryFund: false, // 是否有补充公积金
+      supplementaryFundRate: 0, // 补充公积金比例
+      useCustomRates: false, // 是否使用自定义税率
+      customRates: {
+        pension: { company: 16, personal: 8 },
+        medical: { company: 9, personal: 2 },
+        unemployment: { company: 0.7, personal: 0.3 },
+        injury: { company: 0.5, personal: 0 },
+        maternity: { company: 0.8, personal: 0 },
+        housingFund: { company: 7, personal: 7 }
+      }
+    },
+
+    // 城市选项
+    cityOptions: [
+      { value: 'default', label: '默认' },
+      { value: 'shanghai', label: '上海' },
+      { value: 'beijing', label: '北京' },
+      { value: 'guangzhou', label: '广州' },
+      { value: 'shenzhen', label: '深圳' }
+    ],
+
+    // 月度计算结果
+    monthlyResult: {
+      calculated: false,
+      grossSalary: 0,
+      netSalary: 0,
+      totalTax: 0,
+      companyTotal: 0,
+      personalTotal: 0,
+      showDetails: false,
+      details: {
+        pension: { company: 0, personal: 0 },
+        medical: { company: 0, personal: 0 },
+        unemployment: { company: 0, personal: 0 },
+        injury: { company: 0, personal: 0 },
+        maternity: { company: 0, personal: 0 },
+        housingFund: { company: 0, personal: 0 },
+        supplementaryFund: { company: 0, personal: 0 },
+        incomeTax: 0,
+        specialDeductions: 0
+      }
+    },
+
+    // 年度计算结果
+    yearlyResult: {
+      calculated: false,
+      grossSalary: 0,
+      netSalary: 0,
+      totalTax: 0,
+      companyTotal: 0,
+      personalTotal: 0,
+      showDetails: false,
+      monthlyDetails: [],
+      yearlyDetails: {
+        pension: { company: 0, personal: 0 },
+        medical: { company: 0, personal: 0 },
+        unemployment: { company: 0, personal: 0 },
+        injury: { company: 0, personal: 0 },
+        maternity: { company: 0, personal: 0 },
+        housingFund: { company: 0, personal: 0 },
+        supplementaryFund: { company: 0, personal: 0 },
+        incomeTax: 0,
+        specialDeductions: 0
+      }
+    },
+
+    // 税率配置
+    taxConfig: null,
+
+    // 当前城市文本
+    currentCityText: '默认'
   },
 
   async onLoad(options) {
-    console.log('个人所得税计算器页面加载');
-    
+    console.log('智能个税计算器加载');
+
     try {
-      // 加载计算器配置
-      await this.loadConfig();
-      
-      // 更新重构状态
-      refactorTracker.updateCalculatorStatus('personal-income-tax', {
-        refactorStatus: 'in-progress',
-        notes: '页面已创建，正在开发中'
+      this.setData({ 
+        activeTab: 0,
+        loading: true 
       });
       
+      await this.initializeApp();
     } catch (error) {
-      console.error('页面初始化失败:', error);
+      console.error('应用初始化失败:', error);
       wx.showToast({
-        title: '页面加载失败',
+        title: '初始化失败',
         icon: 'none'
       });
     } finally {
@@ -34,362 +135,931 @@ Page({
     }
   },
 
-  /**
-   * 加载计算器配置
-   */
-  async loadConfig() {
+  async initializeApp() {
+    console.log('开始初始化个税计算器...');
+    
+    // 加载税率配置
+    await this.loadTaxConfig();
+    console.log('税率配置加载完成');
+    
+    // 加载用户数据
+    await this.loadUserData();
+    console.log('用户数据加载完成');
+    
+    // 初始化年度数据
+    this.initYearlyData();
+    console.log('年度数据初始化完成');
+
+    // 更新当前城市文本
+    this.updateCityText();
+  },
+
+  // 标签页切换
+  switchTab(e) {
+    const { index } = e.currentTarget.dataset;
+    const tabIndex = parseInt(index);
+    
+    console.log('切换到标签页:', tabIndex);
+    
+    this.setData({ 
+      activeTab: tabIndex 
+    });
+  },
+
+  // 加载税率配置
+  async loadTaxConfig() {
     try {
-      // 在实际环境中，这里应该从配置文件加载
-      // 暂时使用硬编码配置
-      const config = {
-        id: "personal-income-tax",
-        name: "个人所得税计算器",
-        description: "计算工资薪金、劳务报酬、稿酬、特许权使用费等个人所得税",
-        fields: [
-          {
-            name: "incomeType",
-            label: "收入类型",
-            type: "select",
-            required: true,
-            placeholder: "请选择收入类型",
-            options: [
-              { value: "salary", label: "工资薪金所得" },
-              { value: "laborRemuneration", label: "劳务报酬所得" },
-              { value: "royalty", label: "稿酬所得" },
-              { value: "licenseFee", label: "特许权使用费所得" }
-            ]
+      const taxConfig = {
+        cities: {
+          default: {
+            name: "默认地区",
+            socialInsurance: {
+              pension: { company: 16, personal: 8 },
+              medical: { company: 9, personal: 2 },
+              unemployment: { company: 0.7, personal: 0.3 },
+              injury: { company: 0.5, personal: 0 },
+              maternity: { company: 0.8, personal: 0 },
+              housingFund: { company: 7, personal: 7 }
+            },
+            limits: {
+              socialBase: { min: 3000, max: 25000 },
+              housingFundBase: { min: 2320, max: 25000 }
+            }
           },
-          {
-            name: "monthlyIncome",
-            label: "月收入金额",
-            type: "number",
-            required: true,
-            placeholder: "请输入月收入金额",
-            min: 0,
-            help: "税前收入金额，单位：元"
+          shanghai: {
+            name: "上海",
+            socialInsurance: {
+              pension: { company: 16, personal: 8 },
+              medical: { company: 9.5, personal: 2 },
+              unemployment: { company: 0.5, personal: 0.5 },
+              injury: { company: 0.26, personal: 0 },
+              maternity: { company: 1, personal: 0 },
+              housingFund: { company: 7, personal: 7 }
+            },
+            limits: {
+              socialBase: { min: 6520, max: 34188 },
+              housingFundBase: { min: 2590, max: 34188 }
+            }
           },
-          {
-            name: "basicDeduction",
-            label: "基本减除费用",
-            type: "number",
-            required: false,
-            placeholder: "5000",
-            default: 5000,
-            help: "个人所得税基本减除费用标准，目前为5000元/月"
+          beijing: {
+            name: "北京",
+            socialInsurance: {
+              pension: { company: 16, personal: 8 },
+              medical: { company: 9.8, personal: 2 },
+              unemployment: { company: 0.8, personal: 0.2 },
+              injury: { company: 0.4, personal: 0 },
+              maternity: { company: 0.8, personal: 0 },
+              housingFund: { company: 12, personal: 12 }
+            },
+            limits: {
+              socialBase: { min: 5869, max: 31884 },
+              housingFundBase: { min: 2320, max: 31884 }
+            }
           },
-          {
-            name: "socialInsurance",
-            label: "社保公积金",
-            type: "number",
-            required: false,
-            placeholder: "0",
-            default: 0,
-            help: "个人缴纳的社会保险费和住房公积金"
+          guangzhou: {
+            name: "广州",
+            socialInsurance: {
+              pension: { company: 14, personal: 8 },
+              medical: { company: 5.2, personal: 2 },
+              unemployment: { company: 0.8, personal: 0.2 },
+              injury: { company: 0.2, personal: 0 },
+              maternity: { company: 0.85, personal: 0 },
+              housingFund: { company: 5, personal: 5 }
+            },
+            limits: {
+              socialBase: { min: 2300, max: 33786 },
+              housingFundBase: { min: 1895, max: 33786 }
+            }
           },
-          {
-            name: "childEducation",
-            label: "子女教育",
-            type: "number",
-            required: false,
-            placeholder: "0",
-            default: 0,
-            help: "子女教育专项附加扣除，1000元/月/子女"
+          shenzhen: {
+            name: "深圳",
+            socialInsurance: {
+              pension: { company: 13, personal: 8 },
+              medical: { company: 4.2, personal: 2 },
+              unemployment: { company: 0.7, personal: 0.3 },
+              injury: { company: 0.17, personal: 0 },
+              maternity: { company: 0.45, personal: 0 },
+              housingFund: { company: 5, personal: 5 }
+            },
+            limits: {
+              socialBase: { min: 2360, max: 34860 },
+              housingFundBase: { min: 2360, max: 34860 }
+            }
           }
-        ],
-        defaultValues: {
-          incomeType: "salary",
-          monthlyIncome: "",
-          basicDeduction: 5000,
-          socialInsurance: 0,
-          childEducation: 0
         },
-        help: "本计算器支持工资薪金、劳务报酬、稿酬、特许权使用费等个人所得税计算"
+        incomeTax: {
+          monthlyBrackets: [
+            { min: 0, max: 3000, rate: 3, deduction: 0 },
+            { min: 3000, max: 12000, rate: 10, deduction: 210 },
+            { min: 12000, max: 25000, rate: 20, deduction: 1410 },
+            { min: 25000, max: 35000, rate: 25, deduction: 2660 },
+            { min: 35000, max: 55000, rate: 30, deduction: 4410 },
+            { min: 55000, max: 80000, rate: 35, deduction: 7160 },
+            { min: 80000, max: Infinity, rate: 45, deduction: 15160 }
+          ],
+          yearlyBrackets: [
+            { min: 0, max: 36000, rate: 3, deduction: 0 },
+            { min: 36000, max: 144000, rate: 10, deduction: 2520 },
+            { min: 144000, max: 300000, rate: 20, deduction: 16920 },
+            { min: 300000, max: 420000, rate: 25, deduction: 31920 },
+            { min: 420000, max: 660000, rate: 30, deduction: 52920 },
+            { min: 660000, max: 960000, rate: 35, deduction: 85920 },
+            { min: 960000, max: Infinity, rate: 45, deduction: 181920 }
+          ]
+        },
+        constants: {
+          basicDeduction: 5000
+        }
       };
-
-      this.setData({ config });
+      
+      this.setData({ taxConfig });
     } catch (error) {
-      console.error('加载配置失败:', error);
-      throw error;
+      console.error('加载税率配置失败:', error);
     }
   },
 
-  /**
-   * 计算个人所得税
-   */
-  async onCalculate(e) {
-    const { formData, resolve, reject } = e.detail;
-    
+  // 加载用户数据
+  async loadUserData() {
     try {
-      console.log('开始计算个人所得税:', formData);
+      const monthlyForm = wx.getStorageSync('monthlyForm') || this.data.monthlyForm;
+      const yearlyForm = wx.getStorageSync('yearlyForm') || this.data.yearlyForm;
+      const advancedConfig = wx.getStorageSync('advancedConfig') || this.data.advancedConfig;
       
-      const result = await this.calculatePersonalIncomeTax(formData);
-      
-      // 更新重构状态
-      refactorTracker.updateCalculatorStatus('personal-income-tax', {
-        refactorStatus: 'completed',
-        testStatus: 'testing',
-        notes: '计算功能已完成，正在测试'
+      this.setData({ 
+        monthlyForm,
+        yearlyForm,
+        advancedConfig
       });
-      
-      resolve(result);
     } catch (error) {
-      console.error('计算失败:', error);
-      
-      // 记录问题
-      refactorTracker.addIssue('personal-income-tax', `计算失败: ${error.message}`);
-      
-      reject(error);
+      console.error('加载用户数据失败:', error);
     }
   },
 
-  /**
-   * 个人所得税计算逻辑
-   */
-  async calculatePersonalIncomeTax(formData) {
-    const {
-      incomeType,
-      monthlyIncome,
-      basicDeduction = 5000,
-      socialInsurance = 0,
-      childEducation = 0
-    } = formData;
-
-    // 输入验证
-    if (!monthlyIncome || monthlyIncome <= 0) {
-      throw new Error('请输入有效的月收入金额');
+  // 保存用户数据
+  saveUserData() {
+    try {
+      wx.setStorageSync('monthlyForm', this.data.monthlyForm);
+      wx.setStorageSync('yearlyForm', this.data.yearlyForm);
+      wx.setStorageSync('advancedConfig', this.data.advancedConfig);
+    } catch (error) {
+      console.error('保存用户数据失败:', error);
     }
-
-    const income = parseFloat(monthlyIncome);
-    const basic = parseFloat(basicDeduction);
-    const social = parseFloat(socialInsurance);
-    const child = parseFloat(childEducation);
-
-    let result = {};
-
-    switch (incomeType) {
-      case 'salary':
-        result = this.calculateSalaryTax(income, basic, social, child);
-        break;
-      case 'laborRemuneration':
-        result = this.calculateLaborRemunerationTax(income);
-        break;
-      case 'royalty':
-        result = this.calculateRoyaltyTax(income);
-        break;
-      case 'licenseFee':
-        result = this.calculateLicenseFeeTax(income);
-        break;
-      default:
-        throw new Error('不支持的收入类型');
-    }
-
-    return result;
   },
 
-  /**
-   * 工资薪金所得税计算
-   */
-  calculateSalaryTax(income, basicDeduction, socialInsurance, additionalDeductions) {
-    // 应纳税所得额 = 收入 - 基本减除费用 - 社保公积金 - 专项附加扣除
-    const taxableIncome = Math.max(0, income - basicDeduction - socialInsurance - additionalDeductions);
+  // 初始化年度数据
+  initYearlyData() {
+    const monthlyDetails = [];
+    for (let i = 0; i < 12; i++) {
+      monthlyDetails.push({
+        month: i + 1,
+        grossSalary: 0,
+        netSalary: 0,
+        totalTax: 0,
+        companyTotal: 0,
+        personalTotal: 0,
+        showDetails: false,
+        cumulativeIncome: 0,
+        cumulativeTax: 0,
+        cumulativeCompany: 0,
+        cumulativePersonal: 0,
+        details: {
+          pension: { company: 0, personal: 0 },
+          medical: { company: 0, personal: 0 },
+          unemployment: { company: 0, personal: 0 },
+          injury: { company: 0, personal: 0 },
+          maternity: { company: 0, personal: 0 },
+          housingFund: { company: 0, personal: 0 },
+          supplementaryFund: { company: 0, personal: 0 },
+          incomeTax: 0,
+          specialDeductions: 0
+        }
+      });
+    }
     
-    // 年度应纳税所得额
-    const annualTaxableIncome = taxableIncome * 12;
-    
-    // 计算年度应纳税额
-    let annualTax = 0;
-    const brackets = [
-      { min: 0, max: 36000, rate: 0.03, deduction: 0 },
-      { min: 36000, max: 144000, rate: 0.10, deduction: 2520 },
-      { min: 144000, max: 300000, rate: 0.20, deduction: 16920 },
-      { min: 300000, max: 420000, rate: 0.25, deduction: 31920 },
-      { min: 420000, max: 660000, rate: 0.30, deduction: 52920 },
-      { min: 660000, max: 960000, rate: 0.35, deduction: 85920 },
-      { min: 960000, max: Infinity, rate: 0.45, deduction: 181920 }
-    ];
+    this.setData({
+      'yearlyResult.monthlyDetails': monthlyDetails
+    });
+  },
 
-    for (const bracket of brackets) {
-      if (annualTaxableIncome > bracket.min) {
-        annualTax = annualTaxableIncome * bracket.rate - bracket.deduction;
+  // 更新城市文本
+  updateCityText() {
+    const cityOption = this.data.cityOptions.find(option => option.value === this.data.advancedConfig.selectedCity);
+    this.setData({
+      currentCityText: cityOption ? cityOption.label : '默认'
+    });
+  },
+
+  // === 月度计算相关 ===
+
+  // 月度表单输入
+  onMonthlyInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`monthlyForm.${field}`]: value
+    });
+    
+    this.saveUserData();
+  },
+
+  // 月度专项附加扣除输入
+  onDeductionInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`monthlyForm.deductions.${field}`]: parseFloat(value) || 0
+    });
+    
+    this.saveUserData();
+  },
+
+  // 计算月度个税
+  calculateMonthly() {
+    const { salary, deductions } = this.data.monthlyForm;
+    
+    if (!salary || salary <= 0) {
+      wx.showToast({
+        title: '请输入有效的月薪',
+        icon: 'none'
+      });
+      return;
+    }
+
+    const result = this.performMonthlyCalculation(parseFloat(salary), deductions);
+    
+    this.setData({
+      monthlyResult: {
+        ...result,
+        calculated: true,
+        showDetails: false
+      }
+    });
+
+    wx.showToast({
+      title: '计算完成',
+      icon: 'success'
+    });
+  },
+
+  // 执行月度计算
+  performMonthlyCalculation(salary, deductions) {
+    // 获取税率配置
+    const rates = this.data.advancedConfig.useCustomRates ? 
+      this.data.advancedConfig.customRates : 
+      this.data.taxConfig.cities[this.data.advancedConfig.selectedCity].socialInsurance;
+    
+    const limits = this.data.taxConfig.cities[this.data.advancedConfig.selectedCity].limits;
+    
+    // 社保基数限制
+    const socialBase = Math.min(Math.max(salary, limits.socialBase.min), limits.socialBase.max);
+    const housingFundBase = Math.min(Math.max(salary, limits.housingFundBase.min), limits.housingFundBase.max);
+    
+    // 计算各项保险
+    const details = {
+      pension: {
+        company: Math.round(socialBase * rates.pension.company / 100),
+        personal: Math.round(socialBase * rates.pension.personal / 100)
+      },
+      medical: {
+        company: Math.round(socialBase * rates.medical.company / 100),
+        personal: Math.round(socialBase * rates.medical.personal / 100)
+      },
+      unemployment: {
+        company: Math.round(socialBase * rates.unemployment.company / 100),
+        personal: Math.round(socialBase * rates.unemployment.personal / 100)
+      },
+      injury: {
+        company: Math.round(socialBase * rates.injury.company / 100),
+        personal: Math.round(socialBase * rates.injury.personal / 100)
+      },
+      maternity: {
+        company: Math.round(socialBase * rates.maternity.company / 100),
+        personal: Math.round(socialBase * rates.maternity.personal / 100)
+      },
+      housingFund: {
+        company: Math.round(housingFundBase * rates.housingFund.company / 100),
+        personal: Math.round(housingFundBase * rates.housingFund.personal / 100)
+      },
+      supplementaryFund: this.data.advancedConfig.hasSupplementaryFund ? {
+        company: Math.round(salary * this.data.advancedConfig.supplementaryFundRate / 100),
+        personal: Math.round(salary * this.data.advancedConfig.supplementaryFundRate / 100)
+      } : { company: 0, personal: 0 },
+      incomeTax: 0,
+      specialDeductions: 0
+    };
+
+    // 计算个人总扣除
+    const personalDeductions = details.pension.personal + 
+                              details.medical.personal + 
+                              details.unemployment.personal + 
+                              details.injury.personal + 
+                              details.maternity.personal + 
+                              details.housingFund.personal + 
+                              details.supplementaryFund.personal;
+
+    // 计算专项附加扣除总额
+    const specialDeductionsTotal = Object.values(deductions).reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+    details.specialDeductions = specialDeductionsTotal;
+
+    // 计算应纳税所得额
+    const taxableIncome = salary - personalDeductions - this.data.taxConfig.constants.basicDeduction - specialDeductionsTotal;
+
+    // 计算个人所得税
+    let incomeTax = 0;
+    if (taxableIncome > 0) {
+      const taxRates = this.data.taxConfig.incomeTax.monthlyBrackets;
+      for (let i = 0; i < taxRates.length; i++) {
+        const rate = taxRates[i];
+        if (taxableIncome > rate.min && taxableIncome <= rate.max) {
+          incomeTax = Math.round(taxableIncome * rate.rate / 100 - rate.deduction);
+          break;
+        }
       }
     }
+    
+    details.incomeTax = Math.max(0, incomeTax);
 
-    const monthlyTax = annualTax / 12;
-    const afterTaxIncome = income - monthlyTax - socialInsurance;
-    const effectiveRate = income > 0 ? (monthlyTax / income) * 100 : 0;
+    // 计算企业和个人总缴费
+    const companyTotal = details.pension.company + 
+                        details.medical.company + 
+                        details.unemployment.company + 
+                        details.injury.company + 
+                        details.maternity.company + 
+                        details.housingFund.company + 
+                        details.supplementaryFund.company;
+
+    const personalTotal = personalDeductions + details.incomeTax;
+
+    // 税后工资
+    const netSalary = salary - personalTotal;
 
     return {
-      main: {
-        label: "月应纳税额",
-        value: monthlyTax.toFixed(2),
-        unit: "元"
-      },
-      details: [
-        { label: "税前收入", value: income.toFixed(2), unit: "元" },
-        { label: "应纳税所得额", value: taxableIncome.toFixed(2), unit: "元" },
-        { label: "年度应纳税额", value: annualTax.toFixed(2), unit: "元" },
-        { label: "税后收入", value: afterTaxIncome.toFixed(2), unit: "元" },
-        { label: "实际税率", value: effectiveRate.toFixed(2), unit: "%" }
-      ],
-      explanation: "工资薪金所得采用累进税率，税率为3%-45%。计算公式：应纳税额 = (收入 - 5000 - 社保公积金 - 专项附加扣除) × 税率 - 速算扣除数",
-      tips: [
-        "合理利用专项附加扣除可以有效降低税负",
-        "年终奖可以选择单独计税或并入综合所得计税",
-        "建议保留相关扣除凭证以备税务检查"
-      ]
+      grossSalary: salary,
+      netSalary: netSalary,
+      totalTax: companyTotal + personalTotal,
+      companyTotal: companyTotal,
+      personalTotal: personalTotal,
+      details: details
     };
   },
 
-  /**
-   * 劳务报酬所得税计算
-   */
-  calculateLaborRemunerationTax(income) {
-    // 劳务报酬预扣预缴
-    let taxableIncome = income;
-    if (income <= 4000) {
-      taxableIncome = Math.max(0, income - 800);
-    } else {
-      taxableIncome = income * 0.8;
-    }
+  // === 年度计算相关 ===
 
-    let tax = 0;
-    let rate = 0.20;
+  // 年度表单输入
+  onYearlyInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
     
-    if (taxableIncome <= 20000) {
-      tax = taxableIncome * 0.20;
-      rate = 20;
-    } else if (taxableIncome <= 50000) {
-      tax = taxableIncome * 0.30 - 2000;
-      rate = 30;
-    } else {
-      tax = taxableIncome * 0.40 - 7000;
-      rate = 40;
+    this.setData({
+      [`yearlyForm.${field}`]: value
+    });
+    
+    this.saveUserData();
+  },
+
+  // 年度专项附加扣除输入
+  onYearlyDeductionInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`yearlyForm.deductions.${field}`]: parseFloat(value) || 0
+    });
+    
+    this.saveUserData();
+  },
+
+  // 添加年终奖
+  addBonus() {
+    wx.showModal({
+      title: '添加年终奖',
+      editable: true,
+      placeholderText: '请输入金额',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const amount = parseFloat(res.content);
+          if (!isNaN(amount) && amount > 0) {
+            this.showMonthPicker(amount, 'bonus');
+          } else {
+            wx.showToast({
+              title: '请输入有效金额',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 添加其他额外收入
+  addExtraIncome() {
+    wx.showModal({
+      title: '添加额外收入',
+      editable: true,
+      placeholderText: '请输入金额',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const amount = parseFloat(res.content);
+          if (!isNaN(amount) && amount > 0) {
+            this.showIncomeTypePicker(amount);
+          } else {
+            wx.showToast({
+              title: '请输入有效金额',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 显示月份选择器
+  showMonthPicker(amount, type) {
+    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    
+    wx.showActionSheet({
+      itemList: months,
+      success: (res) => {
+        const month = res.tapIndex + 1;
+        if (type === 'bonus') {
+          const bonuses = [...this.data.yearlyForm.bonuses];
+          bonuses.push({
+            id: Date.now(),
+            month: month,
+            amount: amount
+          });
+          
+          this.setData({
+            'yearlyForm.bonuses': bonuses
+          });
+        }
+        
+        this.saveUserData();
+        wx.showToast({
+          title: '添加成功',
+          icon: 'success'
+        });
+      }
+    });
+  },
+
+  // 显示收入类型选择器
+  showIncomeTypePicker(amount) {
+    const types = ['劳务报酬', '稿酬所得', '特许权使用费', '其他收入'];
+    
+    wx.showActionSheet({
+      itemList: types,
+      success: (res) => {
+        const type = types[res.tapIndex];
+        this.showMonthPickerForIncome(amount, type);
+      }
+    });
+  },
+
+  // 为额外收入显示月份选择器
+  showMonthPickerForIncome(amount, type) {
+    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    
+    wx.showActionSheet({
+      itemList: months,
+      success: (res) => {
+        const month = res.tapIndex + 1;
+        const extraIncomes = [...this.data.yearlyForm.extraIncomes];
+        extraIncomes.push({
+          id: Date.now(),
+          month: month,
+          amount: amount,
+          type: type
+        });
+        
+        this.setData({
+          'yearlyForm.extraIncomes': extraIncomes
+        });
+        
+        this.saveUserData();
+        wx.showToast({
+          title: '添加成功',
+          icon: 'success'
+        });
+      }
+    });
+  },
+
+  // 删除年终奖
+  removeBonus(e) {
+    const { id } = e.currentTarget.dataset;
+    const bonuses = this.data.yearlyForm.bonuses.filter(bonus => bonus.id !== parseInt(id));
+    
+    this.setData({
+      'yearlyForm.bonuses': bonuses
+    });
+    
+    this.saveUserData();
+    wx.showToast({
+      title: '删除成功',
+      icon: 'success'
+    });
+  },
+
+  // 删除额外收入
+  removeExtraIncome(e) {
+    const { id } = e.currentTarget.dataset;
+    const extraIncomes = this.data.yearlyForm.extraIncomes.filter(income => income.id !== parseInt(id));
+    
+    this.setData({
+      'yearlyForm.extraIncomes': extraIncomes
+    });
+    
+    this.saveUserData();
+    wx.showToast({
+      title: '删除成功',
+      icon: 'success'
+    });
+  },
+
+  // 移动年终奖
+  moveBonus(e) {
+    const { id } = e.currentTarget.dataset;
+    const bonus = this.data.yearlyForm.bonuses.find(b => b.id === parseInt(id));
+    if (bonus) {
+      this.showMonthPickerForMove(bonus, 'bonus');
+    }
+  },
+
+  // 移动额外收入
+  moveExtraIncome(e) {
+    const { id } = e.currentTarget.dataset;
+    const income = this.data.yearlyForm.extraIncomes.find(i => i.id === parseInt(id));
+    if (income) {
+      this.showMonthPickerForMove(income, 'income');
+    }
+  },
+
+  // 为移动显示月份选择器
+  showMonthPickerForMove(item, type) {
+    const months = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+    
+    wx.showActionSheet({
+      itemList: months,
+      success: (res) => {
+        const month = res.tapIndex + 1;
+        
+        if (type === 'bonus') {
+          const bonuses = this.data.yearlyForm.bonuses.map(bonus => {
+            if (bonus.id === item.id) {
+              return { ...bonus, month: month };
+            }
+            return bonus;
+          });
+          
+          this.setData({
+            'yearlyForm.bonuses': bonuses
+          });
+        } else {
+          const extraIncomes = this.data.yearlyForm.extraIncomes.map(income => {
+            if (income.id === item.id) {
+              return { ...income, month: month };
+            }
+            return income;
+          });
+          
+          this.setData({
+            'yearlyForm.extraIncomes': extraIncomes
+          });
+        }
+        
+        this.saveUserData();
+        wx.showToast({
+          title: '移动成功',
+          icon: 'success'
+        });
+      }
+    });
+  },
+
+  // 计算年度个税
+  calculateYearly() {
+    const { salary, deductions, bonuses, extraIncomes } = this.data.yearlyForm;
+    
+    if (!salary || salary <= 0) {
+      wx.showToast({
+        title: '请输入有效的月薪',
+        icon: 'none'
+      });
+      return;
     }
 
-    const afterTaxIncome = income - tax;
-    const effectiveRate = income > 0 ? (tax / income) * 100 : 0;
+    const result = this.performYearlyCalculation(parseFloat(salary), deductions, bonuses, extraIncomes);
+    
+    this.setData({
+      yearlyResult: {
+        ...result,
+        calculated: true,
+        showDetails: false
+      }
+    });
+
+    wx.showToast({
+      title: '计算完成',
+      icon: 'success'
+    });
+  },
+
+  // 执行年度计算
+  performYearlyCalculation(salary, deductions, bonuses, extraIncomes) {
+    const monthlyDetails = [...this.data.yearlyResult.monthlyDetails];
+    let yearlyGrossSalary = 0;
+    let yearlyNetSalary = 0;
+    let yearlyCompanyTotal = 0;
+    let yearlyPersonalTotal = 0;
+    let cumulativeIncome = 0;
+    let cumulativeTax = 0;
+    let cumulativeCompany = 0;
+    let cumulativePersonal = 0;
+
+    // 计算年度专项附加扣除（大病医疗特殊处理）
+    const yearlyDeductions = { ...deductions };
+    const seriousIllnessYearly = parseFloat(deductions.seriousIllness) || 0;
+
+    // 计算每月详情
+    for (let i = 0; i < 12; i++) {
+      const monthSalary = salary;
+      
+      // 添加该月的年终奖
+      const monthBonus = bonuses.filter(bonus => bonus.month === i + 1)
+                               .reduce((sum, bonus) => sum + bonus.amount, 0);
+      
+      // 添加该月的额外收入
+      const monthExtraIncome = extraIncomes.filter(income => income.month === i + 1)
+                                          .reduce((sum, income) => sum + income.amount, 0);
+      
+      const totalMonthIncome = monthSalary + monthBonus + monthExtraIncome;
+      cumulativeIncome += totalMonthIncome;
+      
+      // 计算月度专项附加扣除（大病医疗按年度分摊）
+      const monthlyDeductionsForCalc = { ...yearlyDeductions };
+      monthlyDeductionsForCalc.seriousIllness = 0; // 月度计算时不考虑大病医疗
+      
+      // 月度社保等计算
+      const monthResult = this.performMonthlyCalculation(totalMonthIncome, monthlyDeductionsForCalc);
+      
+      // 基于累计收入计算个税（年度汇算）
+      const monthlySpecialDeductions = Object.values(monthlyDeductionsForCalc).reduce((sum, value) => sum + (parseFloat(value) || 0), 0);
+      const cumulativeSpecialDeductions = monthlySpecialDeductions * (i + 1) + Math.min(seriousIllnessYearly, 80000); // 大病医疗年度扣除
+      
+      const taxableIncome = cumulativeIncome - (i + 1) * this.data.taxConfig.constants.basicDeduction - 
+                           (monthResult.personalTotal - monthResult.details.incomeTax) * (i + 1) - cumulativeSpecialDeductions;
+      
+      let cumulativeIncomeTax = 0;
+      if (taxableIncome > 0) {
+        const taxRates = this.data.taxConfig.incomeTax.yearlyBrackets;
+        for (let j = 0; j < taxRates.length; j++) {
+          const rate = taxRates[j];
+          if (taxableIncome > rate.min && taxableIncome <= rate.max) {
+            cumulativeIncomeTax = Math.round(taxableIncome * rate.rate / 100 - rate.deduction);
+            break;
+          }
+        }
+      }
+      
+      const monthIncomeTax = Math.max(0, cumulativeIncomeTax - cumulativeTax);
+      cumulativeTax += monthIncomeTax;
+      cumulativeCompany += monthResult.companyTotal;
+      cumulativePersonal += monthResult.personalTotal - monthResult.details.incomeTax + monthIncomeTax;
+      
+      // 更新月度详情
+      monthlyDetails[i] = {
+        ...monthlyDetails[i],
+        grossSalary: totalMonthIncome,
+        netSalary: totalMonthIncome - monthResult.personalTotal + monthResult.details.incomeTax - monthIncomeTax,
+        totalTax: monthResult.companyTotal + monthResult.personalTotal - monthResult.details.incomeTax + monthIncomeTax,
+        companyTotal: monthResult.companyTotal,
+        personalTotal: monthResult.personalTotal - monthResult.details.incomeTax + monthIncomeTax,
+        cumulativeIncome: cumulativeIncome,
+        cumulativeTax: cumulativeTax,
+        cumulativeCompany: cumulativeCompany,
+        cumulativePersonal: cumulativePersonal,
+        details: {
+          ...monthResult.details,
+          incomeTax: monthIncomeTax
+        }
+      };
+
+      yearlyGrossSalary += totalMonthIncome;
+      yearlyNetSalary += monthlyDetails[i].netSalary;
+      yearlyCompanyTotal += monthlyDetails[i].companyTotal;
+      yearlyPersonalTotal += monthlyDetails[i].personalTotal;
+    }
+
+    // 计算年度汇总明细
+    const yearlyDetails = {
+      pension: { company: 0, personal: 0 },
+      medical: { company: 0, personal: 0 },
+      unemployment: { company: 0, personal: 0 },
+      injury: { company: 0, personal: 0 },
+      maternity: { company: 0, personal: 0 },
+      housingFund: { company: 0, personal: 0 },
+      supplementaryFund: { company: 0, personal: 0 },
+      incomeTax: cumulativeTax,
+      specialDeductions: Object.values(yearlyDeductions).reduce((sum, value) => sum + (parseFloat(value) || 0), 0) * 12
+    };
+
+    // 汇总各项保险
+    monthlyDetails.forEach(month => {
+      yearlyDetails.pension.company += month.details.pension.company;
+      yearlyDetails.pension.personal += month.details.pension.personal;
+      yearlyDetails.medical.company += month.details.medical.company;
+      yearlyDetails.medical.personal += month.details.medical.personal;
+      yearlyDetails.unemployment.company += month.details.unemployment.company;
+      yearlyDetails.unemployment.personal += month.details.unemployment.personal;
+      yearlyDetails.injury.company += month.details.injury.company;
+      yearlyDetails.injury.personal += month.details.injury.personal;
+      yearlyDetails.maternity.company += month.details.maternity.company;
+      yearlyDetails.maternity.personal += month.details.maternity.personal;
+      yearlyDetails.housingFund.company += month.details.housingFund.company;
+      yearlyDetails.housingFund.personal += month.details.housingFund.personal;
+      yearlyDetails.supplementaryFund.company += month.details.supplementaryFund.company;
+      yearlyDetails.supplementaryFund.personal += month.details.supplementaryFund.personal;
+    });
 
     return {
-      main: {
-        label: "应预扣税额",
-        value: tax.toFixed(2),
-        unit: "元"
-      },
-      details: [
-        { label: "收入金额", value: income.toFixed(2), unit: "元" },
-        { label: "应纳税所得额", value: taxableIncome.toFixed(2), unit: "元" },
-        { label: "适用税率", value: rate.toFixed(0), unit: "%" },
-        { label: "税后收入", value: afterTaxIncome.toFixed(2), unit: "元" },
-        { label: "实际税率", value: effectiveRate.toFixed(2), unit: "%" }
-      ],
-      explanation: "劳务报酬所得预扣率为20%-40%。收入不超过4000元的，减除费用800元；超过4000元的，减除20%的费用。",
-      tips: [
-        "劳务报酬需要预扣预缴个人所得税",
-        "年度汇算清缴时可能需要补税或退税",
-        "建议保留劳务合同和发票等相关凭证"
-      ]
+      grossSalary: yearlyGrossSalary,
+      netSalary: yearlyNetSalary,
+      totalTax: yearlyCompanyTotal + yearlyPersonalTotal,
+      companyTotal: yearlyCompanyTotal,
+      personalTotal: yearlyPersonalTotal,
+      monthlyDetails: monthlyDetails,
+      yearlyDetails: yearlyDetails
     };
   },
 
-  /**
-   * 稿酬所得税计算
-   */
-  calculateRoyaltyTax(income) {
-    // 稿酬所得减按70%计税
-    let taxableIncome = income;
-    if (income <= 4000) {
-      taxableIncome = Math.max(0, income - 800);
-    } else {
-      taxableIncome = income * 0.8;
+  // === 高级配置相关 ===
+
+  // 选择城市
+  selectCity(e) {
+    const { city } = e.currentTarget.dataset;
+    
+    this.setData({
+      'advancedConfig.selectedCity': city
+    });
+    
+    this.updateCityText();
+    this.saveUserData();
+    
+    wx.showToast({
+      title: '城市已更换',
+      icon: 'success'
+    });
+  },
+
+  // 补充公积金开关
+  onSupplementaryFundChange(e) {
+    const { value } = e.detail;
+    
+    this.setData({
+      'advancedConfig.hasSupplementaryFund': value
+    });
+    
+    this.saveUserData();
+  },
+
+  // 补充公积金比例输入
+  onSupplementaryFundRateInput(e) {
+    const { value } = e.detail;
+    
+    this.setData({
+      'advancedConfig.supplementaryFundRate': parseFloat(value) || 0
+    });
+    
+    this.saveUserData();
+  },
+
+  // 自定义税率开关
+  onCustomRatesChange(e) {
+    const { value } = e.detail;
+    
+    this.setData({
+      'advancedConfig.useCustomRates': value
+    });
+    
+    this.saveUserData();
+  },
+
+  // 自定义税率输入
+  onCustomRateInput(e) {
+    const { type, side } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`advancedConfig.customRates.${type}.${side}`]: parseFloat(value) || 0
+    });
+    
+    this.saveUserData();
+  },
+
+  // 重置配置
+  resetConfig() {
+    wx.showModal({
+      title: '确认重置',
+      content: '确定要重置所有高级配置为默认值吗？',
+      success: (res) => {
+        if (res.confirm) {
+          const defaultConfig = {
+            selectedCity: 'default',
+            hasSupplementaryFund: false,
+            supplementaryFundRate: 0,
+            useCustomRates: false,
+            customRates: {
+              pension: { company: 16, personal: 8 },
+              medical: { company: 9, personal: 2 },
+              unemployment: { company: 0.7, personal: 0.3 },
+              injury: { company: 0.5, personal: 0 },
+              maternity: { company: 0.8, personal: 0 },
+              housingFund: { company: 7, personal: 7 }
+            }
+          };
+          
+          this.setData({
+            advancedConfig: defaultConfig
+          });
+          
+          this.updateCityText();
+          this.saveUserData();
+          
+          wx.showToast({
+            title: '重置成功',
+            icon: 'success'
+          });
+        }
+      }
+    });
+  },
+
+  // 保存配置
+  saveConfig() {
+    this.saveUserData();
+    wx.showToast({
+      title: '保存成功',
+      icon: 'success'
+    });
+  },
+
+  // === 通用功能 ===
+
+  // 显示/隐藏详情
+  toggleDetails(e) {
+    const { type } = e.currentTarget.dataset;
+    
+    if (type === 'monthly') {
+      this.setData({
+        'monthlyResult.showDetails': !this.data.monthlyResult.showDetails
+      });
+    } else if (type === 'yearly') {
+      this.setData({
+        'yearlyResult.showDetails': !this.data.yearlyResult.showDetails
+      });
     }
-
-    // 减按70%计税
-    taxableIncome = taxableIncome * 0.7;
-    
-    const tax = taxableIncome * 0.20;
-    const afterTaxIncome = income - tax;
-    const effectiveRate = income > 0 ? (tax / income) * 100 : 0;
-
-    return {
-      main: {
-        label: "应预扣税额",
-        value: tax.toFixed(2),
-        unit: "元"
-      },
-      details: [
-        { label: "收入金额", value: income.toFixed(2), unit: "元" },
-        { label: "应纳税所得额", value: taxableIncome.toFixed(2), unit: "元" },
-        { label: "适用税率", value: "20", unit: "%" },
-        { label: "税后收入", value: afterTaxIncome.toFixed(2), unit: "元" },
-        { label: "实际税率", value: effectiveRate.toFixed(2), unit: "%" }
-      ],
-      explanation: "稿酬所得减按70%计税，税率为20%。收入不超过4000元的，减除费用800元；超过4000元的，减除20%的费用。",
-      tips: [
-        "稿酬所得享受减按70%计税的优惠",
-        "包括图书、报刊、杂志等出版物的稿酬",
-        "年度汇算清缴时与其他综合所得合并计税"
-      ]
-    };
   },
 
-  /**
-   * 特许权使用费所得税计算
-   */
-  calculateLicenseFeeTax(income) {
-    let taxableIncome = income;
-    if (income <= 4000) {
-      taxableIncome = Math.max(0, income - 800);
-    } else {
-      taxableIncome = income * 0.8;
-    }
-
-    const tax = taxableIncome * 0.20;
-    const afterTaxIncome = income - tax;
-    const effectiveRate = income > 0 ? (tax / income) * 100 : 0;
-
-    return {
-      main: {
-        label: "应预扣税额",
-        value: tax.toFixed(2),
-        unit: "元"
-      },
-      details: [
-        { label: "收入金额", value: income.toFixed(2), unit: "元" },
-        { label: "应纳税所得额", value: taxableIncome.toFixed(2), unit: "元" },
-        { label: "适用税率", value: "20", unit: "%" },
-        { label: "税后收入", value: afterTaxIncome.toFixed(2), unit: "元" },
-        { label: "实际税率", value: effectiveRate.toFixed(2), unit: "%" }
-      ],
-      explanation: "特许权使用费所得税率为20%。收入不超过4000元的，减除费用800元；超过4000元的，减除20%的费用。",
-      tips: [
-        "包括专利权、商标权、著作权等使用费",
-        "转让特许权的所有权不属于此类所得",
-        "年度汇算清缴时与其他综合所得合并计税"
-      ]
-    };
+  // 切换月度详情显示
+  toggleMonthDetails(e) {
+    const { month } = e.currentTarget.dataset;
+    const monthIndex = parseInt(month) - 1;
+    
+    this.setData({
+      [`yearlyResult.monthlyDetails[${monthIndex}].showDetails`]: !this.data.yearlyResult.monthlyDetails[monthIndex].showDetails
+    });
   },
 
-  /**
-   * 计算完成事件
-   */
-  onCalculated(e) {
-    const { result } = e.detail;
-    console.log('计算完成:', result);
-    
-    // 可以在这里添加额外的处理逻辑
-    // 比如统计使用次数、推荐相关计算器等
+  // 打开高级配置弹窗
+  openAdvancedConfig() {
+    this.setData({
+      showConfigModal: true
+    });
   },
 
-  /**
-   * 分享结果
-   */
-  onShare(e) {
-    const { config, formData, result } = e.detail;
-    
+  // 关闭高级配置弹窗
+  closeConfigModal() {
+    this.setData({
+      showConfigModal: false
+    });
+  },
+
+  // 前往高级配置页面
+  goToAdvancedConfig() {
+    this.setData({
+      activeTab: 2,
+      showConfigModal: false
+    });
+  },
+
+  onShareAppMessage() {
     return {
-      title: `${config.name} - 计算结果`,
-      path: `/calculators/tax/personal-income-tax/index`,
-      imageUrl: '/images/share/personal-income-tax.png'
+      title: '智能个税计算器',
+      path: '/calculators/tax/personal-income-tax/index',
+      imageUrl: ''
     };
   }
 });
