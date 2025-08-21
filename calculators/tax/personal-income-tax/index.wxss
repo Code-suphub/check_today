@@ -259,9 +259,11 @@
 }
 
 .result-row {
-  display: flex;
+  display: flex !important;
+  flex-direction: row !important;
   gap: 16px;
   margin-bottom: 16px;
+  width: 100%;
 }
 
 .result-row:last-child {
@@ -278,6 +280,7 @@
   padding: 16px;
   border-radius: 12px;
   background: #f8f9ff;
+  min-width: 0; /* 防止内容溢出 */
 }
 
 .result-label {
@@ -607,6 +610,15 @@
   background: #f0f0ff;
 }
 
+.month-header.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px 12px 0 0;
+}
+
 .month-basic-info {
   display: flex;
   gap: 12px;
@@ -686,6 +698,7 @@
 .detail-content-split {
   display: flex;
   min-height: 80px;
+  align-items: stretch; /* 确保左右两侧等高 */
 }
 
 .current-amounts,
@@ -694,7 +707,9 @@
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   gap: 6px;
+  min-height: 100%; /* 确保等高 */
 }
 
 .current-amounts {
@@ -746,6 +761,35 @@
 .personal-current.single,
 .personal-cumulative.single {
   margin-top: 8px;
+}
+
+/* 补充公积金比例设置 */
+.supplementary-fund-rates {
+  margin-top: 16px;
+}
+
+.supplementary-fund-rates .form-row {
+  display: flex;
+  gap: 16px;
+}
+
+.supplementary-fund-rates .form-group.half {
+  flex: 1;
+}
+
+.supplementary-fund-rates .config-label {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.supplementary-fund-rates .config-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
 }
 
 /* 月度详情 */

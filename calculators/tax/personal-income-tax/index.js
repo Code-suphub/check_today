@@ -42,7 +42,10 @@ Page({
       selectedCity: 'default', // 选择的城市
       useRegionalRates: false, // 是否启用地区税率选择
       hasSupplementaryFund: false, // 是否有补充公积金
-      supplementaryFundRate: 0, // 补充公积金比例
+      supplementaryFundRates: { // 补充公积金比例
+        company: 0,
+        personal: 0
+      },
       useCustomRates: false, // 是否使用自定义税率
       useSpecialDeductions: false, // 是否启用专项附加扣除
       customRates: {
@@ -549,8 +552,8 @@ Page({
         personal: Math.round(housingFundBase * rates.housingFund.personal / 100)
       },
       supplementaryFund: this.data.advancedConfig.hasSupplementaryFund ? {
-        company: Math.round(salary * this.data.advancedConfig.supplementaryFundRate / 100),
-        personal: Math.round(salary * this.data.advancedConfig.supplementaryFundRate / 100)
+        company: Math.round(housingFundBase * this.data.advancedConfig.supplementaryFundRates.company / 100),
+        personal: Math.round(housingFundBase * this.data.advancedConfig.supplementaryFundRates.personal / 100)
       } : { company: 0, personal: 0 },
       incomeTax: 0,
       specialDeductions: 0
@@ -1108,10 +1111,11 @@ Page({
 
   // 补充公积金比例输入
   onSupplementaryFundRateInput(e) {
+    const { field } = e.currentTarget.dataset;
     const { value } = e.detail;
     
     this.setData({
-      'advancedConfig.supplementaryFundRate': parseFloat(value) || 0
+      [`advancedConfig.supplementaryFundRates.${field}`]: parseFloat(value) || 0
     });
     
     this.saveUserData();
@@ -1151,7 +1155,7 @@ Page({
             selectedCity: 'default',
             useRegionalRates: false,
             hasSupplementaryFund: false,
-            supplementaryFundRate: 0,
+            supplementaryFundRates: { company: 0, personal: 0 },
             useCustomRates: false,
             useSpecialDeductions: false,
             customRates: {

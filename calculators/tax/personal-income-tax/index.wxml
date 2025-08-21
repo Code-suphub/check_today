@@ -368,7 +368,7 @@
           <view class="monthly-title">月度明细</view>
           
           <view class="month-item" wx:for="{{yearlyResult.monthlyDetails}}" wx:key="month" wx:for-item="monthData">
-            <view class="month-header" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
+            <view class="month-header {{monthData.showDetails ? 'sticky-header' : ''}}" data-month="{{monthData.month}}" bindtap="toggleMonthDetails">
               <view class="month-basic-info">
                 <text class="month-name">{{monthData.month}}月</text>
                 <view class="month-amounts">
@@ -695,15 +695,31 @@
   />
 </view>
 
-            <view class="config-item" wx:if="{{advancedConfig.hasSupplementaryFund}}">
-              <text class="config-label">补充公积金比例（%）</text>
-              <input 
-                class="config-input" 
-                type="number" 
-                placeholder="请输入比例" 
-                value="{{advancedConfig.supplementaryFundRate}}" 
-                bindinput="onSupplementaryFundRateInput"
-              />
+            <view class="supplementary-fund-rates" wx:if="{{advancedConfig.hasSupplementaryFund}}">
+              <view class="form-row">
+                <view class="form-group half">
+                  <text class="config-label">企业补充公积金比例（%）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="企业比例" 
+                    value="{{advancedConfig.supplementaryFundRates.company}}" 
+                    data-field="company"
+                    bindinput="onSupplementaryFundRateInput"
+                  />
+                </view>
+                <view class="form-group half">
+                  <text class="config-label">个人补充公积金比例（%）</text>
+                  <input 
+                    class="config-input" 
+                    type="number" 
+                    placeholder="个人比例" 
+                    value="{{advancedConfig.supplementaryFundRates.personal}}" 
+                    data-field="personal"
+                    bindinput="onSupplementaryFundRateInput"
+                  />
+                </view>
+              </view>
             </view>
           </view>
 
