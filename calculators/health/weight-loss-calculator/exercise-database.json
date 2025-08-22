@@ -1,0 +1,65 @@
+{
+  "categories": [
+    {
+      "id": "cardio",
+      "name": "有氧运动",
+      "exercises": [
+        { "name": "跑步", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
+        { "name": "快走", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" },
+        { "name": "游泳", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+        { "name": "骑车", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+        { "name": "跳绳", "caloriesPerMinute": 12, "type": "time", "unit": "分钟" },
+        { "name": "椭圆机", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
+        { "name": "爬楼梯", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
+        { "name": "有氧舞蹈", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" }
+      ]
+    },
+    {
+      "id": "strength",
+      "name": "力量训练",
+      "exercises": [
+        { "name": "卧推", "caloriesPerRep": 0.8, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+        { "name": "深蹲", "caloriesPerRep": 1.2, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+        { "name": "硬拉", "caloriesPerRep": 1.5, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+        { "name": "引体向上", "caloriesPerRep": 2.0, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+        { "name": "俯卧撑", "caloriesPerRep": 1.0, "type": "reps", "unit": "个" },
+        { "name": "仰卧起坐", "caloriesPerRep": 0.5, "type": "reps", "unit": "个" },
+        { "name": "平板支撑", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+        { "name": "哑铃弯举", "caloriesPerRep": 0.6, "type": "reps_weight", "unit": "个", "weightUnit": "kg" }
+      ]
+    },
+    {
+      "id": "flexibility",
+      "name": "柔韧性训练",
+      "exercises": [
+        { "name": "瑜伽", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" },
+        { "name": "普拉提", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+        { "name": "拉伸", "caloriesPerMinute": 2, "type": "time", "unit": "分钟" },
+        { "name": "太极", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" }
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "球类运动",
+      "exercises": [
+        { "name": "篮球", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+        { "name": "足球", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
+        { "name": "网球", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+        { "name": "羽毛球", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" },
+        { "name": "乒乓球", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+        { "name": "排球", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "其他运动",
+      "exercises": [
+        { "name": "登山", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
+        { "name": "滑雪", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+        { "name": "攀岩", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
+        { "name": "武术", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+        { "name": "搏击", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" }
+      ]
+    }
+  ]
+} 

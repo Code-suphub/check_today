@@ -66,12 +66,7 @@
         <view class="record-section">
           <view class="subsection-header">
             <text class="subsection-title">🍎 食物摄入</text>
-            <view class="action-buttons">
-              <button class="add-btn" bindtap="addFood">添加食物</button>
-              <button class="toggle-btn" bindtap="toggleFoodList" wx:if="{{dailyRecord.foods.length > 0}}">
-                {{dailyRecord.showFoodList ? '收起' : '展开'}}({{dailyRecord.foods.length}})
-              </button>
-            </view>
+            <button class="add-btn" bindtap="addFood">添加食物</button>
           </view>
 
           <!-- 食物列表 -->
@@ -90,6 +85,13 @@
             </view>
           </view>
 
+          <!-- 展开/收起按钮 -->
+          <view class="toggle-section" wx:if="{{dailyRecord.foods.length > 0}}">
+            <button class="toggle-btn" bindtap="toggleFoodList">
+              {{dailyRecord.showFoodList ? '收起' : '展开'}}({{dailyRecord.foods.length}})
+            </button>
+          </view>
+
           <view class="summary-card">
             <view class="summary-info">
               <text class="summary-main">总摄入: {{dailyRecord.totalCalories}} kcal</text>
@@ -102,7 +104,23 @@
               </view>
               <view class="progress-bar">
                 <view class="progress-fill {{dailyRecord.totalCalories >= metabolismData.tdee ? 'complete' : ''}}" 
-                      style="width: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%"></view>
+                      style="width: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%">
+                  <view class="progress-arrow" style="left: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%"></view>
+                </view>
+                <view class="progress-markers">
+                  <view class="marker">
+                    <text class="marker-text">0%</text>
+                    <text class="marker-label">未开始</text>
+                  </view>
+                  <view class="marker">
+                    <text class="marker-text">50%</text>
+                    <text class="marker-label">一半</text>
+                  </view>
+                  <view class="marker">
+                    <text class="marker-text">100%</text>
+                    <text class="marker-label">达标</text>
+                  </view>
+                </view>
               </view>
             </view>
           </view>
@@ -138,12 +156,7 @@
         <view class="record-section">
           <view class="subsection-header">
             <text class="subsection-title">🏃‍♂️ 运动记录</text>
-            <view class="action-buttons">
-              <button class="add-btn" bindtap="addExercise">添加运动</button>
-              <button class="toggle-btn" bindtap="toggleExerciseList" wx:if="{{dailyRecord.exercises.length > 0}}">
-                {{dailyRecord.showExerciseList ? '收起' : '展开'}}({{dailyRecord.exercises.length}})
-              </button>
-            </view>
+            <button class="add-btn" bindtap="addExercise">添加运动</button>
           </view>
 
           <!-- 运动列表 -->
@@ -160,6 +173,13 @@
                 <view class="remove-btn" bindtap="removeExercise" data-index="{{index}}">×</view>
               </view>
             </view>
+          </view>
+
+          <!-- 展开/收起按钮 -->
+          <view class="toggle-section" wx:if="{{dailyRecord.exercises.length > 0}}">
+            <button class="toggle-btn" bindtap="toggleExerciseList">
+              {{dailyRecord.showExerciseList ? '收起' : '展开'}}({{dailyRecord.exercises.length}})
+            </button>
           </view>
 
           <view class="summary-card">
@@ -315,54 +335,65 @@
           <view class="section-subtitle">查看您的健身进度</view>
         </view>
 
-        <!-- 时间范围选择 -->
+        <!-- 图表控制面板 -->
         <view class="chart-controls">
-          <view class="control-group">
-            <text class="control-label">时间范围:</text>
-            <view class="control-tabs">
-              <view 
-                class="control-tab {{chartConfig.timeRange === 'week' ? 'active' : ''}}"
-                data-range="week"
-                bindtap="switchTimeRange"
-              >一周</view>
-              <view 
-                class="control-tab {{chartConfig.timeRange === 'month' ? 'active' : ''}}"
-                data-range="month"
-                bindtap="switchTimeRange"
-              >一月</view>
-              <view 
-                class="control-tab {{chartConfig.timeRange === 'quarter' ? 'active' : ''}}"
-                data-range="quarter"
-                bindtap="switchTimeRange"
-              >三月</view>
+          <view class="control-row">
+            <view class="control-group">
+              <text class="control-label">图表类型:</text>
+              <picker class="control-picker" 
+                      range="{{['体重变化', '热量统计', '运动数据']}}"
+                      value="{{chartConfig.chartTypeIndex}}"
+                      bindchange="onChartTypeChange">
+                <view class="picker-display">
+                  {{chartConfig.chartTypeText}}
+                  <text class="picker-arrow">▼</text>
+                </view>
+              </picker>
+            </view>
+            
+            <view class="control-group">
+              <text class="control-label">时间维度:</text>
+              <picker class="control-picker" 
+                      range="{{['日', '周', '月', '年']}}"
+                      value="{{chartConfig.dimensionIndex}}"
+                      bindchange="onDimensionChange">
+                <view class="picker-display">
+                  {{chartConfig.dimensionText}}
+                  <text class="picker-arrow">▼</text>
+                </view>
+              </picker>
             </view>
           </view>
 
-          <view class="control-group">
-            <text class="control-label">图表类型:</text>
-            <view class="control-tabs">
-              <view 
-                class="control-tab {{chartConfig.chartType === 'weight' ? 'active' : ''}}"
-                data-type="weight"
-                bindtap="switchChartType"
-              >体重</view>
-              <view 
-                class="control-tab {{chartConfig.chartType === 'calories' ? 'active' : ''}}"
-                data-type="calories"
-                bindtap="switchChartType"
-              >热量</view>
-              <view 
-                class="control-tab {{chartConfig.chartType === 'exercise' ? 'active' : ''}}"
-                data-type="exercise"
-                bindtap="switchChartType"
-              >运动</view>
+          <view class="control-row">
+            <view class="control-group">
+              <text class="control-label">时间范围:</text>
+              <view class="date-input-group">
+                <input class="date-input" 
+                       placeholder="开始日期" 
+                       value="{{chartConfig.startDate}}"
+                       bindtap="showStartDatePicker" />
+                <text class="date-separator">至</text>
+                <input class="date-input" 
+                       placeholder="结束日期" 
+                       value="{{chartConfig.endDate}}"
+                       bindtap="showEndDatePicker" />
+              </view>
             </view>
           </view>
         </view>
 
         <!-- 图表显示区域 -->
         <view class="chart-container">
-          <view class="chart-content" wx:if="{{chartData}}">
+          <!-- 空状态 -->
+          <view class="empty-chart" wx:if="{{!chartData || chartData.dates.length === 0}}">
+            <view class="empty-icon">📊</view>
+            <text class="empty-title">暂无数据</text>
+            <text class="empty-desc">开始记录您的每日数据，这里将显示您的健身进度图表</text>
+            <button class="empty-action" bindtap="switchTab" data-tab="0">开始记录</button>
+          </view>
+          
+          <view class="chart-content" wx:if="{{chartData && chartData.dates.length > 0}}">
             <!-- 体重变化图表 -->
             <view class="chart-section" wx:if="{{chartConfig.chartType === 'weight'}}">
               <text class="chart-title">体重变化趋势</text>

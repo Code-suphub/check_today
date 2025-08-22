@@ -92,6 +92,13 @@ Page({
     chartConfig: {
       timeRange: 'week', // week, month, quarter
       chartType: 'weight', // weight, calories, exercise
+      chartTypeIndex: 0,
+      chartTypeText: '体重变化',
+      dimension: 'day',
+      dimensionIndex: 0,
+      dimensionText: '日',
+      startDate: '',
+      endDate: '',
       showPrediction: true
     },
 
@@ -216,6 +223,10 @@ Page({
     // 初始化今日记录
     this.initTodayRecord();
     console.log('今日记录初始化完成');
+
+    // 初始化图表配置
+    this.initChartConfig();
+    console.log('图表配置初始化完成');
 
     // 计算基础代谢等数据
     this.calculateMetabolism();
@@ -552,6 +563,17 @@ Page({
     });
   },
 
+  // 初始化图表配置
+  initChartConfig() {
+    const today = new Date();
+    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    
+    this.setData({
+      'chartConfig.startDate': weekAgo.toISOString().split('T')[0],
+      'chartConfig.endDate': today.toISOString().split('T')[0]
+    });
+  },
+
   // 初始化今日记录
   initTodayRecord() {
     const today = this.formatDate(new Date());
@@ -784,7 +806,59 @@ Page({
 
   // 生成图表数据
   generateChartData() {
-    // 模拟图表数据生成
+    const { historyData, chartConfig } = this.data;
+    
+    if (!historyData || historyData.length === 0) {
+      this.setData({
+        chartData: null,
+        dataSummary: {
+          recordDays: 0,
+          avgCalorieDeficit: 0,
+          totalWeightChange: 0,
+          avgExerciseTime: 0
+        }
+      });
+      return;
+    }
+
+    // 根据时间范围筛选数据
+    let filteredData = [...historyData];
+    const today = new Date();
+    
+    if (chartConfig.timeRange === 'week') {
+      const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      filteredData = historyData.filter(record => new Date(record.date) >= weekAgo);
+    } else if (chartConfig.timeRange === 'month') {
+      const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+      filteredData = historyData.filter(record => new Date(record.date) >= monthAgo);
+    } else if (chartConfig.timeRange === 'quarter') {
+      const quarterAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
+      filteredData = historyData.filter(record => new Date(record.date) >= quarterAgo);
+    }
+
+    // 生成图表数据
+    const chartData = {
+      dates: filteredData.map(record => record.date),
+      actualWeights: filteredData.map(record => record.actualWeight || null),
+      predictedWeights: filteredData.map(record => {
+        const profileWeight = parseFloat(this.data.userProfile.weight) || 0;
+        const actualWeight = parseFloat(record.actualWeight) || profileWeight;
+        return actualWeight + (record.predictedWeightChange || 0);
+      }),
+      differences: filteredData.map(record => {
+        const actualWeight = parseFloat(record.actualWeight);
+        const predictedWeight = parseFloat(this.data.userProfile.weight) + (record.predictedWeightChange || 0);
+        return actualWeight ? actualWeight - predictedWeight : null;
+      }),
+      intake: filteredData.map(record => record.totalCalories || 0),
+      deficit: filteredData.map(record => record.calorieDeficit || 0),
+      exercise: filteredData.map(record => record.exerciseCalories || 0)
+    };
+
+    this.setData({
+      chartData: chartData
+    });
+
     this.calculateDataSummary();
   },
 
@@ -1024,7 +1098,7 @@ Page({
   // 加载运动数据库
   async loadExerciseDatabase() {
     try {
-      // 使用内置的运动数据库
+      // 从JSON文件加载运动数据库
       const exerciseData = {
         "categories": [
           {
@@ -2313,6 +2387,64 @@ Page({
             });
           }
         }
+      }
+    });
+  },
+
+  // 图表类型选择器变化
+  onChartTypeChange(e) {
+    const chartTypes = ['weight', 'calories', 'exercise'];
+    const chartTypeTexts = ['体重变化', '热量统计', '运动数据'];
+    const index = parseInt(e.detail.value);
+    const chartType = chartTypes[index];
+    const chartTypeText = chartTypeTexts[index];
+    
+    this.setData({
+      'chartConfig.chartTypeIndex': index,
+      'chartConfig.chartTypeText': chartTypeText,
+      'chartConfig.chartType': chartType
+    });
+    this.generateChartData();
+  },
+
+  // 时间维度选择器变化
+  onDimensionChange(e) {
+    const dimensions = ['day', 'week', 'month', 'year'];
+    const dimensionTexts = ['日', '周', '月', '年'];
+    const index = parseInt(e.detail.value);
+    const dimension = dimensions[index];
+    const dimensionText = dimensionTexts[index];
+    
+    this.setData({
+      'chartConfig.dimensionIndex': index,
+      'chartConfig.dimensionText': dimensionText,
+      'chartConfig.dimension': dimension
+    });
+    this.generateChartData();
+  },
+
+  // 显示开始日期选择器
+  showStartDatePicker() {
+    wx.showDatePicker({
+      success: (res) => {
+        const date = res.date;
+        this.setData({
+          'chartConfig.startDate': date
+        });
+        this.generateChartData();
+      }
+    });
+  },
+
+  // 显示结束日期选择器
+  showEndDatePicker() {
+    wx.showDatePicker({
+      success: (res) => {
+        const date = res.date;
+        this.setData({
+          'chartConfig.endDate': date
+        });
+        this.generateChartData();
       }
     });
   },

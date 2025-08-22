@@ -577,24 +577,62 @@
 
 /* 进度条 */
 .progress-bar {
-  height: 8px;
+  height: 12px;
   background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  overflow: hidden;
+  border-radius: 6px;
+  overflow: visible;
   position: relative;
+  margin-bottom: 20px;
 }
 
 .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, #4CAF50, #66BB6A);
-  border-radius: 4px;
+  border-radius: 6px;
   transition: width 0.5s ease;
   box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+  position: relative;
 }
 
 .progress-fill.complete {
   background: linear-gradient(90deg, #FF9800, #FFB74D);
   box-shadow: 0 0 8px rgba(255, 152, 0, 0.4);
+}
+
+.progress-arrow {
+  position: absolute;
+  top: -8px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #333;
+  transform: translateX(-50%);
+  transition: left 0.5s ease;
+}
+
+.progress-markers {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.marker-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #666;
+}
+
+.marker-label {
+  font-size: 10px;
+  color: #999;
 }
 
 .subsection-header {
@@ -764,19 +802,81 @@
 
 /* 图表控制 */
 .chart-controls {
-  margin-bottom: 24px;
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.control-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.control-row:last-child {
+  margin-bottom: 0;
 }
 
 .control-group {
-  margin-bottom: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .control-label {
   font-size: 14px;
   font-weight: 600;
   color: #2c3e50;
-  margin-bottom: 8px;
   display: block;
+}
+
+.control-picker {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 0;
+}
+
+.picker-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #495057;
+}
+
+.picker-arrow {
+  font-size: 12px;
+  color: #6c757d;
+  margin-left: 8px;
+}
+
+.date-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-input {
+  flex: 1;
+  height: 44px;
+  padding: 0 12px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #495057;
+  text-align: center;
+}
+
+.date-separator {
+  font-size: 14px;
+  color: #6c757d;
+  font-weight: 500;
 }
 
 .control-tabs {
@@ -817,6 +917,47 @@
   margin-bottom: 24px;
   min-height: 400px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* 空状态 */
+.empty-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
+}
+
+.empty-desc {
+  font-size: 14px;
+  color: #7f8c8d;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  max-width: 280px;
+}
+
+.empty-action {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .chart-content {
@@ -2176,17 +2317,28 @@ switch {
   font-weight: 500;
 }
 
-/* 食物列表控制按钮 */
+/* 展开/收起按钮区域 */
+.toggle-section {
+  display: flex;
+  justify-content: center;
+  margin: 16px 0;
+}
+
 .toggle-btn {
   background: linear-gradient(135deg, #f8f9fa, #e9ecef);
   color: #495057;
   border: 1px solid #dee2e6;
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 12px;
-  margin-left: 8px;
-  height: 32px;
-  line-height: 18px;
+  border-radius: 20px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* 运动选择器样式 */
