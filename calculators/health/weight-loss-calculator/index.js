@@ -51,7 +51,17 @@ Page({
       calorieDeficit: 0,
       predictedWeightChange: 0,
       exercises: [],
-      actualWeight: ''
+      actualWeight: '',
+      showFoodList: false // 控制食物列表显示/隐藏
+    },
+
+    // 食物数据库
+    foodDatabase: {
+      categories: [],
+      selectedCategory: 'all',
+      searchKeyword: '',
+      filteredFoods: [],
+      showFoodPicker: false
     },
 
     // 历史数据
@@ -170,6 +180,10 @@ Page({
     
     await this.loadKnowledgeArticles();
     console.log('知识文章加载完成，文章数量:', this.data.knowledgeCenter.articles.length);
+
+    // 加载食物数据库
+    await this.loadFoodDatabase();
+    console.log('食物数据库加载完成');
 
     // 初始化今日记录
     this.initTodayRecord();
@@ -599,10 +613,30 @@ Page({
       }
       
       // 综合计算预测体重变化
-      predictedWeightChange = fatWeightChange * waterFactor * exerciseFactor * nutritionFactor;
+      let rawWeightChange = fatWeightChange * waterFactor * exerciseFactor * nutritionFactor;
       
-      // 限制极端值（每日最多减0.5kg或增0.3kg）
-      predictedWeightChange = Math.max(-0.5, Math.min(0.3, predictedWeightChange));
+      // 健康限制逻辑
+      let isLimited = false;
+      let limitReason = '';
+      
+      if (rawWeightChange < -0.5) {
+        predictedWeightChange = -0.5;
+        isLimited = true;
+        limitReason = '健康减重限制';
+      } else if (rawWeightChange > 0.3) {
+        predictedWeightChange = 0.3;
+        isLimited = true;
+        limitReason = '健康增重限制';
+      } else {
+        predictedWeightChange = rawWeightChange;
+      }
+      
+      // 设置理论计算值和是否受限
+      this.setData({
+        'dailyRecord.theoreticalWeightChange': parseFloat(rawWeightChange.toFixed(3)),
+        'dailyRecord.isWeightChangeLimited': isLimited,
+        'dailyRecord.limitReason': limitReason
+      });
     }
     
     // 计算每周和每月预测
@@ -813,6 +847,187 @@ Page({
     }
   },
 
+  // 加载食物数据库
+  async loadFoodDatabase() {
+    try {
+      // 使用内置的食物数据库
+      const foodData = {
+        "categories": [
+          {
+            "id": "grains",
+            "name": "主食类",
+            "foods": [
+              { "name": "白米饭", "calories": 130, "unit": "100g" },
+              { "name": "糙米饭", "calories": 123, "unit": "100g" },
+              { "name": "白面条", "calories": 137, "unit": "100g" },
+              { "name": "全麦面条", "calories": 124, "unit": "100g" },
+              { "name": "白面包", "calories": 265, "unit": "100g" },
+              { "name": "全麦面包", "calories": 247, "unit": "100g" },
+              { "name": "白馒头", "calories": 223, "unit": "100g" },
+              { "name": "玉米", "calories": 106, "unit": "100g" },
+              { "name": "红薯", "calories": 99, "unit": "100g" },
+              { "name": "土豆", "calories": 81, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "vegetables",
+            "name": "蔬菜类",
+            "foods": [
+              { "name": "白菜", "calories": 17, "unit": "100g" },
+              { "name": "菠菜", "calories": 24, "unit": "100g" },
+              { "name": "西兰花", "calories": 33, "unit": "100g" },
+              { "name": "胡萝卜", "calories": 39, "unit": "100g" },
+              { "name": "黄瓜", "calories": 15, "unit": "100g" },
+              { "name": "西红柿", "calories": 19, "unit": "100g" },
+              { "name": "青椒", "calories": 22, "unit": "100g" },
+              { "name": "茄子", "calories": 21, "unit": "100g" },
+              { "name": "冬瓜", "calories": 11, "unit": "100g" },
+              { "name": "南瓜", "calories": 22, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "fruits",
+            "name": "水果类",
+            "foods": [
+              { "name": "苹果", "calories": 54, "unit": "100g" },
+              { "name": "香蕉", "calories": 93, "unit": "100g" },
+              { "name": "橙子", "calories": 48, "unit": "100g" },
+              { "name": "梨", "calories": 51, "unit": "100g" },
+              { "name": "葡萄", "calories": 69, "unit": "100g" },
+              { "name": "草莓", "calories": 30, "unit": "100g" },
+              { "name": "蓝莓", "calories": 57, "unit": "100g" },
+              { "name": "猕猴桃", "calories": 56, "unit": "100g" },
+              { "name": "柚子", "calories": 33, "unit": "100g" },
+              { "name": "西瓜", "calories": 30, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "meat",
+            "name": "肉类",
+            "foods": [
+              { "name": "鸡胸肉", "calories": 133, "unit": "100g" },
+              { "name": "鸡腿肉", "calories": 181, "unit": "100g" },
+              { "name": "鸡翅", "calories": 194, "unit": "100g" },
+              { "name": "瘦猪肉", "calories": 143, "unit": "100g" },
+              { "name": "五花肉", "calories": 349, "unit": "100g" },
+              { "name": "牛肉(瘦)", "calories": 125, "unit": "100g" },
+              { "name": "牛肉(肥瘦)", "calories": 196, "unit": "100g" },
+              { "name": "羊肉(瘦)", "calories": 118, "unit": "100g" },
+              { "name": "羊肉(肥瘦)", "calories": 176, "unit": "100g" },
+              { "name": "鸭肉", "calories": 183, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "seafood",
+            "name": "海鲜类",
+            "foods": [
+              { "name": "鲈鱼", "calories": 105, "unit": "100g" },
+              { "name": "带鱼", "calories": 127, "unit": "100g" },
+              { "name": "黄花鱼", "calories": 99, "unit": "100g" },
+              { "name": "草鱼", "calories": 112, "unit": "100g" },
+              { "name": "鲤鱼", "calories": 109, "unit": "100g" },
+              { "name": "三文鱼", "calories": 139, "unit": "100g" },
+              { "name": "虾", "calories": 93, "unit": "100g" },
+              { "name": "螃蟹", "calories": 95, "unit": "100g" },
+              { "name": "扇贝", "calories": 60, "unit": "100g" },
+              { "name": "鱿鱼", "calories": 84, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "eggs_dairy",
+            "name": "蛋奶类",
+            "foods": [
+              { "name": "鸡蛋", "calories": 147, "unit": "100g" },
+              { "name": "鸭蛋", "calories": 180, "unit": "100g" },
+              { "name": "全脂牛奶", "calories": 66, "unit": "100ml" },
+              { "name": "低脂牛奶", "calories": 50, "unit": "100ml" },
+              { "name": "脱脂牛奶", "calories": 35, "unit": "100ml" },
+              { "name": "酸奶", "calories": 70, "unit": "100ml" },
+              { "name": "希腊酸奶", "calories": 97, "unit": "100ml" },
+              { "name": "奶酪", "calories": 328, "unit": "100g" },
+              { "name": "黄油", "calories": 717, "unit": "100g" },
+              { "name": "奶油", "calories": 879, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "beans_nuts",
+            "name": "豆类坚果",
+            "foods": [
+              { "name": "黄豆", "calories": 359, "unit": "100g" },
+              { "name": "黑豆", "calories": 341, "unit": "100g" },
+              { "name": "绿豆", "calories": 329, "unit": "100g" },
+              { "name": "红豆", "calories": 324, "unit": "100g" },
+              { "name": "豆腐", "calories": 81, "unit": "100g" },
+              { "name": "豆浆", "calories": 31, "unit": "100ml" },
+              { "name": "花生", "calories": 563, "unit": "100g" },
+              { "name": "核桃", "calories": 627, "unit": "100g" },
+              { "name": "杏仁", "calories": 562, "unit": "100g" },
+              { "name": "腰果", "calories": 561, "unit": "100g" }
+            ]
+          },
+          {
+            "id": "beverages",
+            "name": "饮品类",
+            "foods": [
+              { "name": "白开水", "calories": 0, "unit": "100ml" },
+              { "name": "茶", "calories": 1, "unit": "100ml" },
+              { "name": "黑咖啡", "calories": 1, "unit": "100ml" },
+              { "name": "拿铁咖啡", "calories": 42, "unit": "100ml" },
+              { "name": "可乐", "calories": 43, "unit": "100ml" },
+              { "name": "雪碧", "calories": 40, "unit": "100ml" },
+              { "name": "橙汁", "calories": 45, "unit": "100ml" },
+              { "name": "苹果汁", "calories": 46, "unit": "100ml" },
+              { "name": "柠檬汁", "calories": 25, "unit": "100ml" },
+              { "name": "椰汁", "calories": 51, "unit": "100ml" }
+            ]
+          }
+        ]
+      };
+
+      this.setData({
+        'foodDatabase.categories': foodData.categories
+      });
+      this.filterFoods();
+    } catch (error) {
+      console.error('加载食物数据库失败:', error);
+    }
+  },
+
+  // 筛选食物
+  filterFoods() {
+    const { categories, selectedCategory, searchKeyword } = this.data.foodDatabase;
+    let allFoods = [];
+
+    // 收集所有食物
+    categories.forEach(category => {
+      const categoryFoods = category.foods.map(food => ({
+        ...food,
+        categoryId: category.id,
+        categoryName: category.name
+      }));
+      allFoods = allFoods.concat(categoryFoods);
+    });
+
+    // 按分类筛选
+    if (selectedCategory !== 'all') {
+      allFoods = allFoods.filter(food => food.categoryId === selectedCategory);
+    }
+
+    // 按关键词搜索
+    if (searchKeyword) {
+      allFoods = allFoods.filter(food => 
+        food.name.toLowerCase().includes(searchKeyword.toLowerCase())
+      );
+    }
+
+    // 按首字母排序
+    allFoods.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+    this.setData({
+      'foodDatabase.filteredFoods': allFoods
+    });
+  },
+
   // 筛选文章
   filterArticles() {
     const { allArticles, activeCategory, searchKeyword, selectedDifficulty } = this.data.knowledgeCenter;
@@ -863,30 +1078,61 @@ Page({
     return `${year}-${month}-${day}`;
   },
 
-  // 添加食物
+  // 显示食物选择器
   addFood() {
+    this.setData({
+      'foodDatabase.showFoodPicker': true,
+      'foodDatabase.searchKeyword': '',
+      'foodDatabase.selectedCategory': 'all'
+    });
+    this.filterFoods();
+  },
+
+  // 隐藏食物选择器
+  hideFoodPicker() {
+    this.setData({
+      'foodDatabase.showFoodPicker': false
+    });
+  },
+
+  // 食物分类选择
+  selectFoodCategory(e) {
+    const { category } = e.currentTarget.dataset;
+    this.setData({
+      'foodDatabase.selectedCategory': category
+    });
+    this.filterFoods();
+  },
+
+  // 食物搜索
+  searchFood(e) {
+    const { value } = e.detail;
+    this.setData({
+      'foodDatabase.searchKeyword': value
+    });
+    this.filterFoods();
+  },
+
+  // 从食物数据库选择食物
+  selectFoodFromDatabase(e) {
+    const { food } = e.currentTarget.dataset;
+    
     wx.showModal({
-      title: '添加食物',
+      title: `添加 ${food.name}`,
       editable: true,
-      placeholderText: '请输入食物名称,热量(用逗号分隔)',
+      placeholderText: `请输入重量(${food.unit})`,
       success: (res) => {
         if (res.confirm && res.content) {
-          const input = res.content.split(',');
-          if (input.length >= 2) {
-            const name = input[0].trim();
-            const calories = parseInt(input[1].trim());
-            
-            if (name && !isNaN(calories)) {
-              this.directAddFood(name, calories);
-            } else {
-              wx.showToast({
-                title: '请输入正确格式',
-                icon: 'none'
-              });
-            }
+          const weight = parseFloat(res.content);
+          if (!isNaN(weight) && weight > 0) {
+            // 根据重量计算热量
+            const calories = Math.round((food.calories * weight) / 100);
+            const foodName = `${food.name}(${weight}g)`;
+            this.directAddFoodWithWeight(foodName, weight, calories, food);
+            this.hideFoodPicker();
           } else {
             wx.showToast({
-              title: '格式：食物名称,热量',
+              title: '请输入正确的重量',
               icon: 'none'
             });
           }
@@ -895,13 +1141,48 @@ Page({
     });
   },
 
-  // 快速添加食物
-  quickAddFood(e) {
-    const { name, calories } = e.currentTarget.dataset;
-    this.directAddFood(name, parseInt(calories));
+  // 自定义添加食物
+  addCustomFood() {
+    wx.showModal({
+      title: '自定义食物',
+      editable: true,
+      placeholderText: '请输入食物名称,重量,热量(逗号分隔)',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const input = res.content.split(',');
+          if (input.length >= 3) {
+            const name = input[0].trim();
+            const weight = parseFloat(input[1].trim());
+            const calories = parseInt(input[2].trim());
+            
+            if (name && !isNaN(weight) && !isNaN(calories)) {
+              const foodName = `${name}(${weight}g)`;
+              this.directAddFoodWithWeight(foodName, weight, calories, null);
+              this.hideFoodPicker();
+            } else {
+              wx.showToast({
+                title: '请输入正确格式',
+                icon: 'none'
+              });
+            }
+          } else {
+            wx.showToast({
+              title: '格式：食物名称,重量,热量',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
   },
 
-  // 直接添加食物到记录
+  // 快速添加食物 (已弃用，使用新的食物选择器)
+  quickAddFood(e) {
+    // 直接打开食物选择器
+    this.addFood();
+  },
+
+    // 直接添加食物到记录
   directAddFood(name, calories) {
     const currentTime = new Date().toLocaleTimeString('zh-CN', {
       hour: '2-digit',
@@ -912,7 +1193,40 @@ Page({
       name: name,
       calories: calories,
       time: currentTime,
-      id: Date.now()
+      id: Date.now(),
+      weight: null,
+      sourceFood: null
+    };
+
+    const foods = [...this.data.dailyRecord.foods, newFood];
+    
+    this.setData({
+      'dailyRecord.foods': foods
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+
+    wx.showToast({
+      title: '添加成功',
+      icon: 'success'
+    });
+  },
+
+  // 添加带重量的食物到记录
+  directAddFoodWithWeight(name, weight, calories, sourceFood) {
+    const currentTime = new Date().toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const newFood = {
+      name: name,
+      calories: calories,
+      weight: weight,
+      time: currentTime,
+      id: Date.now(),
+      sourceFood: sourceFood // 保存原始食物信息用于编辑
     };
 
     const foods = [...this.data.dailyRecord.foods, newFood];
@@ -934,7 +1248,7 @@ Page({
   removeFood(e) {
     const { index } = e.currentTarget.dataset;
     const foods = this.data.dailyRecord.foods.filter((_, i) => i !== parseInt(index));
-    
+
     this.setData({
       'dailyRecord.foods': foods
     });
@@ -943,25 +1257,55 @@ Page({
     this.saveDailyRecord();
   },
 
-  // 编辑食物
-  editFood(e) {
+    // 编辑食物名称
+  editFoodName(e) {
     const { index } = e.currentTarget.dataset;
     const food = this.data.dailyRecord.foods[index];
     
     wx.showModal({
-      title: '编辑食物',
+      title: '编辑食物名称',
       editable: true,
-      placeholderText: `${food.name},${food.calories}`,
+      placeholderText: food.name,
       success: (res) => {
         if (res.confirm && res.content) {
-          const input = res.content.split(',');
-          if (input.length >= 2) {
-            const name = input[0].trim();
-            const calories = parseInt(input[1].trim());
+          const name = res.content.trim();
+          if (name) {
+            const foods = [...this.data.dailyRecord.foods];
+            foods[index] = { ...food, name };
             
-            if (name && !isNaN(calories)) {
+            this.setData({
+              'dailyRecord.foods': foods
+            });
+
+            this.calculateDailyStats();
+            this.saveDailyRecord();
+          }
+        }
+      }
+    });
+  },
+
+  // 编辑食物重量
+  editFoodWeight(e) {
+    const { index } = e.currentTarget.dataset;
+    const food = this.data.dailyRecord.foods[index];
+    
+    if (food.sourceFood && food.weight) {
+      // 有原始食物信息，可以重新计算热量
+      wx.showModal({
+        title: '编辑食物重量',
+        editable: true,
+        placeholderText: `${food.weight}`,
+        success: (res) => {
+          if (res.confirm && res.content) {
+            const weight = parseFloat(res.content);
+            if (!isNaN(weight) && weight > 0) {
+              // 重新计算热量
+              const calories = Math.round((food.sourceFood.calories * weight) / 100);
+              const name = `${food.sourceFood.name}(${weight}g)`;
+              
               const foods = [...this.data.dailyRecord.foods];
-              foods[index] = { ...food, name, calories };
+              foods[index] = { ...food, name, weight, calories };
               
               this.setData({
                 'dailyRecord.foods': foods
@@ -972,7 +1316,37 @@ Page({
             }
           }
         }
-      }
+      });
+    } else {
+      // 没有原始食物信息，只能直接编辑热量
+      wx.showModal({
+        title: '编辑热量',
+        editable: true,
+        placeholderText: `${food.calories}`,
+        success: (res) => {
+          if (res.confirm && res.content) {
+            const calories = parseInt(res.content);
+            if (!isNaN(calories) && calories > 0) {
+              const foods = [...this.data.dailyRecord.foods];
+              foods[index] = { ...food, calories };
+              
+              this.setData({
+                'dailyRecord.foods': foods
+              });
+
+              this.calculateDailyStats();
+              this.saveDailyRecord();
+            }
+          }
+        }
+      });
+    }
+  },
+
+  // 切换食物列表显示
+  toggleFoodList() {
+    this.setData({
+      'dailyRecord.showFoodList': !this.data.dailyRecord.showFoodList
     });
   },
 
@@ -985,7 +1359,7 @@ Page({
         
         if (res.tapIndex < 5) {
           // 预设运动
-          const exerciseName = exercises[res.tapIndex];
+        const exerciseName = exercises[res.tapIndex];
           this.showExerciseDurationModal(exerciseName);
         } else {
           // 自定义运动
@@ -1054,7 +1428,7 @@ Page({
   // 计算运动消耗热量
   calculateExerciseCalories(exerciseName, duration) {
     const weight = parseFloat(this.data.userProfile.weight) || 60;
-    
+
     // MET值 (代谢当量)
     const metValues = {
       '跑步': 8.0,
@@ -1107,7 +1481,7 @@ Page({
   removeExercise(e) {
     const { index } = e.currentTarget.dataset;
     const exercises = this.data.dailyRecord.exercises.filter((_, i) => i !== parseInt(index));
-    
+
     this.setData({
       'dailyRecord.exercises': exercises
     });
@@ -1193,16 +1567,16 @@ Page({
     if (todayIndex >= 0) {
       // 更新现有记录
       historyData[todayIndex] = { ...this.data.dailyRecord };
-    } else {
+      } else {
       // 添加新记录
-      historyData.push({ ...this.data.dailyRecord });
-    }
+        historyData.push({ ...this.data.dailyRecord });
+      }
 
     // 按日期排序（最新的在前）
-    historyData.sort((a, b) => new Date(b.date) - new Date(a.date));
+      historyData.sort((a, b) => new Date(b.date) - new Date(a.date));
 
-    this.setData({ historyData });
-    
+      this.setData({ historyData });
+
     try {
       wx.setStorageSync('historyData', historyData);
     } catch (error) {
@@ -1417,8 +1791,8 @@ Page({
             wx.showToast({
               title: '数据已清除',
               icon: 'success'
-            });
-          } catch (error) {
+      });
+    } catch (error) {
             wx.showToast({
               title: '清除失败',
               icon: 'none'

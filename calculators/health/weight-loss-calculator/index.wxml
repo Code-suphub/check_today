@@ -68,21 +68,14 @@
             <text class="subsection-title">🍎 食物摄入</text>
             <view class="action-buttons">
               <button class="add-btn" bindtap="addFood">添加食物</button>
+              <button class="toggle-btn" bindtap="toggleFoodList" wx:if="{{dailyRecord.foods.length > 0}}">
+                {{dailyRecord.showFoodList ? '收起' : '展开'}}({{dailyRecord.foods.length}})
+              </button>
             </view>
           </view>
 
-          <!-- 快速添加常见食物 -->
-          <view class="quick-add-section" wx:if="{{dailyRecord.foods.length === 0}}">
-            <text class="quick-add-title">快速添加:</text>
-            <view class="quick-food-buttons">
-              <button class="quick-btn" bindtap="quickAddFood" data-name="白米饭(100g)" data-calories="130">米饭</button>
-              <button class="quick-btn" bindtap="quickAddFood" data-name="鸡蛋(1个)" data-calories="70">鸡蛋</button>
-              <button class="quick-btn" bindtap="quickAddFood" data-name="苹果(中等)" data-calories="80">苹果</button>
-              <button class="quick-btn" bindtap="quickAddFood" data-name="牛奶(250ml)" data-calories="150">牛奶</button>
-            </view>
-          </view>
-
-          <view class="food-list">
+          <!-- 食物列表 -->
+          <view class="food-list" wx:if="{{dailyRecord.showFoodList && dailyRecord.foods.length > 0}}">
             <view class="food-item" wx:for="{{dailyRecord.foods}}" wx:key="index">
               <view class="food-info">
                 <text class="food-name">{{item.name}}</text>
@@ -90,7 +83,8 @@
                 <text class="food-time">{{item.time}}</text>
               </view>
               <view class="item-actions">
-                <view class="edit-btn" bindtap="editFood" data-index="{{index}}">✏️</view>
+                <view class="edit-btn" bindtap="editFoodName" data-index="{{index}}">📝</view>
+                <view class="edit-btn" bindtap="editFoodWeight" data-index="{{index}}">⚖️</view>
                 <view class="remove-btn" bindtap="removeFood" data-index="{{index}}">×</view>
               </view>
             </view>
@@ -199,7 +193,11 @@
               <text class="prediction-label">今日体重变化:</text>
               <text class="prediction-value {{dailyRecord.predictedWeightChange < 0 ? 'positive' : 'negative'}}">
                 {{dailyRecord.predictedWeightChange > 0 ? '+' : ''}}{{dailyRecord.predictedWeightChange}} kg
+                <text class="limit-indicator" wx:if="{{dailyRecord.isWeightChangeLimited}}">*</text>
               </text>
+            </view>
+            <view class="prediction-note" wx:if="{{dailyRecord.isWeightChangeLimited}}">
+              <text class="note-text">*{{dailyRecord.limitReason}}：理论值{{dailyRecord.theoreticalWeightChange > 0 ? '+' : ''}}{{dailyRecord.theoreticalWeightChange}}kg，为保护健康已限制显示</text>
             </view>
           </view>
 
@@ -950,6 +948,62 @@
           </view>
         </view>
       </view>
+    </view>
+  </view>
+
+  <!-- 食物选择器弹窗 -->
+  <view class="food-picker-modal" wx:if="{{foodDatabase.showFoodPicker}}">
+    <view class="modal-mask" bindtap="hideFoodPicker"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">选择食物</text>
+        <view class="close-btn" bindtap="hideFoodPicker">×</view>
+      </view>
+
+      <!-- 搜索框 -->
+      <view class="search-section">
+        <input class="search-input" 
+               placeholder="搜索食物..." 
+               value="{{foodDatabase.searchKeyword}}"
+               bindinput="searchFood" />
+      </view>
+
+      <!-- 分类选择 -->
+      <view class="category-section">
+        <scroll-view class="category-scroll" scroll-x>
+          <view class="category-item {{foodDatabase.selectedCategory === 'all' ? 'active' : ''}}"
+                bindtap="selectFoodCategory" data-category="all">
+            全部
+          </view>
+          <view class="category-item {{foodDatabase.selectedCategory === item.id ? 'active' : ''}}"
+                wx:for="{{foodDatabase.categories}}" wx:key="id"
+                bindtap="selectFoodCategory" data-category="{{item.id}}">
+            {{item.name}}
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 食物列表 -->
+      <scroll-view class="food-scroll" scroll-y>
+        <view class="database-food-item" 
+              wx:for="{{foodDatabase.filteredFoods}}" wx:key="name"
+              bindtap="selectFoodFromDatabase" data-food="{{item}}">
+          <view class="food-main-info">
+            <text class="food-name">{{item.name}}</text>
+            <text class="food-category">{{item.categoryName}}</text>
+          </view>
+          <view class="food-calories-info">
+            <text class="calories-text">{{item.calories}} kcal</text>
+            <text class="unit-text">每{{item.unit}}</text>
+          </view>
+        </view>
+        
+        <!-- 自定义食物选项 -->
+        <view class="custom-food-item" bindtap="addCustomFood">
+          <view class="custom-icon">+</view>
+          <text class="custom-text">自定义食物</text>
+        </view>
+      </scroll-view>
     </view>
   </view>
 </view>

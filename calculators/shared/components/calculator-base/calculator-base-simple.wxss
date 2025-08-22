@@ -119,7 +119,7 @@
   justify-content: center;
 }
 
-.btn-calculate[loading] {
+.btn-calculate.loading {
   background: #ccc;
 }
 
