@@ -52,7 +52,8 @@ Page({
       predictedWeightChange: 0,
       exercises: [],
       actualWeight: '',
-      showFoodList: false // 控制食物列表显示/隐藏
+      showFoodList: false, // 控制食物列表显示/隐藏
+      showExerciseList: false // 控制运动列表显示/隐藏
     },
 
     // 食物数据库
@@ -62,6 +63,26 @@ Page({
       searchKeyword: '',
       filteredFoods: [],
       showFoodPicker: false
+    },
+
+    // 运动数据库
+    exerciseDatabase: {
+      categories: [],
+      selectedCategory: 'all',
+      searchKeyword: '',
+      filteredExercises: [],
+      showExercisePicker: false
+    },
+
+    // 重量输入弹窗
+    weightInputModal: {
+      show: false,
+      title: '',
+      placeholder: '',
+      value: '',
+      food: null,
+      exercise: null,
+      type: '' // 'food' 或 'exercise'
     },
 
     // 历史数据
@@ -85,12 +106,15 @@ Page({
 
     // 知识中心
     knowledgeCenter: {
-      categories: ['全部', '营养知识', '运动指导', '健康生活', '减肥技巧'],
-      activeCategory: 0,
+      categories: ['营养知识', '运动指导', '健康生活', '减肥技巧'],
+      activeCategory: -1, // -1表示全部
       articles: [],
       allArticles: [],
       searchKeyword: '',
-      selectedDifficulty: 'all'
+      selectedDifficulty: 'all',
+      difficultyIndex: 0, // picker的索引
+      sortIndex: 0, // picker的索引  
+      sortType: 'popularity' // 'popularity' 或 'date'
     },
 
     // 设置
@@ -184,6 +208,10 @@ Page({
     // 加载食物数据库
     await this.loadFoodDatabase();
     console.log('食物数据库加载完成');
+
+    // 加载运动数据库
+    await this.loadExerciseDatabase();
+    console.log('运动数据库加载完成');
 
     // 初始化今日记录
     this.initTodayRecord();
@@ -993,6 +1021,120 @@ Page({
     }
   },
 
+  // 加载运动数据库
+  async loadExerciseDatabase() {
+    try {
+      // 使用内置的运动数据库
+      const exerciseData = {
+        "categories": [
+          {
+            "id": "cardio",
+            "name": "有氧运动",
+            "exercises": [
+              { "name": "跑步", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
+              { "name": "快走", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" },
+              { "name": "游泳", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+              { "name": "骑车", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+              { "name": "跳绳", "caloriesPerMinute": 12, "type": "time", "unit": "分钟" },
+              { "name": "椭圆机", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
+              { "name": "爬楼梯", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
+              { "name": "有氧舞蹈", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" }
+            ]
+          },
+          {
+            "id": "strength",
+            "name": "力量训练",
+            "exercises": [
+              { "name": "卧推", "caloriesPerRep": 0.8, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+              { "name": "深蹲", "caloriesPerRep": 1.2, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+              { "name": "硬拉", "caloriesPerRep": 1.5, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+              { "name": "引体向上", "caloriesPerRep": 2.0, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
+              { "name": "俯卧撑", "caloriesPerRep": 1.0, "type": "reps", "unit": "个" },
+              { "name": "仰卧起坐", "caloriesPerRep": 0.5, "type": "reps", "unit": "个" },
+              { "name": "平板支撑", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+              { "name": "哑铃弯举", "caloriesPerRep": 0.6, "type": "reps_weight", "unit": "个", "weightUnit": "kg" }
+            ]
+          },
+          {
+            "id": "flexibility",
+            "name": "柔韧性训练",
+            "exercises": [
+              { "name": "瑜伽", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" },
+              { "name": "普拉提", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+              { "name": "拉伸", "caloriesPerMinute": 2, "type": "time", "unit": "分钟" },
+              { "name": "太极", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" }
+            ]
+          },
+          {
+            "id": "sports",
+            "name": "球类运动",
+            "exercises": [
+              { "name": "篮球", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+              { "name": "足球", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
+              { "name": "网球", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+              { "name": "羽毛球", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" },
+              { "name": "乒乓球", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
+              { "name": "排球", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" }
+            ]
+          },
+          {
+            "id": "other",
+            "name": "其他运动",
+            "exercises": [
+              { "name": "登山", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
+              { "name": "滑雪", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
+              { "name": "攀岩", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
+              { "name": "武术", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
+              { "name": "搏击", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" }
+            ]
+          }
+        ]
+      };
+
+      this.setData({
+        'exerciseDatabase.categories': exerciseData.categories
+      });
+      this.filterExercises();
+    } catch (error) {
+      console.error('加载运动数据库失败:', error);
+    }
+  },
+
+  // 筛选运动
+  filterExercises() {
+    const { categories, selectedCategory, searchKeyword } = this.data.exerciseDatabase;
+    let allExercises = [];
+
+    // 收集所有运动
+    categories.forEach(category => {
+      const categoryExercises = category.exercises.map(exercise => ({
+        ...exercise,
+        categoryId: category.id,
+        categoryName: category.name
+      }));
+      allExercises = allExercises.concat(categoryExercises);
+    });
+
+    // 按分类筛选
+    if (selectedCategory !== 'all') {
+      allExercises = allExercises.filter(exercise => exercise.categoryId === selectedCategory);
+    }
+
+    // 按关键词搜索
+    if (searchKeyword) {
+      allExercises = allExercises.filter(exercise => 
+        exercise.name.toLowerCase().includes(searchKeyword.toLowerCase())
+      );
+    }
+
+    // 按首字母排序
+    allExercises.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+
+    this.setData({
+      'exerciseDatabase.filteredExercises': allExercises
+    });
+  },
+
   // 筛选食物
   filterFoods() {
     const { categories, selectedCategory, searchKeyword } = this.data.foodDatabase;
@@ -1036,7 +1178,7 @@ Page({
     let filteredArticles = [...allArticles];
 
     // 按分类筛选
-    if (activeCategory > 0) {
+    if (activeCategory >= 0) {
       const categoryName = categories[activeCategory];
       filteredArticles = filteredArticles.filter(article => article.category === categoryName);
     }
@@ -1117,28 +1259,16 @@ Page({
   selectFoodFromDatabase(e) {
     const { food } = e.currentTarget.dataset;
     
-    wx.showModal({
-      title: `添加 ${food.name}`,
-      editable: true,
-      placeholderText: `请输入重量(${food.unit})`,
-      success: (res) => {
-        if (res.confirm && res.content) {
-          const weight = parseFloat(res.content);
-          if (!isNaN(weight) && weight > 0) {
-            // 根据重量计算热量
-            const calories = Math.round((food.calories * weight) / 100);
-            const foodName = `${food.name}(${weight}g)`;
-            this.directAddFoodWithWeight(foodName, weight, calories, food);
-            this.hideFoodPicker();
-          } else {
-            wx.showToast({
-              title: '请输入正确的重量',
-              icon: 'none'
-            });
-          }
-        }
-      }
+    this.setData({
+      'weightInputModal.show': true,
+      'weightInputModal.title': `添加 ${food.name}`,
+      'weightInputModal.placeholder': `请输入重量(${food.unit})`,
+      'weightInputModal.value': '',
+      'weightInputModal.food': food,
+      'weightInputModal.exercise': null,
+      'weightInputModal.type': 'food'
     });
+    this.hideFoodPicker();
   },
 
   // 自定义添加食物
@@ -1191,7 +1321,7 @@ Page({
 
     const newFood = {
       name: name,
-      calories: calories,
+              calories: calories,
       time: currentTime,
       id: Date.now(),
       weight: null,
@@ -1230,13 +1360,13 @@ Page({
     };
 
     const foods = [...this.data.dailyRecord.foods, newFood];
-    
-    this.setData({
-      'dailyRecord.foods': foods
-    });
 
-    this.calculateDailyStats();
-    this.saveDailyRecord();
+            this.setData({
+              'dailyRecord.foods': foods
+            });
+
+            this.calculateDailyStats();
+            this.saveDailyRecord();
 
     wx.showToast({
       title: '添加成功',
@@ -1272,7 +1402,7 @@ Page({
           if (name) {
             const foods = [...this.data.dailyRecord.foods];
             foods[index] = { ...food, name };
-            
+
             this.setData({
               'dailyRecord.foods': foods
             });
@@ -1304,15 +1434,15 @@ Page({
               const calories = Math.round((food.sourceFood.calories * weight) / 100);
               const name = `${food.sourceFood.name}(${weight}g)`;
               
-              const foods = [...this.data.dailyRecord.foods];
+    const foods = [...this.data.dailyRecord.foods];
               foods[index] = { ...food, name, weight, calories };
-              
-              this.setData({
-                'dailyRecord.foods': foods
-              });
 
-              this.calculateDailyStats();
-              this.saveDailyRecord();
+    this.setData({
+      'dailyRecord.foods': foods
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
             }
           }
         }
@@ -1330,12 +1460,12 @@ Page({
               const foods = [...this.data.dailyRecord.foods];
               foods[index] = { ...food, calories };
               
-              this.setData({
+    this.setData({
                 'dailyRecord.foods': foods
-              });
+    });
 
-              this.calculateDailyStats();
-              this.saveDailyRecord();
+    this.calculateDailyStats();
+    this.saveDailyRecord();
             }
           }
         }
@@ -1350,20 +1480,222 @@ Page({
     });
   },
 
-  // 添加运动
+  // 切换运动列表显示
+  toggleExerciseList() {
+    this.setData({
+      'dailyRecord.showExerciseList': !this.data.dailyRecord.showExerciseList
+    });
+  },
+
+  // 显示重量输入弹窗
+  showWeightInputModal(title, placeholder, food = null, exercise = null, type = 'food') {
+    this.setData({
+      'weightInputModal.show': true,
+      'weightInputModal.title': title,
+      'weightInputModal.placeholder': placeholder,
+      'weightInputModal.value': '',
+      'weightInputModal.food': food,
+      'weightInputModal.exercise': exercise,
+      'weightInputModal.type': type
+    });
+  },
+
+  // 隐藏重量输入弹窗
+  hideWeightInputModal() {
+    this.setData({
+      'weightInputModal.show': false,
+      'weightInputModal.value': ''
+    });
+  },
+
+  // 重量输入框值变化
+  onWeightInputChange(e) {
+    // 处理input事件
+    if (e.detail && e.detail.value !== undefined) {
+      const { value } = e.detail;
+      this.setData({
+        'weightInputModal.value': value
+      });
+    }
+    // 处理按钮点击事件
+    else if (e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.value) {
+      const { value } = e.currentTarget.dataset;
+      this.setData({
+        'weightInputModal.value': value
+      });
+    }
+  },
+
+  // 确认重量输入
+  confirmWeightInput() {
+    const { value, food, exercise, type } = this.data.weightInputModal;
+    
+    if (!value || isNaN(parseFloat(value)) || parseFloat(value) <= 0) {
+      wx.showToast({
+        title: '请输入正确的数值',
+        icon: 'none'
+      });
+      return;
+    }
+
+    const weight = parseFloat(value);
+
+    if (type === 'food' && food) {
+      // 根据重量计算热量
+      const calories = Math.round((food.calories * weight) / 100);
+      const foodName = `${food.name}(${weight}g)`;
+      this.directAddFoodWithWeight(foodName, weight, calories, food);
+      this.hideWeightInputModal();
+    } else if (type === 'exercise' && exercise) {
+      // 处理运动相关逻辑
+      this.handleExerciseInput(exercise, weight);
+      this.hideWeightInputModal();
+    }
+  },
+
+  // 处理运动输入
+  handleExerciseInput(exercise, value) {
+    if (exercise.type === 'time') {
+      const calories = Math.round(exercise.caloriesPerMinute * value);
+      const exerciseName = `${exercise.name}(${value}${exercise.unit})`;
+      this.directAddExerciseWithDetails(exerciseName, value, calories, exercise);
+    } else if (exercise.type === 'reps') {
+      const reps = parseInt(value);
+      const calories = Math.round(exercise.caloriesPerRep * reps);
+      const exerciseName = `${exercise.name}(${reps}${exercise.unit})`;
+      this.directAddExerciseWithDetails(exerciseName, reps, calories, exercise);
+    }
+  },
+
+  // 显示运动选择器
   addExercise() {
-    wx.showActionSheet({
-      itemList: ['跑步', '游泳', '骑车', '健身', '瑜伽', '自定义'],
+    this.setData({
+      'exerciseDatabase.showExercisePicker': true,
+      'exerciseDatabase.searchKeyword': '',
+      'exerciseDatabase.selectedCategory': 'all'
+    });
+    this.filterExercises();
+  },
+
+  // 隐藏运动选择器
+  hideExercisePicker() {
+    this.setData({
+      'exerciseDatabase.showExercisePicker': false
+    });
+  },
+
+  // 运动分类选择
+  selectExerciseCategory(e) {
+    const { category } = e.currentTarget.dataset;
+    this.setData({
+      'exerciseDatabase.selectedCategory': category
+    });
+    this.filterExercises();
+  },
+
+  // 运动搜索
+  searchExercise(e) {
+    const { value } = e.detail;
+    this.setData({
+      'exerciseDatabase.searchKeyword': value
+    });
+    this.filterExercises();
+  },
+
+  // 从运动数据库选择运动
+  selectExerciseFromDatabase(e) {
+    const { exercise } = e.currentTarget.dataset;
+    
+        if (exercise.type === 'time') {
+      // 时间类运动
+      this.setData({
+        'weightInputModal.show': true,
+        'weightInputModal.title': `添加 ${exercise.name}`,
+        'weightInputModal.placeholder': `请输入运动时长(${exercise.unit})`,
+        'weightInputModal.value': '',
+        'weightInputModal.food': null,
+        'weightInputModal.exercise': exercise,
+        'weightInputModal.type': 'exercise'
+      });
+      this.hideExercisePicker();
+    } else if (exercise.type === 'reps') {
+      // 次数类运动
+      this.setData({
+        'weightInputModal.show': true,
+        'weightInputModal.title': `添加 ${exercise.name}`,
+        'weightInputModal.placeholder': `请输入次数(${exercise.unit})`,
+        'weightInputModal.value': '',
+        'weightInputModal.food': null,
+        'weightInputModal.exercise': exercise,
+        'weightInputModal.type': 'exercise'
+      });
+      this.hideExercisePicker();
+    } else if (exercise.type === 'reps_weight') {
+      // 次数+重量类运动
+      wx.showModal({
+        title: `添加 ${exercise.name}`,
+        editable: true,
+        placeholderText: `请输入"次数,重量"，如"10,50"`,
       success: (res) => {
-        const exercises = ['跑步', '游泳', '骑车', '健身', '瑜伽'];
-        
-        if (res.tapIndex < 5) {
-          // 预设运动
-        const exerciseName = exercises[res.tapIndex];
-          this.showExerciseDurationModal(exerciseName);
-        } else {
-          // 自定义运动
-          this.showCustomExerciseModal();
+          if (res.confirm && res.content) {
+            const input = res.content.split(',');
+            if (input.length >= 2) {
+              const reps = parseInt(input[0].trim());
+              const weight = parseFloat(input[1].trim());
+              
+              if (!isNaN(reps) && !isNaN(weight) && reps > 0 && weight >= 0) {
+                const calories = Math.round(exercise.caloriesPerRep * reps * (1 + weight * 0.01));
+                const exerciseName = `${exercise.name}(${reps}${exercise.unit},${weight}${exercise.weightUnit})`;
+                this.directAddExerciseWithDetails(exerciseName, reps, calories, exercise, weight);
+                this.hideExercisePicker();
+              } else {
+                wx.showToast({
+                  title: '请输入正确的格式',
+                  icon: 'none'
+                });
+              }
+            } else {
+              wx.showToast({
+                title: '格式：次数,重量',
+                icon: 'none'
+              });
+            }
+          }
+        }
+      });
+    }
+  },
+
+  // 自定义添加运动
+  addCustomExercise() {
+    wx.showModal({
+      title: '自定义运动',
+      editable: true,
+      placeholderText: '请输入运动名称,时长,热量(逗号分隔)',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const input = res.content.split(',');
+          if (input.length >= 3) {
+            const name = input[0].trim();
+            const duration = parseFloat(input[1].trim());
+            const calories = parseInt(input[2].trim());
+            
+            if (name && !isNaN(duration) && !isNaN(calories)) {
+              const exerciseName = `${name}(${duration}分钟)`;
+              this.directAddExerciseWithDetails(exerciseName, duration, calories, null);
+              this.hideExercisePicker();
+            } else {
+              wx.showToast({
+                title: '请输入正确格式',
+                icon: 'none'
+              });
+            }
+          } else {
+            wx.showToast({
+              title: '格式：运动名称,时长,热量',
+              icon: 'none'
+            });
+          }
         }
       }
     });
@@ -1447,8 +1779,8 @@ Page({
     return calories;
   },
 
-  // 直接添加运动到记录
-  directAddExercise(name, duration, calories) {
+  // 添加带详细信息的运动到记录
+  directAddExerciseWithDetails(name, value, calories, sourceExercise, weight = null) {
     const currentTime = new Date().toLocaleTimeString('zh-CN', {
       hour: '2-digit',
       minute: '2-digit'
@@ -1456,10 +1788,12 @@ Page({
 
     const newExercise = {
       name: name,
-      duration: duration,
+      value: value, // 可能是时长、次数等
       calories: calories,
       time: currentTime,
-      id: Date.now()
+      id: Date.now(),
+      sourceExercise: sourceExercise, // 保存原始运动信息用于编辑
+      weight: weight
     };
 
     const exercises = [...this.data.dailyRecord.exercises, newExercise];
@@ -1477,6 +1811,11 @@ Page({
     });
   },
 
+  // 直接添加运动到记录（保持兼容性）
+  directAddExercise(name, duration, calories) {
+    this.directAddExerciseWithDetails(name, duration, calories, null);
+  },
+
   // 删除运动
   removeExercise(e) {
     const { index } = e.currentTarget.dataset;
@@ -1488,6 +1827,150 @@ Page({
 
     this.calculateDailyStats();
     this.saveDailyRecord();
+  },
+
+  // 编辑运动名称
+  editExerciseName(e) {
+    const { index } = e.currentTarget.dataset;
+    const exercise = this.data.dailyRecord.exercises[index];
+    
+    wx.showModal({
+      title: '编辑运动名称',
+      editable: true,
+      placeholderText: exercise.name,
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const name = res.content.trim();
+          if (name) {
+    const exercises = [...this.data.dailyRecord.exercises];
+            exercises[index] = { ...exercise, name };
+
+    this.setData({
+      'dailyRecord.exercises': exercises
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+          }
+        }
+      }
+    });
+  },
+
+  // 编辑运动数值
+  editExerciseValue(e) {
+    const { index } = e.currentTarget.dataset;
+    const exercise = this.data.dailyRecord.exercises[index];
+    
+    if (exercise.sourceExercise && exercise.value) {
+      // 有原始运动信息，可以重新计算热量
+      const sourceExercise = exercise.sourceExercise;
+      
+      if (sourceExercise.type === 'time') {
+        wx.showModal({
+          title: '编辑运动时长',
+          editable: true,
+          placeholderText: `${exercise.value}`,
+          success: (res) => {
+            if (res.confirm && res.content) {
+              const value = parseFloat(res.content);
+              if (!isNaN(value) && value > 0) {
+                const calories = Math.round(sourceExercise.caloriesPerMinute * value);
+                const name = `${sourceExercise.name}(${value}${sourceExercise.unit})`;
+                
+                const exercises = [...this.data.dailyRecord.exercises];
+                exercises[index] = { ...exercise, name, value, calories };
+                
+                this.setData({
+                  'dailyRecord.exercises': exercises
+                });
+
+                this.calculateDailyStats();
+                this.saveDailyRecord();
+              }
+            }
+          }
+        });
+      } else if (sourceExercise.type === 'reps') {
+        wx.showModal({
+          title: '编辑运动次数',
+          editable: true,
+          placeholderText: `${exercise.value}`,
+          success: (res) => {
+            if (res.confirm && res.content) {
+              const value = parseInt(res.content);
+              if (!isNaN(value) && value > 0) {
+                const calories = Math.round(sourceExercise.caloriesPerRep * value);
+                const name = `${sourceExercise.name}(${value}${sourceExercise.unit})`;
+                
+                const exercises = [...this.data.dailyRecord.exercises];
+                exercises[index] = { ...exercise, name, value, calories };
+
+    this.setData({
+                  'dailyRecord.exercises': exercises
+                });
+
+                this.calculateDailyStats();
+                this.saveDailyRecord();
+              }
+            }
+          }
+        });
+      } else if (sourceExercise.type === 'reps_weight') {
+        wx.showModal({
+          title: '编辑运动参数',
+          editable: true,
+          placeholderText: `${exercise.value},${exercise.weight || 0}`,
+          success: (res) => {
+            if (res.confirm && res.content) {
+              const input = res.content.split(',');
+              if (input.length >= 2) {
+                const value = parseInt(input[0].trim());
+                const weight = parseFloat(input[1].trim());
+                
+                if (!isNaN(value) && !isNaN(weight) && value > 0 && weight >= 0) {
+                  const calories = Math.round(sourceExercise.caloriesPerRep * value * (1 + weight * 0.01));
+                  const name = `${sourceExercise.name}(${value}${sourceExercise.unit},${weight}${sourceExercise.weightUnit})`;
+                  
+                  const exercises = [...this.data.dailyRecord.exercises];
+                  exercises[index] = { ...exercise, name, value, calories, weight };
+                  
+                  this.setData({
+                    'dailyRecord.exercises': exercises
+                  });
+
+                  this.calculateDailyStats();
+                  this.saveDailyRecord();
+                }
+              }
+            }
+          }
+        });
+      }
+    } else {
+      // 没有原始运动信息，只能直接编辑热量
+      wx.showModal({
+        title: '编辑运动热量',
+        editable: true,
+        placeholderText: `${exercise.calories}`,
+        success: (res) => {
+          if (res.confirm && res.content) {
+            const calories = parseInt(res.content);
+            if (!isNaN(calories) && calories > 0) {
+              const exercises = [...this.data.dailyRecord.exercises];
+              exercises[index] = { ...exercise, calories };
+              
+              this.setData({
+                'dailyRecord.exercises': exercises
+              });
+
+              this.calculateDailyStats();
+              this.saveDailyRecord();
+            }
+          }
+        }
+      });
+    }
   },
 
   // 更新水分摄入
@@ -1625,6 +2108,37 @@ Page({
     });
   },
 
+  // 难度选择器变化
+  onDifficultyChange(e) {
+    const difficultyOptions = ['all', '入门', '中级'];
+    const index = parseInt(e.detail.value);
+    const difficulty = difficultyOptions[index];
+    
+    this.setData({
+      'knowledgeCenter.difficultyIndex': index,
+      'knowledgeCenter.selectedDifficulty': difficulty
+    });
+    this.filterArticles();
+  },
+
+  // 排序选择器变化
+  onSortChange(e) {
+    const sortOptions = ['popularity', 'date'];
+    const index = parseInt(e.detail.value);
+    const sortType = sortOptions[index];
+    
+    this.setData({
+      'knowledgeCenter.sortIndex': index,
+      'knowledgeCenter.sortType': sortType
+    });
+
+    if (sortType === 'popularity') {
+      this.sortByPopularity();
+    } else {
+      this.sortByDate();
+    }
+  },
+
   viewArticle(e) {
     const { id } = e.currentTarget.dataset;
     wx.showToast({
@@ -1721,7 +2235,7 @@ Page({
       content: '确定要重置所有设置吗？',
       success: (res) => {
         if (res.confirm) {
-          this.setData({
+      this.setData({
             settings: {
               modules: {
                 profile: { enabled: true, order: 0 },
@@ -1762,7 +2276,7 @@ Page({
             wx.removeStorageSync('settings');
             
             // 重置到初始状态
-            this.setData({
+    this.setData({
               userProfile: {
                 height: '',
                 weight: '',

@@ -95,8 +95,15 @@
               <text class="summary-main">总摄入: {{dailyRecord.totalCalories}} kcal</text>
               <text class="summary-sub">目标: {{metabolismData.tdee}} kcal</text>
             </view>
-            <view class="progress-bar">
-              <view class="progress-fill" style="width: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%"></view>
+            <view class="progress-section">
+              <view class="progress-label">
+                <text class="progress-text">完成度: {{Math.round(dailyRecord.totalCalories / metabolismData.tdee * 100)}}%</text>
+                <text class="progress-hint">{{dailyRecord.totalCalories >= metabolismData.tdee ? '已达标' : '还需' + (metabolismData.tdee - dailyRecord.totalCalories) + 'kcal'}}</text>
+              </view>
+              <view class="progress-bar">
+                <view class="progress-fill {{dailyRecord.totalCalories >= metabolismData.tdee ? 'complete' : ''}}" 
+                      style="width: {{Math.min(100, dailyRecord.totalCalories / metabolismData.tdee * 100)}}%"></view>
+              </view>
             </view>
           </view>
         </view>
@@ -131,18 +138,34 @@
         <view class="record-section">
           <view class="subsection-header">
             <text class="subsection-title">🏃‍♂️ 运动记录</text>
-            <button class="add-btn" bindtap="addExercise">添加运动</button>
+            <view class="action-buttons">
+              <button class="add-btn" bindtap="addExercise">添加运动</button>
+              <button class="toggle-btn" bindtap="toggleExerciseList" wx:if="{{dailyRecord.exercises.length > 0}}">
+                {{dailyRecord.showExerciseList ? '收起' : '展开'}}({{dailyRecord.exercises.length}})
+              </button>
+            </view>
           </view>
 
-          <view class="exercise-list">
+          <!-- 运动列表 -->
+          <view class="exercise-list" wx:if="{{dailyRecord.showExerciseList && dailyRecord.exercises.length > 0}}">
             <view class="exercise-item" wx:for="{{dailyRecord.exercises}}" wx:key="index">
               <view class="exercise-info">
                 <text class="exercise-name">{{item.name}}</text>
-                <text class="exercise-duration">{{item.duration}} 分钟</text>
-                <text class="exercise-calories">消耗 {{item.calories}} kcal</text>
+                <text class="exercise-calories">{{item.calories}} kcal</text>
                 <text class="exercise-time">{{item.time}}</text>
               </view>
-              <view class="remove-btn" bindtap="removeExercise" data-index="{{index}}">×</view>
+              <view class="item-actions">
+                <view class="edit-btn" bindtap="editExerciseName" data-index="{{index}}">📝</view>
+                <view class="edit-btn" bindtap="editExerciseValue" data-index="{{index}}">⚖️</view>
+                <view class="remove-btn" bindtap="removeExercise" data-index="{{index}}">×</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="summary-card">
+            <view class="summary-info">
+              <text class="summary-main">总消耗: {{dailyRecord.exerciseCalories || 0}} kcal</text>
+              <text class="summary-sub">运动项目: {{dailyRecord.exercises.length}} 项</text>
             </view>
           </view>
         </view>
@@ -459,48 +482,47 @@
           </view>
         </view>
 
-        <!-- 筛选工具栏 -->
-        <view class="filter-toolbar">
-          <!-- 分类筛选 -->
-          <view class="filter-group">
-            <scroll-view class="knowledge-categories" scroll-x>
-              <view 
-                class="category-tab {{knowledgeCenter.activeCategory === index ? 'active' : ''}}"
-                wx:for="{{knowledgeCenter.categories}}" 
-                wx:key="index"
-                data-index="{{index}}"
-                bindtap="switchKnowledgeCategory"
-              >
-                {{item}}
+        <!-- 分类标签 -->
+        <view class="category-section">
+          <scroll-view class="category-scroll" scroll-x>
+            <view class="category-item {{knowledgeCenter.activeCategory === -1 ? 'active' : ''}}"
+                  bindtap="switchKnowledgeCategory" data-index="-1">
+              全部
+            </view>
+            <view class="category-item {{knowledgeCenter.activeCategory === index ? 'active' : ''}}"
+                  wx:for="{{knowledgeCenter.categories}}" wx:key="index"
+                  bindtap="switchKnowledgeCategory" data-index="{{index}}">
+              {{item}}
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 筛选选择器 -->
+        <view class="filter-selectors">
+          <view class="selector-group">
+            <text class="selector-label">难度:</text>
+            <picker class="selector-picker" 
+                    range="{{['全部', '入门', '中级']}}"
+                    value="{{knowledgeCenter.difficultyIndex}}"
+                    bindchange="onDifficultyChange">
+              <view class="selector-display">
+                {{knowledgeCenter.selectedDifficulty === 'all' ? '全部' : knowledgeCenter.selectedDifficulty}}
+                <text class="selector-arrow">▼</text>
               </view>
-            </scroll-view>
+            </picker>
           </view>
-
-          <!-- 难度筛选 -->
-          <view class="difficulty-filter">
-            <text class="filter-label">难度:</text>
-            <view 
-              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === 'all' ? 'active' : ''}}"
-              data-difficulty="all"
-              bindtap="filterByDifficulty"
-            >全部</view>
-            <view 
-              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === '入门' ? 'active' : ''}}"
-              data-difficulty="入门"
-              bindtap="filterByDifficulty"
-            >入门</view>
-            <view 
-              class="difficulty-tab {{knowledgeCenter.selectedDifficulty === '中级' ? 'active' : ''}}"
-              data-difficulty="中级"
-              bindtap="filterByDifficulty"
-            >中级</view>
-          </view>
-
-          <!-- 排序选项 -->
-          <view class="sort-options">
-            <text class="filter-label">排序:</text>
-            <button class="sort-btn" bindtap="sortByPopularity">热度</button>
-            <button class="sort-btn" bindtap="sortByDate">最新</button>
+          
+          <view class="selector-group">
+            <text class="selector-label">排序:</text>
+            <picker class="selector-picker" 
+                    range="{{['热度', '最新']}}"
+                    value="{{knowledgeCenter.sortIndex}}"
+                    bindchange="onSortChange">
+              <view class="selector-display">
+                {{knowledgeCenter.sortType === 'popularity' ? '热度' : '最新'}}
+                <text class="selector-arrow">▼</text>
+              </view>
+            </picker>
           </view>
         </view>
 
@@ -1004,6 +1026,119 @@
           <text class="custom-text">自定义食物</text>
         </view>
       </scroll-view>
+    </view>
+  </view>
+
+  <!-- 运动选择器弹窗 -->
+  <view class="exercise-picker-modal" wx:if="{{exerciseDatabase.showExercisePicker}}">
+    <view class="modal-mask" bindtap="hideExercisePicker"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">选择运动</text>
+        <view class="close-btn" bindtap="hideExercisePicker">×</view>
+      </view>
+
+      <!-- 搜索框 -->
+      <view class="search-section">
+        <input class="search-input" 
+               placeholder="搜索运动..." 
+               value="{{exerciseDatabase.searchKeyword}}"
+               bindinput="searchExercise" />
+      </view>
+
+      <!-- 分类选择 -->
+      <view class="category-section">
+        <scroll-view class="category-scroll" scroll-x>
+          <view class="category-item {{exerciseDatabase.selectedCategory === 'all' ? 'active' : ''}}"
+                bindtap="selectExerciseCategory" data-category="all">
+            全部
+          </view>
+          <view class="category-item {{exerciseDatabase.selectedCategory === item.id ? 'active' : ''}}"
+                wx:for="{{exerciseDatabase.categories}}" wx:key="id"
+                bindtap="selectExerciseCategory" data-category="{{item.id}}">
+            {{item.name}}
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 运动列表 -->
+      <scroll-view class="exercise-scroll" scroll-y>
+        <view class="database-exercise-item" 
+              wx:for="{{exerciseDatabase.filteredExercises}}" wx:key="name"
+              bindtap="selectExerciseFromDatabase" data-exercise="{{item}}">
+          <view class="exercise-main-info">
+            <text class="exercise-name">{{item.name}}</text>
+            <text class="exercise-category">{{item.categoryName}}</text>
+          </view>
+          <view class="exercise-type-info">
+            <text class="type-text" wx:if="{{item.type === 'time'}}">
+              {{item.caloriesPerMinute}} kcal/{{item.unit}}
+            </text>
+            <text class="type-text" wx:elif="{{item.type === 'reps'}}">
+              {{item.caloriesPerRep}} kcal/{{item.unit}}
+            </text>
+            <text class="type-text" wx:elif="{{item.type === 'reps_weight'}}">
+              {{item.caloriesPerRep}} kcal/{{item.unit}}+{{item.weightUnit}}
+            </text>
+            <text class="unit-text">点击添加</text>
+          </view>
+        </view>
+        
+        <!-- 自定义运动选项 -->
+        <view class="custom-exercise-item" bindtap="addCustomExercise">
+          <view class="custom-icon">+</view>
+          <text class="custom-text">自定义运动</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 重量输入弹窗 -->
+  <view class="weight-input-modal" wx:if="{{weightInputModal.show}}">
+    <view class="modal-mask" bindtap="hideWeightInputModal"></view>
+    <view class="weight-input-content">
+      <view class="weight-input-header">
+        <text class="weight-input-title">{{weightInputModal.title}}</text>
+        <view class="close-btn" bindtap="hideWeightInputModal">×</view>
+      </view>
+      
+      <view class="weight-input-body">
+        <view class="input-section">
+          <text class="input-label">{{weightInputModal.placeholder}}</text>
+          <view class="number-input-wrapper">
+            <input class="number-input" 
+                   type="digit"
+                   placeholder="请输入数值"
+                   value="{{weightInputModal.value}}"
+                   bindinput="onWeightInputChange"
+                   focus="true" />
+            <text class="input-unit">
+              {{weightInputModal.type === 'food' ? 'g' : (weightInputModal.exercise ? weightInputModal.exercise.unit : '')}}
+            </text>
+          </view>
+          
+          <view class="quick-values" wx:if="{{weightInputModal.type === 'food'}}">
+            <text class="quick-label">常用重量:</text>
+            <view class="quick-buttons">
+              <button class="quick-value-btn" bindtap="onWeightInputChange" data-value="50">50g</button>
+              <button class="quick-value-btn" bindtap="onWeightInputChange" data-value="100">100g</button>
+              <button class="quick-value-btn" bindtap="onWeightInputChange" data-value="150">150g</button>
+              <button class="quick-value-btn" bindtap="onWeightInputChange" data-value="200">200g</button>
+            </view>
+          </view>
+          
+          <view class="calorie-preview" wx:if="{{weightInputModal.food && weightInputModal.value}}">
+            <text class="preview-text">
+              预计热量: {{Math.round(weightInputModal.food.calories * weightInputModal.value / 100)}} kcal
+            </text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="weight-input-footer">
+        <button class="cancel-btn" bindtap="hideWeightInputModal">取消</button>
+        <button class="confirm-btn" bindtap="confirmWeightInput">确认添加</button>
+      </view>
     </view>
   </view>
 </view>
