@@ -107,20 +107,42 @@ Page({
 
   async onLoad(options) {
     console.log('智能健身管理器加载');
-    const diff = this.data.dailyRecord.actualWeight - this.data.userProfile.weight;
-    this.setData({
-      diff,
-      diffStr: (diff > 0 ? '+' : '') + diff.toFixed(1)
-    });
 
     try {
-      // 确保activeTab是数字类型
+      // 先初始化应用
       this.setData({ 
-        activeTab: 0,
         loading: true 
       });
       
       await this.initializeApp();
+      
+      // 智能跳转逻辑：检查用户是否已设置档案信息
+      const { height, weight, age } = this.data.userProfile;
+      let initialTab = 0; // 默认显示每日记录
+      
+      if (!height || !weight || !age) {
+        // 如果用户没有设置基础信息，跳转到用户档案
+        initialTab = 3;
+        wx.showToast({
+          title: '请先完善个人档案',
+          icon: 'none',
+          duration: 2000
+        });
+      }
+      
+      this.setData({ 
+        activeTab: initialTab
+      });
+
+      // 计算体重差异
+      const actualWeight = parseFloat(this.data.dailyRecord.actualWeight) || 0;
+      const profileWeight = parseFloat(weight) || 0;
+      const diff = actualWeight - profileWeight;
+      this.setData({
+        diff,
+        diffStr: (diff > 0 ? '+' : '') + diff.toFixed(1)
+      });
+      
     } catch (error) {
       console.error('应用初始化失败:', error);
       wx.showToast({
@@ -184,20 +206,23 @@ Page({
 
     // 根据切换的标签页执行相应的初始化
     switch (tabIndex) {
-      case 1: // 每日记录
+      case 0: // 每日记录
         this.initTodayRecord();
         this.calculateDailyStats();
         break;
-      case 2: // 数据分析
+      case 1: // 数据分析
         this.generateChartData();
         break;
-      case 3: // 知识中心
+      case 2: // 知识中心
         // 确保知识中心数据存在
         if (!this.data.knowledgeCenter.articles || this.data.knowledgeCenter.articles.length === 0) {
           this.loadKnowledgeArticles();
         } else {
           this.filterArticles();
         }
+        break;
+      case 3: // 用户档案
+        this.calculateMetabolism();
         break;
       case 4: // 设置中心
         this.loadSettings();
@@ -505,7 +530,7 @@ Page({
     this.calculateDailyStats();
   },
 
-  // 改进的每日统计计算
+  // 修正的每日统计计算
   calculateDailyStats() {
     const { foods, exercises, water } = this.data.dailyRecord;
     const { weight, height, age, gender } = this.data.userProfile;
@@ -521,24 +546,31 @@ Page({
     const bmr = metabolismData.bmr || 0;
     const tdee = metabolismData.tdee || 0;
     
-    // 改进的热量缺口计算
-    const calorieDeficit = tdee + exerciseCalories - totalCalories;
+    // 总消耗（基础代谢 + 运动消耗）
+    const totalExpenditure = tdee + exerciseCalories;
+    
+    // 修正的热量缺口计算
+    // 热量缺口 = 总消耗 - 总摄入
+    // 正数表示热量缺口（消耗>摄入，会减重）
+    // 负数表示热量过剩（摄入>消耗，会增重）
+    const calorieDeficit = totalExpenditure - totalCalories;
     
     // 更准确的体重变化预测
     let predictedWeightChange = 0;
     
     if (bmr > 0 && weight) {
       // 脂肪组织能量密度：约7700 kcal/kg
-      // 但要考虑水分等因素
       const fatEnergyDensity = 7700;
       
       // 基础体重变化（脂肪）
-      const fatWeightChange = calorieDeficit / fatEnergyDensity;
+      // 如果calorieDeficit > 0（缺口），则减重（负值）
+      // 如果calorieDeficit < 0（过剩），则增重（正值）
+      const fatWeightChange = -calorieDeficit / fatEnergyDensity;
       
       // 水分因素调整
       let waterFactor = 1;
       if (water < 1500) {
-        // 水分不足会影响代谢
+        // 水分不足会影响代谢效率
         waterFactor = 0.95;
       } else if (water > 2500) {
         // 充足水分有助于代谢
@@ -549,7 +581,7 @@ Page({
       let exerciseFactor = 1;
       const totalExerciseTime = exercises.reduce((sum, ex) => sum + (ex.duration || 0), 0);
       if (totalExerciseTime >= 60) {
-        // 高强度运动增加代谢
+        // 高强度运动增加代谢效率
         exerciseFactor = 1.1;
       } else if (totalExerciseTime >= 30) {
         // 中等强度运动
@@ -558,16 +590,18 @@ Page({
       
       // 营养质量因素（简化评估）
       let nutritionFactor = 1;
-      const avgCaloriesPerMeal = totalCalories / Math.max(foods.length, 1);
-      if (avgCaloriesPerMeal > 150 && avgCaloriesPerMeal < 600) {
-        // 合理的餐次热量分配
-        nutritionFactor = 1.03;
+      if (foods.length > 0) {
+        const avgCaloriesPerMeal = totalCalories / foods.length;
+        if (avgCaloriesPerMeal > 150 && avgCaloriesPerMeal < 600) {
+          // 合理的餐次热量分配提升代谢效率
+          nutritionFactor = 1.03;
+        }
       }
       
       // 综合计算预测体重变化
       predictedWeightChange = fatWeightChange * waterFactor * exerciseFactor * nutritionFactor;
       
-      // 限制极端值
+      // 限制极端值（每日最多减0.5kg或增0.3kg）
       predictedWeightChange = Math.max(-0.5, Math.min(0.3, predictedWeightChange));
     }
     
@@ -575,26 +609,90 @@ Page({
     const weeklyPrediction = predictedWeightChange * 7;
     const monthlyPrediction = predictedWeightChange * 30;
     
-    // 代谢效率评估
+    // 改进的代谢效率评估
     let metabolicEfficiency = 'normal';
-    if (calorieDeficit > 800) {
+    const deficitPercentage = bmr > 0 ? (calorieDeficit / bmr) * 100 : 0;
+    
+    if (calorieDeficit > 800 || deficitPercentage > 40) {
       metabolicEfficiency = 'high_deficit'; // 热量缺口过大，可能影响代谢
-    } else if (calorieDeficit > 300) {
+    } else if (calorieDeficit > 300 && calorieDeficit <= 500) {
       metabolicEfficiency = 'optimal'; // 最佳减重范围
-    } else if (calorieDeficit > 0) {
+    } else if (calorieDeficit > 500 && calorieDeficit <= 800) {
+      metabolicEfficiency = 'fast'; // 快速减重
+    } else if (calorieDeficit > 0 && calorieDeficit <= 300) {
       metabolicEfficiency = 'slow'; // 缓慢减重
-    } else if (calorieDeficit > -300) {
+    } else if (calorieDeficit >= -200 && calorieDeficit <= 0) {
       metabolicEfficiency = 'maintain'; // 维持体重
-    } else {
+    } else if (calorieDeficit < -200) {
       metabolicEfficiency = 'gain'; // 体重增加
     }
     
-    // 健康风险评估
+    // 综合健康风险评估
     let healthRisk = 'low';
-    if (totalCalories < bmr * 0.8) {
-      healthRisk = 'high'; // 热量摄入过低
-    } else if (totalCalories < bmr) {
+    let riskFactors = [];
+    
+    // 热量摄入风险
+    if (totalCalories > 0 && totalCalories < bmr * 0.7) {
+      healthRisk = 'high';
+      riskFactors.push('极低热量摄入');
+    } else if (totalCalories > 0 && totalCalories < bmr * 0.9) {
       healthRisk = 'medium';
+      riskFactors.push('低热量摄入');
+    } else if (totalCalories === 0 && bmr > 0) {
+      healthRisk = 'high';
+      riskFactors.push('未摄入食物');
+    }
+    
+    // BMI风险评估
+    const bmi = metabolismData.bmi || 0;
+    if (bmi > 30) {
+      healthRisk = healthRisk === 'high' ? 'high' : 'medium';
+      riskFactors.push('BMI过高');
+    } else if (bmi < 18.5) {
+      healthRisk = healthRisk === 'high' ? 'high' : 'medium';
+      riskFactors.push('BMI过低');
+    }
+    
+    // 体脂率风险
+    const bodyFat = metabolismData.bodyFat || 0;
+    const isHighBodyFat = (gender === 'male' && bodyFat > 25) || (gender === 'female' && bodyFat > 32);
+    if (isHighBodyFat) {
+      healthRisk = healthRisk === 'high' ? 'high' : 'medium';
+      riskFactors.push('体脂率偏高');
+    }
+    
+    // 内脏脂肪风险
+    const visceralFat = metabolismData.visceralFat || 0;
+    if (visceralFat > 15) {
+      healthRisk = 'high';
+      riskFactors.push('内脏脂肪过高');
+    } else if (visceralFat > 10) {
+      healthRisk = healthRisk === 'high' ? 'high' : 'medium';
+      riskFactors.push('内脏脂肪偏高');
+    }
+    
+    // 极端减重风险
+    if (calorieDeficit > 1000) {
+      healthRisk = 'high';
+      riskFactors.push('极端热量缺口');
+    }
+    
+    // 缺乏运动风险
+    const totalExerciseTime = exercises.reduce((sum, ex) => sum + (ex.duration || 0), 0);
+    if (totalExerciseTime === 0 && foods.length > 0) {
+      // 有饮食记录但没有运动记录
+      if (healthRisk === 'low') {
+        healthRisk = 'low'; // 保持低风险，但记录风险因素
+      }
+      riskFactors.push('缺乏运动');
+    }
+    
+    // 水分不足风险
+    if (water < 1000) {
+      if (healthRisk === 'low') {
+        healthRisk = 'medium';
+      }
+      riskFactors.push('水分摄入不足');
     }
 
     this.setData({
@@ -605,7 +703,10 @@ Page({
       'dailyRecord.monthlyPrediction': parseFloat(monthlyPrediction.toFixed(1)),
       'dailyRecord.metabolicEfficiency': metabolicEfficiency,
       'dailyRecord.healthRisk': healthRisk,
-      'dailyRecord.exerciseCalories': exerciseCalories
+      'dailyRecord.riskFactors': riskFactors,
+      'dailyRecord.exerciseCalories': exerciseCalories,
+      'dailyRecord.totalExpenditure': Math.round(totalExpenditure),
+      'dailyRecord.deficitPercentage': Math.round(deficitPercentage)
     });
   },
 

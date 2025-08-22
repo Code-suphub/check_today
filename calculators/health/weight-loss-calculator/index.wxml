@@ -15,32 +15,32 @@
         data-index="0"
         bindtap="switchTab"
       >
-        <view class="tab-icon">👤</view>
-        <text class="tab-text">用户档案</text>
+        <view class="tab-icon">📝</view>
+        <text class="tab-text">每日记录</text>
       </view>
       <view 
         class="tab-item {{activeTab == 1 ? 'active' : ''}}"
         data-index="1"
         bindtap="switchTab"
       >
-        <view class="tab-icon">📝</view>
-        <text class="tab-text">每日记录</text>
+        <view class="tab-icon">📊</view>
+        <text class="tab-text">数据分析</text>
       </view>
       <view 
         class="tab-item {{activeTab == 2 ? 'active' : ''}}"
         data-index="2"
         bindtap="switchTab"
       >
-        <view class="tab-icon">📊</view>
-        <text class="tab-text">数据分析</text>
+        <view class="tab-icon">📚</view>
+        <text class="tab-text">知识中心</text>
       </view>
       <view 
         class="tab-item {{activeTab == 3 ? 'active' : ''}}"
         data-index="3"
         bindtap="switchTab"
       >
-        <view class="tab-icon">📚</view>
-        <text class="tab-text">知识中心</text>
+        <view class="tab-icon">👤</view>
+        <text class="tab-text">用户档案</text>
       </view>
       <view 
         class="tab-item {{activeTab == 4 ? 'active' : ''}}"
@@ -56,7 +56,7 @@
     <view class="content-area">
 
       <!-- 每日记录模块 -->
-      <view class="module-section" wx:if="{{activeTab == 1}}">
+      <view class="module-section" wx:if="{{activeTab == 0}}">
         <view class="section-header">
           <view class="section-title">今日记录</view>
           <view class="section-subtitle">{{dailyRecord.date}}</view>
@@ -228,6 +228,7 @@
               <text class="status-label">代谢状态:</text>
               <text class="status-value {{dailyRecord.metabolicEfficiency}}">
                 <text wx:if="{{dailyRecord.metabolicEfficiency === 'optimal'}}">🎯 最佳减重</text>
+                <text wx:elif="{{dailyRecord.metabolicEfficiency === 'fast'}}">🔥 快速减重</text>
                 <text wx:elif="{{dailyRecord.metabolicEfficiency === 'high_deficit'}}">⚠️ 缺口过大</text>
                 <text wx:elif="{{dailyRecord.metabolicEfficiency === 'slow'}}">🐌 缓慢减重</text>
                 <text wx:elif="{{dailyRecord.metabolicEfficiency === 'maintain'}}">⚖️ 维持体重</text>
@@ -244,6 +245,12 @@
                 <text wx:else>😐 正常</text>
               </text>
             </view>
+            <view class="status-item" wx:if="{{dailyRecord.riskFactors && dailyRecord.riskFactors.length > 0}}">
+              <text class="status-label">风险因素:</text>
+              <view class="risk-factors">
+                <text class="risk-factor" wx:for="{{dailyRecord.riskFactors}}" wx:key="index">{{item}}</text>
+              </view>
+            </view>
           </view>
 
           <!-- 智能建议 -->
@@ -251,23 +258,29 @@
             <view class="advice-title">💡 智能建议</view>
             <view class="advice-content">
               <text wx:if="{{dailyRecord.metabolicEfficiency === 'high_deficit'}}">
-                热量缺口过大，建议适当增加营养摄入，避免基础代谢下降。
+                热量缺口过大（{{dailyRecord.deficitPercentage}}%），建议适当增加营养摄入，避免基础代谢下降和肌肉流失。
               </text>
               <text wx:elif="{{dailyRecord.metabolicEfficiency === 'optimal'}}">
-                当前状态很好！保持这种健康的减重节奏。
+                当前状态很好！保持这种健康的减重节奏，每周预计减重0.5-1kg。
+              </text>
+              <text wx:elif="{{dailyRecord.metabolicEfficiency === 'fast'}}">
+                减重速度较快，请注意营养均衡，确保蛋白质充足，避免过快减重导致的健康问题。
               </text>
               <text wx:elif="{{dailyRecord.metabolicEfficiency === 'slow'}}">
-                可以适当增加运动量或调整饮食结构来提高减重效果。
+                减重进度较慢，可以适当增加运动量或调整饮食结构来提高效果。
               </text>
               <text wx:elif="{{dailyRecord.metabolicEfficiency === 'maintain'}}">
-                目前处于体重维持状态，如需减重请适当增加运动或控制饮食。
+                目前处于体重维持状态，如需减重请适当增加运动或控制饮食摄入。
               </text>
               <text wx:elif="{{dailyRecord.metabolicEfficiency === 'gain'}}">
-                注意控制热量摄入，增加运动量以避免体重继续增加。
+                热量过剩，建议控制饮食摄入并增加运动量以避免体重继续增加。
               </text>
               
-              <text wx:if="{{dailyRecord.healthRisk === 'medium' || dailyRecord.healthRisk === 'high'}}">
-                热量摄入偏低，请确保营养均衡，必要时咨询营养师。
+              <text wx:if="{{dailyRecord.healthRisk === 'high'}}">
+                检测到高健康风险，强烈建议咨询专业医生或营养师。
+              </text>
+              <text wx:elif="{{dailyRecord.healthRisk === 'medium'}}">
+                存在一定健康风险，建议关注相关指标并适当调整。
               </text>
             </view>
           </view>
@@ -275,7 +288,7 @@
       </view>
 
       <!-- 数据分析模块 -->
-      <view class="module-section" wx:if="{{activeTab == 2}}">
+      <view class="module-section" wx:if="{{activeTab == 1}}">
         <view class="section-header">
           <view class="section-title">数据分析</view>
           <view class="section-subtitle">查看您的健身进度</view>
@@ -429,7 +442,7 @@
       </view>
 
       <!-- 知识中心模块 -->
-      <view class="module-section" wx:if="{{activeTab == 3}}">
+      <view class="module-section" wx:if="{{activeTab == 2}}">
         <view class="section-header">
           <view class="section-title">知识中心</view>
           <view class="section-subtitle">学习健身减肥知识</view>
@@ -541,7 +554,7 @@
 
 
       <!-- 用户档案模块 -->
-      <view class="module-section" wx:if="{{activeTab == 0}}">
+      <view class="module-section" wx:if="{{activeTab == 3}}">
         <view class="section-header">
           <view class="section-title">基础信息</view>
           <view class="section-subtitle">输入您的基本信息来计算代谢数据</view>
@@ -585,19 +598,18 @@
                 placeholder="请输入年龄"
               />
             </view>
-            <view class="form-group">
-              <text class="label">性别</text>
-              <picker 
-                class="picker" 
-                range="{{['男性', '女性']}}"
-                value="{{userProfile.gender === 'male' ? 0 : 1}}"
-                data-field="gender"
-                bindchange="onProfileInput"
-              >
-                <view class="picker-text">{{userProfile.gender === 'male' ? '男性' : '女性'}}</view>
-                <view class="picker-arrow">▼</view>
-              </picker>
-            </view>
+                         <view class="form-group">
+               <text class="label">性别</text>
+               <picker 
+                 class="picker" 
+                 range="{{['男性', '女性']}}"
+                 value="{{userProfile.gender === 'male' ? 0 : 1}}"
+                 data-field="gender"
+                 bindchange="onProfileInput"
+               >
+                 <view class="picker-text">{{userProfile.gender === 'male' ? '男性' : '女性'}}</view>
+               </picker>
+             </view>
           </view>
 
           <view class="form-group">
