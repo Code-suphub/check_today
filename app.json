@@ -6,62 +6,104 @@
     "pages/settings/settings",
     "pages/plugin-manager/plugin-manager",
     "pages/refactor-progress/refactor-progress",
-    "pages/calculator-test/calculator-test",
-    "calculators/tax/personal-income-tax/index",
-    "calculators/tax/enterprise-income-tax/index",
-    "calculators/tax/vat-calculator/index",
-    "calculators/insurance/social-insurance/index",
-    "calculators/insurance/medical-reimbursement/index",
-    "calculators/insurance/pension-calculator/index",
-    "calculators/finance/mortgage-calculator/index",
-    "calculators/finance/investment-calculator/index",
-    "calculators/finance/loan-calculator/index",
-    "calculators/lifestyle/electricity-calculator/index",
-    "calculators/lifestyle/air-conditioner-calculator/index",
-    "calculators/lifestyle/fuel-consumption-calculator/index",
-    "calculators/lifestyle/decoration-calculator/index",
-    "calculators/lifestyle/currency-converter/index",
-    "calculators/lifestyle/unit-converter/index",
-    "calculators/health/bmi-calculator/index",
-    "calculators/lifestyle/date-calculator/index",
-    "calculators/math/scientific-calculator/index",
-    "calculators/math/geometry-calculator/index",
-    "calculators/math/percentage-calculator/index",
-    "calculators/health/calorie-calculator/index",
-    "calculators/lifestyle/time-calculator/index",
-    "calculators/tools/random-generator/index",
-    "calculators/tools/color-converter/index",
-    "calculators/math/base-converter/index",
-    "calculators/lifestyle/education-cost-calculator/index",
-    "calculators/lifestyle/wedding-cost-calculator/index",
-    "calculators/lifestyle/childcare-cost-calculator/index",
-    "calculators/health/medical-insurance-calculator/index",
-    "calculators/lifestyle/pet-cost-calculator/index",
-    "calculators/lifestyle/travel-cost-calculator/index",
-    "calculators/finance/retirement-planning-calculator/index",
-    "calculators/health/menstrual-cycle-calculator/index",
-    "calculators/tools/holiday-calculator/index",
-    "calculators/math/sequence-calculator/index",
-    "calculators/tools/unit-converter/index",
-    "calculators/finance/investment-return-calculator/index",
-    "calculators/finance/pension-calculator/index",
-    "calculators/lifestyle/renovation-calculator/index",
-    "calculators/lifestyle/carbon-footprint-calculator/index",
-    "calculators/lifestyle/house-area-calculator/index",
-    "calculators/health/health-calculator/index",
-    "calculators/health/weight-loss-calculator/index",
-    "calculators/health/biorhythm-calculator/index",
-    "calculators/tools/workday-calculator/index",
-    "calculators/tools/age-calculator/index",
-    "calculators/tools/countdown-calculator/index",
-    "calculators/tools/timezone-calculator/index",
-    "calculators/tools/solar-term-calculator/index",
-    "calculators/tools/meeting-time-calculator/index",
-    "calculators/math/statistics-calculator/index",
-    "calculators/finance/income-tax-calculator/index"
+    "pages/calculator-test/calculator-test"
   ],
   "subPackages": [
-        {
+    {
+      "root": "calculators/tax",
+      "name": "taxPackage",
+      "pages": [
+        "personal-income-tax/index",
+        "enterprise-income-tax/index",
+        "vat-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/finance",
+      "name": "financePackage",
+      "pages": [
+        "mortgage-calculator/index",
+        "investment-calculator/index",
+        "loan-calculator/index",
+        "retirement-planning-calculator/index",
+        "investment-return-calculator/index",
+        "pension-calculator/index",
+        "income-tax-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/health",
+      "name": "healthPackage",
+      "pages": [
+        "bmi-calculator/index",
+        "calorie-calculator/index",
+        "medical-insurance-calculator/index",
+        "menstrual-cycle-calculator/index",
+        "health-calculator/index",
+        "weight-loss-calculator/index",
+        "biorhythm-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/lifestyle",
+      "name": "lifestylePackage",
+      "pages": [
+        "electricity-calculator/index",
+        "air-conditioner-calculator/index",
+        "fuel-consumption-calculator/index",
+        "decoration-calculator/index",
+        "currency-converter/index",
+        "unit-converter/index",
+        "date-calculator/index",
+        "time-calculator/index",
+        "education-cost-calculator/index",
+        "wedding-cost-calculator/index",
+        "childcare-cost-calculator/index",
+        "pet-cost-calculator/index",
+        "travel-cost-calculator/index",
+        "renovation-calculator/index",
+        "carbon-footprint-calculator/index",
+        "house-area-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/math",
+      "name": "mathPackage",
+      "pages": [
+        "scientific-calculator/index",
+        "geometry-calculator/index",
+        "percentage-calculator/index",
+        "base-converter/index",
+        "sequence-calculator/index",
+        "statistics-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/tools",
+      "name": "toolsPackage",
+      "pages": [
+        "random-generator/index",
+        "color-converter/index",
+        "holiday-calculator/index",
+        "unit-converter/index",
+        "workday-calculator/index",
+        "age-calculator/index",
+        "countdown-calculator/index",
+        "timezone-calculator/index",
+        "solar-term-calculator/index",
+        "meeting-time-calculator/index"
+      ]
+    },
+    {
+      "root": "calculators/insurance",
+      "name": "insurancePackage",
+      "pages": [
+        "social-insurance/index",
+        "medical-reimbursement/index",
+        "pension-calculator/index"
+      ]
+    },
+    {
       "root": "calculator-sub",
       "name": "calculatorSub", 
       "pages": [
@@ -126,6 +168,14 @@
   "requiredBackgroundModes": [],
   "plugins": {},
   "preloadRule": {
+    "pages/index/index": {
+      "network": "wifi",
+      "packages": ["taxPackage", "financePackage"]
+    },
+    "pages/calculator/calculator": {
+      "network": "all",
+      "packages": ["healthPackage", "mathPackage", "toolsPackage"]
+    },
     "tools-sub/cycle-tracker/cycle-tracker": {
       "network": "all",
       "packages": ["toolsSub"]

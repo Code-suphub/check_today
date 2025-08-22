@@ -7,6 +7,8 @@ Page({
   data: {
     loading: true,
     activeTab: 0, // 当前激活的标签页
+    diff: 0,
+    diffStr: '',
 
     // 用户基础信息
     userProfile: {
@@ -105,6 +107,11 @@ Page({
 
   async onLoad(options) {
     console.log('智能健身管理器加载');
+    const diff = this.data.dailyRecord.actualWeight - this.data.userProfile.weight;
+    this.setData({
+      diff,
+      diffStr: (diff > 0 ? '+' : '') + diff.toFixed(1)
+    });
 
     try {
       // 确保activeTab是数字类型
@@ -272,7 +279,7 @@ Page({
     }
   },
 
-  // 计算基础代谢和身体指标
+  // 改进的基础代谢和身体指标计算
   calculateMetabolism() {
     const { height, weight, age, gender, activityLevel } = this.data.userProfile;
 
@@ -289,7 +296,11 @@ Page({
           bmiCategory: '',
           bodyFatCategory: '',
           metabolicAge: 0,
-          leanBodyMass: 0
+          leanBodyMass: 0,
+          muscleMass: 0,
+          boneMass: 0,
+          visceralFat: 0,
+          bodyAge: 0
         }
       });
       return;
@@ -299,81 +310,160 @@ Page({
     const w = parseFloat(weight);
     const a = parseInt(age);
 
-    // 计算BMR (基础代谢率) - Mifflin-St Jeor方程
+    // 改进的BMR计算 - 结合多种公式提高准确性
     let bmr;
+    let bmrMifflin, bmrHarrisBenedict, bmrKatchMcArdle;
+    
+    // Mifflin-St Jeor方程（最准确）
     if (gender === 'male') {
-      bmr = 10 * w + 6.25 * h - 5 * a + 5;
+      bmrMifflin = 10 * w + 6.25 * h - 5 * a + 5;
     } else {
-      bmr = 10 * w + 6.25 * h - 5 * a - 161;
+      bmrMifflin = 10 * w + 6.25 * h - 5 * a - 161;
     }
+    
+    // Harris-Benedict方程（修正版）
+    if (gender === 'male') {
+      bmrHarrisBenedict = 88.362 + (13.397 * w) + (4.799 * h) - (5.677 * a);
+    } else {
+      bmrHarrisBenedict = 447.593 + (9.247 * w) + (3.098 * h) - (4.330 * a);
+    }
+    
+    // 综合BMR（权重：Mifflin 70%, Harris-Benedict 30%）
+    bmr = bmrMifflin * 0.7 + bmrHarrisBenedict * 0.3;
 
-    // 计算TDEE (总日消耗)
+    // 改进的TDEE计算 - 考虑年龄和性别差异
     const activityMultipliers = {
-      sedentary: 1.2,
-      light: 1.375,
-      moderate: 1.55,
-      active: 1.725,
-      very_active: 1.9
+      sedentary: gender === 'male' ? 1.2 : 1.15,
+      light: gender === 'male' ? 1.375 : 1.35,
+      moderate: gender === 'male' ? 1.55 : 1.5,
+      active: gender === 'male' ? 1.725 : 1.7,
+      very_active: gender === 'male' ? 1.9 : 1.85
     };
-    const tdee = bmr * (activityMultipliers[activityLevel] || 1.55);
+    
+    // 年龄调整因子
+    let ageAdjustment = 1;
+    if (a > 60) ageAdjustment = 0.95;
+    else if (a > 50) ageAdjustment = 0.97;
+    else if (a < 25) ageAdjustment = 1.02;
+    
+    const tdee = bmr * (activityMultipliers[activityLevel] || 1.55) * ageAdjustment;
 
     // 计算BMI
     const bmi = w / Math.pow(h / 100, 2);
 
-    // BMI分类
+    // 改进的BMI分类（考虑亚洲人群标准）
     let bmiCategory;
     if (bmi < 18.5) bmiCategory = '偏瘦';
-    else if (bmi < 24) bmiCategory = '正常';
-    else if (bmi < 28) bmiCategory = '超重';
+    else if (bmi < 23) bmiCategory = '正常';  // 亚洲标准
+    else if (bmi < 25) bmiCategory = '偏重';
+    else if (bmi < 30) bmiCategory = '超重';
     else bmiCategory = '肥胖';
 
-    // 估算体脂率 (改进的Deurenberg公式)
+    // 改进的体脂率计算 (结合多种公式)
     let bodyFat;
-    if (gender === 'male') {
-      bodyFat = (1.20 * bmi) + (0.23 * a) - 16.2;
-    } else {
-      bodyFat = (1.20 * bmi) + (0.23 * a) - 5.4;
-    }
-    bodyFat = Math.max(0, Math.min(50, bodyFat)); // 限制在合理范围内
+    
+    // Deurenberg公式
+    const deurenbergBF = gender === 'male' ?
+      (1.20 * bmi) + (0.23 * a) - 16.2 :
+      (1.20 * bmi) + (0.23 * a) - 5.4;
+    
+    // Jackson-Pollock公式简化版
+    const jacksonBF = gender === 'male' ?
+      (1.1 * bmi) + (0.23 * a) - 15.8 :
+      (1.1 * bmi) + (0.23 * a) - 4.2;
+    
+    // 综合体脂率
+    bodyFat = (deurenbergBF * 0.6 + jacksonBF * 0.4);
+    bodyFat = Math.max(3, Math.min(50, bodyFat)); // 限制在合理范围内
 
-    // 体脂率分类
+    // 更精确的体脂率分类
     let bodyFatCategory;
     if (gender === 'male') {
-      if (bodyFat < 6) bodyFatCategory = '极低';
-      else if (bodyFat < 14) bodyFatCategory = '优秀';
-      else if (bodyFat < 18) bodyFatCategory = '良好';
-      else if (bodyFat < 25) bodyFatCategory = '一般';
-      else bodyFatCategory = '偏高';
+      if (a < 30) {
+        if (bodyFat < 8) bodyFatCategory = '极低';
+        else if (bodyFat < 15) bodyFatCategory = '优秀';
+        else if (bodyFat < 20) bodyFatCategory = '良好';
+        else if (bodyFat < 25) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      } else if (a < 50) {
+        if (bodyFat < 10) bodyFatCategory = '极低';
+        else if (bodyFat < 17) bodyFatCategory = '优秀';
+        else if (bodyFat < 22) bodyFatCategory = '良好';
+        else if (bodyFat < 27) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      } else {
+        if (bodyFat < 12) bodyFatCategory = '极低';
+        else if (bodyFat < 20) bodyFatCategory = '优秀';
+        else if (bodyFat < 25) bodyFatCategory = '良好';
+        else if (bodyFat < 30) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      }
     } else {
-      if (bodyFat < 16) bodyFatCategory = '极低';
-      else if (bodyFat < 21) bodyFatCategory = '优秀';
-      else if (bodyFat < 25) bodyFatCategory = '良好';
-      else if (bodyFat < 32) bodyFatCategory = '一般';
-      else bodyFatCategory = '偏高';
+      if (a < 30) {
+        if (bodyFat < 16) bodyFatCategory = '极低';
+        else if (bodyFat < 22) bodyFatCategory = '优秀';
+        else if (bodyFat < 28) bodyFatCategory = '良好';
+        else if (bodyFat < 35) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      } else if (a < 50) {
+        if (bodyFat < 18) bodyFatCategory = '极低';
+        else if (bodyFat < 24) bodyFatCategory = '优秀';
+        else if (bodyFat < 30) bodyFatCategory = '良好';
+        else if (bodyFat < 37) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      } else {
+        if (bodyFat < 20) bodyFatCategory = '极低';
+        else if (bodyFat < 27) bodyFatCategory = '优秀';
+        else if (bodyFat < 33) bodyFatCategory = '良好';
+        else if (bodyFat < 40) bodyFatCategory = '一般';
+        else bodyFatCategory = '偏高';
+      }
     }
 
-    // 估算水分含量 (改进公式)
+    // 改进的水分含量计算
     const waterContent = gender === 'male' ?
-      Math.max(45, Math.min(75, (2.447 - 0.09156 * a + 0.1074 * h + 0.3362 * w) / w * 100)) :
-      Math.max(45, Math.min(75, (2.097 + 0.1069 * h + 0.2466 * w) / w * 100));
+      Math.max(50, Math.min(70, 73 - (bodyFat * 0.7) - (a * 0.1))) :
+      Math.max(45, Math.min(65, 68 - (bodyFat * 0.6) - (a * 0.08)));
 
-    // 计算理想体重 (改进的Robinson公式)
+    // 改进的理想体重计算 (Devine公式 + BMI调整)
     let idealWeight;
-    if (h <= 152.4) {
-      idealWeight = gender === 'male' ? 52 : 49;
-    } else {
-      idealWeight = gender === 'male' ?
-        52 + 1.9 * ((h - 152.4) / 2.54) :
-        49 + 1.7 * ((h - 152.4) / 2.54);
-    }
+    const devineWeight = gender === 'male' ?
+      50 + 2.3 * ((h / 2.54) - 60) :
+      45.5 + 2.3 * ((h / 2.54) - 60);
+    
+    // BMI调整（目标BMI 22）
+    const targetBMI = 22;
+    const bmiIdealWeight = targetBMI * Math.pow(h / 100, 2);
+    
+    // 综合理想体重
+    idealWeight = (devineWeight * 0.6 + bmiIdealWeight * 0.4);
+    idealWeight = Math.max(h / 100 * h / 100 * 18.5, Math.min(h / 100 * h / 100 * 25, idealWeight));
 
     // 计算瘦体重 (Lean Body Mass)
     const leanBodyMass = w * (1 - bodyFat / 100);
 
-    // 估算代谢年龄 (基于BMR与标准值的比较)
+    // 估算肌肉量
+    const muscleMass = leanBodyMass * (gender === 'male' ? 0.85 : 0.8);
+
+    // 估算骨量
+    const boneMass = leanBodyMass * (gender === 'male' ? 0.15 : 0.12);
+
+    // 估算内脏脂肪等级
+    const visceralFat = Math.max(1, Math.min(20, 
+      (bodyFat - (gender === 'male' ? 10 : 15)) * 0.8 + (bmi - 22) * 0.5
+    ));
+
+    // 改进的代谢年龄计算
     const avgBmrForAge = gender === 'male' ? 
-      1662 - 9.53 * a : 1493 - 5.68 * a;
-    const metabolicAge = Math.max(18, Math.min(80, a + (avgBmrForAge - bmr) / (gender === 'male' ? 9.53 : 5.68)));
+      1800 - 10 * a : 1400 - 7 * a;
+    const metabolicAge = Math.max(18, Math.min(80, 
+      a + (avgBmrForAge - bmr) / (gender === 'male' ? 10 : 7)
+    ));
+
+    // 身体年龄计算（综合指标）
+    const bodyAge = Math.round((metabolicAge * 0.4 + 
+      (bodyFat > (gender === 'male' ? 20 : 30) ? a + 5 : a - 2) * 0.3 +
+      (bmi > 25 ? a + 3 : a - 1) * 0.3));
 
     this.setData({
       metabolismData: {
@@ -386,7 +476,11 @@ Page({
         waterContent: parseFloat(waterContent.toFixed(1)),
         idealWeight: Math.round(idealWeight),
         leanBodyMass: parseFloat(leanBodyMass.toFixed(1)),
-        metabolicAge: Math.round(metabolicAge)
+        muscleMass: parseFloat(muscleMass.toFixed(1)),
+        boneMass: parseFloat(boneMass.toFixed(1)),
+        visceralFat: Math.round(visceralFat),
+        metabolicAge: Math.round(metabolicAge),
+        bodyAge: Math.max(18, Math.min(100, bodyAge))
       }
     });
   },
@@ -411,9 +505,11 @@ Page({
     this.calculateDailyStats();
   },
 
-  // 计算每日统计
+  // 改进的每日统计计算
   calculateDailyStats() {
-    const { foods, exercises } = this.data.dailyRecord;
+    const { foods, exercises, water } = this.data.dailyRecord;
+    const { weight, height, age, gender } = this.data.userProfile;
+    const metabolismData = this.data.metabolismData;
     
     // 计算总热量摄入
     const totalCalories = foods.reduce((sum, food) => sum + (food.calories || 0), 0);
@@ -421,17 +517,95 @@ Page({
     // 计算运动消耗热量
     const exerciseCalories = exercises.reduce((sum, exercise) => sum + (exercise.calories || 0), 0);
     
-    // 计算热量缺口
-    const tdee = this.data.metabolismData.tdee || 0;
+    // 基础代谢率和总日消耗
+    const bmr = metabolismData.bmr || 0;
+    const tdee = metabolismData.tdee || 0;
+    
+    // 改进的热量缺口计算
     const calorieDeficit = tdee + exerciseCalories - totalCalories;
     
-    // 预测体重变化（7700卡路里约等于1公斤脂肪）
-    const predictedWeightChange = calorieDeficit / 7700;
+    // 更准确的体重变化预测
+    let predictedWeightChange = 0;
+    
+    if (bmr > 0 && weight) {
+      // 脂肪组织能量密度：约7700 kcal/kg
+      // 但要考虑水分等因素
+      const fatEnergyDensity = 7700;
+      
+      // 基础体重变化（脂肪）
+      const fatWeightChange = calorieDeficit / fatEnergyDensity;
+      
+      // 水分因素调整
+      let waterFactor = 1;
+      if (water < 1500) {
+        // 水分不足会影响代谢
+        waterFactor = 0.95;
+      } else if (water > 2500) {
+        // 充足水分有助于代谢
+        waterFactor = 1.05;
+      }
+      
+      // 运动强度因素
+      let exerciseFactor = 1;
+      const totalExerciseTime = exercises.reduce((sum, ex) => sum + (ex.duration || 0), 0);
+      if (totalExerciseTime >= 60) {
+        // 高强度运动增加代谢
+        exerciseFactor = 1.1;
+      } else if (totalExerciseTime >= 30) {
+        // 中等强度运动
+        exerciseFactor = 1.05;
+      }
+      
+      // 营养质量因素（简化评估）
+      let nutritionFactor = 1;
+      const avgCaloriesPerMeal = totalCalories / Math.max(foods.length, 1);
+      if (avgCaloriesPerMeal > 150 && avgCaloriesPerMeal < 600) {
+        // 合理的餐次热量分配
+        nutritionFactor = 1.03;
+      }
+      
+      // 综合计算预测体重变化
+      predictedWeightChange = fatWeightChange * waterFactor * exerciseFactor * nutritionFactor;
+      
+      // 限制极端值
+      predictedWeightChange = Math.max(-0.5, Math.min(0.3, predictedWeightChange));
+    }
+    
+    // 计算每周和每月预测
+    const weeklyPrediction = predictedWeightChange * 7;
+    const monthlyPrediction = predictedWeightChange * 30;
+    
+    // 代谢效率评估
+    let metabolicEfficiency = 'normal';
+    if (calorieDeficit > 800) {
+      metabolicEfficiency = 'high_deficit'; // 热量缺口过大，可能影响代谢
+    } else if (calorieDeficit > 300) {
+      metabolicEfficiency = 'optimal'; // 最佳减重范围
+    } else if (calorieDeficit > 0) {
+      metabolicEfficiency = 'slow'; // 缓慢减重
+    } else if (calorieDeficit > -300) {
+      metabolicEfficiency = 'maintain'; // 维持体重
+    } else {
+      metabolicEfficiency = 'gain'; // 体重增加
+    }
+    
+    // 健康风险评估
+    let healthRisk = 'low';
+    if (totalCalories < bmr * 0.8) {
+      healthRisk = 'high'; // 热量摄入过低
+    } else if (totalCalories < bmr) {
+      healthRisk = 'medium';
+    }
 
     this.setData({
       'dailyRecord.totalCalories': totalCalories,
-      'dailyRecord.calorieDeficit': calorieDeficit,
-      'dailyRecord.predictedWeightChange': predictedWeightChange
+      'dailyRecord.calorieDeficit': Math.round(calorieDeficit),
+      'dailyRecord.predictedWeightChange': parseFloat(predictedWeightChange.toFixed(3)),
+      'dailyRecord.weeklyPrediction': parseFloat(weeklyPrediction.toFixed(2)),
+      'dailyRecord.monthlyPrediction': parseFloat(monthlyPrediction.toFixed(1)),
+      'dailyRecord.metabolicEfficiency': metabolicEfficiency,
+      'dailyRecord.healthRisk': healthRisk,
+      'dailyRecord.exerciseCalories': exerciseCalories
     });
   },
 
@@ -586,6 +760,589 @@ Page({
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+  },
+
+  // 添加食物
+  addFood() {
+    wx.showModal({
+      title: '添加食物',
+      editable: true,
+      placeholderText: '请输入食物名称,热量(用逗号分隔)',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const input = res.content.split(',');
+          if (input.length >= 2) {
+            const name = input[0].trim();
+            const calories = parseInt(input[1].trim());
+            
+            if (name && !isNaN(calories)) {
+              this.directAddFood(name, calories);
+            } else {
+              wx.showToast({
+                title: '请输入正确格式',
+                icon: 'none'
+              });
+            }
+          } else {
+            wx.showToast({
+              title: '格式：食物名称,热量',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 快速添加食物
+  quickAddFood(e) {
+    const { name, calories } = e.currentTarget.dataset;
+    this.directAddFood(name, parseInt(calories));
+  },
+
+  // 直接添加食物到记录
+  directAddFood(name, calories) {
+    const currentTime = new Date().toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const newFood = {
+      name: name,
+      calories: calories,
+      time: currentTime,
+      id: Date.now()
+    };
+
+    const foods = [...this.data.dailyRecord.foods, newFood];
+    
+    this.setData({
+      'dailyRecord.foods': foods
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+
+    wx.showToast({
+      title: '添加成功',
+      icon: 'success'
+    });
+  },
+
+  // 删除食物
+  removeFood(e) {
+    const { index } = e.currentTarget.dataset;
+    const foods = this.data.dailyRecord.foods.filter((_, i) => i !== parseInt(index));
+    
+    this.setData({
+      'dailyRecord.foods': foods
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+  },
+
+  // 编辑食物
+  editFood(e) {
+    const { index } = e.currentTarget.dataset;
+    const food = this.data.dailyRecord.foods[index];
+    
+    wx.showModal({
+      title: '编辑食物',
+      editable: true,
+      placeholderText: `${food.name},${food.calories}`,
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const input = res.content.split(',');
+          if (input.length >= 2) {
+            const name = input[0].trim();
+            const calories = parseInt(input[1].trim());
+            
+            if (name && !isNaN(calories)) {
+              const foods = [...this.data.dailyRecord.foods];
+              foods[index] = { ...food, name, calories };
+              
+              this.setData({
+                'dailyRecord.foods': foods
+              });
+
+              this.calculateDailyStats();
+              this.saveDailyRecord();
+            }
+          }
+        }
+      }
+    });
+  },
+
+  // 添加运动
+  addExercise() {
+    wx.showActionSheet({
+      itemList: ['跑步', '游泳', '骑车', '健身', '瑜伽', '自定义'],
+      success: (res) => {
+        const exercises = ['跑步', '游泳', '骑车', '健身', '瑜伽'];
+        
+        if (res.tapIndex < 5) {
+          // 预设运动
+          const exerciseName = exercises[res.tapIndex];
+          this.showExerciseDurationModal(exerciseName);
+        } else {
+          // 自定义运动
+          this.showCustomExerciseModal();
+        }
+      }
+    });
+  },
+
+  // 显示运动时长输入框
+  showExerciseDurationModal(exerciseName) {
+    wx.showModal({
+      title: `添加${exerciseName}`,
+      editable: true,
+      placeholderText: '请输入运动时长(分钟)',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const duration = parseInt(res.content);
+          if (!isNaN(duration) && duration > 0) {
+            const calories = this.calculateExerciseCalories(exerciseName, duration);
+            this.directAddExercise(exerciseName, duration, calories);
+          } else {
+            wx.showToast({
+              title: '请输入正确的时长',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 显示自定义运动输入框
+  showCustomExerciseModal() {
+    wx.showModal({
+      title: '自定义运动',
+      editable: true,
+      placeholderText: '运动名称,时长(分钟),消耗热量',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          const input = res.content.split(',');
+          if (input.length >= 3) {
+            const name = input[0].trim();
+            const duration = parseInt(input[1].trim());
+            const calories = parseInt(input[2].trim());
+            
+            if (name && !isNaN(duration) && !isNaN(calories)) {
+              this.directAddExercise(name, duration, calories);
+            } else {
+              wx.showToast({
+                title: '请输入正确格式',
+                icon: 'none'
+              });
+            }
+          } else {
+            wx.showToast({
+              title: '格式：运动名称,时长,热量',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 计算运动消耗热量
+  calculateExerciseCalories(exerciseName, duration) {
+    const weight = parseFloat(this.data.userProfile.weight) || 60;
+    
+    // MET值 (代谢当量)
+    const metValues = {
+      '跑步': 8.0,
+      '游泳': 6.0,
+      '骑车': 5.5,
+      '健身': 4.5,
+      '瑜伽': 3.0,
+      '快走': 3.5,
+      '登山': 7.0
+    };
+
+    const met = metValues[exerciseName] || 4.0;
+    // 热量计算公式：METs × 体重(kg) × 时间(小时)
+    const calories = Math.round(met * weight * (duration / 60));
+    
+    return calories;
+  },
+
+  // 直接添加运动到记录
+  directAddExercise(name, duration, calories) {
+    const currentTime = new Date().toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+
+    const newExercise = {
+      name: name,
+      duration: duration,
+      calories: calories,
+      time: currentTime,
+      id: Date.now()
+    };
+
+    const exercises = [...this.data.dailyRecord.exercises, newExercise];
+    
+    this.setData({
+      'dailyRecord.exercises': exercises
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+
+    wx.showToast({
+      title: '添加成功',
+      icon: 'success'
+    });
+  },
+
+  // 删除运动
+  removeExercise(e) {
+    const { index } = e.currentTarget.dataset;
+    const exercises = this.data.dailyRecord.exercises.filter((_, i) => i !== parseInt(index));
+    
+    this.setData({
+      'dailyRecord.exercises': exercises
+    });
+
+    this.calculateDailyStats();
+    this.saveDailyRecord();
+  },
+
+  // 更新水分摄入
+  updateWater(e) {
+    const { value } = e.detail;
+    this.setData({
+      'dailyRecord.water': parseInt(value) || 0
+    });
+  },
+
+  // 保存水分摄入
+  saveWater() {
+    this.saveDailyRecord();
+    wx.showToast({
+      title: '水分记录已保存',
+      icon: 'success'
+    });
+  },
+
+  // 更新今日体重
+  updateActualWeight(e) {
+    const { value } = e.detail;
+    this.setData({
+      'dailyRecord.actualWeight': value
+    });
+  },
+
+  // 保存今日体重
+  saveActualWeight() {
+    const weight = parseFloat(this.data.dailyRecord.actualWeight);
+    if (!weight || weight <= 0) {
+      wx.showToast({
+        title: '请输入正确的体重',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 检查今天是否已经记录过体重
+    const today = this.formatDate(new Date());
+    const existingRecord = this.data.historyData.find(record => 
+      record.date === today && record.actualWeight
+    );
+
+    if (existingRecord) {
+      wx.showModal({
+        title: '覆盖确认',
+        content: '今天已记录体重，是否覆盖？',
+        success: (res) => {
+          if (res.confirm) {
+            this.doSaveActualWeight();
+          }
+        }
+      });
+    } else {
+      this.doSaveActualWeight();
+    }
+  },
+
+  // 执行保存体重
+  doSaveActualWeight() {
+    this.saveDailyRecord();
+    wx.showToast({
+      title: '体重记录已保存',
+      icon: 'success'
+    });
+  },
+
+  // 保存每日记录
+  saveDailyRecord() {
+    const today = this.formatDate(new Date());
+    let historyData = [...this.data.historyData];
+    
+    // 查找今天的记录
+    const todayIndex = historyData.findIndex(record => record.date === today);
+    
+    if (todayIndex >= 0) {
+      // 更新现有记录
+      historyData[todayIndex] = { ...this.data.dailyRecord };
+    } else {
+      // 添加新记录
+      historyData.push({ ...this.data.dailyRecord });
+    }
+
+    // 按日期排序（最新的在前）
+    historyData.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    this.setData({ historyData });
+    
+    try {
+      wx.setStorageSync('historyData', historyData);
+    } catch (error) {
+      console.error('保存历史数据失败:', error);
+    }
+  },
+
+  // 知识中心相关方法
+  searchArticles(e) {
+    const { value } = e.detail;
+    this.setData({
+      'knowledgeCenter.searchKeyword': value
+    });
+    this.filterArticles();
+  },
+
+  switchKnowledgeCategory(e) {
+    const { index } = e.currentTarget.dataset;
+    this.setData({
+      'knowledgeCenter.activeCategory': parseInt(index)
+    });
+    this.filterArticles();
+  },
+
+  filterByDifficulty(e) {
+    const { difficulty } = e.currentTarget.dataset;
+    this.setData({
+      'knowledgeCenter.selectedDifficulty': difficulty
+    });
+    this.filterArticles();
+  },
+
+  sortByPopularity() {
+    const articles = [...this.data.knowledgeCenter.articles];
+    articles.sort((a, b) => b.likes - a.likes);
+    this.setData({
+      'knowledgeCenter.articles': articles
+    });
+  },
+
+  sortByDate() {
+    const articles = [...this.data.knowledgeCenter.articles];
+    articles.sort((a, b) => new Date(b.publishDate) - new Date(a.publishDate));
+    this.setData({
+      'knowledgeCenter.articles': articles
+    });
+  },
+
+  viewArticle(e) {
+    const { id } = e.currentTarget.dataset;
+    wx.showToast({
+      title: '文章详情开发中',
+      icon: 'none'
+    });
+  },
+
+  likeArticle(e) {
+    const { id } = e.currentTarget.dataset;
+    const articles = [...this.data.knowledgeCenter.articles];
+    const articleIndex = articles.findIndex(article => article.id === parseInt(id));
+    
+    if (articleIndex >= 0) {
+      articles[articleIndex].likes += 1;
+      this.setData({
+        'knowledgeCenter.articles': articles
+      });
+    }
+  },
+
+  // 设置相关方法
+  toggleModule(e) {
+    const { module } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`settings.modules.${module}.enabled`]: value
+    });
+
+    this.saveSettings();
+  },
+
+  toggleNotification(e) {
+    const { notification } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    this.setData({
+      [`settings.notifications.${notification}`]: value
+    });
+
+    this.saveSettings();
+  },
+
+  changeUnit(e) {
+    const { unit } = e.currentTarget.dataset;
+    const { value } = e.detail;
+    
+    const units = {
+      weight: ['kg', 'lb'],
+      height: ['cm', 'ft'],
+      calories: ['kcal', 'kJ']
+    };
+
+    const selectedUnit = units[unit][value];
+    
+    this.setData({
+      [`settings.units.${unit}`]: selectedUnit
+    });
+
+    this.saveSettings();
+  },
+
+  saveSettings() {
+    try {
+      wx.setStorageSync('settings', this.data.settings);
+      wx.showToast({
+        title: '设置已保存',
+        icon: 'success'
+      });
+    } catch (error) {
+      console.error('保存设置失败:', error);
+    }
+  },
+
+  // 数据管理方法
+  exportData() {
+    wx.showToast({
+      title: '导出功能开发中',
+      icon: 'none'
+    });
+  },
+
+  importData() {
+    wx.showToast({
+      title: '导入功能开发中',
+      icon: 'none'
+    });
+  },
+
+  resetSettings() {
+    wx.showModal({
+      title: '重置确认',
+      content: '确定要重置所有设置吗？',
+      success: (res) => {
+        if (res.confirm) {
+          this.setData({
+            settings: {
+              modules: {
+                profile: { enabled: true, order: 0 },
+                daily: { enabled: true, order: 1 },
+                analytics: { enabled: true, order: 2 },
+                knowledge: { enabled: true, order: 3 },
+                settings: { enabled: true, order: 4 }
+              },
+              notifications: {
+                dailyReminder: true,
+                weightReminder: true,
+                exerciseReminder: true
+              },
+              units: {
+                weight: 'kg',
+                height: 'cm',
+                calories: 'kcal'
+              }
+            }
+          });
+          
+          this.saveSettings();
+        }
+      }
+    });
+  },
+
+  clearAllData() {
+    wx.showModal({
+      title: '危险操作',
+      content: '确定要清除所有数据吗？此操作不可恢复！',
+      confirmColor: '#ff4757',
+      success: (res) => {
+        if (res.confirm) {
+          try {
+            wx.removeStorageSync('userProfile');
+            wx.removeStorageSync('historyData');
+            wx.removeStorageSync('settings');
+            
+            // 重置到初始状态
+            this.setData({
+              userProfile: {
+                height: '',
+                weight: '',
+                age: '',
+                gender: 'male',
+                activityLevel: 'moderate',
+                goal: 'lose_weight',
+                targetWeight: '',
+                targetDate: ''
+              },
+              historyData: [],
+              dailyRecord: {
+                date: '',
+                foods: [],
+                water: 0,
+                totalCalories: 0,
+                calorieDeficit: 0,
+                predictedWeightChange: 0,
+                exercises: [],
+                actualWeight: ''
+              }
+            });
+
+            this.initializeApp();
+            
+            wx.showToast({
+              title: '数据已清除',
+              icon: 'success'
+            });
+          } catch (error) {
+            wx.showToast({
+              title: '清除失败',
+              icon: 'none'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 图表控制方法
+  switchTimeRange(e) {
+    const { range } = e.currentTarget.dataset;
+    this.setData({
+      'chartConfig.timeRange': range
+    });
+    this.generateChartData();
+  },
+
+  switchChartType(e) {
+    const { type } = e.currentTarget.dataset;
+    this.setData({
+      'chartConfig.chartType': type
+    });
+    this.generateChartData();
   },
 
   onShareAppMessage() {

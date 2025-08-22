@@ -224,6 +224,35 @@
   transform: translateY(0);
 }
 
+.save-btn.small {
+  width: auto;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+  margin: 0;
+  min-width: 60px;
+  line-height: 36px;
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #2196F3, #1976D2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+  transition: all 0.3s ease;
+  height: 36px;
+  line-height: 20px;
+}
+
+.add-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 4px rgba(33, 150, 243, 0.3);
+}
+
 /* 代谢数据展示 */
 .metabolism-display {
   margin-top: 32px;
@@ -296,6 +325,28 @@
 
 .data-card.danger .data-value,
 .data-card.danger .data-label {
+  color: #fff;
+}
+
+.data-card.info {
+  background: linear-gradient(135deg, #3498db, #2980b9);
+  color: #fff;
+  border-color: #3498db;
+}
+
+.data-card.info .data-value,
+.data-card.info .data-label {
+  color: #fff;
+}
+
+.data-card.primary {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  border-color: #667eea;
+}
+
+.data-card.primary .data-value,
+.data-card.primary .data-label {
   color: #fff;
 }
 
@@ -1557,6 +1608,196 @@
   font-size: 14px;
   color: #2c3e50;
   font-weight: 600;
+}
+
+/* 新增样式 */
+.data-desc {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.picker-arrow {
+  font-size: 12px;
+  color: #7f8c8d;
+  margin-left: 8px;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.water-progress, .weight-change {
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(33, 150, 243, 0.1);
+  border-radius: 8px;
+  border-left: 4px solid #2196F3;
+}
+
+.progress-label, .change-label {
+  font-size: 12px;
+  color: #2c3e50;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2196F3, #1976D2);
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+.progress-fill.water {
+  background: linear-gradient(90deg, #00BCD4, #0097A7);
+}
+
+.weight-increase {
+  color: #e74c3c;
+  font-weight: 600;
+}
+
+.weight-decrease {
+  color: #27ae60;
+  font-weight: 600;
+}
+
+.subsection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.water-input, .weight-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #e9ecef;
+}
+
+.unit {
+  font-size: 14px;
+  color: #7f8c8d;
+  font-weight: 500;
+}
+
+/* 预测分析增强样式 */
+.prediction-trends {
+  margin-top: 20px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+}
+
+.trends-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 12px;
+}
+
+.trend-items {
+  display: flex;
+  gap: 20px;
+}
+
+.trend-item {
+  flex: 1;
+  text-align: center;
+}
+
+.trend-label {
+  font-size: 12px;
+  color: #7f8c8d;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.trend-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.health-status {
+  margin-top: 16px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 8px;
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.status-label {
+  font-size: 12px;
+  color: #7f8c8d;
+  font-weight: 500;
+}
+
+.status-value {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-value.optimal {
+  color: #27ae60;
+}
+
+.status-value.high_deficit, .status-value.gain {
+  color: #e74c3c;
+}
+
+.status-value.slow, .status-value.maintain {
+  color: #f39c12;
+}
+
+.status-value.risk-low {
+  color: #27ae60;
+}
+
+.status-value.risk-medium {
+  color: #f39c12;
+}
+
+.status-value.risk-high {
+  color: #e74c3c;
+}
+
+.smart-advice {
+  margin-top: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+  border-radius: 8px;
+  border-left: 4px solid #27ae60;
+}
+
+.advice-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 8px;
 }
 
 /* 响应式设计 */

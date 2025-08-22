@@ -54,149 +54,6 @@
 
     <!-- 内容区域 -->
     <view class="content-area">
-      <!-- 用户档案模块 -->
-      <view class="module-section" wx:if="{{activeTab == 0}}">
-        <view class="section-header">
-          <view class="section-title">基础信息</view>
-          <view class="section-subtitle">输入您的基本信息来计算代谢数据</view>
-        </view>
-
-        <view class="profile-form">
-          <view class="form-row">
-            <view class="form-group">
-              <text class="label">身高 (cm)</text>
-              <input 
-                class="input" 
-                type="number" 
-                value="{{userProfile.height}}"
-                data-field="height"
-                bindinput="onProfileInput"
-                placeholder="请输入身高"
-              />
-            </view>
-            <view class="form-group">
-              <text class="label">体重 (kg)</text>
-              <input 
-                class="input" 
-                type="number" 
-                value="{{userProfile.weight}}"
-                data-field="weight"
-                bindinput="onProfileInput"
-                placeholder="请输入体重"
-              />
-            </view>
-          </view>
-
-          <view class="form-row">
-            <view class="form-group">
-              <text class="label">年龄</text>
-              <input 
-                class="input" 
-                type="number" 
-                value="{{userProfile.age}}"
-                data-field="age"
-                bindinput="onProfileInput"
-                placeholder="请输入年龄"
-              />
-            </view>
-            <view class="form-group">
-              <text class="label">性别</text>
-              <picker 
-                class="picker" 
-                range="['男性', '女性']"
-                value="{{userProfile.gender === 'male' ? 0 : 1}}"
-                data-field="gender"
-                bindchange="onProfileInput"
-              >
-                <view class="picker-text">{{userProfile.gender === 'male' ? '男性' : '女性'}}</view>
-              </picker>
-            </view>
-          </view>
-
-          <view class="form-group">
-            <text class="label">活动水平</text>
-            <picker 
-              class="picker" 
-              range="{{activityLevelOptions}}"
-              value="{{activityLevelIndex}}"
-              data-field="activityLevel"
-              bindchange="onProfileInput"
-            >
-              <view class="picker-text">{{activityLevelText}}</view>
-            </picker>
-          </view>
-
-          <button class="save-btn" bindtap="saveUserProfile">保存档案</button>
-        </view>
-
-        <!-- 代谢数据展示 -->
-        <view class="metabolism-display" wx:if="{{metabolismData.bmr > 0}}">
-          <view class="section-title">您的身体数据</view>
-          
-          <view class="data-cards">
-            <view class="data-card highlight">
-              <view class="data-value">{{metabolismData.bmr}}</view>
-              <view class="data-label">基础代谢率 (kcal)</view>
-            </view>
-            <view class="data-card highlight">
-              <view class="data-value">{{metabolismData.tdee}}</view>
-              <view class="data-label">每日总消耗 (kcal)</view>
-            </view>
-            <view class="data-card {{metabolismData.bmiCategory === '正常' ? 'success' : metabolismData.bmiCategory === '偏瘦' ? 'warning' : 'danger'}}">
-              <view class="data-value">{{metabolismData.bmi}}</view>
-              <view class="data-label">BMI指数</view>
-              <view class="data-category">{{metabolismData.bmiCategory}}</view>
-            </view>
-            <view class="data-card {{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好' ? 'success' : metabolismData.bodyFatCategory === '一般' ? 'warning' : 'danger'}}">
-              <view class="data-value">{{metabolismData.bodyFat}}%</view>
-              <view class="data-label">体脂率</view>
-              <view class="data-category">{{metabolismData.bodyFatCategory}}</view>
-            </view>
-            <view class="data-card">
-              <view class="data-value">{{metabolismData.waterContent}}%</view>
-              <view class="data-label">水分含量</view>
-            </view>
-            <view class="data-card">
-              <view class="data-value">{{metabolismData.idealWeight}}kg</view>
-              <view class="data-label">理想体重</view>
-            </view>
-            <view class="data-card">
-              <view class="data-value">{{metabolismData.leanBodyMass}}kg</view>
-              <view class="data-label">瘦体重</view>
-            </view>
-            <view class="data-card">
-              <view class="data-value">{{metabolismData.metabolicAge}}</view>
-              <view class="data-label">代谢年龄</view>
-            </view>
-          </view>
-
-          <!-- 健康建议卡片 -->
-          <view class="health-advice" wx:if="{{metabolismData.bmr > 0}}">
-            <view class="advice-title">💡 健康建议</view>
-            <view class="advice-content">
-              <text wx:if="{{metabolismData.bmiCategory === '偏瘦'}}">
-                您的BMI偏低，建议适当增加营养摄入，进行力量训练增加肌肉量。
-              </text>
-              <text wx:elif="{{metabolismData.bmiCategory === '正常'}}">
-                您的BMI在正常范围内，请保持现有的健康生活方式。
-              </text>
-              <text wx:elif="{{metabolismData.bmiCategory === '超重'}}">
-                您的BMI超重，建议控制饮食并增加有氧运动。
-              </text>
-              <text wx:elif="{{metabolismData.bmiCategory === '肥胖'}}">
-                您的BMI显示肥胖，强烈建议咨询专业医生制定减重计划。
-              </text>
-              
-              <text wx:if="{{metabolismData.bodyFatCategory === '偏高'}}">
-                体脂率较高，建议增加有氧运动和力量训练。
-              </text>
-              <text wx:elif="{{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好'}}">
-                体脂率很棒，继续保持！
-              </text>
-            </view>
-          </view>
-        </view>
-      </view>
 
       <!-- 每日记录模块 -->
       <view class="module-section" wx:if="{{activeTab == 1}}">
@@ -254,6 +111,7 @@
         <view class="record-section">
           <view class="subsection-header">
             <text class="subsection-title">💧 水分摄入</text>
+            <button class="save-btn small" bindtap="saveWater">保存</button>
           </view>
           <view class="water-input">
             <input 
@@ -264,6 +122,14 @@
               placeholder="请输入水分摄入量(ml)"
             />
             <text class="unit">ml</text>
+          </view>
+          <view class="water-progress" wx:if="{{dailyRecord.water > 0}}">
+            <view class="progress-label">
+              <text>已饮水: {{dailyRecord.water}}ml / 建议: 2000ml</text>
+            </view>
+            <view class="progress-bar">
+              <view class="progress-fill water" style="width: {{Math.min(100, dailyRecord.water / 2000 * 100)}}%"></view>
+            </view>
           </view>
         </view>
 
@@ -291,6 +157,7 @@
         <view class="record-section">
           <view class="subsection-header">
             <text class="subsection-title">⚖️ 今日体重</text>
+            <button class="save-btn small" bindtap="saveActualWeight">保存</button>
           </view>
           <view class="weight-input">
             <input 
@@ -302,11 +169,21 @@
             />
             <text class="unit">kg</text>
           </view>
+          <view class="weight-change" wx:if="{{dailyRecord.actualWeight && userProfile.weight}}">
+            <text class="change-label">
+              与档案体重差异: 
+              <text class="{{diff > 0 ? 'weight-increase' : 'weight-decrease'}}">
+                {{diffStr}}kg
+              </text>
+            </text>
+          </view>
         </view>
 
         <!-- 预测分析 -->
         <view class="prediction-card">
-          <view class="prediction-title">今日预测</view>
+          <view class="prediction-title">今日预测分析</view>
+          
+          <!-- 核心数据 -->
           <view class="prediction-data">
             <view class="prediction-item">
               <text class="prediction-label">热量缺口:</text>
@@ -315,9 +192,82 @@
               </text>
             </view>
             <view class="prediction-item">
-              <text class="prediction-label">预测体重变化:</text>
+              <text class="prediction-label">运动消耗:</text>
+              <text class="prediction-value">{{dailyRecord.exerciseCalories || 0}} kcal</text>
+            </view>
+            <view class="prediction-item">
+              <text class="prediction-label">今日体重变化:</text>
               <text class="prediction-value {{dailyRecord.predictedWeightChange < 0 ? 'positive' : 'negative'}}">
                 {{dailyRecord.predictedWeightChange > 0 ? '+' : ''}}{{dailyRecord.predictedWeightChange}} kg
+              </text>
+            </view>
+          </view>
+
+          <!-- 长期预测 -->
+          <view class="prediction-trends" wx:if="{{dailyRecord.weeklyPrediction}}">
+            <view class="trends-title">长期趋势预测</view>
+            <view class="trend-items">
+              <view class="trend-item">
+                <text class="trend-label">一周后:</text>
+                <text class="trend-value {{dailyRecord.weeklyPrediction < 0 ? 'positive' : 'negative'}}">
+                  {{dailyRecord.weeklyPrediction > 0 ? '+' : ''}}{{dailyRecord.weeklyPrediction}}kg
+                </text>
+              </view>
+              <view class="trend-item">
+                <text class="trend-label">一月后:</text>
+                <text class="trend-value {{dailyRecord.monthlyPrediction < 0 ? 'positive' : 'negative'}}">
+                  {{dailyRecord.monthlyPrediction > 0 ? '+' : ''}}{{dailyRecord.monthlyPrediction}}kg
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 健康建议 -->
+          <view class="health-status">
+            <view class="status-item">
+              <text class="status-label">代谢状态:</text>
+              <text class="status-value {{dailyRecord.metabolicEfficiency}}">
+                <text wx:if="{{dailyRecord.metabolicEfficiency === 'optimal'}}">🎯 最佳减重</text>
+                <text wx:elif="{{dailyRecord.metabolicEfficiency === 'high_deficit'}}">⚠️ 缺口过大</text>
+                <text wx:elif="{{dailyRecord.metabolicEfficiency === 'slow'}}">🐌 缓慢减重</text>
+                <text wx:elif="{{dailyRecord.metabolicEfficiency === 'maintain'}}">⚖️ 维持体重</text>
+                <text wx:elif="{{dailyRecord.metabolicEfficiency === 'gain'}}">📈 体重增加</text>
+                <text wx:else>😐 正常状态</text>
+              </text>
+            </view>
+            <view class="status-item">
+              <text class="status-label">健康风险:</text>
+              <text class="status-value risk-{{dailyRecord.healthRisk}}">
+                <text wx:if="{{dailyRecord.healthRisk === 'low'}}">✅ 低风险</text>
+                <text wx:elif="{{dailyRecord.healthRisk === 'medium'}}">⚠️ 中等风险</text>
+                <text wx:elif="{{dailyRecord.healthRisk === 'high'}}">❌ 高风险</text>
+                <text wx:else>😐 正常</text>
+              </text>
+            </view>
+          </view>
+
+          <!-- 智能建议 -->
+          <view class="smart-advice" wx:if="{{dailyRecord.metabolicEfficiency}}">
+            <view class="advice-title">💡 智能建议</view>
+            <view class="advice-content">
+              <text wx:if="{{dailyRecord.metabolicEfficiency === 'high_deficit'}}">
+                热量缺口过大，建议适当增加营养摄入，避免基础代谢下降。
+              </text>
+              <text wx:elif="{{dailyRecord.metabolicEfficiency === 'optimal'}}">
+                当前状态很好！保持这种健康的减重节奏。
+              </text>
+              <text wx:elif="{{dailyRecord.metabolicEfficiency === 'slow'}}">
+                可以适当增加运动量或调整饮食结构来提高减重效果。
+              </text>
+              <text wx:elif="{{dailyRecord.metabolicEfficiency === 'maintain'}}">
+                目前处于体重维持状态，如需减重请适当增加运动或控制饮食。
+              </text>
+              <text wx:elif="{{dailyRecord.metabolicEfficiency === 'gain'}}">
+                注意控制热量摄入，增加运动量以避免体重继续增加。
+              </text>
+              
+              <text wx:if="{{dailyRecord.healthRisk === 'medium' || dailyRecord.healthRisk === 'high'}}">
+                热量摄入偏低，请确保营养均衡，必要时咨询营养师。
               </text>
             </view>
           </view>
@@ -585,6 +535,182 @@
             <text class="empty-icon">📚</text>
             <text class="empty-text">暂无相关文章</text>
             <text class="empty-tip">试试调整搜索条件或分类筛选</text>
+          </view>
+        </view>
+      </view>
+
+
+      <!-- 用户档案模块 -->
+      <view class="module-section" wx:if="{{activeTab == 0}}">
+        <view class="section-header">
+          <view class="section-title">基础信息</view>
+          <view class="section-subtitle">输入您的基本信息来计算代谢数据</view>
+        </view>
+
+        <view class="profile-form">
+          <view class="form-row">
+            <view class="form-group">
+              <text class="label">身高 (cm)</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.height}}"
+                data-field="height"
+                bindinput="onProfileInput"
+                placeholder="请输入身高"
+              />
+            </view>
+            <view class="form-group">
+              <text class="label">体重 (kg)</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.weight}}"
+                data-field="weight"
+                bindinput="onProfileInput"
+                placeholder="请输入体重"
+              />
+            </view>
+          </view>
+
+          <view class="form-row">
+            <view class="form-group">
+              <text class="label">年龄</text>
+              <input 
+                class="input" 
+                type="number" 
+                value="{{userProfile.age}}"
+                data-field="age"
+                bindinput="onProfileInput"
+                placeholder="请输入年龄"
+              />
+            </view>
+            <view class="form-group">
+              <text class="label">性别</text>
+              <picker 
+                class="picker" 
+                range="{{['男性', '女性']}}"
+                value="{{userProfile.gender === 'male' ? 0 : 1}}"
+                data-field="gender"
+                bindchange="onProfileInput"
+              >
+                <view class="picker-text">{{userProfile.gender === 'male' ? '男性' : '女性'}}</view>
+                <view class="picker-arrow">▼</view>
+              </picker>
+            </view>
+          </view>
+
+          <view class="form-group">
+            <text class="label">活动水平</text>
+            <picker 
+              class="picker" 
+              range="{{activityLevelOptions}}"
+              value="{{activityLevelIndex}}"
+              data-field="activityLevel"
+              bindchange="onProfileInput"
+            >
+              <view class="picker-text">{{activityLevelText}}</view>
+            </picker>
+          </view>
+
+          <button class="save-btn" bindtap="saveUserProfile">保存档案</button>
+        </view>
+
+        <!-- 代谢数据展示 -->
+        <view class="metabolism-display" wx:if="{{metabolismData.bmr > 0}}">
+          <view class="section-title">您的身体数据</view>
+          
+          <view class="data-cards">
+            <!-- 核心指标 -->
+            <view class="data-card highlight primary">
+              <view class="data-value">{{metabolismData.bmr}}</view>
+              <view class="data-label">基础代谢率 (kcal)</view>
+              <view class="data-desc">静息状态下的能量消耗</view>
+            </view>
+            <view class="data-card highlight primary">
+              <view class="data-value">{{metabolismData.tdee}}</view>
+              <view class="data-label">每日总消耗 (kcal)</view>
+              <view class="data-desc">包含活动的总能量消耗</view>
+            </view>
+            
+            <!-- 身体成分指标 -->
+            <view class="data-card {{metabolismData.bmiCategory === '正常' ? 'success' : metabolismData.bmiCategory === '偏瘦' || metabolismData.bmiCategory === '偏重' ? 'warning' : 'danger'}}">
+              <view class="data-value">{{metabolismData.bmi}}</view>
+              <view class="data-label">BMI指数</view>
+              <view class="data-category">{{metabolismData.bmiCategory}}</view>
+            </view>
+            <view class="data-card {{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好' ? 'success' : metabolismData.bodyFatCategory === '一般' ? 'warning' : 'danger'}}">
+              <view class="data-value">{{metabolismData.bodyFat}}%</view>
+              <view class="data-label">体脂率</view>
+              <view class="data-category">{{metabolismData.bodyFatCategory}}</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.waterContent}}%</view>
+              <view class="data-label">水分含量</view>
+              <view class="data-desc">身体水分占比</view>
+            </view>
+            
+            <!-- 体重相关 -->
+            <view class="data-card info">
+              <view class="data-value">{{metabolismData.idealWeight}}kg</view>
+              <view class="data-label">理想体重</view>
+              <view class="data-desc">基于身高的健康体重</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.leanBodyMass}}kg</view>
+              <view class="data-label">瘦体重</view>
+              <view class="data-desc">除脂肪外的身体重量</view>
+            </view>
+            <view class="data-card">
+              <view class="data-value">{{metabolismData.muscleMass}}kg</view>
+              <view class="data-label">肌肉量</view>
+              <view class="data-desc">估算肌肉重量</view>
+            </view>
+            
+            <!-- 年龄相关指标 -->
+            <view class="data-card {{metabolismData.metabolicAge < userProfile.age ? 'success' : metabolismData.metabolicAge > userProfile.age ? 'warning' : 'info'}}">
+              <view class="data-value">{{metabolismData.metabolicAge}}</view>
+              <view class="data-label">代谢年龄</view>
+              <view class="data-desc">代谢水平对应年龄</view>
+            </view>
+            <view class="data-card {{metabolismData.bodyAge < userProfile.age ? 'success' : metabolismData.bodyAge > userProfile.age ? 'warning' : 'info'}}">
+              <view class="data-value">{{metabolismData.bodyAge}}</view>
+              <view class="data-label">身体年龄</view>
+              <view class="data-desc">综合健康状况年龄</view>
+            </view>
+            
+            <!-- 健康风险指标 -->
+            <view class="data-card {{metabolismData.visceralFat <= 9 ? 'success' : metabolismData.visceralFat <= 14 ? 'warning' : 'danger'}}">
+              <view class="data-value">{{metabolismData.visceralFat}}</view>
+              <view class="data-label">内脏脂肪等级</view>
+              <view class="data-desc">1-20等级，低于10为健康</view>
+            </view>
+          </view>
+
+          <!-- 健康建议卡片 -->
+          <view class="health-advice" wx:if="{{metabolismData.bmr > 0}}">
+            <view class="advice-title">💡 健康建议</view>
+            <view class="advice-content">
+              <text wx:if="{{metabolismData.bmiCategory === '偏瘦'}}">
+                您的BMI偏低，建议适当增加营养摄入，进行力量训练增加肌肉量。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '正常'}}">
+                您的BMI在正常范围内，请保持现有的健康生活方式。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '超重'}}">
+                您的BMI超重，建议控制饮食并增加有氧运动。
+              </text>
+              <text wx:elif="{{metabolismData.bmiCategory === '肥胖'}}">
+                您的BMI显示肥胖，强烈建议咨询专业医生制定减重计划。
+              </text>
+              
+              <text wx:if="{{metabolismData.bodyFatCategory === '偏高'}}">
+                体脂率较高，建议增加有氧运动和力量训练。
+              </text>
+              <text wx:elif="{{metabolismData.bodyFatCategory === '优秀' || metabolismData.bodyFatCategory === '良好'}}">
+                体脂率很棒，继续保持！
+              </text>
+            </view>
           </view>
         </view>
       </view>
