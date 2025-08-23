@@ -368,6 +368,22 @@
           <view class="control-row">
             <view class="control-group">
               <text class="control-label">时间范围:</text>
+              <picker class="control-picker" 
+                      range="{{['近一周', '近一个月', '近一年', '自定义']}}"
+                      value="{{chartConfig.timeRangeIndex}}"
+                      bindchange="onTimeRangeChange">
+                <view class="picker-display">
+                  {{chartConfig.timeRangeText}}
+                  <text class="picker-arrow">▼</text>
+                </view>
+              </picker>
+            </view>
+          </view>
+
+          <!-- 自定义日期选择 -->
+          <view class="control-row" wx:if="{{chartConfig.timeRange === 'custom'}}">
+            <view class="control-group">
+              <text class="control-label">自定义日期:</text>
               <view class="date-input-group">
                 <input class="date-input" 
                        placeholder="开始日期" 
@@ -888,20 +904,27 @@
             <view class="settings-title">📏 单位设置</view>
             <text class="settings-desc">选择您偏好的度量单位</text>
           </view>
+          
+          <!-- 调试信息 -->
+          <view class="debug-info" wx:if="{{settings}}">
+            <text class="debug-text">当前设置: {{settings.units.weight || 'kg'}} | {{settings.units.height || 'cm'}} | {{settings.units.calories || 'kcal'}}</text>
+          </view>
+          
           <view class="unit-settings">
             <view class="unit-item">
               <view class="unit-info">
                 <text class="unit-name">体重单位</text>
                 <text class="unit-desc">选择体重显示单位</text>
               </view>
-              <picker 
-                range="['kg', 'lb']" 
+              <picker
+                class="unit-picker"
+                range="{{['kg', 'lb']}}"
                 value="{{settings.units.weight === 'kg' ? 0 : 1}}"
                 data-unit="weight"
                 bindchange="changeUnit"
-              >
-                <view class="unit-value">{{settings.units.weight}}</view>
-              </picker>
+                >
+                <view class="unit-value">{{settings.units.weight || 'kg'}}</view>
+                </picker>
             </view>
             <view class="unit-item">
               <view class="unit-info">
@@ -909,26 +932,32 @@
                 <text class="unit-desc">选择身高显示单位</text>
               </view>
               <picker 
-                range="['cm', 'ft']" 
+                class="unit-picker"
+                range="{{['cm', 'ft']}}" 
                 value="{{settings.units.height === 'cm' ? 0 : 1}}"
                 data-unit="height"
                 bindchange="changeUnit"
               >
-                <view class="unit-value">{{settings.units.height}}</view>
+                <view class="unit-value">{{settings.units.height || 'cm'}}</view>
               </picker>
             </view>
             <view class="unit-item">
               <view class="unit-info">
                 <text class="unit-name">热量单位</text>
                 <text class="unit-desc">选择热量显示单位</text>
+                <view class="unit-help" bindtap="showCalorieUnitHelp">
+                  <text class="help-icon">❓</text>
+                  <text class="help-text">单位换算帮助</text>
+                </view>
               </view>
               <picker 
-                range="['kcal', 'kJ']" 
+                class="unit-picker"
+                range="{{['kcal', 'kJ']}}" 
                 value="{{settings.units.calories === 'kcal' ? 0 : 1}}"
                 data-unit="calories"
                 bindchange="changeUnit"
               >
-                <view class="unit-value">{{settings.units.calories}}</view>
+                <view class="unit-value">{{settings.units.calories || 'kcal'}}</view>
               </picker>
             </view>
           </view>
@@ -968,6 +997,15 @@
               <view class="action-arrow">›</view>
             </view>
             
+            <view class="data-action-item" bindtap="forceRefreshMockData">
+              <view class="action-icon refresh">🔄</view>
+              <view class="action-info">
+                <text class="action-name">刷新Mock数据</text>
+                <text class="action-desc">强制刷新模拟数据（调试用）</text>
+              </view>
+              <view class="action-arrow">›</view>
+            </view>
+            
             <view class="data-action-item danger" bindtap="clearAllData">
               <view class="action-icon clear">🗑️</view>
               <view class="action-info">
@@ -992,11 +1030,11 @@
             </view>
             <view class="about-item">
               <text class="about-label">开发者</text>
-              <text class="about-value">智能健身团队</text>
+              <text class="about-value">菜鸟入门</text>
             </view>
             <view class="about-item">
               <text class="about-label">更新时间</text>
-              <text class="about-value">2024-01-30</text>
+              <text class="about-value">2025-08-30</text>
             </view>
           </view>
         </view>
@@ -1169,6 +1207,51 @@
       <view class="weight-input-footer">
         <button class="cancel-btn" bindtap="hideWeightInputModal">取消</button>
         <button class="confirm-btn" bindtap="confirmWeightInput">确认添加</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义热量单位帮助弹窗 -->
+  <view class="custom-help-modal" wx:if="{{showCalorieHelp}}">
+    <view class="modal-mask" bindtap="hideCalorieHelp"></view>
+    <view class="help-modal-content">
+      <view class="help-modal-header">
+        <text class="help-modal-title">📊 热量单位换算指南</text>
+        <view class="close-btn" bindtap="hideCalorieHelp">×</view>
+      </view>
+      
+      <scroll-view class="help-content-scroll" scroll-y>
+        <view class="help-section">
+          <view class="help-section-title">🔸 基本换算关系</view>
+          <view class="help-item">• 1 kcal (千卡) = 4.184 kJ (千焦)</view>
+          <view class="help-item">• 1 kJ (千焦) = 0.239 kcal (千卡)</view>
+        </view>
+        
+        <view class="help-section">
+          <view class="help-section-title">🔸 常用换算示例</view>
+          <view class="help-item">• 1000 kcal = 4184 kJ</view>
+          <view class="help-item">• 500 kcal = 2092 kJ</view>
+          <view class="help-item">• 2000 kJ = 478 kcal</view>
+        </view>
+        
+        <view class="help-section">
+          <view class="help-section-title">🔸 单位使用建议</view>
+          <view class="help-item">• 中国：通常使用 kcal (千卡)</view>
+          <view class="help-item">• 国际：通常使用 kJ (千焦)</view>
+          <view class="help-item">• 运动：消耗通常用 kcal</view>
+          <view class="help-item">• 食品：营养标签常用 kcal</view>
+        </view>
+        
+        <view class="help-section">
+          <view class="help-section-title">🔸 记忆技巧</view>
+          <view class="help-item">• 1 kcal ≈ 4.2 kJ</view>
+          <view class="help-item">• 1 kJ ≈ 0.24 kcal</view>
+          <view class="help-item">• 大数用 kJ，小数用 kcal</view>
+        </view>
+      </scroll-view>
+      
+      <view class="help-modal-footer">
+        <button class="help-confirm-btn" bindtap="hideCalorieHelp">明白了</button>
       </view>
     </view>
   </view>

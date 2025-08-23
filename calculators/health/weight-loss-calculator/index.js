@@ -90,7 +90,9 @@ Page({
 
     // 图表配置
     chartConfig: {
-      timeRange: 'week', // week, month, quarter
+      timeRange: 'week', // week, month, quarter, year, custom
+      timeRangeIndex: 0,
+      timeRangeText: '近一周',
       chartType: 'weight', // weight, calories, exercise
       chartTypeIndex: 0,
       chartTypeText: '体重变化',
@@ -104,6 +106,8 @@ Page({
 
     // 图表数据
     chartData: null,
+
+    // 数据摘要
     dataSummary: {
       recordDays: 0,
       avgCalorieDeficit: 0,
@@ -113,37 +117,37 @@ Page({
 
     // 知识中心
     knowledgeCenter: {
-      categories: ['营养知识', '运动指导', '健康生活', '减肥技巧'],
-      activeCategory: -1, // -1表示全部
-      articles: [],
-      allArticles: [],
-      searchKeyword: '',
+      categories: ['减重知识', '营养学', '运动科学', '心理健康', '生活方式'],
+      selectedCategory: '减重知识',
       selectedDifficulty: 'all',
-      difficultyIndex: 0, // picker的索引
-      sortIndex: 0, // picker的索引  
-      sortType: 'popularity' // 'popularity' 或 'date'
+      sortType: 'popularity',
+      difficultyIndex: 0,
+      sortIndex: 0,
+      articles: []
     },
 
     // 设置
     settings: {
-      modules: {
-        profile: { enabled: true, order: 0 },
-        daily: { enabled: true, order: 1 },
-        analytics: { enabled: true, order: 2 },
-        knowledge: { enabled: true, order: 3 },
-        settings: { enabled: true, order: 4 }
-      },
+      theme: 'light',
+      language: 'zh-CN',
       notifications: {
-        dailyReminder: true,
-        weightReminder: true,
-        exerciseReminder: true
+        enabled: true,
+        reminder: true,
+        achievement: true
       },
       units: {
         weight: 'kg',
         height: 'cm',
         calories: 'kcal'
+      },
+      privacy: {
+        dataSharing: false,
+        analytics: true
       }
-    }
+    },
+
+    // 热量单位帮助弹窗
+    showCalorieHelp: false
   },
 
   async onLoad(options) {
@@ -197,6 +201,13 @@ Page({
 
   async initializeApp() {
     console.log('开始初始化应用...');
+    
+    // 初始化设置
+    this.initSettings();
+    console.log('设置初始化完成');
+    
+    // 检查是否启用模拟数据
+    await this.checkMockData();
     
     // 加载设置
     this.loadSettings();
@@ -563,15 +574,115 @@ Page({
     });
   },
 
+  // 检查模拟数据配置
+  async checkMockData() {
+    try {
+      console.log('🔍 开始检查Mock数据配置...');
+      
+      // 导入模拟数据
+      const MOCK_DATA = require('./mock-data-loader.js');
+      console.log('📦 Mock数据模块加载成功:', MOCK_DATA);
+      console.log('⚙️ enableMockData状态:', MOCK_DATA.enableMockData);
+      console.log('👤 Mock用户档案:', MOCK_DATA.mockData.userProfile);
+      console.log('📈 Mock历史数据数量:', MOCK_DATA.mockData.historyData.length);
+      
+      // 如果启用模拟数据，则使用模拟数据
+      if (MOCK_DATA.enableMockData) {
+        console.log('📊 启用模拟数据模式');
+        console.log('📅 Mock历史数据示例:', MOCK_DATA.mockData.historyData.slice(0, 3));
+        
+        // 设置模拟用户档案
+        this.setData({
+          userProfile: MOCK_DATA.mockData.userProfile
+        });
+        console.log('✅ Mock用户档案设置完成');
+        console.log('👤 当前用户档案:', this.data.userProfile);
+        
+        // 设置模拟历史数据
+        this.setData({
+          historyData: MOCK_DATA.mockData.historyData
+        });
+        console.log('✅ Mock历史数据设置完成');
+        console.log('📊 当前历史数据长度:', this.data.historyData.length);
+        console.log('📅 当前历史数据示例:', this.data.historyData.slice(0, 3));
+        
+        // 重新计算代谢数据
+        this.calculateMetabolism();
+        console.log('✅ 代谢数据计算完成');
+        
+        // 初始化今日记录
+        this.initTodayRecord();
+        console.log('✅ 今日记录初始化完成');
+        
+        // 生成图表数据
+        this.generateChartData();
+        console.log('✅ 图表数据生成完成');
+        
+        console.log(`📈 已加载 ${MOCK_DATA.mockData.historyData.length} 条模拟历史数据`);
+        console.log('📊 Mock数据状态:', {
+          userProfile: this.data.userProfile,
+          historyDataLength: this.data.historyData.length,
+          dailyRecord: this.data.dailyRecord
+        });
+        
+        // 验证数据是否保持
+        setTimeout(() => {
+          console.log('🔍 延迟验证 - 历史数据长度:', this.data.historyData.length);
+          console.log('🔍 延迟验证 - 历史数据示例:', this.data.historyData.slice(0, 3));
+        }, 1000);
+        
+      } else {
+        console.log('📊 使用真实数据模式');
+        // 加载真实数据
+        this.loadUserData();
+      }
+    } catch (error) {
+      console.error('❌ 加载模拟数据配置失败:', error);
+      console.log('📊 使用默认数据模式');
+      // 加载真实数据
+      this.loadUserData();
+    }
+  },
+
+  // 加载用户真实数据
+  loadUserData() {
+    try {
+      console.log('🔍 开始加载用户真实数据...');
+      console.log('📊 当前历史数据长度:', this.data.historyData.length);
+      
+      // 如果已经有Mock数据，不要覆盖
+      if (this.data.historyData && this.data.historyData.length > 0) {
+        console.log('⚠️ 检测到已有数据，跳过真实数据加载');
+        return;
+      }
+      
+      const userProfile = wx.getStorageSync('userProfile');
+      const historyData = wx.getStorageSync('historyData');
+      
+      if (userProfile) {
+        this.setData({ userProfile });
+        this.calculateMetabolism();
+        console.log('✅ 用户档案加载完成');
+      }
+      
+      if (historyData && historyData.length > 0) {
+        this.setData({ historyData });
+        console.log('✅ 历史数据加载完成，数量:', historyData.length);
+      } else {
+        console.log('⚠️ 没有找到历史数据');
+      }
+      
+      this.initTodayRecord();
+      console.log('✅ 今日记录初始化完成');
+    } catch (error) {
+      console.error('❌ 加载用户数据失败:', error);
+    }
+  },
+
   // 初始化图表配置
   initChartConfig() {
-    const today = new Date();
-    const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-    
-    this.setData({
-      'chartConfig.startDate': weekAgo.toISOString().split('T')[0],
-      'chartConfig.endDate': today.toISOString().split('T')[0]
-    });
+    // 设置默认时间范围为近一周
+    this.setTimeRangeDates('week');
   },
 
   // 初始化今日记录
@@ -808,7 +919,13 @@ Page({
   generateChartData() {
     const { historyData, chartConfig } = this.data;
     
+    console.log('🔍 开始生成图表数据...');
+    console.log('📊 当前历史数据:', historyData);
+    console.log('📊 历史数据长度:', historyData ? historyData.length : 0);
+    console.log('⚙️ 图表配置:', chartConfig);
+    
     if (!historyData || historyData.length === 0) {
+      console.log('⚠️ 没有历史数据，设置空图表');
       this.setData({
         chartData: null,
         dataSummary: {
@@ -823,17 +940,50 @@ Page({
 
     // 根据时间范围筛选数据
     let filteredData = [...historyData];
-    const today = new Date();
+    console.log('📅 原始数据数量:', filteredData.length);
     
-    if (chartConfig.timeRange === 'week') {
-      const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
-      filteredData = historyData.filter(record => new Date(record.date) >= weekAgo);
-    } else if (chartConfig.timeRange === 'month') {
-      const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
-      filteredData = historyData.filter(record => new Date(record.date) >= monthAgo);
-    } else if (chartConfig.timeRange === 'quarter') {
-      const quarterAgo = new Date(today.getTime() - 90 * 24 * 60 * 60 * 1000);
-      filteredData = historyData.filter(record => new Date(record.date) >= quarterAgo);
+    if (chartConfig.timeRange === 'custom' && chartConfig.startDate && chartConfig.endDate) {
+      // 自定义日期范围
+      const startDate = new Date(chartConfig.startDate);
+      const endDate = new Date(chartConfig.endDate);
+      console.log('📅 自定义日期范围:', startDate, '到', endDate);
+      
+      filteredData = historyData.filter(record => {
+        const recordDate = new Date(record.date);
+        const isInRange = recordDate >= startDate && recordDate <= endDate;
+        console.log(`📅 记录日期 ${record.date}: ${isInRange ? '在范围内' : '不在范围内'}`);
+        return isInRange;
+      });
+      console.log('📅 自定义日期范围筛选后数据数量:', filteredData.length);
+    } else {
+      // 预设时间范围
+      const today = new Date();
+      let startDate = new Date();
+      
+      switch (chartConfig.timeRange) {
+        case 'week':
+          startDate.setDate(today.getDate() - 7);
+          break;
+        case 'month':
+          startDate.setMonth(today.getMonth() - 1);
+          break;
+        case 'year':
+          startDate.setFullYear(today.getFullYear() - 1);
+          break;
+        default:
+          // 对于Mock数据，使用一个更宽的时间范围
+          startDate = new Date('2020-01-01');
+      }
+      
+      console.log(`📅 ${chartConfig.timeRange} 时间范围:`, startDate, '到', today);
+      
+      filteredData = historyData.filter(record => {
+        const recordDate = new Date(record.date);
+        const isInRange = recordDate >= startDate && recordDate <= today;
+        console.log(`📅 记录日期 ${record.date}: ${isInRange ? '在范围内' : '不在范围内'}`);
+        return isInRange;
+      });
+      console.log(`📅 ${chartConfig.timeRange} 时间范围筛选后数据数量:`, filteredData.length);
     }
 
     // 生成图表数据
@@ -855,11 +1005,14 @@ Page({
       exercise: filteredData.map(record => record.exerciseCalories || 0)
     };
 
+    console.log('📊 生成的图表数据:', chartData);
+
     this.setData({
       chartData: chartData
     });
 
     this.calculateDataSummary();
+    console.log('✅ 图表数据生成完成');
   },
 
   // 计算数据摘要
@@ -1279,10 +1432,67 @@ Page({
   // 加载设置
   loadSettings() {
     try {
-      const settings = wx.getStorageSync('settings') || this.data.settings;
+      let settings = wx.getStorageSync('settings');
+      
+      // 如果没有设置，使用默认设置
+      if (!settings) {
+        settings = {
+          theme: 'light',
+          language: 'zh-CN',
+          notifications: {
+            enabled: true,
+            reminder: true,
+            achievement: true
+          },
+          units: {
+            weight: 'kg',
+            height: 'cm',
+            calories: 'kcal'
+          },
+          privacy: {
+            dataSharing: false,
+            analytics: true
+          }
+        };
+        
+        // 保存默认设置
+        wx.setStorageSync('settings', settings);
+      }
+      
+      // 确保units对象存在
+      if (!settings.units) {
+        settings.units = {
+          weight: 'kg',
+          height: 'cm',
+          calories: 'kcal'
+        };
+      }
+      
       this.setData({ settings });
+      console.log('设置加载完成:', settings);
     } catch (error) {
       console.error('加载设置失败:', error);
+      // 使用默认设置
+      const defaultSettings = {
+        theme: 'light',
+        language: 'zh-CN',
+        notifications: {
+          enabled: true,
+          reminder: true,
+          achievement: true
+        },
+        units: {
+          weight: 'kg',
+          height: 'cm',
+          calories: 'kcal'
+        },
+        privacy: {
+          dataSharing: false,
+          analytics: true
+        }
+      };
+      
+      this.setData({ settings: defaultSettings });
     }
   },
 
@@ -2258,22 +2468,52 @@ Page({
   },
 
   changeUnit(e) {
-    const { unit } = e.currentTarget.dataset;
-    const { value } = e.detail;
+    console.log('🔄 单位转换事件触发:', e);
     
-    const units = {
+    const unit = e.currentTarget.dataset.unit;
+    const value = parseInt(e.detail.value);
+    
+    console.log('🔄 单位转换开始:', { unit, value });
+    
+    // 定义单位映射
+    const unitMaps = {
       weight: ['kg', 'lb'],
       height: ['cm', 'ft'],
       calories: ['kcal', 'kJ']
     };
-
-    const selectedUnit = units[unit][value];
     
+    const selectedUnit = unitMaps[unit][value];
+    console.log('🎯 选择的单位:', selectedUnit);
+    
+    // 确保settings对象存在
+    if (!this.data.settings) {
+      this.data.settings = {};
+    }
+    if (!this.data.settings.units) {
+      this.data.settings.units = {};
+    }
+    
+    // 更新设置
     this.setData({
       [`settings.units.${unit}`]: selectedUnit
     });
-
+    
+    console.log('✅ 设置已更新:', this.data.settings.units);
+    
+    // 保存设置
     this.saveSettings();
+    
+    // 显示提示
+    const unitNames = {
+      weight: '体重',
+      height: '身高',
+      calories: '热量'
+    };
+    
+    wx.showToast({
+      title: `${unitNames[unit]}单位已更改为 ${selectedUnit}`,
+      icon: 'success'
+    });
   },
 
   saveSettings() {
@@ -2345,12 +2585,13 @@ Page({
       success: (res) => {
         if (res.confirm) {
           try {
+            // 清除本地存储
             wx.removeStorageSync('userProfile');
             wx.removeStorageSync('historyData');
             wx.removeStorageSync('settings');
             
             // 重置到初始状态
-    this.setData({
+            this.setData({
               userProfile: {
                 height: '',
                 weight: '',
@@ -2371,16 +2612,30 @@ Page({
                 predictedWeightChange: 0,
                 exercises: [],
                 actualWeight: ''
+              },
+              metabolismData: {
+                bmr: 0,
+                tdee: 0,
+                bmi: 0,
+                bodyFat: 0,
+                waterContent: 0,
+                idealWeight: 0,
+                bmiCategory: '',
+                bodyFatCategory: '',
+                metabolicAge: 0,
+                leanBodyMass: 0
               }
             });
 
+            // 重新初始化应用
             this.initializeApp();
             
             wx.showToast({
               title: '数据已清除',
               icon: 'success'
-      });
-    } catch (error) {
+            });
+          } catch (error) {
+            console.error('清除数据失败:', error);
             wx.showToast({
               title: '清除失败',
               icon: 'none'
@@ -2407,6 +2662,53 @@ Page({
     this.generateChartData();
   },
 
+  // 时间范围选择器变化
+  onTimeRangeChange(e) {
+    const timeRanges = ['week', 'month', 'year', 'custom'];
+    const timeRangeTexts = ['近一周', '近一个月', '近一年', '自定义'];
+    const index = parseInt(e.detail.value);
+    const timeRange = timeRanges[index];
+    const timeRangeText = timeRangeTexts[index];
+    
+    this.setData({
+      'chartConfig.timeRangeIndex': index,
+      'chartConfig.timeRangeText': timeRangeText,
+      'chartConfig.timeRange': timeRange
+    });
+    
+    // 如果不是自定义，自动设置日期范围
+    if (timeRange !== 'custom') {
+      this.setTimeRangeDates(timeRange);
+    }
+    
+    this.generateChartData();
+  },
+
+  // 设置时间范围对应的日期
+  setTimeRangeDates(timeRange) {
+    const today = new Date();
+    let startDate = new Date();
+    
+    switch (timeRange) {
+      case 'week':
+        startDate.setDate(today.getDate() - 7);
+        break;
+      case 'month':
+        startDate.setMonth(today.getMonth() - 1);
+        break;
+      case 'year':
+        startDate.setFullYear(today.getFullYear() - 1);
+        break;
+      default:
+        startDate = new Date('2022-01-01');
+    }
+    
+    this.setData({
+      'chartConfig.startDate': startDate.toISOString().split('T')[0],
+      'chartConfig.endDate': today.toISOString().split('T')[0]
+    });
+  },
+
   // 时间维度选择器变化
   onDimensionChange(e) {
     const dimensions = ['day', 'week', 'month', 'year'];
@@ -2425,24 +2727,158 @@ Page({
 
   // 显示开始日期选择器
   showStartDatePicker() {
-    wx.showDatePicker({
+    const currentDate = this.data.chartConfig.startDate || '2022-01-01';
+    const [year, month, day] = currentDate.split('-').map(Number);
+    
+    // 使用微信小程序的日期选择器
+    wx.showActionSheet({
+      itemList: ['选择日期'],
       success: (res) => {
-        const date = res.date;
-        this.setData({
-          'chartConfig.startDate': date
-        });
-        this.generateChartData();
+        if (res.tapIndex === 0) {
+          // 显示日期选择器
+          this.showDatePickerModal('start');
+        }
       }
     });
   },
 
   // 显示结束日期选择器
   showEndDatePicker() {
-    wx.showDatePicker({
+    const currentDate = this.data.chartConfig.endDate || '2024-12-31';
+    const [year, month, day] = currentDate.split('-').map(Number);
+    
+    // 使用微信小程序的日期选择器
+    wx.showActionSheet({
+      itemList: ['选择日期'],
       success: (res) => {
-        const date = res.date;
+        if (res.tapIndex === 0) {
+          // 显示日期选择器
+          this.showDatePickerModal('end');
+        }
+      }
+    });
+  },
+
+  // 显示日期选择器模态框
+  showDatePickerModal(type) {
+    const currentDate = type === 'start' ? 
+      this.data.chartConfig.startDate || '2022-01-01' : 
+      this.data.chartConfig.endDate || '2024-12-31';
+    
+    wx.showModal({
+      title: type === 'start' ? '选择开始日期' : '选择结束日期',
+      content: '请选择日期',
+      showCancel: true,
+      cancelText: '取消',
+      confirmText: '确定',
+      editable: false,
+      success: (res) => {
+        if (res.confirm) {
+          // 这里我们使用一个简化的日期选择方式
+          this.showDatePicker(type);
+        }
+      }
+    });
+  },
+
+  // 显示日期选择器
+  showDatePicker(type) {
+    const currentDate = type === 'start' ? 
+      this.data.chartConfig.startDate || '2022-01-01' : 
+      this.data.chartConfig.endDate || '2024-12-31';
+    
+    // 生成年份选项（2020-2025）
+    const years = [];
+    for (let i = 2020; i <= 2025; i++) {
+      years.push(i.toString());
+    }
+    
+    // 生成月份选项
+    const months = [];
+    for (let i = 1; i <= 12; i++) {
+      months.push(i.toString().padStart(2, '0'));
+    }
+    
+    // 生成日期选项
+    const days = [];
+    for (let i = 1; i <= 31; i++) {
+      days.push(i.toString().padStart(2, '0'));
+    }
+    
+    const [currentYear, currentMonth, currentDay] = currentDate.split('-');
+    
+    wx.showActionSheet({
+      itemList: ['选择年份', '选择月份', '选择日期'],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0: // 年份
+            this.showYearPicker(type, years, currentYear);
+            break;
+          case 1: // 月份
+            this.showMonthPicker(type, months, currentMonth);
+            break;
+          case 2: // 日期
+            this.showDayPicker(type, days, currentDay);
+            break;
+        }
+      }
+    });
+  },
+
+  // 显示年份选择器
+  showYearPicker(type, years, currentYear) {
+    wx.showActionSheet({
+      itemList: years,
+      success: (res) => {
+        const selectedYear = years[res.tapIndex];
+        const currentDate = type === 'start' ? 
+          this.data.chartConfig.startDate || '2022-01-01' : 
+          this.data.chartConfig.endDate || '2024-12-31';
+        const [, month, day] = currentDate.split('-');
+        const newDate = `${selectedYear}-${month}-${day}`;
+        
         this.setData({
-          'chartConfig.endDate': date
+          [`chartConfig.${type}Date`]: newDate
+        });
+        this.generateChartData();
+      }
+    });
+  },
+
+  // 显示月份选择器
+  showMonthPicker(type, months, currentMonth) {
+    wx.showActionSheet({
+      itemList: months,
+      success: (res) => {
+        const selectedMonth = months[res.tapIndex];
+        const currentDate = type === 'start' ? 
+          this.data.chartConfig.startDate || '2022-01-01' : 
+          this.data.chartConfig.endDate || '2024-12-31';
+        const [year, , day] = currentDate.split('-');
+        const newDate = `${year}-${selectedMonth}-${day}`;
+        
+        this.setData({
+          [`chartConfig.${type}Date`]: newDate
+        });
+        this.generateChartData();
+      }
+    });
+  },
+
+  // 显示日期选择器
+  showDayPicker(type, days, currentDay) {
+    wx.showActionSheet({
+      itemList: days,
+      success: (res) => {
+        const selectedDay = days[res.tapIndex];
+        const currentDate = type === 'start' ? 
+          this.data.chartConfig.startDate || '2022-01-01' : 
+          this.data.chartConfig.endDate || '2024-12-31';
+        const [year, month] = currentDate.split('-');
+        const newDate = `${year}-${month}-${selectedDay}`;
+        
+        this.setData({
+          [`chartConfig.${type}Date`]: newDate
         });
         this.generateChartData();
       }
@@ -2472,5 +2908,149 @@ Page({
       path: '/calculators/health/weight-loss-calculator/index',
       imageUrl: ''
     };
+  },
+
+  // 显示热量单位帮助
+  showCalorieUnitHelp() {
+    console.log('📊 显示热量单位帮助');
+    
+    // 使用自定义弹窗来支持换行
+    this.setData({
+      showCalorieHelp: true
+    });
+    
+    console.log('✅ 自定义帮助弹窗已显示');
+  },
+
+  // 隐藏热量单位帮助
+  hideCalorieHelp() {
+    this.setData({
+      showCalorieHelp: false
+    });
+    console.log('✅ 自定义帮助弹窗已隐藏');
+  },
+
+  // 初始化设置
+  initSettings() {
+    try {
+      console.log('🔧 开始初始化设置...');
+      
+      let settings = wx.getStorageSync('settings');
+      console.log('📦 从存储加载的设置:', settings);
+      
+      // 如果没有设置，使用默认设置
+      if (!settings) {
+        console.log('⚠️ 没有找到存储的设置，创建默认设置');
+        settings = {
+          theme: 'light',
+          language: 'zh-CN',
+          notifications: {
+            enabled: true,
+            reminder: true,
+            achievement: true
+          },
+          units: {
+            weight: 'kg',
+            height: 'cm',
+            calories: 'kcal'
+          },
+          privacy: {
+            dataSharing: false,
+            analytics: true
+          }
+        };
+        
+        // 保存默认设置
+        wx.setStorageSync('settings', settings);
+        console.log('💾 默认设置已保存到存储');
+      }
+      
+      // 确保units对象存在
+      if (!settings.units) {
+        console.log('⚠️ 设置中缺少units对象，添加默认单位设置');
+        settings.units = {
+          weight: 'kg',
+          height: 'cm',
+          calories: 'kcal'
+        };
+      }
+      
+      console.log('📏 最终单位设置:', settings.units);
+      
+      this.setData({ settings });
+      console.log('✅ 设置初始化完成:', settings);
+      console.log('📏 单位设置:', settings.units);
+    } catch (error) {
+      console.error('❌ 初始化设置失败:', error);
+      // 使用默认设置
+      const defaultSettings = {
+        theme: 'light',
+        language: 'zh-CN',
+        notifications: {
+          enabled: true,
+          reminder: true,
+          achievement: true
+        },
+        units: {
+          weight: 'kg',
+          height: 'cm',
+          calories: 'kcal'
+        },
+        privacy: {
+          dataSharing: false,
+          analytics: true
+        }
+      };
+      
+      this.setData({ settings: defaultSettings });
+      console.log('✅ 使用默认设置:', defaultSettings);
+    }
+  },
+
+  // 强制刷新Mock数据
+  forceRefreshMockData() {
+    try {
+      console.log('🔄 强制刷新Mock数据...');
+      
+      // 重新导入Mock数据
+      const MOCK_DATA = require('./mock-data-loader.js');
+      console.log('📦 重新加载Mock数据模块:', MOCK_DATA);
+      
+      if (MOCK_DATA.enableMockData) {
+        console.log('📊 强制启用Mock数据模式');
+        
+        // 强制设置Mock数据
+        this.setData({
+          userProfile: MOCK_DATA.mockData.userProfile,
+          historyData: MOCK_DATA.mockData.historyData
+        });
+        
+        console.log('✅ Mock数据强制设置完成');
+        console.log('👤 用户档案:', this.data.userProfile);
+        console.log('📊 历史数据长度:', this.data.historyData.length);
+        
+        // 重新计算和生成数据
+        this.calculateMetabolism();
+        this.initTodayRecord();
+        this.generateChartData();
+        
+        wx.showToast({
+          title: 'Mock数据已刷新',
+          icon: 'success'
+        });
+      } else {
+        console.log('⚠️ Mock数据未启用');
+        wx.showToast({
+          title: 'Mock数据未启用',
+          icon: 'none'
+        });
+      }
+    } catch (error) {
+      console.error('❌ 强制刷新Mock数据失败:', error);
+      wx.showToast({
+        title: '刷新失败',
+        icon: 'none'
+      });
+    }
   }
 });

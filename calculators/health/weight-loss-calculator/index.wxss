@@ -859,6 +859,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-top: 8px;
 }
 
 .date-input {
@@ -871,12 +872,20 @@
   font-size: 14px;
   color: #495057;
   text-align: center;
+  transition: all 0.3s ease;
+}
+
+.date-input:focus {
+  border-color: #667eea;
+  background: #fff;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
 }
 
 .date-separator {
   font-size: 14px;
   color: #6c757d;
   font-weight: 500;
+  padding: 0 4px;
 }
 
 .control-tabs {
@@ -1357,18 +1366,22 @@
   padding: 16px 0;
   margin-bottom: 20px;
   border-bottom: 1px solid #f0f0f0;
+  flex-wrap: nowrap;
 }
 
 .selector-group {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  min-width: 120px;
 }
 
 .selector-label {
   font-size: 14px;
   color: #333;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .selector-picker {
@@ -1376,6 +1389,7 @@
   border: 1px solid #e9ecef;
   border-radius: 8px;
   padding: 0;
+  flex-shrink: 0;
 }
 
 .selector-display {
@@ -1386,6 +1400,7 @@
   min-width: 80px;
   font-size: 14px;
   color: #495057;
+  white-space: nowrap;
 }
 
 .selector-arrow {
@@ -1617,12 +1632,13 @@
 .module-item, .notification-item, .unit-item {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   background: #f8f9fa;
   border-radius: 12px;
   padding: 16px;
   border: 2px solid transparent;
   transition: all 0.3s ease;
+  gap: 16px;
 }
 
 .module-item:hover, .notification-item:hover, .unit-item:hover {
@@ -1634,7 +1650,7 @@
 
 .module-info, .notification-info, .unit-info {
   flex: 1;
-  margin-right: 16px;
+  margin-right: 0;
 }
 
 .module-name, .notification-name, .unit-name {
@@ -1643,30 +1659,34 @@
   font-weight: 600;
   margin-bottom: 4px;
   display: block;
+  white-space: nowrap;
 }
 
 .module-desc, .notification-desc, .unit-desc {
   font-size: 12px;
   color: #7f8c8d;
   line-height: 1.3;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.unit-picker {
+  flex-shrink: 0;
 }
 
 .unit-value {
-  padding: 8px 16px;
+  padding: 8px 12px;
   background: #fff;
   border: 2px solid #e9ecef;
   border-radius: 8px;
   font-size: 14px;
   color: #495057;
   font-weight: 600;
-  min-width: 60px;
+  min-width: 50px;
+  max-width: 60px;
   text-align: center;
   transition: all 0.3s ease;
-}
-
-.unit-value:hover {
-  border-color: #3498db;
-  background: #f8f9fa;
+  white-space: nowrap;
 }
 
 /* 数据管理 */
@@ -2142,43 +2162,45 @@ switch {
   transform: scale(0.8);
 }
 
-/* 食物选择器样式 */
-.food-picker-modal {
+/* 食物选择器弹窗 */
+.food-picker-modal, .exercise-picker-modal {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1000;
-  display: flex;
-  align-items: flex-end;
 }
 
 .modal-mask {
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
-  bottom: 0;
+  width: 100%;
+  height: 100%;
   background: rgba(0, 0, 0, 0.5);
 }
 
 .modal-content {
-  position: relative;
+  position: absolute;
+  bottom: 0;
+  left: 0;
   width: 100%;
-  height: 80vh;
-  background: white;
+  height: 80%;
+  background: #fff;
   border-radius: 20px 20px 0 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .modal-header {
-  padding: 20px;
-  border-bottom: 1px solid #eee;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -2190,97 +2212,106 @@ switch {
 .close-btn {
   width: 30px;
   height: 30px;
-  border-radius: 15px;
+  border-radius: 50%;
   background: #f5f5f5;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 20px;
   color: #666;
+  cursor: pointer;
 }
 
 .search-section {
   padding: 16px 20px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
 }
 
 .search-input {
   width: 100%;
   height: 40px;
-  border: 1px solid #ddd;
+  border: 1px solid #e0e0e0;
   border-radius: 20px;
   padding: 0 16px;
   font-size: 14px;
-  background: #f9f9f9;
+  background: #f8f9fa;
 }
 
 .category-section {
-  border-bottom: 1px solid #eee;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
 }
 
 .category-scroll {
-  padding: 12px 0;
   white-space: nowrap;
 }
 
 .category-item {
   display: inline-block;
   padding: 8px 16px;
-  margin-left: 12px;
-  background: #f5f5f5;
+  margin-right: 12px;
+  background: #f8f9fa;
   border-radius: 20px;
   font-size: 14px;
   color: #666;
+  cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .category-item.active {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+  background: #4CAF50;
+  color: #fff;
 }
 
-.food-scroll {
+.food-scroll, .exercise-scroll {
   flex: 1;
-  padding: 0 20px 20px;
+  height: 0;
+  padding: 0 20px;
 }
 
-.database-food-item {
+.database-food-item, .database-exercise-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px 0;
   border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.food-main-info {
+.database-food-item:hover, .database-exercise-item:hover {
+  background: #f8f9fa;
+}
+
+.food-main-info, .exercise-main-info {
   flex: 1;
 }
 
-.database-food-item .food-name {
+.food-name, .exercise-name {
+  display: block;
   font-size: 16px;
   font-weight: 500;
   color: #333;
-  display: block;
   margin-bottom: 4px;
 }
 
-.food-category {
+.food-category, .exercise-category {
   font-size: 12px;
-  color: #999;
-  background: #f0f0f0;
-  padding: 2px 8px;
-  border-radius: 10px;
+  color: #666;
 }
 
-.food-calories-info {
+.food-calories-info, .exercise-type-info {
   text-align: right;
 }
 
-.calories-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: #667eea;
+.calories-text, .type-text {
   display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #4CAF50;
+  margin-bottom: 2px;
 }
 
 .unit-text {
@@ -2291,30 +2322,31 @@ switch {
 .custom-food-item {
   display: flex;
   align-items: center;
-  padding: 20px 0;
-  justify-content: center;
-  border: 2px dashed #ddd;
-  border-radius: 12px;
-  margin-top: 16px;
+  padding: 16px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-food-item:hover {
+  background: #f8f9fa;
 }
 
 .custom-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
-  background: #667eea;
-  color: white;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #4CAF50;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 16px;
   margin-right: 12px;
 }
 
 .custom-text {
-  font-size: 16px;
-  color: #667eea;
-  font-weight: 500;
+  font-size: 14px;
+  color: #4CAF50;
 }
 
 /* 展开/收起按钮区域 */
@@ -2573,4 +2605,137 @@ switch {
   font-size: 16px;
   font-weight: 600;
   box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+}
+
+.unit-desc {
+  font-size: 12px;
+  color: #7f8c8d;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.unit-help {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.unit-help:hover {
+  opacity: 0.8;
+}
+
+.help-icon {
+  font-size: 12px;
+  color: #3498db;
+}
+
+.help-text {
+  font-size: 11px;
+  color: #3498db;
+  text-decoration: underline;
+}
+
+/* 调试信息 */
+.debug-info {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+.debug-text {
+  font-size: 12px;
+  color: #6c757d;
+  font-family: monospace;
+}
+
+/* 自定义热量单位帮助弹窗 */
+.custom-help-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+}
+
+.help-modal-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 400px;
+  max-height: 80%;
+  background: #fff;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.help-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: #fff;
+}
+
+.help-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.help-content-scroll {
+  flex: 1;
+  padding: 20px;
+  max-height: 400px;
+}
+
+.help-section {
+  margin-bottom: 20px;
+}
+
+.help-section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #4CAF50;
+  margin-bottom: 12px;
+}
+
+.help-item {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 8px;
+  padding-left: 16px;
+  line-height: 1.4;
+}
+
+.help-modal-footer {
+  padding: 20px;
+  border-top: 1px solid #f0f0f0;
+  text-align: center;
+}
+
+.help-confirm-btn {
+  background: #4CAF50;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.help-confirm-btn:hover {
+  background: #45a049;
 }
