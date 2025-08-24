@@ -297,7 +297,36 @@ Component({
         [`inputData.${field}`]: value
       });
       
+      // 如果是组数输入且处于差异化输入模式，自动生成对应数量的组
+      if (field === 'sets' && this.data.setsInputMode === 'individual') {
+        this.autoGenerateSets(parseInt(value) || 0);
+      }
+      
       console.log('📝 输入更新:', field, '=', value);
+    },
+
+    // 自动生成组数
+    autoGenerateSets(numSets) {
+      if (numSets <= 0) {
+        this.setData({ sets: [] });
+        return;
+      }
+      
+      const { sets } = this.data;
+      const newSets = [];
+      
+      // 生成对应数量的组
+      for (let i = 1; i <= numSets; i++) {
+        // 如果已有该组，保留原数据，否则创建新组
+        const existingSet = sets.find(set => set.index === i);
+        newSets.push({
+          index: i,
+          data: existingSet ? existingSet.data : {}
+        });
+      }
+      
+      this.setData({ sets: newSets });
+      console.log('🔄 自动生成组数:', numSets, '组');
     },
 
     // 下拉选择变化处理  
@@ -331,7 +360,9 @@ Component({
       
       this.setData({
         sets: newSets,
-        currentSetIndex: sets.length
+        currentSetIndex: sets.length,
+        // 同步更新组数输入框
+        'inputData.sets': newSets.length.toString()
       });
       
       // 如果是差异化输入模式，同步更新统一输入的组数
@@ -357,7 +388,9 @@ Component({
       
       this.setData({
         sets: newSets,
-        currentSetIndex: Math.max(0, newSets.length - 1)
+        currentSetIndex: Math.max(0, newSets.length - 1),
+        // 同步更新组数输入框
+        'inputData.sets': newSets.length.toString()
       });
       
       // 如果是差异化输入模式，同步更新统一输入的组数

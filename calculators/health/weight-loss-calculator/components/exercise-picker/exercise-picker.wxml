@@ -55,45 +55,25 @@
     </view>
 
     <view class="input-form">
-      <!-- 动态渲染输入字段 -->
-      <view wx:for="{{selectedExercise.params}}" wx:key="key" class="input-group">
-        <!-- 数字输入框 -->
-        <view wx:if="{{item.type === 'number'}}" class="field-container">
-          <text class="input-label">{{item.label}}{{item.required ? ' *' : ' (可选)'}}</text>
+      <!-- 对于组数类运动，先显示组数输入 -->
+      <view wx:if="{{selectedExercise.type === 'sets_reps' || selectedExercise.type === 'sets_reps_weight'}}" class="sets-main-section">
+        <!-- 组数输入（始终显示） -->
+        <view class="sets-input-group">
+          <text class="input-label">组数 *</text>
           <view class="input-row">
             <input 
               type="number" 
-              value="{{inputData[item.key]}}" 
-              placeholder="{{item.key === 'duration' ? '30' : item.key === 'sets' ? '3' : item.key === 'reps' ? '10' : ''}}"
-              data-field="{{item.key}}"
+              value="{{inputData.sets}}" 
+              placeholder="3"
+              data-field="sets"
               bindinput="onInputChange"
-              class="number-input {{item.required && !inputData[item.key] ? 'required-empty' : ''}}"
+              class="number-input"
             />
-            <text class="input-unit">{{item.unit}}</text>
+            <text class="input-unit">组</text>
           </view>
         </view>
 
-        <!-- 下拉选择框 -->
-        <view wx:elif="{{item.type === 'select'}}" class="field-container">
-          <text class="input-label">{{item.label}}{{item.required ? ' *' : ' (可选)'}}</text>
-          <picker 
-            mode="selector" 
-            range="{{item.options}}" 
-            value="{{0}}"
-            data-field="{{item.key}}"
-            bindchange="onSelectChange"
-            class="select-picker"
-          >
-            <view class="picker-display">
-              <text>{{inputData[item.key] || item.options[0] || '请选择'}}</text>
-              <text class="picker-arrow">▼</text>
-            </view>
-          </picker>
-        </view>
-      </view>
-
-      <!-- 多组训练 (仅对包含sets参数的运动显示) -->
-      <view wx:if="{{selectedExercise.type === 'sets_reps' || selectedExercise.type === 'sets_reps_weight'}}" class="sets-section">
+        <!-- 输入模式切换 -->
         <view class="sets-header">
           <view class="sets-mode-switch">
             <button 
@@ -109,18 +89,21 @@
 
         <!-- 统一输入模式 -->
         <view wx:if="{{setsInputMode === 'unified'}}" class="unified-input-section">
-          <view class="unified-input-row">
-            <view class="unified-input-item centered">
-              <text class="unified-label">总组数</text>
-              <input 
-                type="number" 
-                value="{{unifiedSetData.sets}}" 
-                placeholder="3"
-                data-field="sets"
-                bindinput="onUnifiedInputChange"
-                class="unified-input large"
-              />
-              <text class="unified-unit">组</text>
+          <!-- 每组次数和重量输入 -->
+          <view wx:for="{{selectedExercise.params}}" wx:key="key" class="unified-param-group">
+            <view wx:if="{{item.type === 'number' && item.key !== 'sets'}}" class="field-container">
+              <text class="input-label">{{item.label}}{{item.required ? ' *' : ' (可选)'}}</text>
+              <view class="input-row">
+                <input 
+                  type="number" 
+                  value="{{inputData[item.key]}}" 
+                  placeholder="{{item.key === 'reps' ? '10' : item.key === 'weight' ? '50' : ''}}"
+                  data-field="{{item.key}}"
+                  bindinput="onInputChange"
+                  class="number-input"
+                />
+                <text class="input-unit">{{item.unit}}</text>
+              </view>
             </view>
           </view>
           
@@ -149,7 +132,7 @@
             </view>
             
             <view class="set-inputs">
-              <!-- 为每组动态渲染输入字段 -->
+              <!-- 为每组动态渲染输入字段（除了sets） -->
               <view wx:for="{{selectedExercise.params}}" wx:for-item="param" wx:key="key" class="set-input-group">
                 <view wx:if="{{param.type === 'number' && param.key !== 'sets'}}">
                   <text class="set-input-label">{{param.label}}</text>
@@ -168,6 +151,45 @@
                 </view>
               </view>
             </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 对于非组数类运动，显示常规参数输入 -->
+      <view wx:else>
+        <view wx:for="{{selectedExercise.params}}" wx:key="key" class="input-group">
+          <!-- 数字输入框 -->
+          <view wx:if="{{item.type === 'number'}}" class="field-container">
+            <text class="input-label">{{item.label}}{{item.required ? ' *' : ' (可选)'}}</text>
+            <view class="input-row">
+              <input 
+                type="number" 
+                value="{{inputData[item.key]}}" 
+                placeholder="{{item.key === 'duration' ? '30' : ''}}"
+                data-field="{{item.key}}"
+                bindinput="onInputChange"
+                class="number-input {{item.required && !inputData[item.key] ? 'required-empty' : ''}}"
+              />
+              <text class="input-unit">{{item.unit}}</text>
+            </view>
+          </view>
+
+          <!-- 下拉选择框 -->
+          <view wx:elif="{{item.type === 'select'}}" class="field-container">
+            <text class="input-label">{{item.label}}{{item.required ? ' *' : ' (可选)'}}</text>
+            <picker 
+              mode="selector" 
+              range="{{item.options}}" 
+              value="{{0}}"
+              data-field="{{item.key}}"
+              bindchange="onSelectChange"
+              class="select-picker"
+            >
+              <view class="picker-display">
+                <text>{{inputData[item.key] || item.options[0] || '请选择'}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
           </view>
         </view>
       </view>

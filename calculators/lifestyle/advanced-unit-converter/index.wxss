@@ -501,19 +501,24 @@
 
 .panel-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 40rpx 32rpx;
+  justify-content: center;
+  padding: 32rpx 24rpx;
   border-bottom: 2rpx solid #f0f0f0;
+  position: relative;
 }
 
 .panel-title {
   font-size: 36rpx;
   font-weight: 600;
   color: #333;
+  text-align: center;
 }
 
 .panel-close-btn {
+  position: absolute;
+  top: 32rpx;
+  right: 24rpx;
   width: 64rpx !important;
   height: 64rpx !important;
   min-width: 64rpx;
@@ -531,6 +536,7 @@
   margin: 0;
   transition: all 0.3s ease;
   box-sizing: border-box;
+  z-index: 10;
 }
 
 .panel-close-btn::after {
@@ -567,12 +573,15 @@
   color: #333;
   transition: all 0.3s ease;
   background: #f8f9fa;
+  text-align: center;
+  line-height: 1.2;
 }
 
 .value-input:focus {
   border-color: #2196F3;
   background: white;
   box-shadow: 0 0 0 8rpx rgba(33, 150, 243, 0.1);
+  text-align: center;
 }
 
 .picker-display {
