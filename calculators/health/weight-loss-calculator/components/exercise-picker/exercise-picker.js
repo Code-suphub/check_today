@@ -307,15 +307,20 @@ Component({
       const { unifiedSetData } = this.data;
       const numSets = parseInt(unifiedSetData.sets) || 1;
       
-      // 生成对应数量的组
+      if (numSets <= 0) {
+        wx.showToast({
+          title: '请先输入组数',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      // 生成对应数量的组，每组数据为空等待用户填写
       const sets = [];
       for (let i = 1; i <= numSets; i++) {
         sets.push({
           index: i,
-          data: {
-            reps: unifiedSetData.reps || '',
-            weight: unifiedSetData.weight || ''
-          }
+          data: {}
         });
       }
       
@@ -399,7 +404,7 @@ Component({
       console.log('✅ 运动记录创建:', exerciseRecord);
       
       // 触发父组件事件
-      this.triggerEvent('confirm', exerciseRecord);
+      this.triggerEvent('confirm', { exercise: exerciseRecord });
       
       // 关闭弹窗
       this.onClose();

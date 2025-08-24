@@ -114,48 +114,26 @@
         <!-- 统一输入模式 -->
         <view wx:if="{{setsInputMode === 'unified'}}" class="unified-input-section">
           <view class="unified-input-row">
-            <view class="unified-input-item">
-              <text class="unified-label">组数</text>
+            <view class="unified-input-item centered">
+              <text class="unified-label">总组数</text>
               <input 
                 type="number" 
                 value="{{unifiedSetData.sets}}" 
                 placeholder="3"
                 data-field="sets"
                 bindinput="onUnifiedInputChange"
-                class="unified-input"
+                class="unified-input large"
               />
               <text class="unified-unit">组</text>
             </view>
-            
-            <view class="unified-input-item">
-              <text class="unified-label">每组次数</text>
-              <input 
-                type="number" 
-                value="{{unifiedSetData.reps}}" 
-                placeholder="10"
-                data-field="reps"
-                bindinput="onUnifiedInputChange"
-                class="unified-input"
-              />
-              <text class="unified-unit">个</text>
-            </view>
-            
-            <view wx:if="{{selectedExercise.type === 'sets_reps_weight'}}" class="unified-input-item">
-              <text class="unified-label">重量</text>
-              <input 
-                type="number" 
-                value="{{unifiedSetData.weight}}" 
-                placeholder="50"
-                data-field="weight"
-                bindinput="onUnifiedInputChange"
-                class="unified-input"
-              />
-              <text class="unified-unit">kg</text>
-            </view>
+          </view>
+          
+          <view class="unified-description">
+            <text>🏋️‍♂️ 所有组使用相同的次数和重量</text>
           </view>
           
           <view class="switch-tip">
-            <text>💡 点击"差异化输入"可为每组设置不同的次数和重量</text>
+            <text>💡 点击"差异化输入"可为每组设置不同的参数</text>
           </view>
         </view>
 

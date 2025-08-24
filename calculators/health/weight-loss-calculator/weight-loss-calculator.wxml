@@ -174,7 +174,6 @@
             <view class="metric-status">
               <text class="status-text">{{metrics.bmiCategory || '正常'}}</text>
             </view>
-            <view class="help-icon">❓</view>
           </view>
 
           <!-- 基础代谢 -->
@@ -184,7 +183,6 @@
               <text class="metric-value">{{metrics.bmr}}</text>
             </view>
             <view class="metric-unit">kcal/天</view>
-            <view class="help-icon">❓</view>
           </view>
 
           <!-- 每日消耗 -->
@@ -194,7 +192,6 @@
               <text class="metric-value">{{metrics.tdee}}</text>
             </view>
             <view class="metric-unit">kcal/天</view>
-            <view class="help-icon">❓</view>
           </view>
 
           <!-- 体脂率 -->
@@ -206,7 +203,6 @@
             <view class="metric-status">
               <text class="status-text">{{metrics.bodyFatCategory || '正常'}}</text>
             </view>
-            <view class="help-icon">❓</view>
           </view>
         </view>
 
@@ -214,39 +210,36 @@
         <view wx:if="{{metrics.leanBodyMass}}" class="advanced-metrics">
           <view class="section-title">高级指标</view>
           <view class="advanced-grid">
-            <view class="advanced-item">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="idealWeight">
               <text class="item-label">理想体重</text>
               <text class="item-value">{{metrics.idealWeight}}kg</text>
             </view>
-            <view class="advanced-item">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="leanBodyMass">
               <text class="item-label">瘦体重</text>
               <text class="item-value">{{metrics.leanBodyMass}}kg</text>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.muscleRate}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="muscleRate" wx:if="{{metrics.muscleRate}}">
               <text class="item-label">肌肉率</text>
               <text class="item-value">{{metrics.muscleRate}}%</text>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.boneMass}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="boneMass" wx:if="{{metrics.boneMass}}">
               <text class="item-label">骨量</text>
               <text class="item-value">{{metrics.boneMass}}kg</text>
             </view>
             <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="metabolicAge" wx:if="{{metrics.metabolicAge}}">
               <text class="item-label">代谢年龄</text>
               <text class="item-value {{metrics.metabolicAge > profile.age + 5 ? 'age-high' : metrics.metabolicAge < profile.age - 5 ? 'age-good' : 'age-normal'}}">{{metrics.metabolicAge}}岁</text>
-              <view class="advanced-help-icon">❓</view>
             </view>
             <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="bodyAge" wx:if="{{metrics.bodyAge}}">
               <text class="item-label">身体年龄</text>
               <text class="item-value {{metrics.bodyAge > profile.age + 5 ? 'age-high' : metrics.bodyAge < profile.age - 5 ? 'age-good' : 'age-normal'}}">{{metrics.bodyAge}}岁</text>
-              <view class="advanced-help-icon">❓</view>
             </view>
             <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="visceralFat" wx:if="{{metrics.visceralFatLevel}}">
               <text class="item-label">内脏脂肪</text>
               <text class="item-value level-{{metrics.visceralFatLevel <= 9 ? 'good' : metrics.visceralFatLevel <= 14 ? 'normal' : 'high'}}">等级{{metrics.visceralFatLevel}}
               </text>
-              <view class="advanced-help-icon">❓</view>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.proteinNeeds}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="proteinNeeds" wx:if="{{metrics.proteinNeeds}}">
               <text class="item-label">蛋白质需求</text>
               <text class="item-value">{{metrics.proteinNeeds}}g/天</text>
             </view>
@@ -320,10 +313,14 @@
       <view class="daily-content">
         <!-- 食物摄入 -->
         <view class="food-intake-section">
-          <view class="section-header">
-            <view class="section-title">食物摄入</view>
+          <view class="section-header" bindtap="toggleSection" data-section="foodIntake">
+            <view class="section-title">
+              <text class="section-icon">🍽️</text>
+              <text>食物摄入</text>
+            </view>
             <view class="section-summary">
-              已记录 {{dailyRecord.foods.length}} 项 共 {{dailyRecord.totalCalories}} kcal
+              <text>已记录 {{dailyRecord.foods.length}} 项 共 {{dailyRecord.totalCalories}} kcal</text>
+              <text class="expand-icon {{expandedSections.foodIntake ? 'expanded' : ''}}">▼</text>
             </view>
           </view>
           
@@ -359,17 +356,41 @@
               </view>
             </view>
           </view>
+          
+          <!-- 展开的详细食物记录 -->
+          <view wx:if="{{expandedSections.foodIntake && dailyRecord.foods.length > 0}}" class="detailed-records">
+            <view class="records-title">详细记录</view>
+            <view wx:for="{{dailyRecord.foods}}" wx:key="id" class="detailed-record-item">
+              <view class="record-info">
+                <view class="record-name">{{item.name}}</view>
+                <view class="record-details">
+                  <text class="record-amount">{{item.amount}}g</text>
+                  <text class="record-calories">{{item.calories}}kcal</text>
+                  <text class="record-meal">{{getMealTypeName(item.mealType)}}</text>
+                </view>
+              </view>
+              <view class="record-actions">
+                <button class="edit-record-btn" bindtap="editFoodRecord" data-id="{{item.id}}">编辑</button>
+                <button class="delete-record-btn" bindtap="removeFood" data-id="{{item.id}}">删除</button>
+              </view>
+            </view>
+          </view>
         </view>
 
         <!-- 运动记录 -->
         <view class="exercise-section">
-          <view class="section-header">
-            <view class="section-title">运动记录</view>
+          <view class="section-header" bindtap="toggleSection" data-section="exerciseRecord">
+            <view class="section-title">
+              <text class="section-icon">🏃‍♂️</text>
+              <text>运动记录</text>
+            </view>
             <view class="section-summary">
-              已记录 {{dailyRecord.exercises.length}} 项 共 {{dailyRecord.totalExerciseCalories}} kcal
+              <text>已记录 {{dailyRecord.exercises.length}} 项 共 {{dailyRecord.totalExerciseCalories}} kcal</text>
+              <text class="expand-icon {{expandedSections.exerciseRecord ? 'expanded' : ''}}">▼</text>
             </view>
           </view>
           
+          <!--
           <view wx:if="{{dailyRecord.exercises.length > 0}}" class="exercise-list">
             <view wx:for="{{dailyRecord.exercises}}" wx:key="id" class="exercise-item">
               <view class="exercise-info">
@@ -386,11 +407,33 @@
               </button>
             </view>
           </view>
+          -->
           
           <button class="add-exercise-btn" bindtap="showExercisePicker">
             <text class="iconfont icon-plus"></text>
             <text>添加运动记录</text>
           </button>
+          
+          <!-- 展开的详细运动记录 -->
+          <view wx:if="{{expandedSections.exerciseRecord && dailyRecord.exercises.length > 0}}" class="detailed-records">
+            <view class="records-title">详细记录</view>
+            <view wx:for="{{dailyRecord.exercises}}" wx:key="id" class="detailed-record-item">
+              <view class="record-info">
+                <view class="record-name">{{item.name}}</view>
+                <view class="record-details">
+                  <text class="record-duration">{{item.duration}}分钟</text>
+                  <text class="record-calories">{{item.calories}}kcal</text>
+                  <text wx:if="{{item.details.distance}}" class="record-detail">{{item.details.distance}}km</text>
+                  <text wx:if="{{item.details.sets}}" class="record-detail">{{item.details.sets}}组</text>
+                  <text wx:if="{{item.details.weight}}" class="record-detail">{{item.details.weight}}kg</text>
+                </view>
+              </view>
+              <view class="record-actions">
+                <button class="edit-record-btn" bindtap="editExerciseRecord" data-id="{{item.id}}">编辑</button>
+                <button class="delete-record-btn" bindtap="removeExercise" data-id="{{item.id}}">删除</button>
+              </view>
+            </view>
+          </view>
         </view>
 
         <!-- 水分摄入 -->
@@ -936,53 +979,53 @@
             <view class="setting-item" bindtap="onExportData">
               <view class="setting-info">
                 <view class="setting-icon-container blue">
-                  <text class="iconfont icon-download"></text>
+                  <text class="setting-icon">📥</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">导出数据</text>
                   <text class="setting-desc">将您的健康数据导出为文件</text>
                 </view>
               </view>
-              <text class="iconfont icon-arrow-right setting-arrow"></text>
+              <text class="iconfont icon-arrow-right setting-arrow">▶</text>
             </view>
 
             <view class="setting-item" bindtap="onImportData">
               <view class="setting-info">
                 <view class="setting-icon-container green">
-                  <text class="iconfont icon-upload"></text>
+                  <text class="setting-icon">📤</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">导入数据</text>
                   <text class="setting-desc">从文件中导入您的健康数据</text>
                 </view>
               </view>
-              <text class="iconfont icon-arrow-right setting-arrow"></text>
+              <text class="iconfont icon-arrow-right setting-arrow">▶</text>
             </view>
 
             <view class="setting-item" bindtap="onResetSettings">
               <view class="setting-info">
                 <view class="setting-icon-container yellow">
-                  <text class="iconfont icon-refresh"></text>
+                  <text class="setting-icon">🔄</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">重置设置</text>
                   <text class="setting-desc">重置用户设置，保留记录数据</text>
                 </view>
               </view>
-              <text class="iconfont icon-arrow-right setting-arrow"></text>
+              <text class="iconfont icon-arrow-right setting-arrow">▶</text>
             </view>
 
             <view class="setting-item" bindtap="onDeleteAllData">
               <view class="setting-info">
                 <view class="setting-icon-container red">
-                  <text class="iconfont icon-delete"></text>
+                  <text class="setting-icon">🗑️</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">清空所有数据</text>
                   <text class="setting-desc">永久删除所有用户数据和记录</text>
                 </view>
               </view>
-              <text class="iconfont icon-arrow-right setting-arrow"></text>
+              <text class="iconfont icon-arrow-right setting-arrow">▶</text>
             </view>
           </view>
         </view>
@@ -1094,7 +1137,7 @@
   <exercise-picker 
     isOpen="{{showExercisePicker}}" 
     bind:close="hideSelectors"
-    bind:select="onExerciseSelected"
+    bind:confirm="onExerciseSelected"
   />
   
   <!-- 日期范围选择器 -->

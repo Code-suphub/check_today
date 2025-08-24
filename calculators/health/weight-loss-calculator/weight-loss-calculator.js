@@ -80,6 +80,13 @@ Page({
         rightCalf: '' // 右小腿围度 (cm)
       }
     },
+    
+    // 记录展开状态
+    expandedSections: {
+      foodIntake: false,
+      exerciseRecord: false
+    },
+    
     calorieNeeds: null,
     calorieDeficit: 0,
     stats: {
@@ -2406,6 +2413,63 @@ Page({
     };
   },
 
+  // 切换记录部分展开/收起
+  toggleSection(e) {
+    const { section } = e.currentTarget.dataset;
+    const key = `expandedSections.${section}`;
+    const currentValue = this.data.expandedSections[section];
+    
+    this.setData({
+      [key]: !currentValue
+    });
+    
+    console.log('🔄 切换记录展开状态:', section, !currentValue);
+  },
+
+  // 获取餐次类型名称
+  getMealTypeName(mealType) {
+    const mealTypeMap = {
+      breakfast: '早餐',
+      lunch: '午餐', 
+      dinner: '晚餐',
+      snack: '零食'
+    };
+    return mealTypeMap[mealType] || mealType;
+  },
+
+  // 编辑食物记录
+  editFoodRecord(e) {
+    const { id } = e.currentTarget.dataset;
+    const food = this.data.dailyRecord.foods.find(f => f.id === id);
+    
+    if (food) {
+      // 回填数据到食物选择器并打开
+      this.setData({
+        selectedMealType: food.mealType,
+        showFoodPicker: true,
+        editingFoodId: id
+      });
+      
+      console.log('✏️ 编辑食物记录:', food);
+    }
+  },
+
+  // 编辑运动记录  
+  editExerciseRecord(e) {
+    const { id } = e.currentTarget.dataset;
+    const exercise = this.data.dailyRecord.exercises.find(ex => ex.id === id);
+    
+    if (exercise) {
+      // 回填数据到运动选择器并打开
+      this.setData({
+        showExercisePicker: true,
+        editingExerciseId: id
+      });
+      
+      console.log('✏️ 编辑运动记录:', exercise);
+    }
+  },
+
   // 显示健康指标帮助信息
   showMetricHelp(e) {
     const metric = e.currentTarget.dataset.metric;
@@ -2449,6 +2513,26 @@ Page({
       visceralFat: {
         title: '内脏脂肪等级',
         content: '内脏脂肪是包围内脏器官的脂肪，过多会增加疾病风险。\n\n等级划分：\n• 1-9级：正常范围\n• 10-14级：偏高，需注意\n• 15-20级：高，存在健康风险\n\n健康风险：\n• 心血管疾病\n• 2型糖尿病\n• 高血压\n• 代谢综合征\n\n减少方法：\n• 有氧运动\n• 控制糖分摄入\n• 增加纤维食物\n• 减少压力'
+      },
+      idealWeight: {
+        title: '理想体重',
+        content: '理想体重是基于身高计算的健康体重范围。\n\n计算方法：\n• 男性：(身高cm - 80) × 0.7\n• 女性：(身高cm - 70) × 0.6\n\n意义：\n• 提供健康体重目标\n• 评估当前体重状况\n• 制定减重或增重计划\n\n注意事项：\n• 理想体重是参考值\n• 个体差异需要考虑\n• 肌肉量影响实际健康体重\n• 建议结合体脂率综合评估'
+      },
+      leanBodyMass: {
+        title: '瘦体重',
+        content: '瘦体重是指除脂肪以外的身体重量，包括肌肉、骨骼、内脏和水分。\n\n计算公式：\n瘦体重 = 总体重 - 脂肪重量\n\n重要性：\n• 反映肌肉量水平\n• 影响基础代谢率\n• 评估身体成分健康\n• 指导运动和营养计划\n\n提高方法：\n• 力量训练增肌\n• 充足蛋白质摄入\n• 规律的抗阻运动\n• 避免过度有氧运动'
+      },
+      muscleRate: {
+        title: '肌肉率',
+        content: '肌肉率是肌肉重量占总体重的百分比。\n\n健康范围：\n男性：\n• 20-29岁：38-54%\n• 30-39岁：37-52%\n• 40-49岁：35-50%\n• 50岁以上：33-48%\n\n女性：\n• 20-29岁：28-43%\n• 30-39岁：27-41%\n• 40-49岁：25-39%\n• 50岁以上：23-37%\n\n提升方法：\n• 力量训练\n• 高蛋白饮食\n• 充足休息\n• 渐进式超负荷训练'
+      },
+      boneMass: {
+        title: '骨量',
+        content: '骨量反映骨骼的重量和密度，是评估骨骼健康的重要指标。\n\n正常范围：\n• 成年男性：2.8-3.5kg\n• 成年女性：2.2-2.8kg\n• 随年龄增长会有所下降\n\n影响因素：\n• 年龄和性别\n• 体重和身高\n• 营养状况\n• 运动习惯\n• 激素水平\n\n保持健康：\n• 负重运动\n• 充足钙质摄入\n• 维生素D补充\n• 避免过度节食'
+      },
+      proteinNeeds: {
+        title: '蛋白质需求',
+        content: '蛋白质需求是指每日所需的蛋白质摄入量。\n\n推荐摄入量：\n• 普通人群：0.8-1.2g/kg体重\n• 运动人群：1.2-1.6g/kg体重\n• 力量训练：1.6-2.2g/kg体重\n• 减脂期间：1.6-2.4g/kg体重\n\n主要功能：\n• 维持肌肉量\n• 支持免疫系统\n• 促进组织修复\n• 提供饱腹感\n\n优质来源：\n• 瘦肉、鱼类\n• 蛋类、奶制品\n• 豆类、坚果\n• 蛋白粉补充'
       }
     };
     
