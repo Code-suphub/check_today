@@ -387,3 +387,307 @@
   background-color: #ccc;
   color: #999;
 }
+
+/* === 新增样式 - 动态字段支持 === */
+
+/* 字段容器 */
+.field-container {
+  margin-bottom: 32rpx;
+}
+
+/* 下拉选择器 */
+.select-picker {
+  width: 100%;
+}
+
+.picker-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  background-color: #f8f9fa;
+  border-radius: 12rpx;
+  border: 2rpx solid #e0e0e0;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.picker-arrow {
+  color: #999;
+  font-size: 24rpx;
+}
+
+/* 必填字段提示 */
+.required-empty {
+  border-color: #ff5252 !important;
+  background-color: #ffebee;
+}
+
+/* 多组训练样式 */
+.sets-section {
+  margin-top: 48rpx;
+  padding-top: 32rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.sets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.sets-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 模式切换样式 */
+.sets-mode-switch {
+  display: flex;
+  background-color: #f5f5f5;
+  border-radius: 20rpx;
+  padding: 4rpx;
+}
+
+.mode-btn {
+  background: none;
+  border: none;
+  padding: 12rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+  color: #666;
+  transition: all 0.3s;
+}
+
+.mode-btn.active {
+  background-color: #4CAF50;
+  color: white;
+  font-weight: 600;
+}
+
+/* 统一输入样式 */
+.unified-input-section {
+  background-color: #f8fffe;
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx;
+  border: 2rpx solid #e8f5e8;
+}
+
+.unified-input-row {
+  display: flex;
+  gap: 24rpx;
+  align-items: flex-end;
+}
+
+.unified-input-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.unified-label {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+}
+
+.unified-input {
+  width: 100%;
+  padding: 16rpx 12rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  text-align: center;
+  background-color: #fff;
+}
+
+.unified-input:focus {
+  border-color: #4CAF50;
+}
+
+.unified-unit {
+  font-size: 24rpx;
+  color: #666;
+  text-align: center;
+}
+
+.switch-tip {
+  margin-top: 24rpx;
+  padding: 16rpx;
+  background-color: #fff8e1;
+  border-radius: 12rpx;
+  border-left: 4rpx solid #FFC107;
+}
+
+.switch-tip text {
+  font-size: 24rpx;
+  color: #F57C00;
+}
+
+/* 差异化输入样式 */
+.individual-input-section {
+  background-color: #fff8f0;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 2rpx solid #ffe0cc;
+}
+
+.individual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 2rpx solid #ffe0cc;
+}
+
+.individual-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #E65100;
+}
+
+.individual-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.add-set-btn {
+  background: none;
+  border: 2rpx solid #4CAF50;
+  color: #4CAF50;
+  font-size: 24rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 20rpx;
+  background-color: #fff;
+}
+
+.add-set-btn:active {
+  background-color: #f1f8e9;
+}
+
+/* 单组样式 */
+.set-item {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid #e0e0e0;
+}
+
+.set-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #e0e0e0;
+}
+
+.set-number {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.remove-set-btn {
+  background: none;
+  border: 2rpx solid #ff5252;
+  color: #ff5252;
+  font-size: 22rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 16rpx;
+  background-color: #fff;
+}
+
+.remove-set-btn:active {
+  background-color: #ffebee;
+}
+
+/* 组内输入字段 */
+.set-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.set-input-group {
+  flex: 1;
+  min-width: 200rpx;
+}
+
+.set-input-label {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.set-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.set-number-input {
+  flex: 1;
+  padding: 16rpx 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  background-color: #fff;
+  color: #333;
+}
+
+.set-number-input:focus {
+  border-color: #4CAF50;
+  outline: none;
+}
+
+.set-input-unit {
+  font-size: 24rpx;
+  color: #666;
+  min-width: 60rpx;
+  text-align: center;
+}
+
+/* 搜索图标样式 */
+.search-icon {
+  font-size: 32rpx;
+  color: #999;
+  margin-right: 16rpx;
+}
+
+/* 确认按钮增强 */
+.form-actions .confirm-btn {
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+  border: none;
+  padding: 24rpx 48rpx;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(76, 175, 80, 0.3);
+  width: 100%;
+}
+
+.form-actions .confirm-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 2rpx 8rpx rgba(76, 175, 80, 0.3);
+}
+
+/* 响应式设计 */
+@media (max-width: 400px) {
+  .set-inputs {
+    flex-direction: column;
+  }
+  
+  .set-input-group {
+    flex: none;
+    width: 100%;
+  }
+}

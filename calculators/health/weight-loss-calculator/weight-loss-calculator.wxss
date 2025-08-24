@@ -268,7 +268,6 @@
 }
 
 .edit-btn {
-  display: inline-flex;
   align-items: center;
   background-color: #f5f5f5;
   border-radius: 12rpx;
@@ -276,6 +275,7 @@
   border: none;
   color: #2196F3;
   font-size: 24rpx;
+  flex-shrink: 0; 
 }
 
 /* 指标网格 */
@@ -292,11 +292,36 @@
   padding: 24rpx;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .metric-card:active {
   transform: translateY(2rpx);
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+.metric-card.clickable:active {
+  transform: scale(0.98);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12);
+}
+
+.help-icon {
+  position: absolute;
+  top: 16rpx;
+  right: 16rpx;
+  font-size: 24rpx;
+  color: #999;
+  opacity: 0.7;
+  transition: opacity 0.3s;
+}
+
+.advanced-help-icon {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  font-size: 20rpx;
+  color: #999;
+  opacity: 0.6;
 }
 
 .bmi-card {
@@ -1477,6 +1502,12 @@
 .setting-icon-container.purple {
   background-color: #F3E5F5;
   color: #9C27B0;
+}
+
+/* 设置图标样式 */
+.setting-icon {
+  font-size: 32rpx;
+  line-height: 1;
 }
 
 .setting-details {

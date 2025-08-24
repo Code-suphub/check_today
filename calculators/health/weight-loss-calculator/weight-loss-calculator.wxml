@@ -15,8 +15,8 @@
       Tab: {{activeTab}} | Step: {{profileStep}} | Loading: {{loading}}
     </view> -->
     
-    <!-- 档案页面 -->
-    <view wx:if="{{activeTab === 0}}" class="tab-content">
+      <!-- 档案页面 -->
+  <view wx:if="{{activeTab === 3}}" class="tab-content">
       <!-- 表单填写页面 -->
       <view wx:if="{{profileStep === 'form'}}" class="profile-form">
         <view class="form-header">
@@ -135,35 +135,37 @@
       <view wx:if="{{profileStep === 'metrics'}}" class="metrics-display">
         <!-- 用户信息卡片 -->
         <view class="user-card">
-          <view class="user-info">
-            <!--
-            <view class="user-avatar">
-              <text class="iconfont icon-user"></text>
-            </view>
-            -->
-            <view class="user-details">
-              <view class="user-stats">
-                <text class="stat-item">{{profile.height}}cm</text>
-                <text class="stat-divider">|</text>
-                <text class="stat-item">{{profile.weight}}kg</text>
-                <text class="stat-divider">|</text>
-                <text class="stat-item">{{profile.age}} 岁</text>
+          <view class="user-row">
+            <view class="user-info">
+              <!--
+              <view class="user-avatar">
+                <text class="iconfont icon-user"></text>
               </view>
-              <view class="user-type">
-                <text>{{genderOptions[genderIndex]}} · {{activityLevelOptions[activityLevelIndex]}}</text>
+              -->
+              <view class="user-details">
+                <view class="user-stats">
+                  <text class="stat-item">{{profile.height}}cm</text>
+                  <text class="stat-divider">|</text>
+                  <text class="stat-item">{{profile.weight}}kg</text>
+                  <text class="stat-divider">|</text>
+                  <text class="stat-item">{{profile.age}} 岁</text>
+                </view>
+                <view class="user-type">
+                  <text>{{genderOptions[genderIndex]}} · {{activityLevelOptions[activityLevelIndex]}}</text>
+                </view>
               </view>
             </view>
+            <button class="edit-btn" bindtap="onEditProfile">
+              <text class="iconfont icon-edit"></text>
+              <text>编辑</text>
+            </button>
           </view>
-          <button class="edit-btn" bindtap="onEditProfile">
-            <text class="iconfont icon-edit"></text>
-            <text>编辑</text>
-          </button>
         </view>
 
         <!-- 核心指标卡片 -->
         <view class="metrics-grid">
           <!-- BMI -->
-          <view class="metric-card bmi-card">
+          <view class="metric-card bmi-card clickable" bindtap="showMetricHelp" data-metric="bmi">
             <view class="metric-header">
               <text class="metric-title">BMI</text>
               <text class="metric-value bmi-{{metrics.bmi < 18.5 ? 'low' : metrics.bmi < 25 ? 'normal' : 'high'}}">{{metrics.bmi}}
@@ -172,28 +174,31 @@
             <view class="metric-status">
               <text class="status-text">{{metrics.bmiCategory || '正常'}}</text>
             </view>
+            <view class="help-icon">❓</view>
           </view>
 
           <!-- 基础代谢 -->
-          <view class="metric-card">
+          <view class="metric-card clickable" bindtap="showMetricHelp" data-metric="bmr">
             <view class="metric-header">
               <text class="metric-title">基础代谢</text>
               <text class="metric-value">{{metrics.bmr}}</text>
             </view>
             <view class="metric-unit">kcal/天</view>
+            <view class="help-icon">❓</view>
           </view>
 
           <!-- 每日消耗 -->
-          <view class="metric-card">
+          <view class="metric-card clickable" bindtap="showMetricHelp" data-metric="tdee">
             <view class="metric-header">
               <text class="metric-title">每日消耗</text>
               <text class="metric-value">{{metrics.tdee}}</text>
             </view>
             <view class="metric-unit">kcal/天</view>
+            <view class="help-icon">❓</view>
           </view>
 
           <!-- 体脂率 -->
-          <view class="metric-card" wx:if="{{metrics.bodyFatRate}}">
+          <view class="metric-card clickable" bindtap="showMetricHelp" data-metric="bodyFat" wx:if="{{metrics.bodyFatRate}}">
             <view class="metric-header">
               <text class="metric-title">体脂率</text>
               <text class="metric-value">{{metrics.bodyFatRate}}%</text>
@@ -201,6 +206,7 @@
             <view class="metric-status">
               <text class="status-text">{{metrics.bodyFatCategory || '正常'}}</text>
             </view>
+            <view class="help-icon">❓</view>
           </view>
         </view>
 
@@ -224,18 +230,21 @@
               <text class="item-label">骨量</text>
               <text class="item-value">{{metrics.boneMass}}kg</text>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.metabolicAge}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="metabolicAge" wx:if="{{metrics.metabolicAge}}">
               <text class="item-label">代谢年龄</text>
               <text class="item-value {{metrics.metabolicAge > profile.age + 5 ? 'age-high' : metrics.metabolicAge < profile.age - 5 ? 'age-good' : 'age-normal'}}">{{metrics.metabolicAge}}岁</text>
+              <view class="advanced-help-icon">❓</view>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.bodyAge}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="bodyAge" wx:if="{{metrics.bodyAge}}">
               <text class="item-label">身体年龄</text>
               <text class="item-value {{metrics.bodyAge > profile.age + 5 ? 'age-high' : metrics.bodyAge < profile.age - 5 ? 'age-good' : 'age-normal'}}">{{metrics.bodyAge}}岁</text>
+              <view class="advanced-help-icon">❓</view>
             </view>
-            <view class="advanced-item" wx:if="{{metrics.visceralFatLevel}}">
+            <view class="advanced-item clickable" bindtap="showMetricHelp" data-metric="visceralFat" wx:if="{{metrics.visceralFatLevel}}">
               <text class="item-label">内脏脂肪</text>
               <text class="item-value level-{{metrics.visceralFatLevel <= 9 ? 'good' : metrics.visceralFatLevel <= 14 ? 'normal' : 'high'}}">等级{{metrics.visceralFatLevel}}
               </text>
+              <view class="advanced-help-icon">❓</view>
             </view>
             <view class="advanced-item" wx:if="{{metrics.proteinNeeds}}">
               <text class="item-label">蛋白质需求</text>
@@ -284,7 +293,7 @@
     </view>
 
     <!-- 每日记录页面 -->
-    <view wx:if="{{activeTab === 1}}" class="tab-content daily-tab">
+    <view wx:if="{{activeTab === 0}}" class="tab-content daily-tab">
       <!-- 顶部统计 -->
       <view class="daily-top-stats">
         <view class="stats-grid">
@@ -609,7 +618,7 @@
     </view>
 
     <!-- 报告页面 -->
-    <view wx:if="{{activeTab === 2}}" class="tab-content report-tab">
+    <view wx:if="{{activeTab === 1}}" class="tab-content report-tab">
       <!-- 头部 -->
       <view class="report-header">
         <!-- 图表类型选择 -->
@@ -832,7 +841,7 @@
     </view>
 
     <!-- 知识页面 -->
-    <view wx:if="{{activeTab === 3}}" class="tab-content knowledge-tab">
+    <view wx:if="{{activeTab === 2}}" class="tab-content knowledge-tab">
       <!-- 头部 -->
       <view class="knowledge-header">
         <!-- 搜索框 -->
@@ -988,7 +997,7 @@
             <view class="setting-item">
               <view class="setting-info">
                 <view class="setting-icon-container gray">
-                  <text class="iconfont icon-info"></text>
+                  <text class="setting-icon">ℹ️</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">版本信息</text>
@@ -1000,7 +1009,7 @@
             <view class="setting-item">
               <view class="setting-info">
                 <view class="setting-icon-container gray">
-                  <text class="iconfont icon-info"></text>
+                  <text class="setting-icon">👨‍💻</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">开发者</text>
@@ -1012,7 +1021,7 @@
             <view class="setting-item">
               <view class="setting-info">
                 <view class="setting-icon-container gray">
-                  <text class="iconfont icon-info"></text>
+                  <text class="setting-icon">📅</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">更新时间</text>
@@ -1029,14 +1038,14 @@
             <view class="setting-item" bindtap="onFeedback">
               <view class="setting-info">
                 <view class="setting-icon-container purple">
-                  <text class="iconfont icon-message"></text>
+                  <text class="setting-icon">💬</text>
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">意见反馈</text>
                   <text class="setting-desc">告诉我们您的想法和建议</text>
                 </view>
               </view>
-              <text class="iconfont icon-arrow-right setting-arrow"></text>
+              <text class="iconfont icon-arrow-right setting-arrow">▶</text>
             </view>
           </view>
         </view>

@@ -70,7 +70,7 @@
         placeholder="100"
       />
       <text class="calculated-calories">
-        约 {{Math.round((selectedFood.calories * parseFloat(amount || '0')) / 100)}} kcal
+        约 {{curCalories}} kcal
       </text>
     </view>
 

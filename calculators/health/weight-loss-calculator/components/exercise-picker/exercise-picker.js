@@ -1,4 +1,4 @@
-// 运动选择器组件
+// 运动选择器组件 - 重构版
 Component({
   // 组件属性
   properties: {
@@ -20,20 +20,21 @@ Component({
     selectedExercise: null,
     
     // 输入表单数据
-    inputData: {
-      duration: '30',
-      distance: '',
-      sets: '3',
-      reps: '10',
-      weight: '',
-      additional_weight: '0',
-      count: '',
-      floors: '',
-      style: ''
-    },
+    inputData: {},
     
-    // 游泳泳姿等选项
-    swimStyles: []
+    // 支持多组输入的运动类型（如卧推、深蹲等）
+    currentSetIndex: 0,
+    sets: [],
+    
+    // 组数输入模式：'unified' - 统一输入，'individual' - 差异化输入
+    setsInputMode: 'unified',
+    
+    // 统一输入的组数据
+    unifiedSetData: {
+      sets: '',
+      reps: '',
+      weight: ''
+    }
   },
 
   // 生命周期
@@ -55,309 +56,427 @@ Component({
     // 加载运动数据库
     loadExerciseDatabase() {
       try {
-        // 引入运动数据库模块
-        const exerciseDatabase = require('../../data/exercise-database.js');
-        const categories = ['全部'];
-        const exercises = [];
+        console.log('🏃‍♂️ 开始加载运动数据库...');
+        const database = require('../../data/exercise-database.js');
+        console.log('📊 运动数据库加载完成:', database);
         
-        // 处理分类数据
-        exerciseDatabase.categories.forEach(category => {
+        // 提取所有运动并添加分类信息
+        const exercises = [];
+        const categories = ['全部'];
+        
+        database.categories.forEach(category => {
           categories.push(category.name);
-          
-          // 处理运动数据，添加分类信息
           category.exercises.forEach(exercise => {
             exercises.push({
               ...exercise,
-              category: category.name,
-              id: `${category.id}_${exercise.name}` // 生成唯一ID
+              categoryId: category.id,
+              categoryName: category.name,
+              id: `${category.id}_${exercise.name}`
             });
           });
         });
         
         this.setData({
+          exerciseDatabase: database,
           exerciseCategories: categories,
-          exerciseDatabase: exercises
+          filteredExercises: exercises
         });
         
-        this.updateFilteredExercises();
-        console.log('🏃 运动数据库加载成功，共', exercises.length, '项运动');
+        console.log('✅ 运动数据库设置完成:', {
+          分类数量: categories.length,
+          运动数量: exercises.length
+        });
         
       } catch (error) {
         console.error('❌ 运动数据库加载失败:', error);
-        // 使用默认数据
+        // 使用备用数据
         this.setData({
-          exerciseCategories: ['全部', '有氧运动', '力量训练'],
-          exerciseDatabase: [
-            { 
-              id: '1', 
-              name: '跑步', 
-              category: '有氧运动', 
+          exerciseCategories: ['全部', '有氧运动'],
+          filteredExercises: [
+            {
+              id: 'cardio_running',
+              name: '跑步',
+              categoryName: '有氧运动',
               type: 'time_distance',
+              params: [
+                { key: "duration", label: "时长", unit: "分钟", type: "number", required: false },
+                { key: "distance", label: "距离", unit: "公里", type: "number", required: false }
+              ],
               caloriesPerMinute: 10,
-              inputs: ['duration', 'distance'],
-              units: { duration: '分钟', distance: '公里' }
-            },
-            { 
-              id: '2', 
-              name: '深蹲', 
-              category: '力量训练', 
-              type: 'sets_reps_weight',
-              caloriesPerSet: 20,
-              inputs: ['sets', 'reps', 'weight'],
-              units: { sets: '组', reps: '个', weight: 'kg' }
+              description: '可按时长或距离计算消耗'
             }
           ]
         });
-        this.updateFilteredExercises();
       }
     },
 
-    // 关闭选择器
-    onClose() {
-      this.resetState();
-      this.triggerEvent('close');
-    },
-
-    // 搜索输入
-    onSearchInput(e) {
-      this.setData({
-        searchQuery: e.detail.value
-      });
-    },
-
-    // 分类选择
-    onCategoryChange(e) {
-      const category = e.currentTarget.dataset.category;
-      this.setData({
-        selectedCategory: category
-      });
-    },
-
-    // 更新过滤后的运动列表
+    // 更新筛选后的运动列表
     updateFilteredExercises() {
-      const { searchQuery, selectedCategory, exerciseDatabase } = this.data;
+      const { exerciseDatabase, searchQuery, selectedCategory } = this.data;
+      if (!exerciseDatabase || !exerciseDatabase.categories) return;
       
-      let filtered = exerciseDatabase;
+      let exercises = [];
       
-      // 按分类过滤
-      if (selectedCategory !== '全部') {
-        filtered = filtered.filter(exercise => exercise.category === selectedCategory);
-      }
+      // 提取所有运动
+      exerciseDatabase.categories.forEach(category => {
+        if (selectedCategory === '全部' || category.name === selectedCategory) {
+          category.exercises.forEach(exercise => {
+            exercises.push({
+              ...exercise,
+              categoryId: category.id,
+              categoryName: category.name,
+              id: `${category.id}_${exercise.name}`
+            });
+          });
+        }
+      });
       
-      // 按搜索关键词过滤
+      // 搜索过滤
       if (searchQuery) {
-        filtered = filtered.filter(exercise => 
+        exercises = exercises.filter(exercise => 
           exercise.name.toLowerCase().includes(searchQuery.toLowerCase())
         );
       }
       
-      this.setData({
-        filteredExercises: filtered
-      });
+      this.setData({ filteredExercises: exercises });
+      console.log('🔍 筛选后运动数量:', exercises.length);
+    },
+
+    // 分类切换
+    onCategoryChange(e) {
+      const category = e.currentTarget.dataset.category;
+      this.setData({ selectedCategory: category });
+    },
+
+    // 搜索输入
+    onSearchInput(e) {
+      this.setData({ searchQuery: e.detail.value });
     },
 
     // 选择运动
     onExerciseSelect(e) {
       const exerciseId = e.currentTarget.dataset.exercise;
-      const exercise = this.data.exerciseDatabase.find(ex => ex.id === exerciseId);
+      const exercise = this.data.filteredExercises.find(ex => ex.id === exerciseId);
       
       if (exercise) {
+        console.log('🏃‍♂️ 选择运动:', exercise);
+        
+        // 初始化输入数据
+        const inputData = {};
+        const sets = [];
+        
+        // 根据运动参数初始化输入字段
+        if (exercise.params) {
+          exercise.params.forEach(param => {
+            if (param.type === 'select') {
+              inputData[param.key] = param.options ? param.options[0] : '';
+            } else {
+              inputData[param.key] = '';
+            }
+          });
+        }
+        
+        // 如果是多组运动，初始化组数据
+        if (exercise.type && exercise.type.includes('sets')) {
+          sets.push({ index: 1, data: {} });
+        }
+        
         this.setData({
           selectedExercise: exercise,
-          showInputForm: true
+          showInputForm: true,
+          inputData: inputData,
+          sets: sets,
+          currentSetIndex: 0
         });
-        
-        // 根据运动类型初始化相应的输入数据
-        this.initializeInputData(exercise);
       }
     },
 
-    // 初始化输入数据
-    initializeInputData(exercise) {
-      const inputData = { ...this.data.inputData };
-      
-      // 重置所有输入
-      Object.keys(inputData).forEach(key => {
-        if (key === 'sets') inputData[key] = '3';
-        else if (key === 'reps') inputData[key] = '10';
-        else if (key === 'duration') inputData[key] = '30';
-        else if (key === 'additional_weight') inputData[key] = '0';
-        else inputData[key] = '';
+    // 返回运动列表
+    backToList() {
+      this.setData({
+        showInputForm: false,
+        selectedExercise: null,
+        inputData: {},
+        sets: [],
+        currentSetIndex: 0,
+        setsInputMode: 'unified',
+        unifiedSetData: {
+          sets: '',
+          reps: '',
+          weight: ''
+        }
       });
-      
-      // 特殊处理游泳
-      if (exercise.type === 'time_style' && exercise.styles) {
-        this.setData({
-          swimStyles: exercise.styles.map(style => style.name)
-        });
-        inputData.style = exercise.styles[0].name;
-      }
-      
-      this.setData({ inputData });
     },
 
-    // 输入值改变
+    // 输入变化处理
     onInputChange(e) {
-      const field = e.currentTarget.dataset.field;
+      const { field } = e.currentTarget.dataset;
       const value = e.detail.value;
       
       this.setData({
         [`inputData.${field}`]: value
       });
+      
+      console.log('📝 输入更新:', field, '=', value);
     },
 
-    // 选择器改变（如游泳泳姿）
-    onPickerChange(e) {
-      const field = e.currentTarget.dataset.field;
-      const index = e.detail.value;
-      const value = e.currentTarget.dataset.options.split(',')[index];
+    // 下拉选择变化处理  
+    onSelectChange(e) {
+      const { field } = e.currentTarget.dataset;
+      const value = e.detail.value;
+      const { selectedExercise } = this.data;
+      
+      if (selectedExercise && selectedExercise.params) {
+        const param = selectedExercise.params.find(p => p.key === field);
+        if (param && param.options) {
+          const selectedValue = param.options[value];
+          this.setData({
+            [`inputData.${field}`]: selectedValue
+          });
+          
+          console.log('📋 选择更新:', field, '=', selectedValue);
+        }
+      }
+    },
+
+    // 添加新组 (用于力量训练)
+    addSet() {
+      const { sets, setsInputMode } = this.data;
+      const newSet = {
+        index: sets.length + 1,
+        data: {}
+      };
+      
+      const newSets = [...sets, newSet];
       
       this.setData({
-        [`inputData.${field}`]: value
+        sets: newSets,
+        currentSetIndex: sets.length
       });
+      
+      // 如果是差异化输入模式，同步更新统一输入的组数
+      if (setsInputMode === 'individual') {
+        this.setData({
+          'unifiedSetData.sets': newSets.length.toString()
+        });
+      }
+      
+      console.log('➕ 添加新组:', newSet.index);
     },
 
-    // 确认添加运动
+    // 删除组
+    removeSet(e) {
+      const { index } = e.currentTarget.dataset;
+      const { sets, setsInputMode } = this.data;
+      const newSets = sets.filter(set => set.index !== parseInt(index));
+      
+      // 重新排序
+      newSets.forEach((set, i) => {
+        set.index = i + 1;
+      });
+      
+      this.setData({
+        sets: newSets,
+        currentSetIndex: Math.max(0, newSets.length - 1)
+      });
+      
+      // 如果是差异化输入模式，同步更新统一输入的组数
+      if (setsInputMode === 'individual') {
+        this.setData({
+          'unifiedSetData.sets': newSets.length.toString()
+        });
+      }
+      
+      console.log('➖ 删除组:', index, '剩余组数:', newSets.length);
+    },
+
+    // 统一输入数据变化
+    onUnifiedInputChange(e) {
+      const { field } = e.currentTarget.dataset;
+      const value = e.detail.value;
+      
+      this.setData({
+        [`unifiedSetData.${field}`]: value
+      });
+      
+      console.log('📝 统一输入更新:', field, '=', value);
+    },
+
+    // 切换到差异化输入模式
+    switchToIndividualMode() {
+      const { unifiedSetData } = this.data;
+      const numSets = parseInt(unifiedSetData.sets) || 1;
+      
+      // 生成对应数量的组
+      const sets = [];
+      for (let i = 1; i <= numSets; i++) {
+        sets.push({
+          index: i,
+          data: {
+            reps: unifiedSetData.reps || '',
+            weight: unifiedSetData.weight || ''
+          }
+        });
+      }
+      
+      this.setData({
+        setsInputMode: 'individual',
+        sets: sets
+      });
+      
+      console.log('🔄 切换到差异化输入模式，生成', numSets, '组');
+    },
+
+    // 切换回统一输入模式
+    switchToUnifiedMode() {
+      this.setData({
+        setsInputMode: 'unified',
+        sets: []
+      });
+      
+      console.log('🔄 切换回统一输入模式');
+    },
+
+    // 组数据输入变化
+    onSetInputChange(e) {
+      const { field, setIndex } = e.currentTarget.dataset;
+      const value = e.detail.value;
+      const { sets } = this.data;
+      
+      const updatedSets = sets.map(set => {
+        if (set.index === parseInt(setIndex)) {
+          return {
+            ...set,
+            data: {
+              ...set.data,
+              [field]: value
+            }
+          };
+        }
+        return set;
+      });
+      
+      this.setData({ sets: updatedSets });
+      console.log('📝 组数据更新:', `组${setIndex}`, field, '=', value);
+    },
+
+    // 确认选择
     confirmExercise() {
-      const { selectedExercise, inputData } = this.data;
+      const { selectedExercise, inputData, sets } = this.data;
       
       if (!selectedExercise) return;
       
-      // 计算热量消耗
-      const calories = this.calculateCalories(selectedExercise, inputData);
+      // 验证必填字段
+      const requiredFields = selectedExercise.params ? 
+        selectedExercise.params.filter(param => param.required) : [];
       
-      if (calories <= 0) {
-        wx.showToast({
-          title: '请输入有效的运动数据',
-          icon: 'none'
-        });
-        return;
+      for (const field of requiredFields) {
+        const value = inputData[field.key];
+        if (!value || value.trim() === '') {
+          wx.showToast({
+            title: `请输入${field.label}`,
+            icon: 'none'
+          });
+          return;
+        }
       }
+      
+      // 计算运动消耗
+      const calories = this.calculateCalories(selectedExercise, inputData, sets);
       
       // 构建运动记录
       const exerciseRecord = {
+        id: Date.now(),
         name: selectedExercise.name,
+        category: selectedExercise.categoryName,
         type: selectedExercise.type,
-        calories: Math.round(calories),
-        ...this.getExerciseDetails(selectedExercise, inputData)
+        calories: calories,
+        inputData: inputData,
+        sets: sets.length > 0 ? sets : null,
+        timestamp: new Date().toISOString()
       };
       
-      // 触发选择事件
-      this.triggerEvent('select', {
-        exercise: exerciseRecord
-      });
+      console.log('✅ 运动记录创建:', exerciseRecord);
       
+      // 触发父组件事件
+      this.triggerEvent('confirm', exerciseRecord);
+      
+      // 关闭弹窗
       this.onClose();
     },
 
-    // 计算热量消耗
-    calculateCalories(exercise, inputData) {
+    // 计算运动消耗
+    calculateCalories(exercise, inputData, sets) {
       let calories = 0;
       
-      switch (exercise.type) {
-        case 'time':
-          calories = parseFloat(inputData.duration) * exercise.caloriesPerMinute;
-          break;
-          
-        case 'time_distance':
-          if (inputData.duration) {
-            calories = parseFloat(inputData.duration) * exercise.caloriesPerMinute;
-          } else if (inputData.distance) {
-            calories = parseFloat(inputData.distance) * exercise.caloriesPerKm;
-          }
-          break;
-          
-        case 'time_style':
-          if (exercise.styles && inputData.style) {
-            const style = exercise.styles.find(s => s.name === inputData.style);
-            if (style) {
-              calories = parseFloat(inputData.duration) * style.caloriesPerMinute;
+      try {
+        switch (exercise.type) {
+          case 'time':
+            calories = (parseFloat(inputData.duration) || 0) * (exercise.caloriesPerMinute || 0);
+            break;
+            
+          case 'time_distance':
+            const duration = parseFloat(inputData.duration) || 0;
+            const distance = parseFloat(inputData.distance) || 0;
+            
+            if (duration > 0) {
+              calories = duration * (exercise.caloriesPerMinute || 0);
+            } else if (distance > 0) {
+              calories = distance * (exercise.caloriesPerKm || 0);
             }
-          }
-          break;
-          
-        case 'sets_reps':
-          calories = parseFloat(inputData.sets) * parseFloat(inputData.reps) * exercise.caloriesPerRep;
-          break;
-          
-        case 'sets_reps_weight':
-          const baseCalories = parseFloat(inputData.sets) * exercise.caloriesPerSet;
-          const weightBonus = parseFloat(inputData.weight || 0) * exercise.weightMultiplier;
-          calories = baseCalories + weightBonus;
-          break;
-          
-        case 'sets_reps_bodyweight':
-          calories = parseFloat(inputData.sets) * parseFloat(inputData.reps) * exercise.caloriesPerRep;
-          if (inputData.additional_weight) {
-            calories += parseFloat(inputData.additional_weight) * exercise.bodyWeightMultiplier;
-          }
-          break;
-          
-        case 'sets_time':
-          calories = parseFloat(inputData.sets) * (parseFloat(inputData.duration) / 60) * exercise.caloriesPerMinute;
-          break;
-          
-        case 'time_count':
-          if (inputData.duration) {
-            calories = parseFloat(inputData.duration) * exercise.caloriesPerMinute;
-          } else if (inputData.count) {
-            calories = parseFloat(inputData.count) / 100 * exercise.caloriesPer100;
-          }
-          break;
+            break;
+            
+          case 'time_style':
+            const styleDuration = parseFloat(inputData.duration) || 0;
+            const style = inputData.style;
+            
+            if (exercise.styles && exercise.styles[style]) {
+              calories = styleDuration * exercise.styles[style].caloriesPerMinute;
+            } else {
+              calories = styleDuration * (exercise.caloriesPerMinute || 0);
+            }
+            break;
+            
+          case 'sets_reps':
+          case 'sets_reps_weight':
+            const numSets = sets.length > 0 ? sets.length : (parseFloat(inputData.sets) || 1);
+            calories = numSets * (exercise.caloriesPerSet || 0);
+            break;
+            
+          case 'time_count':
+            const timeCals = (parseFloat(inputData.duration) || 0) * (exercise.caloriesPerMinute || 0);
+            const countCals = (parseFloat(inputData.count) || 0) * (exercise.caloriesPer100 || 0) / 100;
+            calories = Math.max(timeCals, countCals);
+            break;
+            
+          case 'time_floors':
+            const floorTimeCals = (parseFloat(inputData.duration) || 0) * (exercise.caloriesPerMinute || 0);
+            const floorCals = (parseFloat(inputData.floors) || 0) * (exercise.caloriesPerFloor || 0);
+            calories = Math.max(floorTimeCals, floorCals);
+            break;
+            
+          default:
+            calories = 100; // 默认值
+        }
+      } catch (error) {
+        console.error('❌ 计算运动消耗失败:', error);
+        calories = 100;
       }
       
-      return calories;
+      return Math.round(calories);
     },
 
-    // 获取运动详情描述
-    getExerciseDetails(exercise, inputData) {
-      const details = {
-        description: exercise.description || '',
-        inputs: {}
-      };
-      
-      // 根据运动类型添加输入信息
-      if (exercise.inputs) {
-        exercise.inputs.forEach(input => {
-          if (inputData[input] && inputData[input] !== '0') {
-            details.inputs[input] = {
-              value: inputData[input],
-              unit: exercise.units ? exercise.units[input] : ''
-            };
-          }
-        });
-      }
-      
-      return details;
-    },
-
-    // 重置状态
-    resetState() {
+    // 关闭弹窗
+    onClose() {
       this.setData({
-        searchQuery: '',
-        selectedCategory: '全部',
         showInputForm: false,
         selectedExercise: null,
-        inputData: {
-          duration: '30',
-          distance: '',
-          sets: '3',
-          reps: '10',
-          weight: '',
-          additional_weight: '0',
-          count: '',
-          floors: '',
-          style: ''
-        }
+        inputData: {},
+        sets: [],
+        searchQuery: '',
+        selectedCategory: '全部'
       });
-    },
-
-    // 返回选择列表
-    backToList() {
-      this.setData({
-        showInputForm: false,
-        selectedExercise: null
-      });
+      this.triggerEvent('close');
     }
   }
 });

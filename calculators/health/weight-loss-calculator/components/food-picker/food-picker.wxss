@@ -177,13 +177,13 @@
 
 .amount-input {
   width: 100%;
-  padding: 24rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 16rpx;
+  height: 96rpx;          /* 你想要的整体高度 */
+  line-height: 96rpx;     /* 关键：和 height 同值 */
+  padding: 0 32rpx;       /* 水平留白即可，不要再给上下 padding */
   font-size: 32rpx;
-  text-align: center;
-  font-weight: 600;
-  margin-bottom: 16rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  box-sizing: border-box;
 }
 
 .calculated-calories {

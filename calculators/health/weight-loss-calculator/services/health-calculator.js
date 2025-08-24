@@ -166,12 +166,51 @@ function calculateHealthMetrics(profile) {
     (bodyFat - (gender === 'male' ? 10 : 15)) * 0.8 + (bmi - 22) * 0.5
   ));
 
-  // 改进的代谢年龄计算
-  const avgBmrForAge = gender === 'male' ? 
-    1800 - 10 * a : 1400 - 7 * a;
-  const metabolicAge = Math.max(18, Math.min(80, 
-    a + (avgBmrForAge - bmr) / (gender === 'male' ? 10 : 7)
-  ));
+  // 改进的代谢年龄计算 - 基于BMI、体脂率和BMR综合评估
+  let metabolicAge = a; // 从实际年龄开始
+  
+  // BMI影响（±10岁）
+  if (bmi < 18.5) {
+    metabolicAge += 2; // 过轻增加2岁
+  } else if (bmi >= 25 && bmi < 30) {
+    metabolicAge += 3; // 超重增加3岁
+  } else if (bmi >= 30 && bmi < 35) {
+    metabolicAge += 6; // 肥胖增加6岁
+  } else if (bmi >= 35) {
+    metabolicAge += 10; // 重度肥胖增加10岁
+  }
+  
+  // 体脂率影响（±8岁）
+  const healthyBodyFat = gender === 'male' ? 15 : 25;
+  const bodyFatDiff = bodyFat - healthyBodyFat;
+  if (bodyFatDiff > 10) {
+    metabolicAge += 8; // 体脂过高
+  } else if (bodyFatDiff > 5) {
+    metabolicAge += 4; // 体脂偏高
+  } else if (bodyFatDiff < -5) {
+    metabolicAge -= 3; // 体脂很低
+  } else if (bodyFatDiff < -2) {
+    metabolicAge -= 1; // 体脂良好
+  }
+  
+  // BMR效率影响（±5岁）
+  const expectedBmrForWeight = gender === 'male' ? 
+    (10 * w + 6.25 * 175 - 5 * 25 + 5) : // 标准男性（175cm, 25岁）
+    (10 * w + 6.25 * 165 - 5 * 25 - 161); // 标准女性（165cm, 25岁）
+  
+  const bmrEfficiency = bmr / expectedBmrForWeight;
+  if (bmrEfficiency < 0.9) {
+    metabolicAge += 5; // 代谢效率低
+  } else if (bmrEfficiency < 0.95) {
+    metabolicAge += 2; // 代谢效率偏低
+  } else if (bmrEfficiency > 1.1) {
+    metabolicAge -= 3; // 代谢效率高
+  } else if (bmrEfficiency > 1.05) {
+    metabolicAge -= 1; // 代谢效率良好
+  }
+  
+  // 限制在合理范围内
+  metabolicAge = Math.max(18, Math.min(80, Math.round(metabolicAge)));
 
   // 身体年龄计算（综合指标）
   const bodyAge = Math.round((metabolicAge * 0.4 + 

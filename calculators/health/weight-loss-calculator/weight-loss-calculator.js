@@ -10,13 +10,8 @@ Page({
     // 当前活跃的标签页
     activeTab: 0,
     
-    // 标签页配置
+    // 标签页配置 - 新顺序：记录、报告、知识、档案、设置
     tabs: [
-      { 
-        name: '档案', 
-        icon: 'user',
-        activeIcon: 'user-fill' 
-      },
       { 
         name: '记录', 
         icon: 'calendar',
@@ -31,6 +26,11 @@ Page({
         name: '知识', 
         icon: 'book',
         activeIcon: 'book-fill' 
+      },
+      { 
+        name: '档案', 
+        icon: 'user',
+        activeIcon: 'user-fill' 
       },
       { 
         name: '设置', 
@@ -264,7 +264,7 @@ Page({
     this.refreshCurrentTab();
     
     // 如果切换到报告页面，重新绘制图表
-    if (index === 2) {
+    if (index === 1) {
       console.log('📊 切换到报告页面，准备重绘图表');
       setTimeout(() => {
         this.updateChart();
@@ -279,21 +279,21 @@ Page({
     const { activeTab } = this.data;
     
     switch (activeTab) {
-      case 0: // 档案
-        this.loadUserProfile();
-        break;
-      case 1: // 记录
+      case 0: // 记录
         this.loadDailyRecord();
         break;
-      case 2: // 报告
+      case 1: // 报告
         this.loadHistoryData();
         // 延迟重绘图表，确保DOM已渲染
         setTimeout(() => {
           this.updateChart();
         }, 200);
         break;
-      case 3: // 知识
-        this.loadKnowledgeArticles();
+      case 2: // 知识
+        // 知识页面暂无需特殊处理
+        break;
+      case 3: // 档案
+        this.loadUserProfile();
         break;
       case 4: // 设置
         this.loadSettings();
@@ -321,9 +321,21 @@ Page({
         });
         
         await this.calculateAndShowMetrics();
+      } else {
+        console.log('👋 首次使用，引导用户填写档案');
+        // 首次使用，自动跳转到档案页面
+        this.setData({ 
+          activeTab: 3, // 档案页面的新索引
+          profileStep: 'form'
+        });
       }
     } catch (error) {
       console.error('❌ 加载用户档案失败:', error);
+      // 出错时也跳转到档案页面
+      this.setData({ 
+        activeTab: 3,
+        profileStep: 'form'
+      });
     }
   },
 
@@ -969,54 +981,365 @@ Page({
     });
   },
 
-  // 生成智能健康建议
+  // 生成智能健康建议 - 增强版
   generateHealthSuggestions(calorieDeficit, exerciseDuration, weightTrend) {
     const suggestions = [];
+    const { reportData, chartData } = this.data;
     
-    // 热量缺口智能分析
-    if (calorieDeficit < 0) {
-      suggestions.push(`❌ 热量过剩${Math.abs(calorieDeficit)}卡，建议减少高热量食物或增加运动`);
-    } else if (calorieDeficit < 200) {
-      suggestions.push('⚠️ 热量缺口偏小，可适当减少100-200卡摄入或增加运动');
+    // 获取更多数据用于复杂分析
+    const recentDays = chartData ? chartData.slice(-7) : [];
+    const weightChange = reportData.weightChange || 0;
+    const avgCalories = recentDays.length > 0 ? 
+      recentDays.reduce((sum, day) => sum + (day.calories || 0), 0) / recentDays.length : 0;
+    
+    // === 1. 热量缺口深度分析 ===
+    const calorieStatus = this.analyzeCalorieStatus(calorieDeficit, avgCalories);
+    suggestions.push(...calorieStatus);
+    
+    // === 2. 运动强度与类型分析 ===
+    const exerciseStatus = this.analyzeExerciseStatus(exerciseDuration, recentDays);
+    suggestions.push(...exerciseStatus);
+    
+    // === 3. 体重变化趋势分析 ===
+    const weightStatus = this.analyzeWeightTrend(weightTrend, weightChange, recentDays);
+    suggestions.push(...weightStatus);
+    
+    // === 4. 数据一致性分析 ===
+    const consistencyStatus = this.analyzeDataConsistency(recentDays);
+    suggestions.push(...consistencyStatus);
+    
+    // === 5. 身体维度变化分析 ===
+    const measurementStatus = this.analyzeMeasurementTrends(recentDays);
+    suggestions.push(...measurementStatus);
+    
+    // === 6. 综合健康状态评估 ===
+    const overallStatus = this.analyzeOverallStatus(calorieDeficit, exerciseDuration, weightTrend, recentDays);
+    suggestions.push(...overallStatus);
+    
+    // 按重要性排序并返回最相关的建议
+    return this.prioritizeSuggestions(suggestions).slice(0, 6);
+  },
+
+  // 热量状态分析
+  analyzeCalorieStatus(calorieDeficit, avgCalories) {
+    const suggestions = [];
+    
+    if (calorieDeficit < -500) {
+      suggestions.push({
+        text: `🚨 热量严重过剩${Math.abs(calorieDeficit)}卡，可能导致快速增重`,
+        priority: 10,
+        category: 'critical'
+      });
+      suggestions.push({
+        text: '建议：立即调整饮食结构，减少高脂、高糖食物摄入',
+        priority: 9,
+        category: 'action'
+      });
+    } else if (calorieDeficit < -200) {
+      suggestions.push({
+        text: `⚠️ 热量过剩${Math.abs(calorieDeficit)}卡，减重效果可能受影响`,
+        priority: 8,
+        category: 'warning'
+      });
+    } else if (calorieDeficit < 150) {
+      suggestions.push({
+        text: '📊 热量缺口较小，减重速度可能偏慢，建议微调饮食',
+        priority: 6,
+        category: 'info'
+      });
+    } else if (calorieDeficit > 1000) {
+      suggestions.push({
+        text: `🚨 热量缺口过大(${calorieDeficit}卡)，可能导致代谢下降和肌肉流失`,
+        priority: 10,
+        category: 'critical'
+      });
+      suggestions.push({
+        text: '建议：适当增加优质蛋白质和复合碳水化合物摄入',
+        priority: 9,
+        category: 'action'
+      });
     } else if (calorieDeficit > 800) {
-      suggestions.push('⚠️ 热量缺口过大，可能影响代谢，建议适当增加营养摄入');
+      suggestions.push({
+        text: `⚠️ 热量缺口偏大(${calorieDeficit}卡)，注意营养均衡`,
+        priority: 7,
+        category: 'warning'
+      });
     } else {
-      suggestions.push(`✅ 热量控制良好，每日缺口${calorieDeficit}卡符合健康标准`);
+      suggestions.push({
+        text: `✅ 热量控制良好，每日${calorieDeficit}卡缺口处于健康范围`,
+        priority: 4,
+        category: 'positive'
+      });
     }
     
-    // 运动时长智能分析
-    if (exerciseDuration < 15) {
-      suggestions.push('❌ 运动严重不足，建议每天至少30分钟中等强度运动');
+    // 热量摄入波动分析
+    if (avgCalories > 0) {
+      if (avgCalories < 1200) {
+        suggestions.push({
+          text: '⚠️ 平均热量摄入过低，可能影响基础代谢和身体健康',
+          priority: 8,
+          category: 'warning'
+        });
+      } else if (avgCalories > 3000) {
+        suggestions.push({
+          text: '📈 平均热量摄入较高，建议控制份量和选择低热量食物',
+          priority: 7,
+          category: 'warning'
+        });
+      }
+    }
+    
+    return suggestions;
+  },
+
+  // 运动状态分析
+  analyzeExerciseStatus(exerciseDuration, recentDays) {
+    const suggestions = [];
+    
+    // 运动频率分析
+    const exerciseDays = recentDays.filter(day => day.exercise > 0).length;
+    const exerciseFrequency = exerciseDays / Math.max(recentDays.length, 1);
+    
+    if (exerciseDuration < 10) {
+      suggestions.push({
+        text: '🚨 运动严重不足，建议从每天15-20分钟轻度运动开始',
+        priority: 10,
+        category: 'critical'
+      });
     } else if (exerciseDuration < 30) {
-      suggestions.push('⚠️ 运动量偏少，建议逐步增加至30-60分钟提高效果');
+      suggestions.push({
+        text: `⚠️ 运动量偏少(${exerciseDuration}分钟)，建议逐步增加至30-45分钟`,
+        priority: 7,
+        category: 'warning'
+      });
     } else if (exerciseDuration > 120) {
-      suggestions.push('⚠️ 运动时长过长，注意合理安排休息避免疲劳');
+      suggestions.push({
+        text: `⚠️ 运动时长过长(${exerciseDuration}分钟)，注意避免过度训练`,
+        priority: 6,
+        category: 'warning'
+      });
     } else {
-      suggestions.push(`✅ 运动量适宜，每日${exerciseDuration}分钟符合健康标准`);
+      suggestions.push({
+        text: `✅ 运动量适宜，每日${exerciseDuration}分钟符合健康标准`,
+        priority: 3,
+        category: 'positive'
+      });
     }
     
-    // 体重趋势智能分析
+    // 运动频率分析
+    if (exerciseFrequency < 0.3) {
+      suggestions.push({
+        text: `📅 运动频率偏低(${Math.round(exerciseFrequency * 100)}%)，建议增加运动天数`,
+        priority: 8,
+        category: 'warning'
+      });
+    } else if (exerciseFrequency > 0.9) {
+      suggestions.push({
+        text: '💪 运动频率很高，注意安排适当的休息日促进恢复',
+        priority: 5,
+        category: 'info'
+      });
+    } else if (exerciseFrequency > 0.6) {
+      suggestions.push({
+        text: `✅ 运动频率良好(${Math.round(exerciseFrequency * 100)}%)，保持规律性`,
+        priority: 3,
+        category: 'positive'
+      });
+    }
+    
+    return suggestions;
+  },
+
+  // 体重趋势分析
+  analyzeWeightTrend(weightTrend, weightChange, recentDays) {
+    const suggestions = [];
+    const weeklyChange = Math.abs(weightChange);
+    
     if (weightTrend === 'up') {
-      suggestions.push('📈 体重呈上升趋势，建议检查饮食记录并调整计划');
+      if (weeklyChange > 1) {
+        suggestions.push({
+          text: `🚨 体重快速上升(${weeklyChange.toFixed(1)}kg/周)，建议立即调整计划`,
+          priority: 10,
+          category: 'critical'
+        });
+      } else {
+        suggestions.push({
+          text: `📈 体重轻微上升，可能是水分波动，继续观察并微调饮食`,
+          priority: 6,
+          category: 'warning'
+        });
+      }
     } else if (weightTrend === 'down') {
-      suggestions.push('📉 减重进展良好，体重下降趋势稳定，继续保持');
+      if (weeklyChange > 1.5) {
+        suggestions.push({
+          text: `⚠️ 减重速度过快(${weeklyChange.toFixed(1)}kg/周)，注意营养和健康`,
+          priority: 7,
+          category: 'warning'
+        });
+      } else if (weeklyChange > 0.5) {
+        suggestions.push({
+          text: `✅ 减重进展理想(${weeklyChange.toFixed(1)}kg/周)，继续保持当前节奏`,
+          priority: 2,
+          category: 'positive'
+        });
+      } else {
+        suggestions.push({
+          text: `📉 减重速度偏慢，可适当增加运动强度或优化饮食结构`,
+          priority: 5,
+          category: 'info'
+        });
+      }
     } else {
-      suggestions.push('➡️ 体重保持稳定，如需减重可适当调整饮食或运动强度');
+      suggestions.push({
+        text: '➡️ 体重保持稳定，如需减重可调整热量缺口或运动计划',
+        priority: 4,
+        category: 'info'
+      });
     }
     
-    // 综合状态智能建议
-    if (calorieDeficit > 500 && exerciseDuration > 60) {
-      suggestions.push('🏃‍♂️ 减重强度较高，注意营养均衡和充足休息');
-    } else if (calorieDeficit < 300 && exerciseDuration < 30) {
-      suggestions.push('💪 可通过增加运动频率或控制饮食来提升减重效果');
+    return suggestions;
+  },
+
+  // 数据一致性分析
+  analyzeDataConsistency(recentDays) {
+    const suggestions = [];
+    
+    if (recentDays.length >= 5) {
+      const recordedDays = recentDays.filter(day => 
+        day.calories > 0 || day.exercise > 0 || day.weight > 0
+      ).length;
+      const consistency = recordedDays / recentDays.length;
+      
+      if (consistency < 0.6) {
+        suggestions.push({
+          text: `📝 数据记录不够完整(${Math.round(consistency * 100)}%)，影响分析准确性`,
+          priority: 6,
+          category: 'info'
+        });
+      } else if (consistency > 0.8) {
+        suggestions.push({
+          text: `📊 数据记录很完整(${Math.round(consistency * 100)}%)，分析结果可靠`,
+          priority: 2,
+          category: 'positive'
+        });
+      }
     }
     
-    // 根据数据添加针对性建议
-    if (exerciseDuration >= 30 && calorieDeficit >= 300) {
-      suggestions.push('🌟 当前状态优秀，预计每周可健康减重0.5-1kg');
+    return suggestions;
+  },
+
+  // 身体维度趋势分析
+  analyzeMeasurementTrends(recentDays) {
+    const suggestions = [];
+    
+    if (recentDays.length >= 3) {
+      const measurementDays = recentDays.filter(day => 
+        day.waist > 0 || day.leftArm > 0 || day.leftThigh > 0
+      );
+      
+      if (measurementDays.length >= 2) {
+        const latest = measurementDays[measurementDays.length - 1];
+        const previous = measurementDays[0];
+        
+        if (latest.waist && previous.waist) {
+          const waistChange = latest.waist - previous.waist;
+          if (waistChange < -1) {
+            suggestions.push({
+              text: `📏 腰围减少${Math.abs(waistChange).toFixed(1)}cm，内脏脂肪可能在减少`,
+              priority: 3,
+              category: 'positive'
+            });
+          } else if (waistChange > 1) {
+            suggestions.push({
+              text: `📏 腰围增加${waistChange.toFixed(1)}cm，建议加强核心训练`,
+              priority: 6,
+              category: 'warning'
+            });
+          }
+        }
+      } else {
+        suggestions.push({
+          text: '📏 建议定期记录身体维度，更全面了解身体变化',
+          priority: 4,
+          category: 'info'
+        });
+      }
     }
     
-    return suggestions.slice(0, 4); // 返回最相关的4条建议
+    return suggestions;
+  },
+
+  // 综合状态评估
+  analyzeOverallStatus(calorieDeficit, exerciseDuration, weightTrend, recentDays) {
+    const suggestions = [];
+    
+    // 计算综合健康评分
+    let score = 50; // 基础分数
+    
+    // 热量控制评分
+    if (calorieDeficit >= 300 && calorieDeficit <= 700) score += 20;
+    else if (calorieDeficit >= 150 && calorieDeficit < 300) score += 10;
+    else if (calorieDeficit < 0) score -= 20;
+    else if (calorieDeficit > 800) score -= 15;
+    
+    // 运动评分
+    if (exerciseDuration >= 30 && exerciseDuration <= 90) score += 20;
+    else if (exerciseDuration >= 15 && exerciseDuration < 30) score += 10;
+    else if (exerciseDuration < 15) score -= 15;
+    else if (exerciseDuration > 120) score -= 10;
+    
+    // 体重趋势评分
+    if (weightTrend === 'down') score += 10;
+    else if (weightTrend === 'up') score -= 10;
+    
+    score = Math.max(0, Math.min(100, score));
+    
+    if (score >= 80) {
+      suggestions.push({
+        text: `🌟 综合健康状态优秀(${score}分)，预计可稳定减重0.5-1kg/周`,
+        priority: 1,
+        category: 'excellent'
+      });
+    } else if (score >= 60) {
+      suggestions.push({
+        text: `👍 健康状态良好(${score}分)，稍作调整即可达到最佳状态`,
+        priority: 3,
+        category: 'good'
+      });
+    } else if (score >= 40) {
+      suggestions.push({
+        text: `⚠️ 健康状态一般(${score}分)，建议重点改善饮食或运动`,
+        priority: 7,
+        category: 'warning'
+      });
+    } else {
+      suggestions.push({
+        text: `🚨 健康状态需要改善(${score}分)，建议制定系统性改善计划`,
+        priority: 10,
+        category: 'critical'
+      });
+    }
+    
+    return suggestions;
+  },
+
+  // 建议优先级排序
+  prioritizeSuggestions(suggestions) {
+    return suggestions
+      .sort((a, b) => b.priority - a.priority)
+      .map(item => {
+        const icons = {
+          critical: '🚨',
+          warning: '⚠️',
+          info: '💡',
+          positive: '✅',
+          excellent: '🌟',
+          good: '👍',
+          action: '🎯'
+        };
+        const icon = icons[item.category] || '•';
+        return `${icon} ${item.text}`;
+      });
   },
 
   // 生成图表数据
@@ -1369,7 +1692,7 @@ Page({
       console.log('📊 开始绘制图表');
       
       // 检查当前是否在报告页面
-      if (this.data.activeTab === 2) {
+      if (this.data.activeTab === 1) {
         this.drawChart('lineChart');
         this.drawMultiChart('multiLineChart');
         console.log('📊 图表绘制完成');
@@ -2080,6 +2403,58 @@ Page({
       title: '智能减肥健康管理器',
       path: '/calculators/health/weight-loss-calculator/weight-loss-calculator',
       imageUrl: ''
+    };
+  },
+
+  // 显示健康指标帮助信息
+  showMetricHelp(e) {
+    const metric = e.currentTarget.dataset.metric;
+    const helpContent = this.getMetricHelpContent(metric);
+    
+    wx.showModal({
+      title: helpContent.title,
+      content: helpContent.content,
+      showCancel: false,
+      confirmText: '我知道了'
+    });
+  },
+
+  // 获取健康指标帮助内容
+  getMetricHelpContent(metric) {
+    const helpData = {
+      bmi: {
+        title: 'BMI (体重指数)',
+        content: 'BMI = 体重(kg) ÷ 身高²(m)\n\n正常范围：18.5-24.9\n• 低于18.5：体重过轻\n• 18.5-24.9：正常体重\n• 25-29.9：超重\n• 30以上：肥胖\n\nBMI是评估体重与身高比例的简单指标，但不能区分肌肉和脂肪。'
+      },
+      bmr: {
+        title: '基础代谢率 (BMR)',
+        content: '基础代谢率是身体在完全休息状态下维持基本生命活动所需的最低能量。\n\n影响因素：\n• 性别：男性通常比女性高\n• 年龄：随年龄增长而下降\n• 体重：体重越大BMR越高\n• 肌肉量：肌肉消耗更多能量\n\n提高BMR的方法：\n• 增加肌肉量（力量训练）\n• 保证充足睡眠\n• 适量蛋白质摄入'
+      },
+      tdee: {
+        title: '每日总能量消耗 (TDEE)',
+        content: 'TDEE = BMR × 活动系数\n\n包含：\n• 基础代谢 (BMR)\n• 运动消耗\n• 食物热效应\n• 日常活动消耗\n\n活动系数：\n• 久坐：1.2\n• 轻度活动：1.375\n• 中度活动：1.55\n• 重度活动：1.725\n• 极度活动：1.9\n\nTDEE是制定饮食计划的重要参考。'
+      },
+      bodyFat: {
+        title: '体脂率',
+        content: '体脂率 = 脂肪重量 ÷ 体重 × 100%\n\n健康范围：\n男性：\n• 必需脂肪：2-5%\n• 运动员：6-13%\n• 健康：14-17%\n• 可接受：18-24%\n• 肥胖：25%以上\n\n女性：\n• 必需脂肪：10-13%\n• 运动员：14-20%\n• 健康：21-24%\n• 可接受：25-31%\n• 肥胖：32%以上'
+      },
+      metabolicAge: {
+        title: '代谢年龄',
+        content: '代谢年龄反映您身体的代谢状况相当于多少岁的人。\n\n计算考虑：\n• BMI指数\n• 体脂率\n• 基础代谢效率\n• 整体健康状况\n\n改善方法：\n• 增加肌肉训练\n• 规律有氧运动\n• 均衡营养饮食\n• 充足质量睡眠\n• 控制压力水平\n\n理想状态：代谢年龄≤实际年龄'
+      },
+      bodyAge: {
+        title: '身体年龄',
+        content: '身体年龄是对您整体身体状况的综合评估。\n\n评估维度：\n• 代谢水平\n• 体脂分布\n• 肌肉质量\n• 心血管健康\n• 骨密度水平\n\n影响因素：\n• 运动习惯\n• 饮食质量\n• 睡眠状况\n• 压力管理\n• 遗传因素\n\n目标：身体年龄低于实际年龄表示身体状态良好。'
+      },
+      visceralFat: {
+        title: '内脏脂肪等级',
+        content: '内脏脂肪是包围内脏器官的脂肪，过多会增加疾病风险。\n\n等级划分：\n• 1-9级：正常范围\n• 10-14级：偏高，需注意\n• 15-20级：高，存在健康风险\n\n健康风险：\n• 心血管疾病\n• 2型糖尿病\n• 高血压\n• 代谢综合征\n\n减少方法：\n• 有氧运动\n• 控制糖分摄入\n• 增加纤维食物\n• 减少压力'
+      }
+    };
+    
+    return helpData[metric] || {
+      title: '健康指标',
+      content: '这是一个重要的健康指标，建议咨询专业医生了解更多信息。'
     };
   }
 });

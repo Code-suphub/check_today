@@ -30,7 +30,9 @@ Component({
       name: '',
       categoryIndex: 0,
       calories: 100
-    }
+    },
+
+    curCalories: 0
   },
 
   // 生命周期
@@ -143,14 +145,16 @@ Component({
       this.setData({
         selectedFood: food,
         showAmountInput: true,
-        amount: '100'
+        amount: '100',
+        curCalories: food.calories
       });
     },
 
     // 数量输入
     onAmountInput(e) {
       this.setData({
-        amount: e.detail.value
+        amount: e.detail.value,
+        curCalories: Math.round((this.data.selectedFood.calories * (e.detail.value || 0)) / 100)
       });
     },
 
