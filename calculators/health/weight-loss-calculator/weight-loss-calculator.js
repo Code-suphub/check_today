@@ -109,6 +109,17 @@ Page({
       content: ''
     },
     
+    // 数据导出弹窗状态
+    showExportModal: false,
+    selectedExportTypes: {
+      food: false,
+      exercise: false,
+      weight: false,
+      body: false
+    },
+    hasSelectedTypes: false,
+    allSelected: false,
+    
 
     
     calorieNeeds: null,
@@ -271,6 +282,9 @@ Page({
       
       // 初始化图表
       this.updateChart();
+      
+      // 初始化所有餐次的统计数据
+      this.initAllMealStats();
       
       this.setData({ loading: false });
       
@@ -605,6 +619,15 @@ Page({
     console.log(`🍽️ 更新${mealType}餐次统计:`, { foods: foods.length, calories });
   },
 
+  // 初始化所有餐次的统计数据
+  initAllMealStats() {
+    const mealTypes = ['breakfast', 'lunch', 'dinner', 'snack'];
+    mealTypes.forEach(mealType => {
+      this.updateMealStats(mealType);
+    });
+    console.log('🍽️ 所有餐次统计数据初始化完成');
+  },
+
   // 显示食物选择器
   showFoodPicker(e) {
     const { mealType } = e.currentTarget.dataset;
@@ -737,16 +760,16 @@ Page({
     this.saveDailyRecord();
   },
 
-  // 食物选择器选择事件
+    // 食物选择器选择事件
   onFoodSelected(e) {
     const { food } = e.detail;
     const { dailyRecord, selectedMealType, editingFoodId } = this.data;
-    
+
     // 确保食物记录包含正确的餐次类型
     const foodRecord = {
       ...food,
       mealType: selectedMealType,
-      id: editingFoodId || Date.now().toString() // 如果是编辑，使用原ID，否则生成新ID
+      id: editingFoodId || this.generateFoodId() // 如果是编辑，使用原ID，否则生成新ID
     };
     
     let newFoods;
@@ -794,9 +817,27 @@ Page({
   // 运动选择器选择事件
   onExerciseSelected(e) {
     const { exercise } = e.detail;
-    const { dailyRecord } = this.data;
+    const { dailyRecord, editingExerciseId } = this.data;
     
-    const newExercises = [...dailyRecord.exercises, exercise];
+    // 确保运动记录包含正确的ID
+    const exerciseRecord = {
+      ...exercise,
+      id: editingExerciseId || this.generateExerciseId() // 如果是编辑，使用原ID，否则生成新ID
+    };
+    
+    let newExercises;
+    if (editingExerciseId) {
+      // 编辑模式：替换现有记录
+      newExercises = dailyRecord.exercises.map(ex =>
+        ex.id === editingExerciseId ? exerciseRecord : ex
+      );
+      wx.showToast({ title: '修改成功', icon: 'success' });
+    } else {
+      // 添加模式：添加新记录
+      newExercises = [...dailyRecord.exercises, exerciseRecord];
+      wx.showToast({ title: '添加成功', icon: 'success' });
+    }
+    
     const newTotalExerciseCalories = newExercises.reduce((sum, exercise) => sum + exercise.calories, 0);
     
     this.setData({
@@ -807,9 +848,15 @@ Page({
     this.updateDailyStats();
     this.saveDailyRecord();
     
-    wx.showToast({
-      title: '添加成功',
-      icon: 'success'
+    // 清除编辑状态
+    this.setData({
+      showExercisePicker: false,
+      editingExerciseId: null
+    });
+    
+    console.log('🏃 运动记录更新:', {
+      exercise: exerciseRecord,
+      totalExercises: newExercises.length
     });
   },
 
@@ -1595,46 +1642,165 @@ Page({
     }
   },
 
-  // 导出数据
+  // 显示导出数据选择弹窗
   onExportData() {
+    this.setData({
+      showExportModal: true,
+      selectedExportTypes: {
+        food: false,
+        exercise: false,
+        weight: false,
+        body: false
+      }
+    });
+    console.log('📤 显示数据导出选择弹窗');
+  },
+
+  // 关闭导出弹窗
+  closeExportModal() {
+    this.setData({
+      showExportModal: false
+    });
+  },
+
+  // 阻止事件冒泡
+  stopPropagation() {
+    // 空方法，用于阻止事件冒泡
+  },
+
+  // 选择导出类型
+  selectExportType(e) {
+    const { type } = e.currentTarget.dataset;
+    const key = `selectedExportTypes.${type}`;
+    const currentValue = this.data.selectedExportTypes[type];
+    
+    this.setData({
+      [key]: !currentValue
+    });
+    
+    // 更新计算属性
+    this.updateExportComputedProperties();
+    
+    console.log('📋 选择导出类型:', type, !currentValue);
+  },
+
+  // 全选/取消全选
+  selectAllExportTypes() {
+    const { selectedExportTypes } = this.data;
+    const allSelected = Object.values(selectedExportTypes).every(v => v);
+    const newValue = !allSelected;
+    
+    this.setData({
+      'selectedExportTypes.food': newValue,
+      'selectedExportTypes.exercise': newValue,
+      'selectedExportTypes.weight': newValue,
+      'selectedExportTypes.body': newValue
+    });
+    
+    // 更新计算属性
+    this.updateExportComputedProperties();
+    
+    console.log('📋 全选导出类型:', newValue);
+  },
+
+  // 更新导出弹窗的计算属性
+  updateExportComputedProperties() {
+    const { selectedExportTypes } = this.data;
+    const hasSelectedTypes = Object.values(selectedExportTypes).some(v => v);
+    const allSelected = Object.values(selectedExportTypes).every(v => v);
+    
+    this.setData({
+      hasSelectedTypes,
+      allSelected
+    });
+  },
+
+
+
+  // 确认导出
+  confirmExport() {
+    const { selectedExportTypes } = this.data;
+    const selectedTypes = Object.keys(selectedExportTypes).filter(key => selectedExportTypes[key]);
+    
+    if (selectedTypes.length === 0) {
+      wx.showToast({
+        title: '请选择导出类型',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // 执行导出
+    this.performExport(selectedTypes);
+  },
+
+  // 执行数据导出
+  performExport(exportTypes) {
     try {
-      const profile = wx.getStorageSync('userProfile') || {};
-      const metrics = wx.getStorageSync('healthMetrics') || {};
+      wx.showLoading({ title: '正在导出...' });
+      
+      const exportData = {};
+      const allData = [];
       
       // 收集所有每日记录
-      const records = [];
       const allKeys = wx.getStorageInfoSync().keys;
+      const dailyRecords = [];
+      
       allKeys.forEach(key => {
         if (key.startsWith('dailyRecord_')) {
           try {
             const record = wx.getStorageSync(key);
             if (record) {
-              records.push(record);
+              dailyRecords.push({
+                ...record,
+                date: key.replace('dailyRecord_', '')
+              });
             }
           } catch (e) {
             console.warn('读取记录失败:', key);
           }
         }
       });
+
+      // 根据选择的类型生成CSV数据
+      exportTypes.forEach(type => {
+        switch (type) {
+          case 'food':
+            const foodData = this.generateFoodExportData(dailyRecords);
+            allData.push(...foodData);
+            exportData.food = foodData;
+            break;
+          case 'exercise':
+            const exerciseData = this.generateExerciseExportData(dailyRecords);
+            allData.push(...exerciseData);
+            exportData.exercise = exerciseData;
+            break;
+          case 'weight':
+            const weightData = this.generateWeightExportData(dailyRecords);
+            allData.push(...weightData);
+            exportData.weight = weightData;
+            break;
+          case 'body':
+            const bodyData = this.generateBodyExportData(dailyRecords);
+            allData.push(...bodyData);
+            exportData.body = bodyData;
+            break;
+        }
+      });
+
+      // 生成CSV文件
+      this.generateCSVFile(allData, exportTypes);
       
-      const exportData = {
-        profile,
-        metrics,
-        records,
-        exportDate: new Date().toISOString(),
-        version: '1.0.0'
-      };
-      
-      // 模拟导出（实际实现需要文件保存功能）
-      console.log('导出数据:', exportData);
-      
-      wx.showModal({
-        title: '导出成功',
-        content: `已导出 ${records.length} 条记录数据。实际应用中可保存为文件。`,
-        showCancel: false
+      // 关闭弹窗
+      this.setData({
+        showExportModal: false
       });
       
+      wx.hideLoading();
+      console.log('✅ 数据导出完成:', exportData);
+      
     } catch (error) {
+      wx.hideLoading();
       console.error('❌ 导出数据失败:', error);
       wx.showToast({
         title: '导出失败',
@@ -1643,13 +1809,861 @@ Page({
     }
   },
 
+  // 生成食物导出数据
+  generateFoodExportData(dailyRecords) {
+    const data = [];
+    dailyRecords.forEach(record => {
+      if (record.foods && record.foods.length > 0) {
+        record.foods.forEach(food => {
+          data.push({
+            type: '食物摄入',
+            id: food.id || this.generateFoodId(), // 确保有ID
+            date: record.date,
+            name: food.name,
+            mealType: this.getMealTypeName(food.mealType),
+            amount: food.amount + 'g',
+            calories: food.calories + 'kcal'
+          });
+        });
+      }
+    });
+    return data;
+  },
+
+  // 生成运动导出数据
+  generateExerciseExportData(dailyRecords) {
+    const data = [];
+    dailyRecords.forEach(record => {
+      if (record.exercises && record.exercises.length > 0) {
+        record.exercises.forEach(exercise => {
+          data.push({
+            type: '运动记录',
+            id: exercise.id || this.generateExerciseId(), // 确保有ID
+            date: record.date,
+            name: exercise.name,
+            duration: (exercise.duration || 0) + '分钟',
+            calories: (exercise.caloriesBurned || 0) + 'kcal',
+            details: this.formatExerciseDetails(exercise)
+          });
+        });
+      }
+    });
+    return data;
+  },
+
+  // 生成体重导出数据
+  generateWeightExportData(dailyRecords) {
+    const data = [];
+    dailyRecords.forEach(record => {
+      if (record.weight) {
+        data.push({
+          type: '体重记录',
+          date: record.date,
+          weight: record.weight + 'kg',
+          bmi: record.bmi || '',
+          bodyFat: (record.bodyFat || '') + (record.bodyFat ? '%' : ''),
+          muscleMass: (record.muscleMass || '') + (record.muscleMass ? 'kg' : '')
+        });
+      }
+    });
+    return data;
+  },
+
+  // 生成身体维度导出数据
+  generateBodyExportData(dailyRecords) {
+    const data = [];
+    dailyRecords.forEach(record => {
+      if (record.bodyMeasurements) {
+        const measurements = record.bodyMeasurements;
+        const row = {
+          type: '身体维度',
+          date: record.date,
+          waist: (measurements.waist || '') + (measurements.waist ? 'cm' : ''),
+          leftArm: (measurements.leftArm || '') + (measurements.leftArm ? 'cm' : ''),
+          rightArm: (measurements.rightArm || '') + (measurements.rightArm ? 'cm' : ''),
+          leftThigh: (measurements.leftThigh || '') + (measurements.leftThigh ? 'cm' : ''),
+          rightThigh: (measurements.rightThigh || '') + (measurements.rightThigh ? 'cm' : ''),
+          leftCalf: (measurements.leftCalf || '') + (measurements.leftCalf ? 'cm' : ''),
+          rightCalf: (measurements.rightCalf || '') + (measurements.rightCalf ? 'cm' : '')
+        };
+        data.push(row);
+      }
+    });
+    return data;
+  },
+
+  // 格式化运动详情
+  formatExerciseDetails(exercise) {
+    const details = [];
+    if (exercise.sets && Array.isArray(exercise.sets)) {
+      exercise.sets.forEach((set, index) => {
+        details.push(`第${index + 1}组: ${JSON.stringify(set)}`);
+      });
+      return details.join('; ');
+    } else if (exercise.details) {
+      return Object.entries(exercise.details)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join('; ');
+    }
+    return '';
+  },
+
+  // 生成CSV文件并打开
+  generateCSVFile(data, exportTypes) {
+    if (data.length === 0) {
+      wx.showToast({
+        title: '没有可导出的数据',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 获取所有可能的列
+    const allColumns = new Set();
+    data.forEach(row => {
+      Object.keys(row).forEach(key => allColumns.add(key));
+    });
+    
+    const columns = Array.from(allColumns);
+    
+    // 生成CSV头部
+    const csvHeader = columns.join(',');
+    
+    // 生成CSV数据行
+    const csvRows = data.map(row => {
+      return columns.map(col => {
+        const value = row[col] || '';
+        // 如果包含逗号或换行符，需要用双引号包围
+        if (value.toString().includes(',') || value.toString().includes('\n')) {
+          return `"${value.toString().replace(/"/g, '""')}"`;
+        }
+        return value;
+      }).join(',');
+    });
+    
+    const csv = [csvHeader, ...csvRows].join('\n');
+    
+    // 生成文件名
+    const dateStr = new Date().toISOString().split('T')[0];
+    const typeStr = exportTypes.join('_');
+    const fileName = `健康数据_${typeStr}_${dateStr}.csv`;
+    
+    // 写入文件
+    const fs = wx.getFileSystemManager();
+    const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+    
+    try {
+      fs.writeFileSync(filePath, '\uFEFF' + csv, 'utf8'); // BOM 防止中文乱码
+      
+      // 打开文件
+      wx.openDocument({
+        filePath,
+        fileType: 'csv',
+        success: () => {
+          wx.showToast({
+            title: '导出成功',
+            icon: 'success'
+          });
+        },
+        fail: (err) => {
+          console.error('打开文件失败:', err);
+          wx.showModal({
+            title: '导出成功',
+            content: `文件已保存到:\n${filePath}\n\n共导出 ${data.length} 条记录`,
+            showCancel: false
+          });
+        }
+      });
+      
+    } catch (error) {
+      console.error('文件写入失败:', error);
+      wx.showToast({
+        title: '文件生成失败',
+        icon: 'error'
+      });
+    }
+  },
+
   // 导入数据
   onImportData() {
+    // 显示导入方式选择
+    wx.showActionSheet({
+      itemList: ['从文件夹选择', '从聊天记录选择'],
+      success: (res) => {
+        if (res.tapIndex === 0) {
+          // 从文件夹选择
+          this.chooseFromFiles();
+        } else if (res.tapIndex === 1) {
+          // 从聊天记录选择
+          this.chooseFromMessages();
+        }
+      },
+      fail: (err) => {
+        if (err.errMsg !== 'showActionSheet:fail cancel') {
+          console.error('显示选择菜单失败:', err);
+        }
+      }
+    });
+  },
+
+  // 从文件夹选择文件
+  chooseFromFiles() {
+    // 尝试多种文件选择方式
+    this.tryFileSelection([
+      // 方案1：使用文档选择API（如果支持）
+      () => {
+        if (typeof wx.chooseDocument !== 'undefined') {
+          wx.chooseDocument({
+            count: 1,
+            type: 'all',
+            extension: ['csv'],
+            success: (res) => {
+              console.log('📁 使用文档选择API:', res);
+              this.validateAndImportFile(res.tempFilePath, res.size);
+            },
+            fail: (err) => {
+              throw new Error('文档选择失败: ' + err.errMsg);
+            }
+          });
+        } else {
+          throw new Error('不支持文档选择API');
+        }
+      },
+      
+      // 方案2：使用媒体选择API
+      () => {
+        if (typeof wx.chooseMedia === 'function') {
+          wx.chooseMedia({
+            count: 1,
+            mediaType: ['mix'],
+            sourceType: ['album'],
+            success: (res) => {
+              console.log('📁 使用媒体选择API:', res);
+              const file = res.tempFiles[0];
+              if (file && file.tempFilePath) {
+                this.validateAndImportFile(file.tempFilePath, file.size);
+              } else {
+                throw new Error('未选择有效文件');
+              }
+            },
+            fail: (err) => {
+              throw new Error('媒体选择失败: ' + err.errMsg);
+            }
+          });
+        } else {
+          throw new Error('不支持媒体选择API');
+        }
+      },
+      
+      // 方案3：降级到提示用户使用聊天记录
+      () => {
+        wx.showModal({
+          title: '文件选择提示',
+          content: '当前微信版本不支持直接从文件夹选择文件。\n\n请使用以下方式：\n1. 将CSV文件发送到微信聊天\n2. 点击"从聊天记录选择"',
+          confirmText: '从聊天选择',
+          cancelText: '取消',
+          success: (res) => {
+            if (res.confirm) {
+              this.chooseFromMessages();
+            }
+          }
+        });
+      }
+    ]);
+  },
+
+  // 尝试多种文件选择方案
+  tryFileSelection(methods) {
+    let currentIndex = 0;
+    
+    const tryNext = () => {
+      if (currentIndex >= methods.length) {
+        // 所有方案都失败了
+        this.showImportHelp();
+        return;
+      }
+      
+      try {
+        methods[currentIndex]();
+      } catch (error) {
+        console.warn(`文件选择方案 ${currentIndex + 1} 失败:`, error.message);
+        currentIndex++;
+        tryNext();
+      }
+    };
+    
+    tryNext();
+  },
+
+  // 从聊天记录选择文件
+  chooseFromMessages() {
+    // 检查是否支持 wx.chooseMessageFile
+    if (typeof wx.chooseMessageFile === 'function') {
+      wx.chooseMessageFile({
+        count: 1,
+        type: 'file',
+        extension: ['csv'],
+        success: (res) => {
+          const file = res.tempFiles[0];
+          console.log('💬 从聊天记录选择文件:', file);
+          
+          if (!file.name.toLowerCase().endsWith('.csv')) {
+            wx.showToast({
+              title: '请选择CSV文件',
+              icon: 'none'
+            });
+            return;
+          }
+          
+          this.readAndImportCSV(file.path);
+        },
+        fail: (err) => {
+          // 用户取消不显示错误
+          if (err.errMsg !== 'chooseMessageFile:fail cancel') {
+            console.error('从聊天记录选择失败:', err);
+            this.showImportHelp();
+          }
+        }
+      });
+    } else {
+      wx.showModal({
+        title: '功能不支持',
+        content: '当前微信版本不支持从聊天记录选择文件，请更新微信到最新版本。',
+        showCancel: false
+      });
+    }
+  },
+
+  // 验证并导入文件
+  validateAndImportFile(filePath, fileSize) {
+    // 检查文件大小（限制为5MB）
+    if (fileSize && fileSize > 5 * 1024 * 1024) {
+      wx.showToast({
+        title: '文件过大，请选择小于5MB的文件',
+        icon: 'none',
+        duration: 2000
+      });
+      return;
+    }
+    
+    this.readAndImportCSV(filePath);
+  },
+
+  // 显示导入帮助
+  showImportHelp() {
     wx.showModal({
-      title: '导入数据',
-      content: '功能开发中，敬请期待。',
+      title: '导入数据帮助',
+      content: '导入CSV文件的方法：\n\n1. 📁 文件夹选择：直接从手机文件夹选择CSV文件\n\n2. 💬 聊天记录：将CSV文件发送到微信聊天，然后选择该文件\n\n支持格式：CSV\n文件大小：小于5MB\n数据类型：食物摄入、运动记录、体重记录、身体维度',
       showCancel: false
     });
+  },
+
+  // 读取并导入CSV文件
+  readAndImportCSV(filePath) {
+    wx.showLoading({ title: '正在导入...' });
+    
+    const fs = wx.getFileSystemManager();
+    
+    try {
+      // 读取文件内容
+      const content = fs.readFileSync(filePath, 'utf8');
+      
+      // 移除BOM标记
+      const csvContent = content.replace(/^\uFEFF/, '');
+      
+      // 解析CSV
+      const lines = csvContent.split('\n').filter(line => line.trim());
+      if (lines.length < 2) {
+        throw new Error('CSV文件格式错误：缺少数据行');
+      }
+      
+      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+      const rows = lines.slice(1).map(line => {
+        // 处理包含逗号的字段（用双引号包围的）
+        const values = this.parseCSVLine(line);
+        const row = {};
+        headers.forEach((header, index) => {
+          row[header] = values[index] || '';
+        });
+        return row;
+      });
+      
+      // 按类型分组数据
+      const groupedData = this.groupImportData(rows);
+      
+      // 显示导入预览
+      this.showImportPreview(groupedData);
+      
+      wx.hideLoading();
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 读取CSV文件失败:', error);
+      wx.showModal({
+        title: '导入失败',
+        content: `文件读取失败：${error.message}\n\n请确保文件格式正确。`,
+        showCancel: false
+      });
+    }
+  },
+
+  // 解析CSV行（处理包含逗号的字段）
+  parseCSVLine(line) {
+    const values = [];
+    let current = '';
+    let inQuotes = false;
+    
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+      
+      if (char === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          // 双引号转义
+          current += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        values.push(current.trim());
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+    
+    values.push(current.trim());
+    return values;
+  },
+
+  // 按类型分组导入数据
+  groupImportData(rows) {
+    const grouped = {
+      food: [],
+      exercise: [],
+      weight: [],
+      body: []
+    };
+    
+    rows.forEach(row => {
+      const type = row.type || row['类型'] || '';
+      
+      if (type.includes('食物') || type.includes('food')) {
+        grouped.food.push(row);
+      } else if (type.includes('运动') || type.includes('exercise')) {
+        grouped.exercise.push(row);
+      } else if (type.includes('体重') || type.includes('weight')) {
+        grouped.weight.push(row);
+      } else if (type.includes('身体') || type.includes('维度') || type.includes('body')) {
+        grouped.body.push(row);
+      }
+    });
+    
+    return grouped;
+  },
+
+  // 显示导入预览
+  showImportPreview(groupedData) {
+    const totalRecords = Object.values(groupedData).reduce((sum, arr) => sum + arr.length, 0);
+    
+    if (totalRecords === 0) {
+      wx.showToast({
+        title: '未找到有效数据',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // 检查重复ID
+    const duplicateInfo = this.checkDuplicateIds(groupedData);
+    
+    const summary = [];
+    if (groupedData.food.length > 0) summary.push(`食物记录 ${groupedData.food.length} 条`);
+    if (groupedData.exercise.length > 0) summary.push(`运动记录 ${groupedData.exercise.length} 条`);
+    if (groupedData.weight.length > 0) summary.push(`体重记录 ${groupedData.weight.length} 条`);
+    if (groupedData.body.length > 0) summary.push(`身体维度记录 ${groupedData.body.length} 条`);
+    
+    let content = `即将导入以下数据：\n\n${summary.join('\n')}\n\n总计 ${totalRecords} 条记录`;
+    
+    if (duplicateInfo.hasDuplicates) {
+      content += `\n\n⚠️ 检测到 ${duplicateInfo.duplicateCount} 条记录可能与现有数据重复`;
+      content += '\n\n导入策略：\n• 相同ID的记录会被新数据覆盖\n• 新记录会添加到对应日期';
+    } else {
+      content += '\n\n✅ 未检测到重复记录\n所有数据都是新的，将直接添加';
+    }
+    
+    wx.showModal({
+      title: '确认导入数据',
+      content: content,
+      success: (res) => {
+        if (res.confirm) {
+          this.performImport(groupedData);
+        }
+      }
+    });
+  },
+
+  // 检查重复ID
+  checkDuplicateIds(groupedData) {
+    let duplicateCount = 0;
+    let hasDuplicates = false;
+    
+    // 获取现有的所有ID
+    const existingIds = new Set();
+    const allKeys = wx.getStorageInfoSync().keys;
+    
+    allKeys.forEach(key => {
+      if (key.startsWith('dailyRecord_')) {
+        try {
+          const record = wx.getStorageSync(key);
+          if (record) {
+            // 收集食物ID
+            if (record.foods) {
+              record.foods.forEach(food => {
+                if (food.id) existingIds.add(food.id);
+              });
+            }
+            // 收集运动ID
+            if (record.exercises) {
+              record.exercises.forEach(exercise => {
+                if (exercise.id) existingIds.add(exercise.id);
+              });
+            }
+          }
+        } catch (e) {
+          console.warn('读取记录失败:', key);
+        }
+      }
+    });
+    
+    // 检查导入数据的ID是否重复
+    const checkRecords = (records) => {
+      records.forEach(record => {
+        if (record.id && existingIds.has(record.id)) {
+          duplicateCount++;
+          hasDuplicates = true;
+        }
+      });
+    };
+    
+    checkRecords(groupedData.food || []);
+    checkRecords(groupedData.exercise || []);
+    
+    return {
+      hasDuplicates,
+      duplicateCount,
+      existingIds
+    };
+  },
+
+  // 执行数据导入
+  performImport(groupedData) {
+    wx.showLoading({ title: '正在导入数据...' });
+    
+    try {
+      let importCount = 0;
+      
+      // 导入食物记录
+      if (groupedData.food.length > 0) {
+        importCount += this.importFoodRecords(groupedData.food);
+      }
+      
+      // 导入运动记录
+      if (groupedData.exercise.length > 0) {
+        importCount += this.importExerciseRecords(groupedData.exercise);
+      }
+      
+      // 导入体重记录
+      if (groupedData.weight.length > 0) {
+        importCount += this.importWeightRecords(groupedData.weight);
+      }
+      
+      // 导入身体维度记录
+      if (groupedData.body.length > 0) {
+        importCount += this.importBodyRecords(groupedData.body);
+      }
+      
+      wx.hideLoading();
+      
+      wx.showModal({
+        title: '导入完成',
+        content: `成功导入 ${importCount} 条记录！\n\n数据已保存到本地存储。`,
+        showCancel: false,
+        success: () => {
+          // 刷新当前页面数据
+          this.refreshCurrentTab();
+          this.initAllMealStats();
+        }
+      });
+      
+      console.log('✅ 数据导入完成，共导入', importCount, '条记录');
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 导入数据失败:', error);
+      wx.showToast({
+        title: '导入失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 导入食物记录
+  importFoodRecords(foodRecords) {
+    let count = 0;
+    const recordsByDate = {};
+    
+    // 按日期分组
+    foodRecords.forEach(record => {
+      const date = record.date || record['日期'] || '';
+      if (!date) return;
+      
+      if (!recordsByDate[date]) {
+        recordsByDate[date] = [];
+      }
+      
+      const foodRecord = {
+        id: record.id && this.isValidId(record.id) ? record.id : this.generateFoodId(),
+        name: record.name || record['名称'] || '',
+        mealType: this.parseMealType(record.mealType || record['餐次'] || ''),
+        amount: parseFloat((record.amount || record['重量'] || '').replace(/[^\d.]/g, '')) || 100,
+        calories: parseFloat((record.calories || record['热量'] || '').replace(/[^\d.]/g, '')) || 0
+      };
+      
+      if (foodRecord.name) {
+        recordsByDate[date].push(foodRecord);
+        count++;
+      }
+    });
+    
+    // 保存到对应日期的记录中
+    Object.keys(recordsByDate).forEach(date => {
+      try {
+        const key = `dailyRecord_${date}`;
+        let dailyRecord = wx.getStorageSync(key) || this.getDefaultDailyRecord();
+        
+        // 合并食物记录（基于ID去重）
+        dailyRecord.foods = dailyRecord.foods || [];
+        
+        recordsByDate[date].forEach(newFood => {
+          const existingIndex = dailyRecord.foods.findIndex(food => food.id === newFood.id);
+          if (existingIndex >= 0) {
+            // 替换现有记录
+            dailyRecord.foods[existingIndex] = newFood;
+            console.log('🔄 更新现有食物记录:', newFood.name, newFood.id);
+          } else {
+            // 添加新记录
+            dailyRecord.foods.push(newFood);
+            console.log('➕ 添加新食物记录:', newFood.name, newFood.id);
+          }
+        });
+        
+        // 重新计算总热量
+        dailyRecord.totalCalories = dailyRecord.foods.reduce((sum, food) => sum + food.calories, 0);
+        
+        wx.setStorageSync(key, dailyRecord);
+      } catch (e) {
+        console.warn('保存食物记录失败:', date, e);
+      }
+    });
+    
+    return count;
+  },
+
+  // 导入运动记录
+  importExerciseRecords(exerciseRecords) {
+    let count = 0;
+    const recordsByDate = {};
+    
+    // 按日期分组
+    exerciseRecords.forEach(record => {
+      const date = record.date || record['日期'] || '';
+      if (!date) return;
+      
+      if (!recordsByDate[date]) {
+        recordsByDate[date] = [];
+      }
+      
+      const exerciseRecord = {
+        id: record.id && this.isValidId(record.id) ? record.id : this.generateExerciseId(),
+        name: record.name || record['名称'] || '',
+        duration: parseFloat((record.duration || record['时长'] || '').replace(/[^\d.]/g, '')) || 0,
+        caloriesBurned: parseFloat((record.calories || record['消耗热量'] || '').replace(/[^\d.]/g, '')) || 0,
+        details: this.parseExerciseDetails(record.details || record['详情'] || '')
+      };
+      
+      if (exerciseRecord.name) {
+        recordsByDate[date].push(exerciseRecord);
+        count++;
+      }
+    });
+    
+    // 保存到对应日期的记录中
+    Object.keys(recordsByDate).forEach(date => {
+      try {
+        const key = `dailyRecord_${date}`;
+        let dailyRecord = wx.getStorageSync(key) || this.getDefaultDailyRecord();
+        
+        // 合并运动记录（基于ID去重）
+        dailyRecord.exercises = dailyRecord.exercises || [];
+        
+        recordsByDate[date].forEach(newExercise => {
+          const existingIndex = dailyRecord.exercises.findIndex(exercise => exercise.id === newExercise.id);
+          if (existingIndex >= 0) {
+            // 替换现有记录
+            dailyRecord.exercises[existingIndex] = newExercise;
+            console.log('🔄 更新现有运动记录:', newExercise.name, newExercise.id);
+          } else {
+            // 添加新记录
+            dailyRecord.exercises.push(newExercise);
+            console.log('➕ 添加新运动记录:', newExercise.name, newExercise.id);
+          }
+        });
+        
+        // 重新计算总消耗
+        dailyRecord.totalExerciseCalories = dailyRecord.exercises.reduce((sum, ex) => sum + ex.caloriesBurned, 0);
+        
+        wx.setStorageSync(key, dailyRecord);
+      } catch (e) {
+        console.warn('保存运动记录失败:', date, e);
+      }
+    });
+    
+    return count;
+  },
+
+  // 导入体重记录
+  importWeightRecords(weightRecords) {
+    let count = 0;
+    
+    weightRecords.forEach(record => {
+      const date = record.date || record['日期'] || '';
+      if (!date) return;
+      
+      try {
+        const key = `dailyRecord_${date}`;
+        let dailyRecord = wx.getStorageSync(key) || this.getDefaultDailyRecord();
+        
+        const weight = parseFloat((record.weight || record['体重'] || '').replace(/[^\d.]/g, ''));
+        if (weight > 0) {
+          dailyRecord.weight = weight;
+          dailyRecord.bmi = record.bmi || record['BMI'] || '';
+          dailyRecord.bodyFat = parseFloat((record.bodyFat || record['体脂率'] || '').replace(/[^\d.]/g, '')) || undefined;
+          dailyRecord.muscleMass = parseFloat((record.muscleMass || record['肌肉量'] || '').replace(/[^\d.]/g, '')) || undefined;
+          
+          wx.setStorageSync(key, dailyRecord);
+          count++;
+        }
+      } catch (e) {
+        console.warn('保存体重记录失败:', date, e);
+      }
+    });
+    
+    return count;
+  },
+
+  // 导入身体维度记录
+  importBodyRecords(bodyRecords) {
+    let count = 0;
+    
+    bodyRecords.forEach(record => {
+      const date = record.date || record['日期'] || '';
+      if (!date) return;
+      
+      try {
+        const key = `dailyRecord_${date}`;
+        let dailyRecord = wx.getStorageSync(key) || this.getDefaultDailyRecord();
+        
+        const measurements = {};
+        
+        // 解析各个维度数据
+        ['waist', 'leftArm', 'rightArm', 'leftThigh', 'rightThigh', 'leftCalf', 'rightCalf'].forEach(part => {
+          const value = parseFloat((record[part] || record[this.getChineseName(part)] || '').replace(/[^\d.]/g, ''));
+          if (value > 0) {
+            measurements[part] = value;
+          }
+        });
+        
+        if (Object.keys(measurements).length > 0) {
+          dailyRecord.bodyMeasurements = dailyRecord.bodyMeasurements || {};
+          Object.assign(dailyRecord.bodyMeasurements, measurements);
+          
+          wx.setStorageSync(key, dailyRecord);
+          count++;
+        }
+      } catch (e) {
+        console.warn('保存身体维度记录失败:', date, e);
+      }
+    });
+    
+    return count;
+  },
+
+  // 解析餐次类型
+  parseMealType(mealTypeStr) {
+    const mealMap = {
+      '早餐': 'breakfast',
+      '午餐': 'lunch', 
+      '晚餐': 'dinner',
+      '零食': 'snack',
+      'breakfast': 'breakfast',
+      'lunch': 'lunch',
+      'dinner': 'dinner',
+      'snack': 'snack'
+    };
+    
+    return mealMap[mealTypeStr] || 'breakfast';
+  },
+
+  // 解析运动详情
+  parseExerciseDetails(detailsStr) {
+    if (!detailsStr) return {};
+    
+    const details = {};
+    try {
+      // 尝试解析键值对格式
+      const pairs = detailsStr.split(';');
+      pairs.forEach(pair => {
+        const [key, value] = pair.split(':').map(s => s.trim());
+        if (key && value) {
+          details[key] = value;
+        }
+      });
+    } catch (e) {
+      console.warn('解析运动详情失败:', detailsStr);
+    }
+    
+    return details;
+  },
+
+  // 获取身体部位的中文名称
+  getChineseName(part) {
+    const nameMap = {
+      waist: '腰围',
+      leftArm: '左臂围',
+      rightArm: '右臂围', 
+      leftThigh: '左腿围',
+      rightThigh: '右腿围',
+      leftCalf: '左小腿围',
+      rightCalf: '右小腿围'
+    };
+    
+    return nameMap[part] || part;
+  },
+
+  // 获取默认的每日记录结构
+  getDefaultDailyRecord() {
+    return {
+      date: new Date().toISOString().split('T')[0],
+      foods: [],
+      exercises: [],
+      waterIntake: 0,
+      weight: null,
+      bodyMeasurements: {},
+      totalCalories: 0,
+      totalExerciseCalories: 0,
+      notes: ''
+    };
   },
 
   // 重置设置
@@ -2216,6 +3230,405 @@ Page({
   
   onMultiChartTouchEnd(e) {
     // 处理多线图表触摸结束
+  },
+
+  // 保存图表到相册
+  saveChart(e) {
+    const { chart } = e.currentTarget.dataset;
+    const canvasId = chart === 'multi' ? 'multiLineChart' : 'lineChart';
+    
+    wx.showLoading({ title: '正在生成图表...' });
+    
+    // 使用 setTimeout 让加载提示先显示
+    setTimeout(() => {
+      this.generateChartImage(canvasId);
+    }, 100);
+  },
+
+  // 生成图表图像
+  generateChartImage(canvasId) {
+    try {
+      // 获取 canvas 上下文
+      const query = wx.createSelectorQuery();
+      query.select(`#${canvasId}`)
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          if (res[0] && res[0].node) {
+            this.processChartCanvas(res[0].node, canvasId);
+          } else {
+            throw new Error('无法获取图表画布');
+          }
+        });
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 获取图表数据失败:', error);
+      wx.showToast({
+        title: '保存失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 处理图表画布
+  processChartCanvas(canvas, canvasId) {
+    try {
+      // 先添加标题和轴标签
+      this.addChartLabels(canvas, canvasId);
+      
+      // 使用分片的方式生成图像，避免阻塞主线程
+      const tempCanvas = wx.createOffscreenCanvas({
+        type: '2d',
+        width: canvas.width,
+        height: canvas.height
+      });
+      
+      const tempCtx = tempCanvas.getContext('2d');
+      
+      // 复制原始画布内容
+      tempCtx.drawImage(canvas, 0, 0);
+      
+      // 分块处理，减少单次处理时间
+      setTimeout(() => {
+        try {
+          // 使用较低的质量和较小的尺寸来提高速度
+          const base64 = tempCanvas.toDataURL('image/jpeg', 0.9);
+          
+          if (base64) {
+            this.saveImageToPhotos(base64, canvasId);
+          } else {
+            throw new Error('图表生成失败');
+          }
+        } catch (error) {
+          wx.hideLoading();
+          console.error('❌ 图表编码失败:', error);
+          
+          // 降级方案：直接使用原始canvas
+          try {
+            const fallbackBase64 = canvas.toDataURL('image/png', 0.8);
+            this.saveImageToPhotos(fallbackBase64, canvasId);
+          } catch (fallbackError) {
+            wx.showToast({
+              title: '图表生成失败',
+              icon: 'error'
+            });
+          }
+        }
+      }, 50);
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 处理图表画布失败:', error);
+      wx.showToast({
+        title: '图表处理失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 为图表添加标题和轴标签
+  addChartLabels(canvas, canvasId) {
+    const ctx = canvas.getContext('2d');
+    const { selectedChartType } = this.data;
+    
+    // 保存当前状态
+    ctx.save();
+    
+    // 设置字体样式
+    ctx.fillStyle = '#333';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    // 获取图表信息
+    const chartInfo = this.getChartInfo(selectedChartType);
+    
+    // 添加图表标题（顶部）
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.fillText(chartInfo.title, canvas.width / 2, 25);
+    
+    // 添加Y轴标签（左侧，旋转90度）
+    ctx.save();
+    ctx.translate(20, canvas.height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = '14px Arial, sans-serif';
+    ctx.fillText(chartInfo.yLabel, 0, 0);
+    ctx.restore();
+    
+    // 添加X轴标签（底部）
+    ctx.font = '14px Arial, sans-serif';
+    ctx.fillText(chartInfo.xLabel, canvas.width / 2, canvas.height - 15);
+    
+    // 添加时间范围（右上角）
+    const timeRange = this.getCurrentTimeRange();
+    ctx.font = '12px Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#666';
+    ctx.fillText(timeRange, canvas.width - 20, 25);
+    
+    // 恢复状态
+    ctx.restore();
+  },
+
+  // 获取图表信息
+  getChartInfo(chartType) {
+    const chartInfoMap = {
+      weight: {
+        title: '体重变化趋势图',
+        yLabel: '体重 (kg)',
+        xLabel: '日期'
+      },
+      bmi: {
+        title: 'BMI变化趋势图', 
+        yLabel: 'BMI指数',
+        xLabel: '日期'
+      },
+      bodyFat: {
+        title: '体脂率变化趋势图',
+        yLabel: '体脂率 (%)',
+        xLabel: '日期'
+      },
+      waist: {
+        title: '腰围变化趋势图',
+        yLabel: '腰围 (cm)',
+        xLabel: '日期'
+      },
+      arms: {
+        title: '手臂围度变化趋势图',
+        yLabel: '围度 (cm)',
+        xLabel: '日期'
+      },
+      thighs: {
+        title: '大腿围度变化趋势图',
+        yLabel: '围度 (cm)',
+        xLabel: '日期'
+      },
+      calves: {
+        title: '小腿围度变化趋势图',
+        yLabel: '围度 (cm)',
+        xLabel: '日期'
+      },
+      calories: {
+        title: '热量摄入/消耗趋势图',
+        yLabel: '热量 (kcal)',
+        xLabel: '日期'
+      },
+      exercise: {
+        title: '运动消耗趋势图',
+        yLabel: '消耗热量 (kcal)',
+        xLabel: '日期'
+      }
+    };
+    
+    return chartInfoMap[chartType] || {
+      title: '健康数据趋势图',
+      yLabel: '数值',
+      xLabel: '日期'
+    };
+  },
+
+  // 获取当前时间范围
+  getCurrentTimeRange() {
+    const { chartDateRange } = this.data;
+    if (chartDateRange && chartDateRange.start && chartDateRange.end) {
+      const startDate = chartDateRange.start.split('T')[0];
+      const endDate = chartDateRange.end.split('T')[0];
+      
+      if (startDate === endDate) {
+        return startDate;
+      } else {
+        return `${startDate} 至 ${endDate}`;
+      }
+    }
+    
+    // 默认显示最近7天
+    const endDate = new Date();
+    const startDate = new Date();
+    startDate.setDate(endDate.getDate() - 6);
+    
+    return `${this.formatDate(startDate)} 至 ${this.formatDate(endDate)}`;
+  },
+
+  // 保存图片到相册
+  saveImageToPhotos(base64, canvasId) {
+    // 转换 base64 为临时文件
+    const fs = wx.getFileSystemManager();
+    const fileName = `健康趋势图_${canvasId}_${new Date().toISOString().split('T')[0]}.png`;
+    const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+    
+    try {
+      // 去除 base64 前缀
+      const base64Data = base64.replace(/^data:image\/\w+;base64,/, '');
+      
+      // 写入文件
+      fs.writeFileSync(filePath, base64Data, 'base64');
+      
+      // 保存到相册
+      wx.saveImageToPhotosAlbum({
+        filePath: filePath,
+        success: () => {
+          wx.hideLoading();
+          wx.showToast({
+            title: '已保存到相册',
+            icon: 'success'
+          });
+          console.log('✅ 图表保存成功:', filePath);
+        },
+        fail: (err) => {
+          wx.hideLoading();
+          console.error('❌ 保存到相册失败:', err);
+          
+          if (err.errMsg.includes('auth deny') || err.errMsg.includes('permission')) {
+            // 权限被拒绝，提示用户
+            wx.showModal({
+              title: '需要相册权限',
+              content: '保存图表需要访问您的相册权限，请在设置中开启权限后再试。',
+              confirmText: '去设置',
+              success: (res) => {
+                if (res.confirm) {
+                  wx.openSetting();
+                }
+              }
+            });
+          } else {
+            // 保存失败，但文件已生成，提示用户手动保存
+            wx.showModal({
+              title: '图表已生成',
+              content: `图表文件已保存到：\n${filePath}\n\n您可以在文件管理器中找到并分享该图片。`,
+              showCancel: false
+            });
+          }
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 文件生成失败:', error);
+      wx.showToast({
+        title: '图表生成失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 获取图表画布的像素比
+  getCanvasPixelRatio() {
+    const systemInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+    return systemInfo.pixelRatio || 2;
+  },
+
+  // === ID生成工具 ===
+  
+  // 生成设备指纹
+  getDeviceFingerprint() {
+    if (this._deviceFingerprint) {
+      return this._deviceFingerprint;
+    }
+    
+    try {
+      const systemInfo = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+      const factors = [
+        systemInfo.screenWidth || 0,
+        systemInfo.screenHeight || 0,
+        systemInfo.pixelRatio || 1,
+        systemInfo.platform || 'unknown',
+        systemInfo.system || 'unknown',
+        systemInfo.version || 'unknown'
+      ];
+      
+      // 简单哈希算法生成指纹
+      let hash = 0;
+      const str = factors.join('|');
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash = hash & hash; // 转换为32位整数
+      }
+      
+      this._deviceFingerprint = Math.abs(hash).toString(36);
+      return this._deviceFingerprint;
+    } catch (error) {
+      console.warn('生成设备指纹失败:', error);
+      this._deviceFingerprint = 'unknown';
+      return this._deviceFingerprint;
+    }
+  },
+
+  // 生成随机字符串
+  generateRandomString(length = 8) {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return result;
+  },
+
+  // 获取序列号计数器
+  getSequenceNumber() {
+    if (!this._sequenceCounter) {
+      this._sequenceCounter = 1;
+    } else {
+      this._sequenceCounter++;
+    }
+    
+    // 防止计数器过大，重置为1
+    if (this._sequenceCounter > 999999) {
+      this._sequenceCounter = 1;
+    }
+    
+    return this._sequenceCounter.toString().padStart(6, '0');
+  },
+
+  // 生成唯一ID
+  generateUniqueId(prefix = '') {
+    const timestamp = Date.now().toString(36); // 时间戳转36进制
+    const deviceId = this.getDeviceFingerprint(); // 设备指纹
+    const randomStr = this.generateRandomString(6); // 6位随机字符串
+    const sequence = this.getSequenceNumber(); // 序列号
+    const extraRandom = Math.random().toString(36).substr(2, 4); // 额外随机数
+    
+    const components = [
+      timestamp,    // 时间戳（36进制，约9-10位）
+      deviceId,     // 设备指纹（约6-8位）
+      randomStr,    // 随机字符串（6位）
+      sequence,     // 序列号（6位）
+      extraRandom   // 额外随机数（4位）
+    ];
+    
+    const uniqueId = components.join('');
+    
+    // 如果有前缀，添加前缀和分隔符
+    return prefix ? `${prefix}_${uniqueId}` : uniqueId;
+  },
+
+  // 生成食物记录ID
+  generateFoodId() {
+    return this.generateUniqueId('food');
+  },
+
+  // 生成运动记录ID
+  generateExerciseId() {
+    return this.generateUniqueId('exercise');
+  },
+
+  // 生成每日记录ID
+  generateDailyRecordId() {
+    return this.generateUniqueId('daily');
+  },
+
+  // 验证ID格式
+  isValidId(id) {
+    if (!id || typeof id !== 'string') {
+      return false;
+    }
+    
+    // 检查ID长度（应该至少25位）
+    if (id.length < 25) {
+      return false;
+    }
+    
+    // 检查是否包含有效字符
+    const validChars = /^[a-zA-Z0-9_]+$/;
+    return validChars.test(id);
   },
 
   // 处理图表触摸

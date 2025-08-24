@@ -327,9 +327,9 @@
               <view class="meal-header">
                 <view class="meal-info" bindtap="toggleMealSection" data-meal-type="{{item.key}}">
                   <text class="meal-name">{{item.label}}</text>
-                  <view wx:if="{{mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="meal-summary">
-                    <text class="meal-count">{{mealStats[item.key].foods.length}}项</text>
-                    <text class="meal-calories">{{mealStats[item.key].calories}}kcal</text>
+                  <view class="meal-summary">
+                    <text class="meal-count">{{(mealStats[item.key] && mealStats[item.key].foods.length) || 0}}项</text>
+                    <text class="meal-calories">{{(mealStats[item.key] && mealStats[item.key].calories) || 0}}kcal</text>
                     <text class="expand-icon {{expandedMeals[item.key] ? 'expanded' : ''}}">▼</text>
                   </view>
                 </view>
@@ -338,7 +338,7 @@
                 </button>
               </view>
               
-              <!-- 基础食物列表 (总是显示) -->
+              <!-- 基础食物列表 (总是显示) 
               <view wx:if="{{mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="meal-foods">
                 <view wx:for="{{mealStats[item.key].foods}}" wx:for-item="food" wx:key="id" class="food-item">
                   <view class="food-info">
@@ -350,6 +350,7 @@
                   </button>
                 </view>
               </view>
+              -->
               
               <view wx:if="{{getMealFoods(item.key).length === 0}}" class="meal-empty">
                 <text class="empty-text">{{getMealFoodNames(item.key)}}</text>
@@ -357,7 +358,7 @@
               
               <!-- 展开时显示的详细记录 -->
               <view wx:if="{{expandedMeals[item.key] && mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="detailed-records">
-                <view class="records-title">{{item.label}}详细管理</view>
+                <!--<view class="records-title">{{item.label}}详细管理</view>-->
                 <view wx:for="{{mealStats[item.key].foods}}" wx:for-item="food" wx:key="id" class="detailed-record-item">
                   <view class="record-info">
                     <view class="record-name">{{food.name}}</view>
@@ -692,7 +693,12 @@
         <view class="chart-section">
           <view class="chart-header">
             <text class="chart-title">数据趋势图</text>
-            <text class="iconfont icon-trending-up chart-icon"></text>
+            <view class="chart-actions">
+              <button class="save-chart-btn" bindtap="saveChart" data-chart="main">
+                📷 保存图表
+              </button>
+              <text class="iconfont icon-trending-up chart-icon"></text>
+            </view>
           </view>
           
           <!-- 图表容器 -->
@@ -790,6 +796,11 @@
         <view class="multi-chart-section">
           <view class="chart-header">
             <text class="chart-title">综合趋势对比</text>
+            <view class="chart-actions">
+              <button class="save-chart-btn" bindtap="saveChart" data-chart="multi">
+                📷 保存图表
+              </button>
+            </view>
           </view>
           
           <view class="chart-container">
@@ -1183,6 +1194,83 @@
       </view>
       <view class="help-modal-footer">
         <button class="help-modal-confirm" bindtap="closeHelpModal">我知道了</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据导出选择弹窗 -->
+  <view wx:if="{{showExportModal}}" class="export-modal-overlay" bindtap="closeExportModal">
+    <view class="export-modal" catchtap="stopPropagation">
+      <view class="export-modal-header">
+        <text class="export-modal-title">选择导出数据</text>
+        <button class="export-modal-close" bindtap="closeExportModal">✕</button>
+      </view>
+      <view class="export-modal-content">
+        <view class="export-options">
+          <view class="export-option" bindtap="selectExportType" data-type="food">
+            <view class="export-option-info">
+              <text class="export-option-icon">🍽️</text>
+              <view class="export-option-text">
+                <text class="export-option-name">食物摄入记录</text>
+                <text class="export-option-desc">导出所有食物记录和热量数据</text>
+              </view>
+            </view>
+            <view class="export-option-check {{selectedExportTypes.food ? 'checked' : ''}}">
+              <text class="iconfont">{{selectedExportTypes.food ? '✓' : ''}}</text>
+            </view>
+          </view>
+          
+          <view class="export-option" bindtap="selectExportType" data-type="exercise">
+            <view class="export-option-info">
+              <text class="export-option-icon">🏃</text>
+              <view class="export-option-text">
+                <text class="export-option-name">运动记录</text>
+                <text class="export-option-desc">导出所有运动记录和消耗热量</text>
+              </view>
+            </view>
+            <view class="export-option-check {{selectedExportTypes.exercise ? 'checked' : ''}}">
+              <text class="iconfont">{{selectedExportTypes.exercise ? '✓' : ''}}</text>
+            </view>
+          </view>
+          
+          <view class="export-option" bindtap="selectExportType" data-type="weight">
+            <view class="export-option-info">
+              <text class="export-option-icon">⚖️</text>
+              <view class="export-option-text">
+                <text class="export-option-name">体重记录</text>
+                <text class="export-option-desc">导出体重变化记录</text>
+              </view>
+            </view>
+            <view class="export-option-check {{selectedExportTypes.weight ? 'checked' : ''}}">
+              <text class="iconfont">{{selectedExportTypes.weight ? '✓' : ''}}</text>
+            </view>
+          </view>
+          
+          <view class="export-option" bindtap="selectExportType" data-type="body">
+            <view class="export-option-info">
+              <text class="export-option-icon">📏</text>
+              <view class="export-option-text">
+                <text class="export-option-name">身体维度记录</text>
+                <text class="export-option-desc">导出腰围、臂围、腿围等身体尺寸</text>
+              </view>
+            </view>
+            <view class="export-option-check {{selectedExportTypes.body ? 'checked' : ''}}">
+              <text class="iconfont">{{selectedExportTypes.body ? '✓' : ''}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="export-actions">
+          <button class="export-action-btn select-all" bindtap="selectAllExportTypes">
+            {{allSelected ? '取消全选' : '全选'}}
+          </button>
+        </view>
+      </view>
+      <view class="export-modal-footer">
+        <button class="export-cancel-btn" bindtap="closeExportModal">取消</button>
+        <button class="export-confirm-btn" bindtap="confirmExport" disabled="{{!hasSelectedTypes}}">
+          确认导出
+        </button>
       </view>
     </view>
   </view>
