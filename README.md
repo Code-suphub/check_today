@@ -184,6 +184,46 @@ describe('计算器页面测试', () => {
 
 ## 核心功能模块
 
+### 🏃 智能减肥管理器 (calculators/health/weight-loss-calculator/)
+
+全新升级的智能减肥管理器，基于现代化设计理念重构，提供完整的健康管理解决方案：
+
+#### 主要功能
+- **🧮 智能健康档案**: 精准的BMR、BMI、体脂率等健康指标计算
+- **📊 每日记录管理**: 食物、运动、饮水、体重的全方位记录
+- **📈 进度可视化**: 实时热量平衡和目标达成追踪
+- **💡 个性化建议**: 基于科学算法的健康指导建议
+- **🎨 现代化界面**: 简洁美观的用户体验设计
+
+#### 技术特色
+- **模块化架构**: 档案、记录、报告、知识、设置五大模块
+- **科学算法**: 结合Mifflin-St Jeor和Harris-Benedict公式的精准计算
+- **数据驱动**: 完整的本地数据存储和管理机制
+- **响应式设计**: 适配不同设备的界面布局
+
+#### 使用方式
+```javascript
+// 直接访问减肥计算器会自动跳转到新版本
+/calculators/health/weight-loss-calculator/index
+→ 自动跳转至: /calculators/health/weight-loss-calculator/weight-loss-calculator
+```
+
+#### 文件结构
+```
+weight-loss-calculator/
+├── weight-loss-calculator.js          # 主应用逻辑
+├── weight-loss-calculator.wxml        # 主应用界面  
+├── weight-loss-calculator.wxss        # 主应用样式
+├── services/health-calculator.js      # 健康计算服务
+├── pages/profile/                     # 档案页面模块
+├── pages/daily/                       # 每日记录模块
+└── src/                               # React版本参考实现
+```
+
+详细功能介绍请查看：[NEW_FEATURES.md](calculators/health/weight-loss-calculator/NEW_FEATURES.md)
+
+---
+
 ### 配置管理系统 (services/config-manager.js)
 
 配置管理系统是应用的核心基础设施，提供了完整的配置文件管理功能：

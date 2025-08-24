@@ -1,0 +1,1430 @@
+/**
+ * 智能减肥计算器主页面
+ * 基于src的设计理念，整合了档案、每日记录、报告、知识、设置五个主要功能模块
+ */
+
+const { calculateHealthMetrics, getHealthAdvice, calculateCalorieNeeds } = require('./services/health-calculator.js');
+
+Page({
+  data: {
+    // 当前活跃的标签页
+    activeTab: 0,
+    
+    // 标签页配置
+    tabs: [
+      { 
+        name: '档案', 
+        icon: 'user',
+        activeIcon: 'user-fill' 
+      },
+      { 
+        name: '记录', 
+        icon: 'calendar',
+        activeIcon: 'calendar-fill' 
+      },
+      { 
+        name: '报告', 
+        icon: 'chart',
+        activeIcon: 'chart-fill' 
+      },
+      { 
+        name: '知识', 
+        icon: 'book',
+        activeIcon: 'book-fill' 
+      },
+      { 
+        name: '设置', 
+        icon: 'setting',
+        activeIcon: 'setting-fill' 
+      }
+    ],
+    
+    // === 档案模块数据 ===
+    profileStep: 'form', // 'form' | 'metrics'
+    profile: {
+      height: 170,
+      weight: 60,
+      age: 25,
+      gender: 'male',
+      activityLevel: 'moderate'
+    },
+    metrics: null,
+    advice: [],
+    expandedAdvice: false,
+    
+    // 档案表单选择器数据
+    genderOptions: ['男', '女'],
+    genderValues: ['male', 'female'],
+    genderIndex: 0,
+    activityLevelOptions: ['轻度活动', '中度活动', '重度活动', '极重度活动'],
+    activityLevelValues: ['light', 'moderate', 'heavy', 'extreme'],
+    activityLevelIndex: 1,
+    
+    // === 每日记录模块数据 ===
+    currentDate: '',
+    dailyRecord: {
+      foods: [],
+      exercises: [],
+      waterIntake: 0,
+      weight: null,
+      totalCalories: 0,
+      totalExerciseCalories: 0
+    },
+    calorieNeeds: null,
+    calorieDeficit: 0,
+    stats: {
+      remainingCalories: 0,
+      calorieProgress: 0,
+      waterProgress: 0
+    },
+    
+    // 餐次类型
+    mealTypes: [
+      { key: 'breakfast', label: '早餐' },
+      { key: 'lunch', label: '午餐' },
+      { key: 'dinner', label: '晚餐' },
+      { key: 'snack', label: '加餐' }
+    ],
+    
+    // 选择器状态
+    showFoodPicker: false,
+    showExercisePicker: false,
+    selectedMealType: 'breakfast',
+    waterAmount: 250,
+    todayWeight: '',
+    
+    // 数据库
+    foodDatabase: [],
+    exerciseDatabase: [],
+    
+    // 添加记录相关
+    showAddModal: false,
+    addModalType: '',
+    addModalData: {
+      name: '',
+      amount: '',
+      calories: '',
+      duration: '',
+      category: ''
+    },
+    
+    // === 报告模块数据 ===
+    selectedChartType: 'weight',
+    chartTypeOptions: [
+      { key: 'weight', label: '体重' },
+      { key: 'calories', label: '热量' },
+      { key: 'exercise', label: '运动' }
+    ],
+    selectedTimeRange: '7d',
+    timeRangeOptions: [
+      { key: '7d', label: '7天' },
+      { key: '30d', label: '30天' },
+      { key: '90d', label: '90天' },
+      { key: 'custom', label: '自定义' }
+    ],
+    customDateRange: null,
+    showDatePicker: false,
+    visibleLines: {
+      weight: true,
+      calories: true,
+      exercise: true
+    },
+    reportData: {
+      recordDays: 0,
+      avgCalorieDeficit: 0,
+      avgExerciseDuration: 0,
+      weightChange: 0,
+      weightTrend: 'stable',
+      exerciseFrequency: '良好',
+      dietControl: '控制良好',
+      suggestions: []
+    },
+    historyData: [],
+    chartData: null,
+    
+    // === 知识模块数据 ===
+    knowledgeCategories: ['全部', '减脂', '增肌', '饮食', '运动', '健康'],
+    selectedKnowledgeCategory: '全部',
+    knowledgeSearchQuery: '',
+    searchHistory: ['基础代谢率', '蛋白质摄入', '有氧运动'],
+    knowledgeSortBy: 'hot',
+    sortOptions: [
+      { key: 'hot', label: '热度', icon: 'trending-up' },
+      { key: 'recent', label: '最新', icon: 'clock' },
+      { key: 'favorite', label: '收藏', icon: 'star' }
+    ],
+    knowledgeArticles: [],
+    
+    // === 设置模块数据 ===
+    settings: {
+      theme: 'light',
+      notifications: true,
+      units: {
+        weight: 'kg',
+        height: 'cm'
+      }
+    },
+    
+    // 加载状态
+    loading: true,
+    profileCalculating: false,
+    saving: false
+  },
+
+  onLoad() {
+    console.log('🏠 智能减肥计算器主页面加载');
+    console.log('📱 初始数据状态:', {
+      activeTab: this.data.activeTab,
+      profileStep: this.data.profileStep,
+      loading: this.data.loading
+    });
+    this.initApp();
+  },
+
+  onShow() {
+    console.log('🏠 智能减肥计算器主页面显示');
+    this.refreshCurrentTab();
+  },
+
+  // 初始化应用
+  async initApp() {
+    try {
+      this.setData({ loading: true });
+      
+      // 初始化当前日期
+      const today = new Date();
+      const currentDate = this.formatDate(today);
+      this.setData({ currentDate });
+      
+      // 加载用户数据
+      await this.loadUserProfile();
+      
+      // 加载数据库
+      this.loadFoodDatabase();
+      this.loadExerciseDatabase();
+      
+      // 加载设置
+      this.loadSettings();
+      
+      // 加载知识文章
+      this.loadKnowledgeArticles();
+      
+      // 生成报告数据
+      this.generateReportData();
+      
+      // 初始化图表
+      this.updateChart();
+      
+      this.setData({ loading: false });
+      
+      console.log('✅ 应用初始化完成');
+      console.log('📱 最终数据状态:', {
+        activeTab: this.data.activeTab,
+        profileStep: this.data.profileStep,
+        loading: this.data.loading,
+        hasProfile: !!this.data.profile.height,
+        hasMetrics: !!this.data.metrics
+      });
+      
+    } catch (error) {
+      console.error('❌ 应用初始化失败:', error);
+      this.setData({ loading: false });
+    }
+  },
+
+  // 切换标签页
+  switchTab(e) {
+    const { index } = e.currentTarget.dataset;
+    
+    this.setData({ activeTab: index });
+    this.refreshCurrentTab();
+    
+    console.log('🔄 切换到标签页:', this.data.tabs[index].name);
+  },
+
+  // 刷新当前标签页数据
+  refreshCurrentTab() {
+    const { activeTab } = this.data;
+    
+    switch (activeTab) {
+      case 0: // 档案
+        this.loadUserProfile();
+        break;
+      case 1: // 记录
+        this.loadDailyRecord();
+        break;
+      case 2: // 报告
+        this.loadHistoryData();
+        break;
+      case 3: // 知识
+        this.loadKnowledgeArticles();
+        break;
+      case 4: // 设置
+        this.loadSettings();
+        break;
+    }
+  },
+
+  // === 档案模块方法 ===
+  
+  // 加载用户档案
+  async loadUserProfile() {
+    try {
+      const savedProfile = wx.getStorageSync('userProfile');
+      if (savedProfile && savedProfile.height && savedProfile.weight && savedProfile.age) {
+        console.log('📦 加载已保存的用户档案:', savedProfile);
+        
+        const genderIndex = this.data.genderValues.indexOf(savedProfile.gender || 'male');
+        const activityIndex = this.data.activityLevelValues.indexOf(savedProfile.activityLevel || 'moderate');
+        
+        this.setData({
+          profile: savedProfile,
+          genderIndex: Math.max(0, genderIndex),
+          activityLevelIndex: Math.max(0, activityIndex),
+          profileStep: 'metrics'
+        });
+        
+        await this.calculateAndShowMetrics();
+      }
+    } catch (error) {
+      console.error('❌ 加载用户档案失败:', error);
+    }
+  },
+
+  // 计算并显示健康指标
+  async calculateAndShowMetrics() {
+    try {
+      const metrics = calculateHealthMetrics(this.data.profile);
+      const advice = getHealthAdvice(metrics, this.data.profile);
+      const calorieNeeds = calculateCalorieNeeds(metrics, 'maintain');
+      
+      this.setData({
+        metrics,
+        advice,
+        calorieNeeds
+      });
+      
+      // 保存到本地存储
+      wx.setStorageSync('healthMetrics', metrics);
+      wx.setStorageSync('calorieNeeds', calorieNeeds);
+      
+      // 更新每日记录的统计
+      this.updateDailyStats();
+      
+      console.log('📊 健康指标计算完成:', metrics);
+    } catch (error) {
+      console.error('❌ 计算健康指标失败:', error);
+    }
+  },
+
+  // 档案输入处理
+  onProfileHeightInput(e) {
+    this.setData({ 'profile.height': parseFloat(e.detail.value) || 0 });
+  },
+
+  onProfileWeightInput(e) {
+    this.setData({ 'profile.weight': parseFloat(e.detail.value) || 0 });
+  },
+
+  onProfileAgeInput(e) {
+    this.setData({ 'profile.age': parseInt(e.detail.value) || 0 });
+  },
+
+  onGenderChange(e) {
+    const index = parseInt(e.detail.value);
+    const gender = this.data.genderValues[index];
+    
+    this.setData({
+      genderIndex: index,
+      'profile.gender': gender
+    });
+  },
+
+  onActivityLevelChange(e) {
+    const index = parseInt(e.detail.value);
+    const activityLevel = this.data.activityLevelValues[index];
+    
+    this.setData({
+      activityLevelIndex: index,
+      'profile.activityLevel': activityLevel
+    });
+  },
+
+  // 保存档案
+  async onSaveProfile() {
+    const { profile } = this.data;
+    
+    // 验证必填字段
+    if (!profile.height || profile.height <= 0) {
+      wx.showToast({ title: '请输入正确的身高', icon: 'none' });
+      return;
+    }
+    
+    if (!profile.weight || profile.weight <= 0) {
+      wx.showToast({ title: '请输入正确的体重', icon: 'none' });
+      return;
+    }
+    
+    if (!profile.age || profile.age <= 0 || profile.age > 150) {
+      wx.showToast({ title: '请输入正确的年龄', icon: 'none' });
+      return;
+    }
+    
+    this.setData({ profileCalculating: true });
+    
+    try {
+      await this.calculateAndShowMetrics();
+      
+      this.setData({
+        profileStep: 'metrics',
+        profileCalculating: false
+      });
+      
+      // 保存到本地存储
+      wx.setStorageSync('userProfile', profile);
+      
+      wx.showToast({ title: '保存成功', icon: 'success' });
+      
+      console.log('✅ 用户档案保存成功:', profile);
+      
+    } catch (error) {
+      console.error('❌ 保存用户档案失败:', error);
+      wx.showToast({ title: '保存失败', icon: 'error' });
+      this.setData({ profileCalculating: false });
+    }
+  },
+
+  // 编辑档案
+  onEditProfile() {
+    this.setData({ profileStep: 'form' });
+  },
+
+  // 切换建议展开状态
+  toggleAdviceExpanded() {
+    this.setData({ expandedAdvice: !this.data.expandedAdvice });
+  },
+
+  // === 每日记录模块方法 ===
+  
+  // 加载数据库
+  loadFoodDatabase() {
+    // 模拟食物数据库
+    const foodDatabase = [
+      { name: '米饭', category: '主食', calories: 116, unit: '100g' },
+      { name: '面条', category: '主食', calories: 109, unit: '100g' },
+      { name: '面包', category: '主食', calories: 265, unit: '100g' },
+      { name: '白菜', category: '蔬菜', calories: 21, unit: '100g' },
+      { name: '西兰花', category: '蔬菜', calories: 34, unit: '100g' },
+      { name: '胡萝卜', category: '蔬菜', calories: 41, unit: '100g' },
+      { name: '苹果', category: '水果', calories: 52, unit: '100g' },
+      { name: '香蕉', category: '水果', calories: 89, unit: '100g' },
+      { name: '橙子', category: '水果', calories: 47, unit: '100g' },
+      { name: '鸡胸肉', category: '肉类', calories: 165, unit: '100g' },
+      { name: '牛肉', category: '肉类', calories: 250, unit: '100g' },
+      { name: '鱼肉', category: '肉类', calories: 206, unit: '100g' }
+    ];
+    
+    this.setData({ foodDatabase });
+  },
+
+  loadExerciseDatabase() {
+    // 模拟运动数据库
+    const exerciseDatabase = [
+      { name: '跑步', category: '有氧运动', calories: 10, unit: '分钟' },
+      { name: '快走', category: '有氧运动', calories: 5, unit: '分钟' },
+      { name: '游泳', category: '有氧运动', calories: 11, unit: '分钟' },
+      { name: '自行车', category: '有氧运动', calories: 8, unit: '分钟' },
+      { name: '俯卧撑', category: '力量训练', calories: 0.5, unit: '个' },
+      { name: '深蹲', category: '力量训练', calories: 0.4, unit: '个' },
+      { name: '举重', category: '力量训练', calories: 6, unit: '分钟' },
+      { name: '篮球', category: '球类运动', calories: 8, unit: '分钟' },
+      { name: '瑜伽', category: '休闲运动', calories: 3, unit: '分钟' }
+    ];
+    
+    this.setData({ exerciseDatabase });
+  },
+
+  // 加载每日记录
+  loadDailyRecord() {
+    try {
+      const { currentDate } = this.data;
+      const key = `dailyRecord_${currentDate}`;
+      const savedRecord = wx.getStorageSync(key);
+      
+      if (savedRecord) {
+        this.setData({ dailyRecord: savedRecord });
+      } else {
+        const emptyRecord = {
+          foods: [],
+          exercises: [],
+          waterIntake: 0,
+          weight: null,
+          totalCalories: 0,
+          totalExerciseCalories: 0
+        };
+        this.setData({ dailyRecord: emptyRecord });
+      }
+      
+      this.updateDailyStats();
+    } catch (error) {
+      console.error('❌ 加载每日记录失败:', error);
+    }
+  },
+
+  // 更新每日统计
+  updateDailyStats() {
+    const { dailyRecord, calorieNeeds, profile } = this.data;
+    
+    if (!calorieNeeds) return;
+    
+    // 计算用户的TDEE
+    const tdee = calorieNeeds.target || (profile.height ? 
+      Math.round(88.362 + (13.397 * profile.weight) + (4.799 * profile.height) - (5.677 * profile.age)) * 1.55 
+      : 2000);
+    
+    const totalCalories = dailyRecord.totalCalories;
+    const totalExerciseCalories = dailyRecord.totalExerciseCalories;
+    const netCalories = totalCalories - totalExerciseCalories;
+    const calorieDeficit = tdee - netCalories;
+    const remainingCalories = calorieNeeds.target - netCalories;
+    const calorieProgress = Math.min(100, (netCalories / calorieNeeds.target) * 100);
+    const waterProgress = Math.min(100, (dailyRecord.waterIntake / 2000) * 100);
+    
+    this.setData({
+      calorieDeficit,
+      'stats.remainingCalories': remainingCalories,
+      'stats.calorieProgress': calorieProgress,
+      'stats.waterProgress': waterProgress
+    });
+  },
+
+  // 获取指定餐次的食物
+  getMealFoods(mealType) {
+    return this.data.dailyRecord.foods.filter(food => food.mealType === mealType);
+  },
+
+  // 获取指定餐次的热量
+  getMealCalories(mealType) {
+    return this.getMealFoods(mealType).reduce((sum, food) => sum + food.calories, 0);
+  },
+
+  // 显示食物选择器
+  showFoodPicker(e) {
+    const { mealType } = e.currentTarget.dataset;
+    this.setData({
+      showFoodPicker: true,
+      selectedMealType: mealType
+    });
+  },
+
+  // 显示运动选择器
+  showExercisePicker() {
+    this.setData({
+      showExercisePicker: true
+    });
+  },
+
+  // 隐藏选择器
+  hideSelectors() {
+    this.setData({
+      showFoodPicker: false,
+      showExercisePicker: false
+    });
+  },
+
+  // 水量滑块变化
+  onWaterAmountChange(e) {
+    this.setData({
+      waterAmount: e.detail.value
+    });
+  },
+
+  // 添加水分
+  addWater() {
+    const { waterAmount, dailyRecord } = this.data;
+    const newWaterIntake = dailyRecord.waterIntake + waterAmount;
+    
+    this.setData({
+      'dailyRecord.waterIntake': newWaterIntake
+    });
+    
+    this.updateDailyStats();
+    this.saveDailyRecord();
+    
+    wx.showToast({
+      title: '记录成功',
+      icon: 'success'
+    });
+  },
+
+  // 体重输入
+  onTodayWeightInput(e) {
+    this.setData({
+      todayWeight: e.detail.value
+    });
+  },
+
+  // 添加体重
+  addWeight() {
+    const { todayWeight } = this.data;
+    
+    if (!todayWeight || todayWeight <= 0) {
+      wx.showToast({
+        title: '请输入正确的体重',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    this.setData({
+      'dailyRecord.weight': parseFloat(todayWeight),
+      todayWeight: ''
+    });
+    
+    this.saveDailyRecord();
+    
+    wx.showToast({
+      title: '记录成功',
+      icon: 'success'
+    });
+  },
+
+  // 删除食物
+  removeFood(e) {
+    const { id } = e.currentTarget.dataset;
+    const { dailyRecord } = this.data;
+    
+    const newFoods = dailyRecord.foods.filter(food => food.id !== id);
+    const newTotalCalories = newFoods.reduce((sum, food) => sum + food.calories, 0);
+    
+    this.setData({
+      'dailyRecord.foods': newFoods,
+      'dailyRecord.totalCalories': newTotalCalories
+    });
+    
+    this.updateDailyStats();
+    this.saveDailyRecord();
+  },
+
+  getMealFoodNames(key) {
+    const foods = this.getMealFoods(key) || [];
+    return foods.length ? foods.map(f => f.name).join('、') : '暂无记录';
+  },
+
+  // 删除运动
+  removeExercise(e) {
+    const { id } = e.currentTarget.dataset;
+    const { dailyRecord } = this.data;
+    
+    const newExercises = dailyRecord.exercises.filter(exercise => exercise.id !== id);
+    const newTotalExerciseCalories = newExercises.reduce((sum, exercise) => sum + exercise.calories, 0);
+    
+    this.setData({
+      'dailyRecord.exercises': newExercises,
+      'dailyRecord.totalExerciseCalories': newTotalExerciseCalories
+    });
+    
+    this.updateDailyStats();
+    this.saveDailyRecord();
+  },
+
+  // 食物选择器选择事件
+  onFoodSelected(e) {
+    const { food } = e.detail;
+    const { dailyRecord } = this.data;
+    
+    const newFoods = [...dailyRecord.foods, food];
+    const newTotalCalories = newFoods.reduce((sum, food) => sum + food.calories, 0);
+    
+    this.setData({
+      'dailyRecord.foods': newFoods,
+      'dailyRecord.totalCalories': newTotalCalories
+    });
+    
+    this.updateDailyStats();
+    this.saveDailyRecord();
+    
+    wx.showToast({
+      title: '添加成功',
+      icon: 'success'
+    });
+  },
+
+  // 运动选择器选择事件
+  onExerciseSelected(e) {
+    const { exercise } = e.detail;
+    const { dailyRecord } = this.data;
+    
+    const newExercises = [...dailyRecord.exercises, exercise];
+    const newTotalExerciseCalories = newExercises.reduce((sum, exercise) => sum + exercise.calories, 0);
+    
+    this.setData({
+      'dailyRecord.exercises': newExercises,
+      'dailyRecord.totalExerciseCalories': newTotalExerciseCalories
+    });
+    
+    this.updateDailyStats();
+    this.saveDailyRecord();
+    
+    wx.showToast({
+      title: '添加成功',
+      icon: 'success'
+    });
+  },
+
+  // 显示添加弹窗
+  showAddModal(e) {
+    const { type } = e.currentTarget.dataset;
+    
+    this.setData({
+      showAddModal: true,
+      addModalType: type,
+      addModalData: {
+        name: '',
+        amount: '',
+        calories: '',
+        duration: '',
+        category: ''
+      }
+    });
+  },
+
+  // 隐藏添加弹窗
+  hideAddModal() {
+    this.setData({
+      showAddModal: false,
+      addModalType: '',
+      addModalData: {
+        name: '',
+        amount: '',
+        calories: '',
+        duration: '',
+        category: ''
+      }
+    });
+  },
+
+  // === 报告模块方法 ===
+  
+  // 加载历史数据
+  loadHistoryData() {
+    try {
+      const historyData = wx.getStorageSync('historyData') || [];
+      this.setData({ historyData });
+      this.generateChartData();
+    } catch (error) {
+      console.error('❌ 加载历史数据失败:', error);
+    }
+  },
+
+  // 切换图表类型
+  onChartTypeChange(e) {
+    const type = e.currentTarget.dataset.type;
+    this.setData({ selectedChartType: type });
+    this.updateChart();
+  },
+  
+  // 时间范围选择
+  onTimeRangeChange(e) {
+    const { range } = e.currentTarget.dataset;
+    
+    if (range === 'custom') {
+      this.setData({ showDatePicker: true });
+    } else {
+      this.setData({ 
+        selectedTimeRange: range,
+        customDateRange: null 
+      });
+      this.generateReportData();
+      this.updateChart();
+    }
+  },
+  
+  // 处理自定义日期范围选择
+  onDateRangeSelect(e) {
+    const { startDate, endDate } = e.detail;
+    this.setData({
+      customDateRange: {
+        start: startDate,
+        end: endDate
+      },
+      selectedTimeRange: 'custom',
+      showDatePicker: false
+    });
+    this.generateReportData();
+    this.updateChart();
+  },
+  
+  // 关闭日期选择器
+  onDatePickerClose() {
+    this.setData({ showDatePicker: false });
+  },
+  
+  // 切换线条可见性
+  onToggleLineVisibility(e) {
+    const line = e.currentTarget.dataset.line;
+    const visibleLines = { ...this.data.visibleLines };
+    visibleLines[line] = !visibleLines[line];
+    
+    this.setData({ visibleLines });
+    this.updateChart();
+  },
+
+  // 生成报告数据
+  generateReportData() {
+    const { selectedTimeRange } = this.data;
+    const days = selectedTimeRange === '7d' ? 7 : selectedTimeRange === '30d' ? 30 : 90;
+    
+    // 收集指定时间范围内的记录
+    const endDate = new Date();
+    const startDate = new Date(endDate.getTime() - (days - 1) * 24 * 60 * 60 * 1000);
+    
+    const records = [];
+    let totalCalorieDeficit = 0;
+    let totalExerciseDuration = 0;
+    let weightsData = [];
+    
+    for (let i = 0; i < days; i++) {
+      const date = new Date(startDate.getTime() + i * 24 * 60 * 60 * 1000);
+      const dateStr = this.formatDate(date);
+      
+      try {
+        const record = wx.getStorageSync(`dailyRecord_${dateStr}`);
+        if (record) {
+          records.push(record);
+          
+          // 计算热量缺口（假设TDEE为2000）
+          const tdee = 2000;
+          const calorieDeficit = tdee - record.totalCalories + record.totalExerciseCalories;
+          totalCalorieDeficit += calorieDeficit;
+          
+          // 累计运动时长
+          const exerciseDuration = record.exercises.reduce((sum, ex) => sum + ex.duration, 0);
+          totalExerciseDuration += exerciseDuration;
+          
+          // 收集体重数据
+          if (record.weight) {
+            weightsData.push({ date: dateStr, weight: record.weight });
+          }
+        }
+      } catch (e) {
+        console.warn('读取记录失败:', dateStr);
+      }
+    }
+    
+    // 计算统计数据
+    const recordDays = records.length;
+    const avgCalorieDeficit = recordDays > 0 ? Math.round(totalCalorieDeficit / recordDays) : 0;
+    const avgExerciseDuration = recordDays > 0 ? Math.round(totalExerciseDuration / recordDays) : 0;
+    
+    // 计算体重变化
+    let weightChange = 0;
+    let weightTrend = 'stable';
+    if (weightsData.length >= 2) {
+      const firstWeight = weightsData[0].weight;
+      const lastWeight = weightsData[weightsData.length - 1].weight;
+      weightChange = Math.round((lastWeight - firstWeight) * 10) / 10;
+      
+      if (weightChange < -0.5) weightTrend = 'down';
+      else if (weightChange > 0.5) weightTrend = 'up';
+    }
+    
+    // 生成建议
+    const suggestions = this.generateHealthSuggestions(avgCalorieDeficit, avgExerciseDuration, weightTrend);
+    
+    // 评估运动频率和饮食控制
+    const exerciseFrequency = avgExerciseDuration >= 30 ? '优秀' : avgExerciseDuration >= 15 ? '良好' : '需要加强';
+    const dietControl = avgCalorieDeficit > 200 ? '控制良好' : avgCalorieDeficit > 0 ? '一般' : '需要改善';
+    
+    this.setData({
+      reportData: {
+        recordDays,
+        avgCalorieDeficit,
+        avgExerciseDuration,
+        weightChange,
+        weightTrend,
+        exerciseFrequency,
+        dietControl,
+        suggestions
+      }
+    });
+  },
+
+  // 生成健康建议
+  generateHealthSuggestions(calorieDeficit, exerciseDuration, weightTrend) {
+    const suggestions = [];
+    
+    if (calorieDeficit < 200) {
+      suggestions.push('建议适当控制饮食摄入，增加热量缺口');
+    }
+    
+    if (exerciseDuration < 30) {
+      suggestions.push('建议增加运动时长，每天至少30分钟');
+    }
+    
+    if (weightTrend === 'up') {
+      suggestions.push('体重有上升趋势，需要加强饮食控制和运动');
+    } else if (weightTrend === 'down') {
+      suggestions.push('体重下降良好，请继续保持当前的生活方式');
+    }
+    
+    suggestions.push('记得保持充足的睡眠和良好的心态');
+    suggestions.push('建议多喝水，每天至少2000ml');
+    
+    return suggestions.slice(0, 4); // 最多显示4条建议
+  },
+
+  // 生成图表数据
+  generateChartData() {
+    const { historyData, chartConfig } = this.data;
+    
+    if (!historyData || historyData.length === 0) {
+      this.setData({ chartData: null });
+      return;
+    }
+    
+    // 简化的图表数据生成
+    const chartData = {
+      categories: historyData.slice(-7).map(item => item.date),
+      series: [{
+        name: '体重',
+        data: historyData.slice(-7).map(item => item.weight || 0)
+      }]
+    };
+    
+    this.setData({ chartData });
+  },
+
+  // === 知识模块方法 ===
+  
+  // 加载知识文章
+  loadKnowledgeArticles() {
+    // 模拟知识文章数据
+    const articles = [
+      {
+        id: '1',
+        title: '科学减脂：基础代谢率的重要性',
+        category: '减脂',
+        cover: 'https://images.pexels.com/photos/4753986/pexels-photo-4753986.jpeg?auto=compress&cs=tinysrgb&w=300',
+        likes: 245,
+        favorites: 89,
+        isLiked: false,
+        isFavorited: false,
+        publishDate: '2024-01-15'
+      },
+      {
+        id: '2',
+        title: '力量训练初学者指南',
+        category: '运动',
+        cover: 'https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=300',
+        likes: 189,
+        favorites: 67,
+        isLiked: true,
+        isFavorited: false,
+        publishDate: '2024-01-12'
+      },
+      {
+        id: '3',
+        title: '蛋白质摄入的最佳时机',
+        category: '饮食',
+        cover: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?auto=compress&cs=tinysrgb&w=300',
+        likes: 312,
+        favorites: 123,
+        isLiked: false,
+        isFavorited: true,
+        publishDate: '2024-01-10'
+      },
+      {
+        id: '4',
+        title: '如何制定个人健身计划',
+        category: '运动',
+        cover: 'https://images.pexels.com/photos/1954524/pexels-photo-1954524.jpeg?auto=compress&cs=tinysrgb&w=300',
+        likes: 267,
+        favorites: 95,
+        isLiked: true,
+        isFavorited: true,
+        publishDate: '2024-01-08'
+      }
+    ];
+    
+    this.setData({ knowledgeArticles: articles });
+  },
+
+  // 知识搜索输入
+  onKnowledgeSearchInput(e) {
+    this.setData({
+      knowledgeSearchQuery: e.detail.value
+    });
+  },
+
+  // 搜索历史点击
+  onSearchHistoryTap(e) {
+    const { term } = e.currentTarget.dataset;
+    this.setData({
+      knowledgeSearchQuery: term
+    });
+  },
+
+  // 知识分类选择
+  onKnowledgeCategoryChange(e) {
+    const { category } = e.currentTarget.dataset;
+    this.setData({
+      selectedKnowledgeCategory: category
+    });
+  },
+
+  // 排序方式变化
+  onSortChange(e) {
+    const { sort } = e.currentTarget.dataset;
+    this.setData({
+      knowledgeSortBy: sort
+    });
+  },
+
+  // 文章点击
+  onArticleTap(e) {
+    const { article } = e.currentTarget.dataset;
+    console.log('文章点击:', article);
+    // 这里可以跳转到文章详情页
+  },
+
+  // 切换点赞
+  onToggleLike(e) {
+    const { id } = e.currentTarget.dataset;
+    const { knowledgeArticles } = this.data;
+    
+    const newArticles = knowledgeArticles.map(article => {
+      if (article.id === id) {
+        return {
+          ...article,
+          isLiked: !article.isLiked,
+          likes: article.isLiked ? article.likes - 1 : article.likes + 1
+        };
+      }
+      return article;
+    });
+    
+    this.setData({ knowledgeArticles: newArticles });
+  },
+
+  // 切换收藏
+  onToggleFavorite(e) {
+    const { id } = e.currentTarget.dataset;
+    const { knowledgeArticles } = this.data;
+    
+    const newArticles = knowledgeArticles.map(article => {
+      if (article.id === id) {
+        return {
+          ...article,
+          isFavorited: !article.isFavorited
+        };
+      }
+      return article;
+    });
+    
+    this.setData({ knowledgeArticles: newArticles });
+  },
+
+  // === 设置模块方法 ===
+  
+  // 加载设置
+  loadSettings() {
+    try {
+      const settings = wx.getStorageSync('settings') || this.data.settings;
+      this.setData({ settings });
+    } catch (error) {
+      console.error('❌ 加载设置失败:', error);
+    }
+  },
+
+  // 导出数据
+  onExportData() {
+    try {
+      const profile = wx.getStorageSync('userProfile') || {};
+      const metrics = wx.getStorageSync('healthMetrics') || {};
+      
+      // 收集所有每日记录
+      const records = [];
+      const allKeys = wx.getStorageInfoSync().keys;
+      allKeys.forEach(key => {
+        if (key.startsWith('dailyRecord_')) {
+          try {
+            const record = wx.getStorageSync(key);
+            if (record) {
+              records.push(record);
+            }
+          } catch (e) {
+            console.warn('读取记录失败:', key);
+          }
+        }
+      });
+      
+      const exportData = {
+        profile,
+        metrics,
+        records,
+        exportDate: new Date().toISOString(),
+        version: '1.0.0'
+      };
+      
+      // 模拟导出（实际实现需要文件保存功能）
+      console.log('导出数据:', exportData);
+      
+      wx.showModal({
+        title: '导出成功',
+        content: `已导出 ${records.length} 条记录数据。实际应用中可保存为文件。`,
+        showCancel: false
+      });
+      
+    } catch (error) {
+      console.error('❌ 导出数据失败:', error);
+      wx.showToast({
+        title: '导出失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 导入数据
+  onImportData() {
+    wx.showModal({
+      title: '导入数据',
+      content: '功能开发中，敬请期待。',
+      showCancel: false
+    });
+  },
+
+  // 重置设置
+  onResetSettings() {
+    wx.showModal({
+      title: '重置设置',
+      content: '此操作将重置用户设置，但保留所有记录数据。您需要重新录入基础信息。',
+      success: (res) => {
+        if (res.confirm) {
+          try {
+            wx.removeStorageSync('userProfile');
+            wx.removeStorageSync('healthMetrics');
+            wx.removeStorageSync('calorieNeeds');
+            wx.removeStorageSync('settings');
+            
+            wx.showToast({
+              title: '重置成功',
+              icon: 'success'
+            });
+            
+            // 重新初始化
+            setTimeout(() => {
+              this.initApp();
+            }, 1000);
+            
+          } catch (error) {
+            console.error('❌ 重置设置失败:', error);
+            wx.showToast({
+              title: '重置失败',
+              icon: 'error'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 清空所有数据
+  onDeleteAllData() {
+    wx.showModal({
+      title: '删除所有数据',
+      content: '警告：此操作将永久删除您的所有用户数据和记录，无法恢复。请确认您真的要执行此操作。',
+      confirmText: '确认删除',
+      confirmColor: '#FF5252',
+      success: (res) => {
+        if (res.confirm) {
+          try {
+            // 删除所有相关数据
+            const allKeys = wx.getStorageInfoSync().keys;
+            allKeys.forEach(key => {
+              if (key.startsWith('dailyRecord_') || 
+                  key === 'userProfile' || 
+                  key === 'healthMetrics' || 
+                  key === 'calorieNeeds' ||
+                  key === 'settings') {
+                wx.removeStorageSync(key);
+              }
+            });
+            
+            wx.showToast({
+              title: '数据已清除',
+              icon: 'success'
+            });
+            
+            // 重新初始化
+            setTimeout(() => {
+              this.initApp();
+            }, 1000);
+            
+          } catch (error) {
+            console.error('❌ 清空数据失败:', error);
+            wx.showToast({
+              title: '清空失败',
+              icon: 'error'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 意见反馈
+  onFeedback() {
+    wx.showModal({
+      title: '意见反馈',
+      content: '感谢您的宝贵意见！请通过以下方式联系我们：\n\n邮箱：feedback@example.com\n微信：healthapp2024',
+      showCancel: false
+    });
+  },
+
+  // === 工具方法 ===
+  
+  // 格式化日期
+  formatDate(date) {
+    const year = date.getFullYear();
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
+  // 保存每日记录
+  saveDailyRecord() {
+    try {
+      const { currentDate, dailyRecord } = this.data;
+      const recordKey = `dailyRecord_${currentDate}`;
+      wx.setStorageSync(recordKey, dailyRecord);
+      console.log(`💾 ${currentDate} 每日记录保存成功`);
+    } catch (error) {
+      console.error(`❌ 每日记录保存失败:`, error);
+    }
+  },
+
+  // 保存数据
+  saveData(key, data) {
+    try {
+      wx.setStorageSync(key, data);
+      console.log(`💾 ${key} 保存成功`);
+    } catch (error) {
+      console.error(`❌ ${key} 保存失败:`, error);
+    }
+  },
+
+  // 更新图表
+  updateChart() {
+    this.generateReportChartData();
+    // 延迟绘制，确保canvas已渲染
+    setTimeout(() => {
+      this.drawChart('lineChart');
+      this.drawMultiChart('multiLineChart');
+    }, 100);
+  },
+  
+  // 生成报告图表数据
+  generateReportChartData() {
+    const { selectedTimeRange, customDateRange } = this.data;
+    
+    let days;
+    if (selectedTimeRange === 'custom' && customDateRange) {
+      const start = new Date(customDateRange.start);
+      const end = new Date(customDateRange.end);
+      days = Math.ceil((end - start) / (24 * 60 * 60 * 1000)) + 1;
+    } else {
+      days = selectedTimeRange === '7d' ? 7 : selectedTimeRange === '30d' ? 30 : 90;
+    }
+    
+    const chartData = [];
+    const today = new Date();
+    
+    for (let i = days - 1; i >= 0; i--) {
+      const date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+      const dateStr = this.formatDate(date);
+      
+      // 生成模拟数据（实际项目中从历史记录中获取）
+      chartData.push({
+        date: dateStr,
+        displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
+        weight: 65 + (Math.random() - 0.5) * 4,
+        calories: 1800 + Math.random() * 400,
+        exercise: Math.random() * 60
+      });
+    }
+    
+    this.setData({ chartData });
+  },
+  
+  // 绘制单线图表
+  drawChart(canvasId) {
+    const { chartData, selectedChartType, visibleLines } = this.data;
+    
+    if (!chartData || !visibleLines[selectedChartType]) return;
+    
+    const query = wx.createSelectorQuery().in(this);
+    query.select(`#${canvasId}`).fields({ node: true, size: true }).exec((res) => {
+      if (!res[0]) return;
+      
+      const canvas = res[0].node;
+      const ctx = canvas.getContext('2d');
+      const dpr = wx.getSystemInfoSync().pixelRatio;
+      
+      canvas.width = res[0].width * dpr;
+      canvas.height = res[0].height * dpr;
+      ctx.scale(dpr, dpr);
+      
+      // 清空画布
+      ctx.clearRect(0, 0, res[0].width, res[0].height);
+      
+      // 绘制网格
+      this.drawGrid(ctx, res[0].width, res[0].height);
+      
+      // 绘制线条
+      this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height);
+    });
+  },
+  
+  // 绘制多线图表
+  drawMultiChart(canvasId) {
+    const { chartData, visibleLines } = this.data;
+    
+    if (!chartData) return;
+    
+    const query = wx.createSelectorQuery().in(this);
+    query.select(`#${canvasId}`).fields({ node: true, size: true }).exec((res) => {
+      if (!res[0]) return;
+      
+      const canvas = res[0].node;
+      const ctx = canvas.getContext('2d');
+      const dpr = wx.getSystemInfoSync().pixelRatio;
+      
+      canvas.width = res[0].width * dpr;
+      canvas.height = res[0].height * dpr;
+      ctx.scale(dpr, dpr);
+      
+      // 清空画布
+      ctx.clearRect(0, 0, res[0].width, res[0].height);
+      
+      // 绘制网格
+      this.drawGrid(ctx, res[0].width, res[0].height);
+      
+      // 绘制多条线
+      if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', res[0].width, res[0].height, '#2196F3');
+      if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', res[0].width, res[0].height, '#4CAF50');
+      if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', res[0].width, res[0].height, '#FF5252');
+    });
+  },
+  
+  // 绘制网格
+  drawGrid(ctx, width, height) {
+    ctx.strokeStyle = '#f0f0f0';
+    ctx.lineWidth = 1;
+    
+    // 横线
+    for (let i = 1; i < 5; i++) {
+      const y = (height / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(40, y);
+      ctx.lineTo(width - 20, y);
+      ctx.stroke();
+    }
+    
+    // 竖线
+    const { chartData } = this.data;
+    if (chartData) {
+      const stepX = (width - 60) / (chartData.length - 1);
+      for (let i = 0; i < chartData.length; i++) {
+        const x = 40 + i * stepX;
+        ctx.beginPath();
+        ctx.moveTo(x, 20);
+        ctx.lineTo(x, height - 20);
+        ctx.stroke();
+      }
+    }
+  },
+  
+  // 绘制线条
+  drawLine(ctx, data, type, width, height, color) {
+    if (!data || data.length === 0) return;
+    
+    const colors = {
+      weight: '#2196F3',
+      calories: '#4CAF50', 
+      exercise: '#FF5252'
+    };
+    
+    ctx.strokeStyle = color || colors[type];
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    
+    // 计算数值范围
+    const values = data.map(d => d[type]);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+    
+    const stepX = (width - 60) / (data.length - 1);
+    const chartHeight = height - 40;
+    
+    ctx.beginPath();
+    data.forEach((point, index) => {
+      const x = 40 + index * stepX;
+      const y = 20 + chartHeight - ((point[type] - min) / range) * chartHeight;
+      
+      if (index === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+    ctx.stroke();
+    
+    // 绘制数据点
+    ctx.fillStyle = color || colors[type];
+    data.forEach((point, index) => {
+      const x = 40 + index * stepX;
+      const y = 20 + chartHeight - ((point[type] - min) / range) * chartHeight;
+      
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+  },
+  
+  // 图表触摸事件
+  onChartTouchStart(e) {
+    // 处理图表触摸开始
+  },
+  
+  onChartTouchMove(e) {
+    // 处理图表触摸移动
+  },
+  
+  onChartTouchEnd(e) {
+    // 处理图表触摸结束
+  },
+  
+  onMultiChartTouchStart(e) {
+    // 处理多线图表触摸开始
+  },
+  
+  onMultiChartTouchMove(e) {
+    // 处理多线图表触摸移动
+  },
+  
+  onMultiChartTouchEnd(e) {
+    // 处理多线图表触摸结束
+  },
+
+  // 分享功能
+  onShareAppMessage() {
+    return {
+      title: '智能减肥健康管理器',
+      path: '/calculators/health/weight-loss-calculator/weight-loss-calculator',
+      imageUrl: ''
+    };
+  }
+});

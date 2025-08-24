@@ -1,0 +1,53 @@
+<!-- 日期范围选择器组件 -->
+<view wx:if="{{isOpen}}" class="date-picker-overlay" bindtap="onOverlayTap">
+  <view class="date-picker-container" catchtap="stopPropagation">
+    <!-- 头部 -->
+    <view class="picker-header">
+      <text class="picker-title">选择时间范围</text>
+      <button class="picker-close-btn" bindtap="onClose">
+        <text class="close-icon">×</text>
+      </button>
+    </view>
+    
+    <!-- 日期选择区域 -->
+    <view class="picker-content">
+      <view class="date-input-group">
+        <view class="date-input-item">
+          <text class="date-label">开始日期</text>
+          <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+            <view class="date-input">
+              <text>{{startDate || '选择日期'}}</text>
+              <text class="date-icon">📅</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="date-input-item">
+          <text class="date-label">结束日期</text>
+          <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+            <view class="date-input">
+              <text>{{endDate || '选择日期'}}</text>
+              <text class="date-icon">📅</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      
+      <!-- 快捷选择 -->
+      <view class="quick-select">
+        <text class="quick-title">快捷选择</text>
+        <view class="quick-options">
+          <view class="quick-option" bindtap="onQuickSelect" data-days="7">最近7天</view>
+          <view class="quick-option" bindtap="onQuickSelect" data-days="30">最近30天</view>
+          <view class="quick-option" bindtap="onQuickSelect" data-days="90">最近90天</view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 底部按钮 -->
+    <view class="picker-footer">
+      <button class="cancel-btn" bindtap="onClose">取消</button>
+      <button class="confirm-btn" bindtap="onConfirm">确定</button>
+    </view>
+  </view>
+</view>

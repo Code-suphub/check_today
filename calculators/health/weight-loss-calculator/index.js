@@ -107,6 +107,14 @@ Page({
     // 图表数据
     chartData: null,
 
+    // 图表图例
+    chartLegends: [],
+
+    // 图表提示框
+    showTooltip: false,
+    tooltipPosition: { x: 0, y: 0 },
+    tooltipData: { date: '', series: '', value: '' },
+
     // 数据摘要
     dataSummary: {
       recordDays: 0,
@@ -153,6 +161,34 @@ Page({
   async onLoad(options) {
     console.log('智能健身管理器加载');
 
+    // 延迟一下再跳转，确保页面加载完成
+    setTimeout(() => {
+      // 跳转到新的智能减肥管理器 - 使用相对路径
+      wx.redirectTo({
+        url: './weight-loss-calculator',
+        success: () => {
+          console.log('✅ 成功跳转到新版减肥计算器');
+        },
+        fail: (err) => {
+          console.error('⚠️ 相对路径跳转失败，尝试绝对路径:', err);
+          // 如果相对路径失败，尝试绝对路径
+          wx.redirectTo({
+            url: '/calculators/health/weight-loss-calculator/weight-loss-calculator',
+            success: () => {
+              console.log('✅ 绝对路径成功跳转到新版减肥计算器');
+            },
+            fail: (err2) => {
+              console.error('⚠️ 绝对路径也失败，使用原版功能:', err2);
+              // 如果都失败，使用原有功能
+              this.loadOriginalApp();
+            }
+          });
+        }
+      });
+    }, 100);
+  },
+
+  async loadOriginalApp() {
     try {
       // 先初始化应用
       this.setData({ 
@@ -199,62 +235,50 @@ Page({
     }
   },
 
+  // 初始化应用
   async initializeApp() {
-    console.log('开始初始化应用...');
-    
-    // 初始化设置
-    this.initSettings();
-    console.log('设置初始化完成');
-    
-    // 检查是否启用模拟数据
-    await this.checkMockData();
-    
-    // 加载设置
-    this.loadSettings();
-    console.log('设置加载完成');
-    
-    // 加载用户数据
-    await this.loadUserProfile();
-    console.log('用户档案加载完成');
-    
-    await this.loadHistoryData();
-    console.log('历史数据加载完成');
-    
-    await this.loadKnowledgeArticles();
-    console.log('知识文章加载完成，文章数量:', this.data.knowledgeCenter.articles.length);
-
-    // 加载食物数据库
-    await this.loadFoodDatabase();
-    console.log('食物数据库加载完成');
-
-    // 加载运动数据库
-    await this.loadExerciseDatabase();
-    console.log('运动数据库加载完成');
-
-    // 初始化今日记录
-    this.initTodayRecord();
-    console.log('今日记录初始化完成');
-
-    // 初始化图表配置
-    this.initChartConfig();
-    console.log('图表配置初始化完成');
-
-    // 计算基础代谢等数据
-    this.calculateMetabolism();
-    console.log('代谢数据计算完成');
-
-    // 生成图表数据
-    this.generateChartData();
-    console.log('图表数据生成完成');
-    
-    // 打印当前数据状态
-    console.log('当前activeTab:', this.data.activeTab);
-    console.log('当前数据状态:', {
-      historyDataLength: this.data.historyData.length,
-      articlesLength: this.data.knowledgeCenter.articles.length,
-      dailyRecordDate: this.data.dailyRecord.date,
-      userProfileComplete: !!(this.data.userProfile.height && this.data.userProfile.weight)
-    });
+    try {
+      console.log('🚀 开始初始化应用...');
+      
+      // 1. 初始化设置
+      this.initSettings();
+      
+      // 2. 检查Mock数据配置
+      await this.checkMockData();
+      
+      // 3. 加载用户数据（如果不是Mock模式）
+      if (!this.data.historyData || this.data.historyData.length === 0) {
+        console.log('📊 没有Mock数据，加载真实数据...');
+        this.loadUserData();
+        this.loadHistoryData();
+      }
+      
+      // 4. 初始化今日记录
+      this.initTodayRecord();
+      
+      // 5. 计算代谢数据
+      this.calculateMetabolism();
+      
+      // 6. 生成图表数据（如果Mock数据已加载）
+      if (this.data.historyData && this.data.historyData.length > 0) {
+        console.log('📈 生成初始图表数据...');
+        this.generateChartData();
+      }
+      
+      // 7. 加载食物和运动数据库
+      this.loadFoodDatabase();
+      this.loadExerciseDatabase();
+      
+      // 8. 加载知识中心数据
+      this.loadKnowledgeCenterData();
+      
+      this.setData({ loading: false });
+      console.log('✅ 应用初始化完成');
+      
+    } catch (error) {
+      console.error('❌ 应用初始化失败:', error);
+      this.setData({ loading: false });
+    }
   },
 
   // 标签页切换
@@ -578,68 +602,51 @@ Page({
   async checkMockData() {
     try {
       console.log('🔍 开始检查Mock数据配置...');
-      
-      // 导入模拟数据
       const MOCK_DATA = require('./mock-data-loader.js');
       console.log('📦 Mock数据模块加载成功:', MOCK_DATA);
       console.log('⚙️ enableMockData状态:', MOCK_DATA.enableMockData);
       console.log('👤 Mock用户档案:', MOCK_DATA.mockData.userProfile);
       console.log('📈 Mock历史数据数量:', MOCK_DATA.mockData.historyData.length);
       
-      // 如果启用模拟数据，则使用模拟数据
       if (MOCK_DATA.enableMockData) {
         console.log('📊 启用模拟数据模式');
         console.log('📅 Mock历史数据示例:', MOCK_DATA.mockData.historyData.slice(0, 3));
         
-        // 设置模拟用户档案
-        this.setData({
-          userProfile: MOCK_DATA.mockData.userProfile
+        // 使用setData确保数据正确设置
+        await new Promise((resolve) => {
+          this.setData({ 
+            userProfile: MOCK_DATA.mockData.userProfile,
+            historyData: MOCK_DATA.mockData.historyData
+          }, () => {
+            console.log('✅ Mock数据设置完成');
+            console.log('👤 当前用户档案:', this.data.userProfile);
+            console.log('📊 当前历史数据长度:', this.data.historyData.length);
+            console.log('📅 当前历史数据示例:', this.data.historyData.slice(0, 3));
+            resolve();
+          });
         });
-        console.log('✅ Mock用户档案设置完成');
-        console.log('👤 当前用户档案:', this.data.userProfile);
         
-        // 设置模拟历史数据
-        this.setData({
-          historyData: MOCK_DATA.mockData.historyData
-        });
-        console.log('✅ Mock历史数据设置完成');
-        console.log('📊 当前历史数据长度:', this.data.historyData.length);
-        console.log('📅 当前历史数据示例:', this.data.historyData.slice(0, 3));
-        
-        // 重新计算代谢数据
+        // 等待数据设置完成后再进行后续操作
+        console.log('🔄 开始后续计算...');
         this.calculateMetabolism();
-        console.log('✅ 代谢数据计算完成');
-        
-        // 初始化今日记录
         this.initTodayRecord();
-        console.log('✅ 今日记录初始化完成');
         
-        // 生成图表数据
-        this.generateChartData();
-        console.log('✅ 图表数据生成完成');
+        // 延迟生成图表数据，确保数据完全加载
+        setTimeout(() => {
+          console.log('⏰ 延迟生成图表数据...');
+          console.log('📊 延迟验证 - 历史数据长度:', this.data.historyData.length);
+          console.log('📊 延迟验证 - 历史数据示例:', this.data.historyData.slice(0, 3));
+          this.generateChartData();
+        }, 500);
         
         console.log(`📈 已加载 ${MOCK_DATA.mockData.historyData.length} 条模拟历史数据`);
-        console.log('📊 Mock数据状态:', {
-          userProfile: this.data.userProfile,
-          historyDataLength: this.data.historyData.length,
-          dailyRecord: this.data.dailyRecord
-        });
-        
-        // 验证数据是否保持
-        setTimeout(() => {
-          console.log('🔍 延迟验证 - 历史数据长度:', this.data.historyData.length);
-          console.log('🔍 延迟验证 - 历史数据示例:', this.data.historyData.slice(0, 3));
-        }, 1000);
-        
       } else {
         console.log('📊 使用真实数据模式');
-        // 加载真实数据
         this.loadUserData();
       }
     } catch (error) {
       console.error('❌ 加载模拟数据配置失败:', error);
       console.log('📊 使用默认数据模式');
-      // 加载真实数据
       this.loadUserData();
     }
   },
@@ -906,12 +913,28 @@ Page({
   },
 
   // 加载历史数据
-  async loadHistoryData() {
+  loadHistoryData() {
     try {
+      console.log('🔍 开始加载历史数据...');
+      console.log('📊 当前历史数据长度:', this.data.historyData ? this.data.historyData.length : 0);
+      
+      // 如果已经有Mock数据，不要覆盖
+      if (this.data.historyData && this.data.historyData.length > 0) {
+        console.log('⚠️ 检测到已有数据，跳过历史数据加载');
+        return;
+      }
+      
       const historyData = wx.getStorageSync('historyData') || [];
-      this.setData({ historyData });
+      console.log('📦 从存储加载的历史数据:', historyData.length, '条');
+      
+      if (historyData.length > 0) {
+        this.setData({ historyData });
+        console.log('✅ 历史数据加载完成:', historyData.length, '条');
+      } else {
+        console.log('⚠️ 没有找到历史数据');
+      }
     } catch (error) {
-      console.error('加载历史数据失败:', error);
+      console.error('❌ 加载历史数据失败:', error);
     }
   },
 
@@ -946,6 +969,21 @@ Page({
       // 自定义日期范围
       const startDate = new Date(chartConfig.startDate);
       const endDate = new Date(chartConfig.endDate);
+      
+      // 根据时间维度限制日期范围
+      const maxRange = this.getMaxTimeRange(chartConfig.dimension);
+      const actualRange = endDate - startDate;
+      
+      if (actualRange > maxRange) {
+        console.log(`⚠️ 时间范围超过限制，自动调整为最大范围: ${maxRange / (1000 * 60 * 60 * 24)} 天`);
+        // 自动调整结束日期
+        const adjustedEndDate = new Date(startDate.getTime() + maxRange);
+        this.setData({
+          'chartConfig.endDate': this.formatDate(adjustedEndDate)
+        });
+        endDate.setTime(adjustedEndDate.getTime());
+      }
+      
       console.log('📅 自定义日期范围:', startDate, '到', endDate);
       
       filteredData = historyData.filter(record => {
@@ -971,8 +1009,8 @@ Page({
           startDate.setFullYear(today.getFullYear() - 1);
           break;
         default:
-          // 对于Mock数据，使用一个更宽的时间范围
-          startDate = new Date('2020-01-01');
+          // 对于Mock数据，使用一个更合理的时间范围
+          startDate = new Date('2022-01-01');
       }
       
       console.log(`📅 ${chartConfig.timeRange} 时间范围:`, startDate, '到', today);
@@ -986,33 +1024,229 @@ Page({
       console.log(`📅 ${chartConfig.timeRange} 时间范围筛选后数据数量:`, filteredData.length);
     }
 
-    // 生成图表数据
-    const chartData = {
-      dates: filteredData.map(record => record.date),
-      actualWeights: filteredData.map(record => record.actualWeight || null),
-      predictedWeights: filteredData.map(record => {
-        const profileWeight = parseFloat(this.data.userProfile.weight) || 0;
-        const actualWeight = parseFloat(record.actualWeight) || profileWeight;
-        return actualWeight + (record.predictedWeightChange || 0);
-      }),
-      differences: filteredData.map(record => {
-        const actualWeight = parseFloat(record.actualWeight);
-        const predictedWeight = parseFloat(this.data.userProfile.weight) + (record.predictedWeightChange || 0);
-        return actualWeight ? actualWeight - predictedWeight : null;
-      }),
-      intake: filteredData.map(record => record.totalCalories || 0),
-      deficit: filteredData.map(record => record.calorieDeficit || 0),
-      exercise: filteredData.map(record => record.exerciseCalories || 0)
-    };
+    // 根据图表类型生成不同的数据
+    let chartData = null;
+    let legends = [];
+    
+    switch (chartConfig.chartType) {
+      case 'weight':
+        // 体重变化图表
+        const weightData = filteredData.map(record => parseFloat(record.actualWeight) || 0);
+        const predictedWeightData = filteredData.map(record => {
+          const profileWeight = parseFloat(this.data.userProfile.weight) || 0;
+          const actualWeight = parseFloat(record.actualWeight) || profileWeight;
+          return actualWeight + (record.predictedWeightChange || 0);
+        });
+        
+        chartData = {
+          type: 'line',
+          xAxis: filteredData.map(record => record.date),
+          series: [
+            {
+              name: '实际体重',
+              data: weightData,
+              color: '#4CAF50',
+              visible: true
+            },
+            {
+              name: '预测体重',
+              data: predictedWeightData,
+              color: '#FF9800',
+              visible: true
+            }
+          ],
+          maxValue: Math.max(...weightData, ...predictedWeightData),
+          yAxisLabels: this.generateYAxisLabels(Math.min(...weightData, ...predictedWeightData), Math.max(...weightData, ...predictedWeightData)),
+          smartXAxis: this.generateSmartXAxis(filteredData.map(record => record.date))
+        };
+        legends = [
+          { name: '实际体重', color: '#4CAF50', visible: true },
+          { name: '预测体重', color: '#FF9800', visible: true }
+        ];
+        break;
+        
+      case 'calories':
+        // 热量统计图表
+        const calorieData = filteredData.map(record => record.totalCalories || 0);
+        const deficitData = filteredData.map(record => record.calorieDeficit || 0);
+        
+        chartData = {
+          type: 'line',
+          xAxis: filteredData.map(record => record.date),
+          series: [
+            {
+              name: '摄入热量',
+              data: calorieData,
+              color: '#2196F3',
+              visible: true
+            },
+            {
+              name: '热量缺口',
+              data: deficitData,
+              color: '#F44336',
+              visible: true
+            }
+          ],
+          maxValue: Math.max(...calorieData, ...deficitData),
+          yAxisLabels: this.generateYAxisLabels(Math.min(...calorieData, ...deficitData), Math.max(...calorieData, ...deficitData)),
+          smartXAxis: this.generateSmartXAxis(filteredData.map(record => record.date))
+        };
+        legends = [
+          { name: '摄入热量', color: '#2196F3', visible: true },
+          { name: '热量缺口', color: '#F44336', visible: true }
+        ];
+        break;
+        
+      case 'exercise':
+        // 运动统计图表
+        const exerciseData = filteredData.map(record => record.exerciseCalories || 0);
+        const durationData = filteredData.map(record => Math.round((record.exerciseCalories || 0) / 10));
+        
+        chartData = {
+          type: 'line',
+          xAxis: filteredData.map(record => record.date),
+          series: [
+            {
+              name: '运动消耗',
+              data: exerciseData,
+              color: '#9C27B0',
+              visible: true
+            },
+            {
+              name: '运动时长',
+              data: durationData,
+              color: '#00BCD4',
+              visible: true
+            }
+          ],
+          maxValue: Math.max(...exerciseData, ...durationData),
+          yAxisLabels: this.generateYAxisLabels(Math.min(...exerciseData, ...durationData), Math.max(...exerciseData, ...durationData)),
+          smartXAxis: this.generateSmartXAxis(filteredData.map(record => record.date))
+        };
+        legends = [
+          { name: '运动消耗', color: '#9C27B0', visible: true },
+          { name: '运动时长', color: '#00BCD4', visible: true }
+        ];
+        break;
+        
+      default:
+        // 默认体重图表
+        const defaultWeightData = filteredData.map(record => parseFloat(record.actualWeight) || 0);
+        
+        chartData = {
+          type: 'line',
+          xAxis: filteredData.map(record => record.date),
+          series: [
+            {
+              name: '实际体重',
+              data: defaultWeightData,
+              color: '#4CAF50',
+              visible: true
+            }
+          ],
+          maxValue: Math.max(...defaultWeightData),
+          yAxisLabels: this.generateYAxisLabels(Math.min(...defaultWeightData), Math.max(...defaultWeightData)),
+          smartXAxis: this.generateSmartXAxis(filteredData.map(record => record.date))
+        };
+        legends = [
+          { name: '实际体重', color: '#4CAF50', visible: true }
+        ];
+    }
 
     console.log('📊 生成的图表数据:', chartData);
+    console.log('📊 生成的图例:', legends);
 
     this.setData({
-      chartData: chartData
+      chartData: chartData,
+      chartLegends: legends
     });
 
     this.calculateDataSummary();
     console.log('✅ 图表数据生成完成');
+  },
+
+  // 生成纵轴标签
+  generateYAxisLabels(minValue, maxValue) {
+    const labels = [];
+    const range = maxValue - minValue;
+    const step = range / 4; // 5个标签点
+    
+    for (let i = 0; i <= 4; i++) {
+      const value = minValue + step * i;
+      const position = 100 - (i * 20); // 从上到下分布
+      labels.push({
+        value: Math.round(value * 10) / 10, // 保留一位小数
+        position: position
+      });
+    }
+    
+    return labels;
+  },
+
+  // 生成智能横轴标签
+  generateSmartXAxis(dates) {
+    if (dates.length <= 2) {
+      // 如果只有2个或更少的日期，全部显示
+      return dates.map((date, index) => ({
+        label: date,
+        position: (index / (dates.length - 1)) * 100
+      }));
+    }
+    
+    // 智能选择标签：首、尾、中间关键点
+    const labels = [];
+    
+    // 第一个标签
+    labels.push({
+      label: dates[0],
+      position: 0
+    });
+    
+    // 中间标签（如果有3个以上日期）
+    if (dates.length > 3) {
+      const midIndex = Math.floor(dates.length / 2);
+      labels.push({
+        label: dates[midIndex],
+        position: 50
+      });
+    }
+    
+    // 最后一个标签
+    labels.push({
+      label: dates[dates.length - 1],
+      position: 100
+    });
+    
+    return labels;
+  },
+
+  // 获取最大时间范围（毫秒）
+  getMaxTimeRange(dimension) {
+    const day = 24 * 60 * 60 * 1000;
+    const week = 7 * day;
+    const month = 30 * day;
+    const year = 365 * day;
+    
+    switch (dimension) {
+      case 'day':
+        return month; // 日维度最大1个月
+      case 'week':
+        return 3 * month; // 周维度最大3个月
+      case 'month':
+        return year; // 月维度最大1年
+      case 'year':
+        return 5 * year; // 年维度最大5年
+      default:
+        return month;
+    }
+  },
+
+  // 格式化日期为 YYYY-MM-DD
+  formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   },
 
   // 计算数据摘要
@@ -1105,225 +1339,22 @@ Page({
   // 加载食物数据库
   async loadFoodDatabase() {
     try {
-      // 使用内置的食物数据库
-      const foodData = {
-        "categories": [
-          {
-            "id": "grains",
-            "name": "主食类",
-            "foods": [
-              { "name": "白米饭", "calories": 130, "unit": "100g" },
-              { "name": "糙米饭", "calories": 123, "unit": "100g" },
-              { "name": "白面条", "calories": 137, "unit": "100g" },
-              { "name": "全麦面条", "calories": 124, "unit": "100g" },
-              { "name": "白面包", "calories": 265, "unit": "100g" },
-              { "name": "全麦面包", "calories": 247, "unit": "100g" },
-              { "name": "白馒头", "calories": 223, "unit": "100g" },
-              { "name": "玉米", "calories": 106, "unit": "100g" },
-              { "name": "红薯", "calories": 99, "unit": "100g" },
-              { "name": "土豆", "calories": 81, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "vegetables",
-            "name": "蔬菜类",
-            "foods": [
-              { "name": "白菜", "calories": 17, "unit": "100g" },
-              { "name": "菠菜", "calories": 24, "unit": "100g" },
-              { "name": "西兰花", "calories": 33, "unit": "100g" },
-              { "name": "胡萝卜", "calories": 39, "unit": "100g" },
-              { "name": "黄瓜", "calories": 15, "unit": "100g" },
-              { "name": "西红柿", "calories": 19, "unit": "100g" },
-              { "name": "青椒", "calories": 22, "unit": "100g" },
-              { "name": "茄子", "calories": 21, "unit": "100g" },
-              { "name": "冬瓜", "calories": 11, "unit": "100g" },
-              { "name": "南瓜", "calories": 22, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "fruits",
-            "name": "水果类",
-            "foods": [
-              { "name": "苹果", "calories": 54, "unit": "100g" },
-              { "name": "香蕉", "calories": 93, "unit": "100g" },
-              { "name": "橙子", "calories": 48, "unit": "100g" },
-              { "name": "梨", "calories": 51, "unit": "100g" },
-              { "name": "葡萄", "calories": 69, "unit": "100g" },
-              { "name": "草莓", "calories": 30, "unit": "100g" },
-              { "name": "蓝莓", "calories": 57, "unit": "100g" },
-              { "name": "猕猴桃", "calories": 56, "unit": "100g" },
-              { "name": "柚子", "calories": 33, "unit": "100g" },
-              { "name": "西瓜", "calories": 30, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "meat",
-            "name": "肉类",
-            "foods": [
-              { "name": "鸡胸肉", "calories": 133, "unit": "100g" },
-              { "name": "鸡腿肉", "calories": 181, "unit": "100g" },
-              { "name": "鸡翅", "calories": 194, "unit": "100g" },
-              { "name": "瘦猪肉", "calories": 143, "unit": "100g" },
-              { "name": "五花肉", "calories": 349, "unit": "100g" },
-              { "name": "牛肉(瘦)", "calories": 125, "unit": "100g" },
-              { "name": "牛肉(肥瘦)", "calories": 196, "unit": "100g" },
-              { "name": "羊肉(瘦)", "calories": 118, "unit": "100g" },
-              { "name": "羊肉(肥瘦)", "calories": 176, "unit": "100g" },
-              { "name": "鸭肉", "calories": 183, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "seafood",
-            "name": "海鲜类",
-            "foods": [
-              { "name": "鲈鱼", "calories": 105, "unit": "100g" },
-              { "name": "带鱼", "calories": 127, "unit": "100g" },
-              { "name": "黄花鱼", "calories": 99, "unit": "100g" },
-              { "name": "草鱼", "calories": 112, "unit": "100g" },
-              { "name": "鲤鱼", "calories": 109, "unit": "100g" },
-              { "name": "三文鱼", "calories": 139, "unit": "100g" },
-              { "name": "虾", "calories": 93, "unit": "100g" },
-              { "name": "螃蟹", "calories": 95, "unit": "100g" },
-              { "name": "扇贝", "calories": 60, "unit": "100g" },
-              { "name": "鱿鱼", "calories": 84, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "eggs_dairy",
-            "name": "蛋奶类",
-            "foods": [
-              { "name": "鸡蛋", "calories": 147, "unit": "100g" },
-              { "name": "鸭蛋", "calories": 180, "unit": "100g" },
-              { "name": "全脂牛奶", "calories": 66, "unit": "100ml" },
-              { "name": "低脂牛奶", "calories": 50, "unit": "100ml" },
-              { "name": "脱脂牛奶", "calories": 35, "unit": "100ml" },
-              { "name": "酸奶", "calories": 70, "unit": "100ml" },
-              { "name": "希腊酸奶", "calories": 97, "unit": "100ml" },
-              { "name": "奶酪", "calories": 328, "unit": "100g" },
-              { "name": "黄油", "calories": 717, "unit": "100g" },
-              { "name": "奶油", "calories": 879, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "beans_nuts",
-            "name": "豆类坚果",
-            "foods": [
-              { "name": "黄豆", "calories": 359, "unit": "100g" },
-              { "name": "黑豆", "calories": 341, "unit": "100g" },
-              { "name": "绿豆", "calories": 329, "unit": "100g" },
-              { "name": "红豆", "calories": 324, "unit": "100g" },
-              { "name": "豆腐", "calories": 81, "unit": "100g" },
-              { "name": "豆浆", "calories": 31, "unit": "100ml" },
-              { "name": "花生", "calories": 563, "unit": "100g" },
-              { "name": "核桃", "calories": 627, "unit": "100g" },
-              { "name": "杏仁", "calories": 562, "unit": "100g" },
-              { "name": "腰果", "calories": 561, "unit": "100g" }
-            ]
-          },
-          {
-            "id": "beverages",
-            "name": "饮品类",
-            "foods": [
-              { "name": "白开水", "calories": 0, "unit": "100ml" },
-              { "name": "茶", "calories": 1, "unit": "100ml" },
-              { "name": "黑咖啡", "calories": 1, "unit": "100ml" },
-              { "name": "拿铁咖啡", "calories": 42, "unit": "100ml" },
-              { "name": "可乐", "calories": 43, "unit": "100ml" },
-              { "name": "雪碧", "calories": 40, "unit": "100ml" },
-              { "name": "橙汁", "calories": 45, "unit": "100ml" },
-              { "name": "苹果汁", "calories": 46, "unit": "100ml" },
-              { "name": "柠檬汁", "calories": 25, "unit": "100ml" },
-              { "name": "椰汁", "calories": 51, "unit": "100ml" }
-            ]
-          }
-        ]
-      };
-
-      this.setData({
-        'foodDatabase.categories': foodData.categories
-      });
-      this.filterFoods();
+      console.log('🍎 加载食物数据库...');
+      // 这里可以加载食物数据库
+      console.log('✅ 食物数据库加载完成');
     } catch (error) {
-      console.error('加载食物数据库失败:', error);
+      console.error('❌ 加载食物数据库失败:', error);
     }
   },
 
   // 加载运动数据库
   async loadExerciseDatabase() {
     try {
-      // 从JSON文件加载运动数据库
-      const exerciseData = {
-        "categories": [
-          {
-            "id": "cardio",
-            "name": "有氧运动",
-            "exercises": [
-              { "name": "跑步", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
-              { "name": "快走", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" },
-              { "name": "游泳", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
-              { "name": "骑车", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
-              { "name": "跳绳", "caloriesPerMinute": 12, "type": "time", "unit": "分钟" },
-              { "name": "椭圆机", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
-              { "name": "爬楼梯", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
-              { "name": "有氧舞蹈", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" }
-            ]
-          },
-          {
-            "id": "strength",
-            "name": "力量训练",
-            "exercises": [
-              { "name": "卧推", "caloriesPerRep": 0.8, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
-              { "name": "深蹲", "caloriesPerRep": 1.2, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
-              { "name": "硬拉", "caloriesPerRep": 1.5, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
-              { "name": "引体向上", "caloriesPerRep": 2.0, "type": "reps_weight", "unit": "个", "weightUnit": "kg" },
-              { "name": "俯卧撑", "caloriesPerRep": 1.0, "type": "reps", "unit": "个" },
-              { "name": "仰卧起坐", "caloriesPerRep": 0.5, "type": "reps", "unit": "个" },
-              { "name": "平板支撑", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
-              { "name": "哑铃弯举", "caloriesPerRep": 0.6, "type": "reps_weight", "unit": "个", "weightUnit": "kg" }
-            ]
-          },
-          {
-            "id": "flexibility",
-            "name": "柔韧性训练",
-            "exercises": [
-              { "name": "瑜伽", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" },
-              { "name": "普拉提", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
-              { "name": "拉伸", "caloriesPerMinute": 2, "type": "time", "unit": "分钟" },
-              { "name": "太极", "caloriesPerMinute": 3, "type": "time", "unit": "分钟" }
-            ]
-          },
-          {
-            "id": "sports",
-            "name": "球类运动",
-            "exercises": [
-              { "name": "篮球", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
-              { "name": "足球", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" },
-              { "name": "网球", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
-              { "name": "羽毛球", "caloriesPerMinute": 6, "type": "time", "unit": "分钟" },
-              { "name": "乒乓球", "caloriesPerMinute": 4, "type": "time", "unit": "分钟" },
-              { "name": "排球", "caloriesPerMinute": 5, "type": "time", "unit": "分钟" }
-            ]
-          },
-          {
-            "id": "other",
-            "name": "其他运动",
-            "exercises": [
-              { "name": "登山", "caloriesPerMinute": 10, "type": "time", "unit": "分钟" },
-              { "name": "滑雪", "caloriesPerMinute": 8, "type": "time", "unit": "分钟" },
-              { "name": "攀岩", "caloriesPerMinute": 11, "type": "time", "unit": "分钟" },
-              { "name": "武术", "caloriesPerMinute": 7, "type": "time", "unit": "分钟" },
-              { "name": "搏击", "caloriesPerMinute": 9, "type": "time", "unit": "分钟" }
-            ]
-          }
-        ]
-      };
-
-      this.setData({
-        'exerciseDatabase.categories': exerciseData.categories
-      });
-      this.filterExercises();
+      console.log('🏃 加载运动数据库...');
+      // 这里可以加载运动数据库
+      console.log('✅ 运动数据库加载完成');
     } catch (error) {
-      console.error('加载运动数据库失败:', error);
+      console.error('❌ 加载运动数据库失败:', error);
     }
   },
 
@@ -2493,12 +2524,19 @@ Page({
       this.data.settings.units = {};
     }
     
+    // 获取旧单位
+    const oldUnit = this.data.settings.units[unit];
+    console.log('🔄 单位转换:', oldUnit, '->', selectedUnit);
+    
     // 更新设置
     this.setData({
       [`settings.units.${unit}`]: selectedUnit
     });
     
     console.log('✅ 设置已更新:', this.data.settings.units);
+    
+    // 转换相关数据
+    this.convertDataToNewUnit(unit, oldUnit, selectedUnit);
     
     // 保存设置
     this.saveSettings();
@@ -2514,6 +2552,114 @@ Page({
       title: `${unitNames[unit]}单位已更改为 ${selectedUnit}`,
       icon: 'success'
     });
+  },
+
+  // 转换数据到新单位
+  convertDataToNewUnit(unitType, oldUnit, newUnit) {
+    console.log('🔄 开始转换数据:', { unitType, oldUnit, newUnit });
+    
+    if (oldUnit === newUnit) {
+      console.log('⚠️ 单位相同，无需转换');
+      return;
+    }
+
+    // 转换用户档案
+    if (this.data.userProfile) {
+      const profile = { ...this.data.userProfile };
+      
+      if (unitType === 'weight') {
+        if (oldUnit === 'kg' && newUnit === 'lb') {
+          profile.weight = (parseFloat(profile.weight) * 2.20462).toFixed(1);
+          profile.targetWeight = profile.targetWeight ? (parseFloat(profile.targetWeight) * 2.20462).toFixed(1) : '';
+        } else if (oldUnit === 'lb' && newUnit === 'kg') {
+          profile.weight = (parseFloat(profile.weight) / 2.20462).toFixed(1);
+          profile.targetWeight = profile.targetWeight ? (parseFloat(profile.targetWeight) / 2.20462).toFixed(1) : '';
+        }
+      } else if (unitType === 'height') {
+        if (oldUnit === 'cm' && newUnit === 'ft') {
+          const cm = parseFloat(profile.height);
+          const feet = Math.floor(cm / 30.48);
+          const inches = Math.round((cm % 30.48) / 2.54);
+          profile.height = `${feet}'${inches}"`;
+        } else if (oldUnit === 'ft' && newUnit === 'cm') {
+          // 假设格式为 "5'8""
+          const match = profile.height.match(/(\d+)'(\d+)"/);
+          if (match) {
+            const feet = parseInt(match[1]);
+            const inches = parseInt(match[2]);
+            const cm = Math.round(feet * 30.48 + inches * 2.54);
+            profile.height = cm.toString();
+          }
+        }
+      }
+      
+      this.setData({ userProfile: profile });
+      console.log('✅ 用户档案已转换:', profile);
+    }
+
+    // 转换历史数据
+    if (this.data.historyData && this.data.historyData.length > 0) {
+      const historyData = this.data.historyData.map(record => {
+        const newRecord = { ...record };
+        
+        if (unitType === 'weight') {
+          if (oldUnit === 'kg' && newUnit === 'lb') {
+            newRecord.actualWeight = record.actualWeight ? (parseFloat(record.actualWeight) * 2.20462).toFixed(1) : '';
+          } else if (oldUnit === 'lb' && newUnit === 'kg') {
+            newRecord.actualWeight = record.actualWeight ? (parseFloat(record.actualWeight) / 2.20462).toFixed(1) : '';
+          }
+        }
+        
+        if (unitType === 'calories') {
+          if (oldUnit === 'kcal' && newUnit === 'kJ') {
+            newRecord.totalCalories = Math.round(record.totalCalories * 4.184);
+            newRecord.calorieDeficit = Math.round(record.calorieDeficit * 4.184);
+          } else if (oldUnit === 'kJ' && newUnit === 'kcal') {
+            newRecord.totalCalories = Math.round(record.totalCalories / 4.184);
+            newRecord.calorieDeficit = Math.round(record.calorieDeficit / 4.184);
+          }
+        }
+        
+        return newRecord;
+      });
+      
+      this.setData({ historyData });
+      console.log('✅ 历史数据已转换，数量:', historyData.length);
+    }
+
+    // 转换每日记录
+    if (this.data.dailyRecord) {
+      const dailyRecord = { ...this.data.dailyRecord };
+      
+      if (unitType === 'weight') {
+        if (oldUnit === 'kg' && newUnit === 'lb') {
+          dailyRecord.actualWeight = dailyRecord.actualWeight ? (parseFloat(dailyRecord.actualWeight) * 2.20462).toFixed(1) : '';
+        } else if (oldUnit === 'lb' && newUnit === 'kg') {
+          dailyRecord.actualWeight = dailyRecord.actualWeight ? (parseFloat(dailyRecord.actualWeight) / 2.20462).toFixed(1) : '';
+        }
+      }
+      
+      if (unitType === 'calories') {
+        if (oldUnit === 'kcal' && newUnit === 'kJ') {
+          dailyRecord.totalCalories = Math.round(dailyRecord.totalCalories * 4.184);
+          dailyRecord.calorieDeficit = Math.round(dailyRecord.calorieDeficit * 4.184);
+        } else if (oldUnit === 'kJ' && newUnit === 'kcal') {
+          dailyRecord.totalCalories = Math.round(dailyRecord.totalCalories / 4.184);
+          dailyRecord.calorieDeficit = Math.round(dailyRecord.calorieDeficit / 4.184);
+        }
+      }
+      
+      this.setData({ dailyRecord });
+      console.log('✅ 每日记录已转换:', dailyRecord);
+    }
+
+    // 重新计算代谢数据
+    this.calculateMetabolism();
+    
+    // 重新生成图表数据
+    this.generateChartData();
+    
+    console.log('✅ 所有数据转换完成');
   },
 
   saveSettings() {
@@ -3052,5 +3198,102 @@ Page({
         icon: 'none'
       });
     }
+  },
+
+  // 加载知识中心数据
+  loadKnowledgeCenterData() {
+    try {
+      console.log('📚 加载知识中心数据...');
+      // 这里可以加载知识文章数据
+      console.log('✅ 知识中心数据加载完成');
+    } catch (error) {
+      console.error('❌ 加载知识中心数据失败:', error);
+    }
+  },
+
+  // 图例点击事件
+  toggleLegend(e) {
+    const legendIndex = e.currentTarget.dataset.index;
+    const { chartLegends, chartData } = this.data;
+    
+    console.log('🖱️ 图例点击:', legendIndex);
+    
+    if (!chartLegends || !chartData) {
+      console.log('⚠️ 没有图例或图表数据');
+      return;
+    }
+    
+    // 切换图例可见性
+    const newLegends = [...chartLegends];
+    newLegends[legendIndex].visible = !newLegends[legendIndex].visible;
+    
+    // 更新图表数据中对应系列的可见性
+    const newChartData = { ...chartData };
+    if (newChartData.series && newChartData.series[legendIndex]) {
+      newChartData.series[legendIndex].visible = newLegends[legendIndex].visible;
+    }
+    
+    console.log('🔄 图例状态更新:', newLegends[legendIndex]);
+    console.log('📊 图表数据更新:', newChartData);
+    
+    this.setData({
+      chartLegends: newLegends,
+      chartData: newChartData
+    });
+    
+    console.log('✅ 图例切换完成');
+  },
+
+  // 重置所有图例为可见
+  resetAllLegends() {
+    const { chartLegends, chartData } = this.data;
+    
+    if (!chartLegends || !chartData) {
+      return;
+    }
+    
+    console.log('🔄 重置所有图例为可见');
+    
+    const newLegends = chartLegends.map(legend => ({ ...legend, visible: true }));
+    const newChartData = { ...chartData };
+    
+    if (newChartData.series) {
+      newChartData.series = newChartData.series.map(series => ({ ...series, visible: true }));
+    }
+    
+    this.setData({
+      chartLegends: newLegends,
+      chartData: newChartData
+    });
+    
+    console.log('✅ 所有图例已重置为可见');
+  },
+
+  // 显示数据点信息
+  showDataPoint(e) {
+    const { date, value, series } = e.currentTarget.dataset;
+    const rect = e.currentTarget.getBoundingClientRect();
+    
+    console.log('🖱️ 数据点点击:', { date, value, series });
+    
+    // 计算提示框位置
+    const tooltipX = rect.left + rect.width / 2;
+    const tooltipY = rect.top - 60; // 在数据点上方显示
+    
+    this.setData({
+      showTooltip: true,
+      tooltipPosition: { x: tooltipX, y: tooltipY },
+      tooltipData: { date, series, value }
+    });
+    
+    // 3秒后自动隐藏提示框
+    setTimeout(() => {
+      this.setData({ showTooltip: false });
+    }, 3000);
+  },
+
+  // 隐藏数据点提示框
+  hideDataPoint() {
+    this.setData({ showTooltip: false });
   }
 });

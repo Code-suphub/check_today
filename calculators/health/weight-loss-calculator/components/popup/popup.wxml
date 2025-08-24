@@ -1,0 +1,17 @@
+<!-- 通用弹窗组件 -->
+<view wx:if="{{isOpen}}" class="popup-overlay" bindtap="onOverlayTap">
+  <view class="popup-container" catchtap="stopPropagation">
+    <!-- 头部 -->
+    <view class="popup-header">
+      <text class="popup-title">{{title}}</text>
+      <button class="popup-close-btn" bindtap="onClose">
+        <text class="iconfont icon-close"></text>
+      </button>
+    </view>
+    
+    <!-- 内容区域 -->
+    <view class="popup-content">
+      <slot></slot>
+    </view>
+  </view>
+</view>

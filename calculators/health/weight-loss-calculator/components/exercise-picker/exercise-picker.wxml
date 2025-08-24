@@ -1,0 +1,214 @@
+<!-- 运动选择器组件 -->
+<popup isOpen="{{isOpen}}" title="选择运动" bind:close="onClose">
+  <!-- 搜索和筛选 -->
+  <view wx:if="{{!showInputForm}}" class="exercise-search-section">
+    <view class="search-container">
+      <view class="search-box">
+        <text class="iconfont icon-search search-icon"></text>
+        <input 
+          type="text" 
+          placeholder="搜索运动" 
+          value="{{searchQuery}}" 
+          bindinput="onSearchInput"
+          class="search-input"
+        />
+      </view>
+    </view>
+    
+    <!-- 分类选择 -->
+    <view class="exercise-categories">
+      <scroll-view scroll-x class="categories-scroll">
+        <view class="categories-container">
+          <view wx:for="{{exerciseCategories}}" wx:key="*this" 
+                class="category-item {{selectedCategory === item ? 'active' : ''}}"
+                bindtap="onCategoryChange" data-category="{{item}}">
+            {{item}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 运动列表 -->
+  <view wx:if="{{!showInputForm}}" class="exercise-list-section">
+    <scroll-view scroll-y class="exercise-list" enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{filteredExercises}}" wx:key="id" class="exercise-item" bindtap="onExerciseSelect" data-exercise="{{item.id}}">
+        <view class="exercise-info">
+          <text class="exercise-name">{{item.name}}</text>
+          <text class="exercise-category">{{item.category}}</text>
+          <text class="exercise-description">{{item.description}}</text>
+        </view>
+        <view class="exercise-arrow">
+          <text class="iconfont icon-arrow-right"></text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 运动参数输入表单 -->
+  <view wx:if="{{showInputForm && selectedExercise}}" class="input-form-section">
+    <view class="selected-exercise-header">
+      <button class="back-btn" bindtap="backToList">
+        <text class="iconfont icon-arrow-left"></text>
+      </button>
+      <view class="exercise-title">
+        <text class="exercise-name">{{selectedExercise.name}}</text>
+        <text class="exercise-desc">{{selectedExercise.description}}</text>
+      </view>
+    </view>
+
+    <view class="input-form">
+      <!-- 时长输入 (适用于大部分运动) -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('duration') !== -1}}" class="input-group">
+        <text class="input-label">时长</text>
+        <view class="input-row">
+          <input 
+            type="number" 
+            value="{{inputData.duration}}" 
+            placeholder="30"
+            data-field="duration"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.duration}}</text>
+        </view>
+      </view>
+
+      <!-- 距离输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('distance') !== -1}}" class="input-group">
+        <text class="input-label">距离 (可选)</text>
+        <view class="input-row">
+          <input 
+            type="digit" 
+            value="{{inputData.distance}}" 
+            placeholder="5.0"
+            data-field="distance"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.distance}}</text>
+        </view>
+      </view>
+
+      <!-- 组数输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('sets') !== -1}}" class="input-group">
+        <text class="input-label">组数</text>
+        <view class="input-row">
+          <input 
+            type="number" 
+            value="{{inputData.sets}}" 
+            placeholder="3"
+            data-field="sets"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.sets}}</text>
+        </view>
+      </view>
+
+      <!-- 次数输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('reps') !== -1}}" class="input-group">
+        <text class="input-label">每组次数</text>
+        <view class="input-row">
+          <input 
+            type="number" 
+            value="{{inputData.reps}}" 
+            placeholder="10"
+            data-field="reps"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.reps}}</text>
+        </view>
+      </view>
+
+      <!-- 重量输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('weight') !== -1}}" class="input-group">
+        <text class="input-label">重量</text>
+        <view class="input-row">
+          <input 
+            type="digit" 
+            value="{{inputData.weight}}" 
+            placeholder="50"
+            data-field="weight"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.weight}}</text>
+        </view>
+      </view>
+
+      <!-- 额外负重输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('additional_weight') !== -1}}" class="input-group">
+        <text class="input-label">额外负重</text>
+        <view class="input-row">
+          <input 
+            type="digit" 
+            value="{{inputData.additional_weight}}" 
+            placeholder="0"
+            data-field="additional_weight"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.additional_weight}}</text>
+        </view>
+      </view>
+
+      <!-- 次数输入 (跳绳等) -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('count') !== -1}}" class="input-group">
+        <text class="input-label">次数 (可选)</text>
+        <view class="input-row">
+          <input 
+            type="number" 
+            value="{{inputData.count}}" 
+            placeholder="1000"
+            data-field="count"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.count}}</text>
+        </view>
+      </view>
+
+      <!-- 楼层数输入 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('floors') !== -1}}" class="input-group">
+        <text class="input-label">楼层数 (可选)</text>
+        <view class="input-row">
+          <input 
+            type="number" 
+            value="{{inputData.floors}}" 
+            placeholder="10"
+            data-field="floors"
+            bindinput="onInputChange"
+            class="number-input"
+          />
+          <text class="input-unit">{{selectedExercise.units.floors}}</text>
+        </view>
+      </view>
+
+      <!-- 泳姿选择 -->
+      <view wx:if="{{selectedExercise.inputs.indexOf('style') !== -1}}" class="input-group">
+        <text class="input-label">泳姿</text>
+        <picker 
+          mode="selector" 
+          range="{{swimStyles}}" 
+          value="{{swimStyles.indexOf(inputData.style)}}"
+          data-field="style"
+          data-options="{{swimStyles.join(',')}}"
+          bindchange="onPickerChange"
+          class="style-picker"
+        >
+          <view class="picker-display">
+            <text>{{inputData.style || '请选择泳姿'}}</text>
+            <text class="iconfont icon-arrow-down"></text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="form-actions">
+      <button class="cancel-btn" bindtap="backToList">取消</button>
+      <button class="confirm-btn" bindtap="confirmExercise">确定</button>
+    </view>
+  </view>
+</popup>

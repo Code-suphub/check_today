@@ -1,0 +1,389 @@
+/* 运动选择器组件样式 */
+
+/* 输入表单样式 */
+.input-form-section {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.selected-exercise-header {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background-color: #f8f9fa;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  padding: 12rpx;
+  margin-right: 16rpx;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.exercise-title {
+  flex: 1;
+}
+
+.exercise-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.exercise-desc {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.input-form {
+  flex: 1;
+  padding: 32rpx 24rpx;
+  overflow-y: auto;
+}
+
+.input-group {
+  margin-bottom: 32rpx;
+}
+
+.input-label {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  background-color: #f5f5f5;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  height: 88rpx;
+}
+
+.number-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+.input-unit {
+  font-size: 24rpx;
+  color: #666;
+  margin-left: 16rpx;
+}
+
+.style-picker {
+  background-color: #f5f5f5;
+  border-radius: 12rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+}
+
+.picker-display {
+  width: 100%;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.form-actions {
+  display: flex;
+  gap: 24rpx;
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.cancel-btn, .confirm-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.cancel-btn {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.confirm-btn {
+  background-color: #2196F3;
+  color: #fff;
+}
+
+/* 搜索区域 */
+.exercise-search-section {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.search-container {
+  margin-bottom: 32rpx;
+}
+
+.search-box {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  color: #999;
+  font-size: 28rpx;
+  margin-right: 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+  color: #333;
+  background-color: transparent;
+  border: none;
+}
+
+/* 分类选择 */
+.exercise-categories {
+  margin-bottom: 16rpx;
+}
+
+.categories-scroll {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.categories-container {
+  display: flex;
+  gap: 16rpx;
+  padding-bottom: 16rpx;
+}
+
+.category-item {
+  padding: 16rpx 32rpx;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  white-space: nowrap;
+  background-color: #f0f0f0;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.category-item.active {
+  background-color: #4CAF50;
+  color: #fff;
+}
+
+/* 运动列表 */
+.exercise-list-section {
+  padding: 0 32rpx;
+  flex: 1;
+}
+
+.exercise-list {
+  max-height: 60vh;
+}
+
+.exercise-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.exercise-item:last-child {
+  border-bottom: none;
+}
+
+.exercise-info {
+  flex: 1;
+}
+
+.exercise-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.exercise-category {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.exercise-description {
+  font-size: 20rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+.exercise-arrow {
+  color: #ccc;
+  font-size: 24rpx;
+}
+
+.exercise-calories {
+  text-align: right;
+}
+
+.calories-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #4CAF50;
+  margin-bottom: 4rpx;
+}
+
+.calories-unit {
+  font-size: 20rpx;
+  color: #999;
+}
+
+/* 时长输入 */
+.duration-input-section {
+  padding: 32rpx;
+}
+
+.selected-exercise-info {
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+.selected-exercise-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.selected-exercise-calories {
+  font-size: 24rpx;
+  color: #4CAF50;
+}
+
+.duration-input-container {
+  margin-bottom: 32rpx;
+}
+
+.duration-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.duration-input {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.calculated-calories {
+  text-align: center;
+  font-size: 24rpx;
+  color: #4CAF50;
+  font-weight: 500;
+}
+
+/* 额外信息 */
+.extra-info-container {
+  margin-bottom: 32rpx;
+  padding: 24rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+}
+
+.extra-info-item {
+  margin-bottom: 24rpx;
+}
+
+.extra-info-item:last-child {
+  margin-bottom: 0;
+}
+
+.extra-label {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.extra-input {
+  width: 100%;
+  padding: 20rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #333;
+  background-color: #fff;
+}
+
+.extra-picker {
+  width: 100%;
+  padding: 20rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #333;
+  background-color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.picker-arrow {
+  color: #999;
+  font-size: 20rpx;
+}
+
+.duration-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.duration-btn {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.duration-btn.cancel {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.duration-btn.confirm {
+  background-color: #4CAF50;
+  color: #fff;
+}
+
+.duration-btn.confirm.disabled {
+  background-color: #ccc;
+  color: #999;
+}

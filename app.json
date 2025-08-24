@@ -41,6 +41,9 @@
         "menstrual-cycle-calculator/index",
         "health-calculator/index",
         "weight-loss-calculator/index",
+        "weight-loss-calculator/weight-loss-calculator",
+        "weight-loss-calculator/pages/profile/profile",
+        "weight-loss-calculator/pages/daily/daily",
         "biorhythm-calculator/index"
       ]
     },

@@ -1,0 +1,294 @@
+<!--用户档案页面-->
+<view class="profile-page">
+  <!-- 表单填写页面 -->
+  <view wx:if="{{step === 'form'}}" class="form-page">
+    <!-- 头部信息 -->
+    <view class="header">
+      <!-- 头像部分 -->
+      <view class="avatar-section">
+        <view class="avatar-container" bindtap="onChooseAvatar">
+          <image 
+            wx:if="{{avatarUrl}}" 
+            src="{{avatarUrl}}" 
+            class="avatar-image"
+            mode="aspectFill"
+          />
+          <view wx:else class="avatar-placeholder">
+            <text class="iconfont icon-camera"></text>
+          </view>
+          <view class="avatar-edit-btn">
+            <text class="iconfont icon-camera-small"></text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="title-section">
+        <text class="main-title">基础信息</text>
+        <view class="divider"></view>
+      </view>
+    </view>
+
+    <!-- 表单区域 -->
+    <view class="form-container">
+      <!-- 身高输入 -->
+      <view class="form-item">
+        <view class="form-label">身高</view>
+        <view class="input-container">
+          <input 
+            type="number"
+            value="{{profile.height}}"
+            placeholder="170"
+            class="form-input"
+            bindinput="onHeightInput"
+          />
+          <text class="input-unit">cm</text>
+        </view>
+      </view>
+
+      <!-- 体重输入 -->
+      <view class="form-item">
+        <view class="form-label">体重</view>
+        <view class="input-container">
+          <input 
+            type="number"
+            value="{{profile.weight}}"
+            placeholder="60"
+            class="form-input"
+            bindinput="onWeightInput"
+          />
+          <text class="input-unit">kg</text>
+        </view>
+      </view>
+
+      <!-- 年龄输入 -->
+      <view class="form-item">
+        <view class="form-label">年龄</view>
+        <view class="input-container">
+          <input 
+            type="number"
+            value="{{profile.age}}"
+            placeholder="25"
+            class="form-input"
+            bindinput="onAgeInput"
+          />
+          <text class="input-unit">岁</text>
+        </view>
+      </view>
+
+      <!-- 性别选择 -->
+      <view class="form-item">
+        <view class="form-label">性别</view>
+        <picker 
+          mode="selector" 
+          range="{{genderOptions}}" 
+          value="{{genderIndex}}"
+          bindchange="onGenderChange"
+        >
+          <view class="picker-container">
+            <text class="picker-text">{{genderOptions[genderIndex]}}</text>
+            <text class="iconfont icon-arrow-right"></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 活动水平选择 -->
+      <view class="form-item">
+        <view class="form-label">活动水平</view>
+        <picker 
+          mode="selector" 
+          range="{{activityLevelOptions}}" 
+          value="{{activityLevelIndex}}"
+          bindchange="onActivityLevelChange"
+        >
+          <view class="picker-container">
+            <text class="picker-text">{{activityLevelOptions[activityLevelIndex]}}</text>
+            <text class="iconfont icon-arrow-right"></text>
+          </view>
+        </picker>
+      </view>
+
+      <!-- 保存按钮 -->
+      <view class="save-button-container">
+        <button 
+          class="save-button {{calculating ? 'calculating' : ''}}" 
+          bindtap="onSave"
+          disabled="{{calculating}}"
+        >
+          <text wx:if="{{calculating}}" class="loading-icon"></text>
+          <text class="button-text">{{calculating ? '计算中...' : '保存档案'}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 健康指标展示页面 -->
+  <view wx:if="{{step === 'metrics'}}" class="metrics-page">
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="user-info">
+        <view class="user-avatar">
+          <image 
+            wx:if="{{avatarUrl}}" 
+            src="{{avatarUrl}}" 
+            class="avatar-img"
+            mode="aspectFill"
+          />
+          <view wx:else class="avatar-default">
+            <text class="iconfont icon-user"></text>
+          </view>
+        </view>
+        <view class="user-details">
+          <view class="user-stats">
+            <text class="stat-item">{{profile.height}}cm</text>
+            <text class="stat-divider">|</text>
+            <text class="stat-item">{{profile.weight}}kg</text>
+            <text class="stat-divider">|</text>
+            <text class="stat-item">{{profile.age}}岁</text>
+          </view>
+          <view class="user-type">
+            <text>{{genderOptions[genderIndex]}} · {{activityLevelOptions[activityLevelIndex]}}</text>
+          </view>
+        </view>
+      </view>
+      <button class="edit-button" bindtap="onEdit">
+        <text class="iconfont icon-edit"></text>
+        <text>编辑</text>
+      </button>
+    </view>
+
+    <!-- 健康指标卡片 -->
+    <view class="health-metrics">
+      <!-- BMI指标 -->
+      <view class="metric-card">
+        <view class="metric-header">
+          <text class="metric-title">BMI 体重指数</text>
+          <text class="metric-value bmi-{{metrics.bmi < 18.5 ? 'low' : metrics.bmi < 25 ? 'normal' : 'high'}}">
+            {{metrics.bmi}}
+          </text>
+        </view>
+        <view class="metric-status">
+          <text class="status-text">{{metrics.bmiCategory || '正常'}}</text>
+        </view>
+        <view class="metric-progress">
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{Math.min(100, (metrics.bmi / 35) * 100)}}%"></view>
+          </view>
+          <view class="progress-labels">
+            <text class="label">偏瘦</text>
+            <text class="label">正常</text>
+            <text class="label">超重</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 基础代谢率 -->
+      <view class="metric-card">
+        <view class="metric-header">
+          <text class="metric-title">基础代谢率</text>
+          <text class="metric-value">{{metrics.bmr}}</text>
+          <text class="metric-unit">kcal/天</text>
+        </view>
+        <view class="metric-description">
+          <text>每日基础消耗热量</text>
+        </view>
+      </view>
+
+      <!-- 每日消耗 -->
+      <view class="metric-card">
+        <view class="metric-header">
+          <text class="metric-title">每日总消耗</text>
+          <text class="metric-value">{{metrics.tdee}}</text>
+          <text class="metric-unit">kcal/天</text>
+        </view>
+        <view class="metric-description">
+          <text>包含活动的总消耗</text>
+        </view>
+      </view>
+
+      <!-- 体脂率 -->
+      <view class="metric-card" wx:if="{{metrics.bodyFatRate}}">
+        <view class="metric-header">
+          <text class="metric-title">体脂率</text>
+          <text class="metric-value">{{metrics.bodyFatRate}}%</text>
+        </view>
+        <view class="metric-status">
+          <text class="status-text">{{metrics.bodyFatCategory || '正常'}}</text>
+        </view>
+      </view>
+
+      <!-- 水分含量 -->
+      <view class="metric-card" wx:if="{{metrics.waterPercentage}}">
+        <view class="metric-header">
+          <text class="metric-title">水分含量</text>
+          <text class="metric-value">{{metrics.waterPercentage}}%</text>
+        </view>
+      </view>
+
+      <!-- 理想体重 -->
+      <view class="metric-card">
+        <view class="metric-header">
+          <text class="metric-title">理想体重</text>
+          <text class="metric-value">{{metrics.idealWeight}}</text>
+          <text class="metric-unit">kg</text>
+        </view>
+        <view class="weight-diff">
+          <text class="diff-text {{profile.weight > metrics.idealWeight ? 'high' : profile.weight < metrics.idealWeight ? 'low' : 'normal'}}">
+            {{profile.weight > metrics.idealWeight ? '超出' : profile.weight < metrics.idealWeight ? '不足' : '达标'}}
+            {{profile.weight !== metrics.idealWeight ? Math.abs(profile.weight - metrics.idealWeight).toFixed(1) + 'kg' : ''}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 高级指标 -->
+      <view wx:if="{{metrics.leanBodyMass}}" class="advanced-metrics">
+        <view class="section-title">高级指标</view>
+        
+        <view class="metric-grid">
+          <view class="metric-item">
+            <text class="item-title">瘦体重</text>
+            <text class="item-value">{{metrics.leanBodyMass}}kg</text>
+          </view>
+          
+          <view class="metric-item" wx:if="{{metrics.muscleRate}}">
+            <text class="item-title">肌肉率</text>
+            <text class="item-value">{{metrics.muscleRate}}%</text>
+          </view>
+          
+          <view class="metric-item" wx:if="{{metrics.metabolicAge}}">
+            <text class="item-title">代谢年龄</text>
+            <text class="item-value">{{metrics.metabolicAge}}岁</text>
+          </view>
+          
+          <view class="metric-item" wx:if="{{metrics.bodyAge}}">
+            <text class="item-title">身体年龄</text>
+            <text class="item-value">{{metrics.bodyAge}}岁</text>
+          </view>
+          
+          <view class="metric-item" wx:if="{{metrics.visceralFatLevel}}">
+            <text class="item-title">内脏脂肪</text>
+            <text class="item-value level-{{metrics.visceralFatLevel <= 9 ? 'good' : metrics.visceralFatLevel <= 14 ? 'normal' : 'high'}}">
+              等级{{metrics.visceralFatLevel}}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 健康建议 -->
+    <view wx:if="{{advice.length > 0}}" class="advice-section">
+      <view class="advice-header" bindtap="toggleAdviceExpanded">
+        <text class="advice-title">健康建议</text>
+        <text class="iconfont icon-arrow-{{expandedAdvice ? 'up' : 'down'}}"></text>
+      </view>
+      
+      <view class="advice-content {{expandedAdvice ? 'expanded' : ''}}">
+        <view wx:for="{{advice}}" wx:key="index" class="advice-item">
+          <view class="advice-icon">
+            <text class="iconfont icon-tips"></text>
+          </view>
+          <text class="advice-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

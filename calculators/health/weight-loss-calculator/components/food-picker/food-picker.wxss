@@ -1,0 +1,297 @@
+/* 食物选择器组件样式 */
+
+/* 搜索区域 */
+.food-search-section {
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.search-container {
+  margin-bottom: 32rpx;
+}
+
+.search-box {
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  color: #999;
+  font-size: 28rpx;
+  margin-right: 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 80rpx;
+  font-size: 28rpx;
+  color: #333;
+  background-color: transparent;
+  border: none;
+}
+
+/* 分类选择 */
+.food-categories {
+  margin-bottom: 16rpx;
+}
+
+.categories-scroll {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.categories-container {
+  display: flex;
+  gap: 16rpx;
+  padding-bottom: 16rpx;
+}
+
+.category-item {
+  padding: 16rpx 32rpx;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  white-space: nowrap;
+  background-color: #f0f0f0;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.category-item.active {
+  background-color: #2196F3;
+  color: #fff;
+}
+
+/* 食物列表 */
+.food-list-section {
+  padding: 0 32rpx;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.food-list {
+  flex: 1;
+  max-height: 60vh;
+}
+
+.food-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.food-item:last-child {
+  border-bottom: none;
+}
+
+.food-info {
+  flex: 1;
+}
+
+.food-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.food-category {
+  font-size: 22rpx;
+  color: #666;
+}
+
+.food-calories {
+  text-align: right;
+}
+
+.calories-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4rpx;
+}
+
+.calories-unit {
+  font-size: 20rpx;
+  color: #999;
+}
+
+/* 自定义食物按钮 */
+.custom-food-section {
+  padding: 32rpx 0;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.custom-food-btn {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx dashed #e0e0e0;
+  border-radius: 16rpx;
+  background-color: transparent;
+  color: #666;
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+/* 数量输入 */
+.amount-input-section {
+  padding: 32rpx;
+}
+
+.selected-food-info {
+  text-align: center;
+  margin-bottom: 48rpx;
+}
+
+.selected-food-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.selected-food-calories {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.amount-input-container {
+  margin-bottom: 48rpx;
+}
+
+.amount-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.amount-input {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.calculated-calories {
+  text-align: center;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.amount-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.amount-btn {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.amount-btn.cancel {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.amount-btn.confirm {
+  background-color: #2196F3;
+  color: #fff;
+}
+
+.amount-btn.confirm.disabled {
+  background-color: #ccc;
+  color: #999;
+}
+
+/* 自定义食物表单 */
+.custom-form-section {
+  padding: 32rpx;
+}
+
+.custom-form {
+  margin-bottom: 48rpx;
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+}
+
+.form-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.form-input {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.form-picker {
+  width: 100%;
+  padding: 24rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.picker-arrow {
+  color: #999;
+  font-size: 24rpx;
+}
+
+.custom-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.custom-btn {
+  flex: 1;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+
+.custom-btn.cancel {
+  background-color: #f5f5f5;
+  color: #666;
+}
+
+.custom-btn.confirm {
+  background-color: #2196F3;
+  color: #fff;
+}
+
+.custom-btn.confirm.disabled {
+  background-color: #ccc;
+  color: #999;
+}

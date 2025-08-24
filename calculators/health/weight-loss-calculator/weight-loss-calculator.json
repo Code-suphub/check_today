@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "智能减肥管理器",
+  "navigationBarBackgroundColor": "#2196F3",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f5f5",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "food-picker": "./components/food-picker/food-picker",
+    "exercise-picker": "./components/exercise-picker/exercise-picker",
+    "date-range-picker": "./components/date-range-picker/date-range-picker"
+  }
+}

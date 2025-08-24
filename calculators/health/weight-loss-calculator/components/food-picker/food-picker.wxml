@@ -1,0 +1,138 @@
+<!-- 食物选择器组件 -->
+<popup isOpen="{{isOpen}}" title="选择食物" bind:close="onClose">
+  <!-- 搜索和筛选 -->
+  <view wx:if="{{!showAmountInput && !showCustomForm}}" class="food-search-section">
+    <view class="search-container">
+      <view class="search-box">
+        <text class="iconfont icon-search search-icon"></text>
+        <input 
+          type="text" 
+          placeholder="搜索食物" 
+          value="{{searchQuery}}" 
+          bindinput="onSearchInput"
+          class="search-input"
+        />
+      </view>
+    </view>
+    
+    <!-- 分类选择 -->
+    <view class="food-categories">
+      <scroll-view scroll-x class="categories-scroll">
+        <view class="categories-container">
+          <view wx:for="{{foodCategories}}" wx:key="*this" 
+                class="category-item {{selectedCategory === item ? 'active' : ''}}"
+                bindtap="onCategoryChange" data-category="{{item}}">
+            {{item}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 食物列表 -->
+  <view wx:if="{{!showAmountInput && !showCustomForm}}" class="food-list-section">
+    <scroll-view scroll-y class="food-list" enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{filteredFoods}}" wx:key="id" class="food-item" bindtap="onFoodSelect" data-food="{{item}}">
+        <view class="food-info">
+          <text class="food-name">{{item.name}}</text>
+          <text class="food-category">{{item.category}}</text>
+        </view>
+        <view class="food-calories">
+          <text class="calories-value">{{item.calories}}</text>
+          <text class="calories-unit">kcal/{{item.unit}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    
+    <!-- 自定义食物按钮 -->
+    <view class="custom-food-section">
+      <button class="custom-food-btn" bindtap="showCustomFood">
+        <text class="iconfont icon-plus"></text>
+        <text>自定义食物</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 数量输入 -->
+  <view wx:if="{{showAmountInput}}" class="amount-input-section">
+    <view class="selected-food-info">
+      <text class="selected-food-name">{{selectedFood.name}}</text>
+      <text class="selected-food-calories">每{{selectedFood.unit}}含{{selectedFood.calories}}kcal</text>
+    </view>
+    
+    <view class="amount-input-container">
+      <text class="amount-label">食用量 (克)</text>
+      <input 
+        type="number" 
+        value="{{amount}}" 
+        bindinput="onAmountInput"
+        class="amount-input"
+        placeholder="100"
+      />
+      <text class="calculated-calories">
+        约 {{Math.round((selectedFood.calories * parseFloat(amount || '0')) / 100)}} kcal
+      </text>
+    </view>
+
+    <view class="amount-actions">
+      <button class="amount-btn cancel" bindtap="backToList">返回</button>
+      <button class="amount-btn confirm" bindtap="confirmFood" disabled="{{!amount}}">确认添加</button>
+    </view>
+  </view>
+
+  <!-- 自定义食物表单 -->
+  <view wx:if="{{showCustomForm}}" class="custom-form-section">
+    <view class="custom-form">
+      <view class="form-item">
+        <text class="form-label">食物名称</text>
+        <input 
+          type="text" 
+          value="{{customFood.name}}" 
+          bindinput="onCustomNameInput"
+          class="form-input"
+          placeholder="输入食物名称"
+        />
+      </view>
+      
+      <view class="form-item">
+        <text class="form-label">食物类别</text>
+        <picker value="{{customFood.categoryIndex}}" range="{{foodCategories.slice(1)}}" bindchange="onCustomCategoryChange">
+          <view class="form-picker">
+            {{foodCategories[customFood.categoryIndex + 1] || '选择类别'}}
+            <text class="iconfont icon-arrow-down picker-arrow"></text>
+          </view>
+        </picker>
+      </view>
+      
+      <view class="form-item">
+        <text class="form-label">每100g热量 (kcal)</text>
+        <input 
+          type="number" 
+          value="{{customFood.calories}}" 
+          bindinput="onCustomCaloriesInput"
+          class="form-input"
+          placeholder="100"
+        />
+      </view>
+      
+      <view class="form-item">
+        <text class="form-label">食用量 (克)</text>
+        <input 
+          type="number" 
+          value="{{amount}}" 
+          bindinput="onAmountInput"
+          class="form-input"
+          placeholder="100"
+        />
+        <text class="calculated-calories">
+          约 {{Math.round((customFood.calories * parseFloat(amount || '0')) / 100)}} kcal
+        </text>
+      </view>
+    </view>
+
+    <view class="custom-actions">
+      <button class="custom-btn cancel" bindtap="backToList">返回</button>
+      <button class="custom-btn confirm" bindtap="confirmCustomFood" disabled="{{!customFood.name || !amount}}">确认添加</button>
+    </view>
+  </view>
+</popup>

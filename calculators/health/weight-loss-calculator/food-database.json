@@ -18,7 +18,14 @@
           { "name": "小米", "calories": 361, "unit": "100g" },
           { "name": "大麦", "calories": 352, "unit": "100g" },
           { "name": "荞麦", "calories": 347, "unit": "100g" },
-          { "name": "藜麦", "calories": 368, "unit": "100g" }
+          { "name": "藜麦", "calories": 368, "unit": "100g" },
+          { "name": "意大利面", "calories": 131, "unit": "100g" },
+          { "name": "通心粉", "calories": 158, "unit": "100g" },
+          { "name": "饺子", "calories": 198, "unit": "100g" },
+          { "name": "包子", "calories": 235, "unit": "100g" },
+          { "name": "汤圆", "calories": 257, "unit": "100g" },
+          { "name": "粽子", "calories": 195, "unit": "100g" },
+          { "name": "年糕", "calories": 154, "unit": "100g" }
         ]
       },
       {
