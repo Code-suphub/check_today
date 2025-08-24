@@ -9,6 +9,10 @@ Component({
     mealType: {
       type: String,
       value: 'breakfast'
+    },
+    editingFood: {
+      type: Object,
+      value: null
     }
   },
 
@@ -46,6 +50,11 @@ Component({
   observers: {
     'searchQuery, selectedCategory': function() {
       this.updateFilteredFoods();
+    },
+    'editingFood': function(editingFood) {
+      if (editingFood && this.data.isOpen) {
+        this.handleEditingFood(editingFood);
+      }
     }
   },
 
@@ -100,6 +109,60 @@ Component({
           ]
         });
         this.updateFilteredFoods();
+      }
+    },
+
+    // 处理编辑食物
+    handleEditingFood(editingFood) {
+      console.log('✏️ 处理编辑食物:', editingFood);
+      
+      // 在数据库中查找对应的食物定义
+      const { foodDatabase } = this.data;
+      if (!foodDatabase || !Array.isArray(foodDatabase)) return;
+      
+      let foundFood = null;
+      foodDatabase.forEach(food => {
+        if (food.name === editingFood.name) {
+          foundFood = food;
+        }
+      });
+      
+      if (foundFood) {
+        // 直接进入食物数量输入状态，并回填数据
+        this.setData({
+          selectedFood: foundFood,
+          showAmountInput: true,
+          amountData: {
+            categoryIndex: 0, // 默认100g
+            calories: editingFood.calories || foundFood.calories,
+            amount: editingFood.amount || 100 // 回填重量
+          }
+        });
+        
+        console.log('✅ 编辑食物状态设置完成:', {
+          selectedFood: foundFood.name,
+          amount: editingFood.amount,
+          calories: editingFood.calories
+        });
+      } else {
+        console.warn('⚠️ 未找到对应的食物定义:', editingFood.name);
+        
+        // 如果找不到，使用自定义食物的方式
+        this.setData({
+          selectedFood: {
+            id: 'custom',
+            name: editingFood.name,
+            category: '自定义',
+            calories: editingFood.calories || 100,
+            unit: '100g'
+          },
+          showAmountInput: true,
+          amountData: {
+            categoryIndex: 0,
+            calories: editingFood.calories || 100,
+            amount: editingFood.amount || 100
+          }
+        });
       }
     },
 

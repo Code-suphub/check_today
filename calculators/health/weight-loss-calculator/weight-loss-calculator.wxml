@@ -268,18 +268,17 @@
         </view>
 
         <!-- 健康建议 -->
-        <view wx:if="{{advice.length > 0}}" class="advice-section">
-          <view class="advice-header" bindtap="toggleAdviceExpanded">
+        <view wx:if="{{advice.length > 0}}" class="advice-section clickable" bindtap="showAdviceModal">
+          <view class="advice-header">
             <text class="advice-title">个性化建议</text>
-            <text class="iconfont icon-arrow-{{expandedAdvice ? 'up' : 'down'}}"></text>
-          </view>
-          <view class="advice-content {{expandedAdvice ? 'expanded' : ''}}">
-            <view wx:for="{{advice}}" wx:key="index" class="advice-item">
-              <view class="advice-icon">
-                <text class="iconfont icon-tips"></text>
-              </view>
-              <text class="advice-text">{{item}}</text>
+            <view class="advice-summary">
+              <text class="advice-count">{{advice.length}}条建议</text>
+              <text class="advice-hint">点击查看</text>
             </view>
+          </view>
+          <view class="advice-preview">
+            <text class="advice-preview-text">{{advice[0]}}</text>
+            <text class="advice-more">...</text>
           </view>
         </view>
       </view>
@@ -328,9 +327,9 @@
               <view class="meal-header">
                 <view class="meal-info" bindtap="toggleMealSection" data-meal-type="{{item.key}}">
                   <text class="meal-name">{{item.label}}</text>
-                  <view wx:if="{{getMealFoods(item.key).length > 0}}" class="meal-summary">
-                    <text class="meal-count">{{getMealFoods(item.key).length}}项</text>
-                    <text class="meal-calories">{{getMealCalories(item.key)}}kcal</text>
+                  <view wx:if="{{mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="meal-summary">
+                    <text class="meal-count">{{mealStats[item.key].foods.length}}项</text>
+                    <text class="meal-calories">{{mealStats[item.key].calories}}kcal</text>
                     <text class="expand-icon {{expandedMeals[item.key] ? 'expanded' : ''}}">▼</text>
                   </view>
                 </view>
@@ -340,8 +339,8 @@
               </view>
               
               <!-- 基础食物列表 (总是显示) -->
-              <view wx:if="{{getMealFoods(item.key).length > 0}}" class="meal-foods">
-                <view wx:for="{{getMealFoods(item.key)}}" wx:for-item="food" wx:key="id" class="food-item">
+              <view wx:if="{{mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="meal-foods">
+                <view wx:for="{{mealStats[item.key].foods}}" wx:for-item="food" wx:key="id" class="food-item">
                   <view class="food-info">
                     <text class="food-name">{{food.name}}</text>
                     <text class="food-details">{{food.amount}}g · {{food.calories}}kcal</text>
@@ -357,9 +356,9 @@
               </view>
               
               <!-- 展开时显示的详细记录 -->
-              <view wx:if="{{expandedMeals[item.key] && getMealFoods(item.key).length > 0}}" class="detailed-records">
+              <view wx:if="{{expandedMeals[item.key] && mealStats[item.key] && mealStats[item.key].foods.length > 0}}" class="detailed-records">
                 <view class="records-title">{{item.label}}详细管理</view>
-                <view wx:for="{{getMealFoods(item.key)}}" wx:for-item="food" wx:key="id" class="detailed-record-item">
+                <view wx:for="{{mealStats[item.key].foods}}" wx:for-item="food" wx:key="id" class="detailed-record-item">
                   <view class="record-info">
                     <view class="record-name">{{food.name}}</view>
                     <view class="record-details">
@@ -1129,6 +1128,7 @@
   <food-picker 
     isOpen="{{showFoodPicker}}" 
     mealType="{{selectedMealType}}"
+    editingFood="{{editingFood}}"
     bind:close="hideSelectors"
     bind:select="onFoodSelected"
   />
@@ -1136,6 +1136,7 @@
   <!-- 运动选择器 -->
   <exercise-picker 
     isOpen="{{showExercisePicker}}" 
+    editingExercise="{{editingExercise}}"
     bind:close="hideSelectors"
     bind:confirm="onExerciseSelected"
   />

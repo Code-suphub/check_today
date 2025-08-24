@@ -48,9 +48,6 @@
   <!-- 运动参数输入表单 -->
   <view wx:if="{{showInputForm && selectedExercise}}" class="input-form-section">
     <view class="selected-exercise-header">
-      <button class="back-btn" bindtap="backToList">
-        <text>◀</text>
-      </button>
       <view class="exercise-title">
         <text class="exercise-name">{{selectedExercise.name}}</text>
         <text class="exercise-desc">{{selectedExercise.description}}</text>
@@ -178,6 +175,9 @@
 
     <!-- 确认按钮 -->
     <view class="form-actions">
+      <button class="back-btn" bindtap="backToList">
+        返回
+      </button>
       <button class="confirm-btn" bindtap="confirmExercise">
         确认添加运动
       </button>

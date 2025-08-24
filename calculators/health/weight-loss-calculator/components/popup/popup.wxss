@@ -49,6 +49,22 @@
   border: none;
   color: #666;
   font-size: 28rpx;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  min-width: 56rpx;
+  min-height: 56rpx;
+  box-sizing: border-box;
+  transition: all 0.3s;
+}
+
+.popup-close-btn::after {
+  border: none;
+}
+
+.popup-close-btn:active {
+  background-color: #e9ecef;
+  transform: scale(0.95);
 }
 
 .popup-content {

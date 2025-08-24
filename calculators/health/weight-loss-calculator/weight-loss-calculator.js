@@ -94,12 +94,22 @@ Page({
       snack: false
     },
     
+    // 每餐统计数据 (用于展开时的内容显示)
+    mealStats: {
+      breakfast: { foods: [], calories: 0 },
+      lunch: { foods: [], calories: 0 },
+      dinner: { foods: [], calories: 0 },
+      snack: { foods: [], calories: 0 }
+    },
+    
     // 帮助弹窗状态
     showHelpModal: false,
     helpModalContent: {
       title: '',
       content: ''
     },
+    
+
     
     calorieNeeds: null,
     calorieDeficit: 0,
@@ -123,6 +133,8 @@ Page({
     selectedMealType: 'breakfast',
     waterAmount: 250,
     todayWeight: '',
+    editingExercise: null, // 要编辑的运动数据
+    editingFood: null, // 要编辑的食物数据
     
     // 数据库
     foodDatabase: [],
@@ -572,6 +584,7 @@ Page({
 
   // 获取指定餐次的食物
   getMealFoods(mealType) {
+    console.log("获取指定餐次食物",mealType)
     return this.data.dailyRecord.foods.filter(food => food.mealType === mealType);
   },
 
@@ -580,12 +593,25 @@ Page({
     return this.getMealFoods(mealType).reduce((sum, food) => sum + food.calories, 0);
   },
 
+  // 更新指定餐次的统计数据
+  updateMealStats(mealType) {
+    const foods = this.getMealFoods(mealType);
+    const calories = this.getMealCalories(mealType);
+    
+    this.setData({
+      [`mealStats.${mealType}`]: { foods, calories }
+    });
+    
+    console.log(`🍽️ 更新${mealType}餐次统计:`, { foods: foods.length, calories });
+  },
+
   // 显示食物选择器
   showFoodPicker(e) {
     const { mealType } = e.currentTarget.dataset;
     this.setData({
       showFoodPicker: true,
-      selectedMealType: mealType
+      selectedMealType: mealType,
+      editingFoodId: null // 清除编辑状态，确保是新添加模式
     });
   },
 
@@ -600,7 +626,9 @@ Page({
   hideSelectors() {
     this.setData({
       showFoodPicker: false,
-      showExercisePicker: false
+      showExercisePicker: false,
+      editingExercise: null, // 清除编辑运动状态
+      editingFood: null // 清除编辑食物状态
     });
   },
 
@@ -666,6 +694,10 @@ Page({
     const { id } = e.currentTarget.dataset;
     const { dailyRecord } = this.data;
     
+    // 找到要删除的食物，获取其餐次类型
+    const foodToDelete = dailyRecord.foods.find(food => food.id === id);
+    const mealType = foodToDelete ? foodToDelete.mealType : null;
+    
     const newFoods = dailyRecord.foods.filter(food => food.id !== id);
     const newTotalCalories = newFoods.reduce((sum, food) => sum + food.calories, 0);
     
@@ -676,6 +708,11 @@ Page({
     
     this.updateDailyStats();
     this.saveDailyRecord();
+    
+    // 更新对应餐次的统计数据
+    if (mealType) {
+      this.updateMealStats(mealType);
+    }
   },
 
   getMealFoodNames(key) {
@@ -703,22 +740,54 @@ Page({
   // 食物选择器选择事件
   onFoodSelected(e) {
     const { food } = e.detail;
-    const { dailyRecord } = this.data;
+    const { dailyRecord, selectedMealType, editingFoodId } = this.data;
     
-    const newFoods = [...dailyRecord.foods, food];
+    // 确保食物记录包含正确的餐次类型
+    const foodRecord = {
+      ...food,
+      mealType: selectedMealType,
+      id: editingFoodId || Date.now().toString() // 如果是编辑，使用原ID，否则生成新ID
+    };
+    
+    let newFoods;
+    if (editingFoodId) {
+      // 编辑模式：替换现有记录
+      newFoods = dailyRecord.foods.map(f => 
+        f.id === editingFoodId ? foodRecord : f
+      );
+      wx.showToast({
+        title: '修改成功',
+        icon: 'success'
+      });
+    } else {
+      // 添加模式：添加新记录
+      newFoods = [...dailyRecord.foods, foodRecord];
+      wx.showToast({
+        title: '添加成功',
+        icon: 'success'
+      });
+    }
+    
     const newTotalCalories = newFoods.reduce((sum, food) => sum + food.calories, 0);
     
     this.setData({
       'dailyRecord.foods': newFoods,
-      'dailyRecord.totalCalories': newTotalCalories
+      'dailyRecord.totalCalories': newTotalCalories,
+      showFoodPicker: false,
+      selectedMealType: null,
+      editingFoodId: null
     });
     
     this.updateDailyStats();
     this.saveDailyRecord();
     
-    wx.showToast({
-      title: '添加成功',
-      icon: 'success'
+    // 更新对应餐次的统计数据
+    this.updateMealStats(selectedMealType);
+    
+    console.log('🍽️ 食物记录更新:', {
+      mealType: selectedMealType,
+      food: foodRecord,
+      totalFoods: newFoods.length
     });
   },
 
@@ -2440,17 +2509,21 @@ Page({
     console.log('🔄 切换记录展开状态:', section, !currentValue);
   },
 
-  // 切换每餐展开/收起
+    // 切换每餐展开/收起
   toggleMealSection(e) {
     const { mealType } = e.currentTarget.dataset;
-    const key = `expandedMeals.${mealType}`;
     const currentValue = this.data.expandedMeals[mealType];
+    const newExpanded = !currentValue;
     
+    // 始终更新餐次统计数据（无论展开还是收起）
+    this.updateMealStats(mealType);
+    
+    // 更新展开状态
     this.setData({
-      [key]: !currentValue
+      [`expandedMeals.${mealType}`]: newExpanded
     });
     
-    console.log('🔄 切换餐次展开状态:', mealType, !currentValue);
+    console.log('🔄 切换餐次展开状态:', mealType, newExpanded);
   },
 
   // 获取餐次类型名称
@@ -2474,7 +2547,8 @@ Page({
       this.setData({
         selectedMealType: food.mealType,
         showFoodPicker: true,
-        editingFoodId: id
+        editingFoodId: id,
+        editingFood: food // 传递食物数据给组件
       });
       
       console.log('✏️ 编辑食物记录:', food);
@@ -2490,7 +2564,8 @@ Page({
       // 回填数据到运动选择器并打开
       this.setData({
         showExercisePicker: true,
-        editingExerciseId: id
+        editingExerciseId: id,
+        editingExercise: exercise // 传递运动数据给组件
       });
       
       console.log('✏️ 编辑运动记录:', exercise);
@@ -2522,6 +2597,77 @@ Page({
   // 阻止事件冒泡
   stopPropagation() {
     // 空方法，用于阻止事件冒泡
+  },
+
+  // 显示个性化建议弹窗
+  showAdviceModal() {
+    const adviceContent = this.getStructuredAdvice();
+    
+    this.setData({
+      showHelpModal: true,
+      helpModalContent: adviceContent
+    });
+  },
+  
+
+
+  // 获取结构化建议内容
+  getStructuredAdvice() {
+    const advice = this.data.advice;
+    if (!advice || advice.length === 0) {
+      return {
+        title: '个性化建议',
+        content: [
+          { type: 'intro', text: '暂无个性化建议，请完善个人信息后重新计算。' }
+        ]
+      };
+    }
+
+    const structuredContent = [
+      { type: 'intro', text: '基于您的健康指标分析，为您提供以下个性化建议：' }
+    ];
+
+    // 将建议按类型分组
+    const categories = {
+      weight: { title: '体重管理建议', items: [] },
+      exercise: { title: '运动健身建议', items: [] },
+      nutrition: { title: '营养饮食建议', items: [] },
+      health: { title: '健康监测建议', items: [] },
+      lifestyle: { title: '生活方式建议', items: [] }
+    };
+
+    // 根据关键词将建议分类
+    advice.forEach(item => {
+      if (item.includes('BMI') || item.includes('体重') || item.includes('减重')) {
+        categories.weight.items.push(item);
+      } else if (item.includes('运动') || item.includes('训练') || item.includes('锻炼')) {
+        categories.exercise.items.push(item);
+      } else if (item.includes('饮食') || item.includes('营养') || item.includes('蛋白质') || item.includes('摄入')) {
+        categories.nutrition.items.push(item);
+      } else if (item.includes('体检') || item.includes('监测') || item.includes('代谢') || item.includes('脂肪')) {
+        categories.health.items.push(item);
+      } else {
+        categories.lifestyle.items.push(item);
+      }
+    });
+
+    // 添加有内容的分类
+    Object.values(categories).forEach(category => {
+      if (category.items.length > 0) {
+        structuredContent.push({ type: 'section', text: category.title });
+        structuredContent.push({ type: 'list', items: category.items });
+      }
+    });
+
+    structuredContent.push({ 
+      type: 'note', 
+      text: '建议循序渐进地实施这些改善措施，持之以恒方能看到效果。如有疑问，请咨询专业医生或营养师。' 
+    });
+
+    return {
+      title: '个性化健康建议',
+      content: structuredContent
+    };
   },
 
   // 获取健康指标帮助内容
@@ -2562,43 +2708,278 @@ Page({
       },
       tdee: {
         title: '每日总能量消耗 (TDEE)',
-        content: 'TDEE = BMR × 活动系数\n\n包含：\n• 基础代谢 (BMR)\n• 运动消耗\n• 食物热效应\n• 日常活动消耗\n\n活动系数：\n• 久坐：1.2\n• 轻度活动：1.375\n• 中度活动：1.55\n• 重度活动：1.725\n• 极度活动：1.9\n\nTDEE是制定饮食计划的重要参考。'
+        content: [
+          { type: 'formula', text: 'TDEE = BMR × 活动系数' },
+          { type: 'intro', text: 'TDEE是制定饮食计划的重要参考，包含一天中所有的能量消耗。' },
+          { type: 'section', text: '包含组成：' },
+          { type: 'list', items: [
+            '基础代谢 (BMR) - 约60-70%',
+            '运动消耗 - 约15-30%',
+            '食物热效应 - 约8-10%',
+            '日常活动消耗 - 约10-15%'
+          ]},
+          { type: 'section', text: '活动系数参考：' },
+          { type: 'list', items: [
+            '久坐：1.2 (办公室工作，很少运动)',
+            '轻度活动：1.375 (轻度运动1-3天/周)',
+            '中度活动：1.55 (中度运动3-5天/周)',
+            '重度活动：1.725 (重度运动6-7天/周)',
+            '极度活动：1.9 (高强度训练+体力工作)'
+          ]},
+          { type: 'note', text: '准确的TDEE评估是制定科学减脂或增重计划的基础。' }
+        ]
       },
       bodyFat: {
         title: '体脂率',
-        content: '体脂率 = 脂肪重量 ÷ 体重 × 100%\n\n健康范围：\n男性：\n• 必需脂肪：2-5%\n• 运动员：6-13%\n• 健康：14-17%\n• 可接受：18-24%\n• 肥胖：25%以上\n\n女性：\n• 必需脂肪：10-13%\n• 运动员：14-20%\n• 健康：21-24%\n• 可接受：25-31%\n• 肥胖：32%以上'
+        content: [
+          { type: 'formula', text: '体脂率 = 脂肪重量 ÷ 体重 × 100%' },
+          { type: 'intro', text: '体脂率是衡量身体成分的重要指标，比BMI更能反映真实的健康状况。' },
+          { type: 'section', text: '男性健康范围：' },
+          { type: 'list', items: [
+            '必需脂肪：2-5% (维持生命基本需要)',
+            '运动员：6-13% (专业运动员水平)',
+            '健康：14-17% (理想健康范围)',
+            '可接受：18-24% (正常可接受范围)',
+            '肥胖：25%以上 (需要关注)'
+          ]},
+          { type: 'section', text: '女性健康范围：' },
+          { type: 'list', items: [
+            '必需脂肪：10-13% (维持生命基本需要)',
+            '运动员：14-20% (专业运动员水平)',
+            '健康：21-24% (理想健康范围)',
+            '可接受：25-31% (正常可接受范围)',
+            '肥胖：32%以上 (需要关注)'
+          ]},
+          { type: 'note', text: '女性由于生理特点，体脂率比男性高8-12%是正常的。' }
+        ]
       },
       metabolicAge: {
         title: '代谢年龄',
-        content: '代谢年龄反映您身体的代谢状况相当于多少岁的人。\n\n计算考虑：\n• BMI指数\n• 体脂率\n• 基础代谢效率\n• 整体健康状况\n\n改善方法：\n• 增加肌肉训练\n• 规律有氧运动\n• 均衡营养饮食\n• 充足质量睡眠\n• 控制压力水平\n\n理想状态：代谢年龄≤实际年龄'
+        content: [
+          { type: 'intro', text: '代谢年龄反映您身体的代谢状况相当于多少岁的人，是评估身体机能的重要指标。' },
+          { type: 'section', text: '计算考虑因素：' },
+          { type: 'list', items: [
+            'BMI指数 (体重身高比例)',
+            '体脂率 (身体成分)',
+            '基础代谢效率 (代谢水平)',
+            '肌肉量 (代谢活跃组织)',
+            '整体健康状况'
+          ]},
+          { type: 'section', text: '改善方法：' },
+          { type: 'list', items: [
+            '增加肌肉训练 (提高基础代谢)',
+            '规律有氧运动 (改善心肺功能)',
+            '均衡营养饮食 (优化身体成分)',
+            '充足质量睡眠 (促进恢复)',
+            '控制压力水平 (减少皮质醇)'
+          ]},
+          { type: 'note', text: '理想状态：代谢年龄 ≤ 实际年龄，说明身体机能良好。' }
+        ]
       },
       bodyAge: {
         title: '身体年龄',
-        content: '身体年龄是对您整体身体状况的综合评估。\n\n评估维度：\n• 代谢水平\n• 体脂分布\n• 肌肉质量\n• 心血管健康\n• 骨密度水平\n\n影响因素：\n• 运动习惯\n• 饮食质量\n• 睡眠状况\n• 压力管理\n• 遗传因素\n\n目标：身体年龄低于实际年龄表示身体状态良好。'
+        content: [
+          { type: 'intro', text: '身体年龄是对您整体身体状况的综合评估，反映身体的实际健康水平。' },
+          { type: 'section', text: '评估维度：' },
+          { type: 'list', items: [
+            '代谢水平 (BMR效率)',
+            '体脂分布 (内脏vs皮下)',
+            '肌肉质量 (肌肉含量)',
+            '心血管健康 (循环系统)',
+            '骨密度水平 (骨骼强度)'
+          ]},
+          { type: 'section', text: '主要影响因素：' },
+          { type: 'list', items: [
+            '运动习惯 (有氧+力量训练)',
+            '饮食质量 (营养均衡)',
+            '睡眠状况 (7-9小时优质睡眠)',
+            '压力管理 (心理健康)',
+            '遗传因素 (基因影响)'
+          ]},
+          { type: 'note', text: '目标：身体年龄低于实际年龄表示身体状态良好，生活方式健康。' }
+        ]
       },
       visceralFat: {
         title: '内脏脂肪等级',
-        content: '内脏脂肪是包围内脏器官的脂肪，过多会增加疾病风险。\n\n等级划分：\n• 1-9级：正常范围\n• 10-14级：偏高，需注意\n• 15-20级：高，存在健康风险\n\n健康风险：\n• 心血管疾病\n• 2型糖尿病\n• 高血压\n• 代谢综合征\n\n减少方法：\n• 有氧运动\n• 控制糖分摄入\n• 增加纤维食物\n• 减少压力'
+        content: [
+          { type: 'intro', text: '内脏脂肪是包围内脏器官的脂肪，虽然看不见，但过多会显著增加疾病风险。' },
+          { type: 'section', text: '等级划分：' },
+          { type: 'list', items: [
+            '1-9级：正常范围 (健康状态)',
+            '10-14级：偏高 (需要注意)',
+            '15-20级：高 (存在健康风险)',
+            '20级以上：很高 (严重健康风险)'
+          ]},
+          { type: 'section', text: '相关健康风险：' },
+          { type: 'list', items: [
+            '心血管疾病 (心脏病、中风)',
+            '2型糖尿病 (胰岛素抵抗)',
+            '高血压 (血管压力增加)',
+            '代谢综合征 (多重代谢异常)',
+            '脂肪肝 (肝脏脂肪堆积)'
+          ]},
+          { type: 'section', text: '减少方法：' },
+          { type: 'list', items: [
+            '有氧运动 (游泳、跑步、骑行)',
+            '控制糖分摄入 (减少精制糖)',
+            '增加纤维食物 (蔬菜、水果)',
+            '减少压力 (冥想、瑜伽)',
+            '充足睡眠 (7-8小时)'
+          ]},
+          { type: 'note', text: '内脏脂肪比皮下脂肪更容易减少，坚持健康生活方式效果显著。' }
+        ]
       },
       idealWeight: {
         title: '理想体重',
-        content: '理想体重是基于身高计算的健康体重范围。\n\n计算方法：\n• 男性：(身高cm - 80) × 0.7\n• 女性：(身高cm - 70) × 0.6\n\n意义：\n• 提供健康体重目标\n• 评估当前体重状况\n• 制定减重或增重计划\n\n注意事项：\n• 理想体重是参考值\n• 个体差异需要考虑\n• 肌肉量影响实际健康体重\n• 建议结合体脂率综合评估'
+        content: [
+          { type: 'intro', text: '理想体重是基于身高计算的健康体重范围，为体重管理提供科学参考。' },
+          { type: 'section', text: '计算方法：' },
+          { type: 'list', items: [
+            '男性：(身高cm - 80) × 0.7',
+            '女性：(身高cm - 70) × 0.6'
+          ]},
+          { type: 'section', text: '实际意义：' },
+          { type: 'list', items: [
+            '提供健康体重目标范围',
+            '评估当前体重状况',
+            '制定科学减重或增重计划',
+            '监测体重变化趋势'
+          ]},
+          { type: 'section', text: '影响因素：' },
+          { type: 'list', items: [
+            '骨架大小 (大中小骨架差异)',
+            '肌肉含量 (运动员肌肉多)',
+            '年龄因素 (代谢变化)',
+            '遗传体质 (基因影响)'
+          ]},
+          { type: 'note', text: '理想体重是参考值，建议结合体脂率、肌肉量等指标综合评估。' }
+        ]
       },
       leanBodyMass: {
         title: '瘦体重',
-        content: '瘦体重是指除脂肪以外的身体重量，包括肌肉、骨骼、内脏和水分。\n\n计算公式：\n瘦体重 = 总体重 - 脂肪重量\n\n重要性：\n• 反映肌肉量水平\n• 影响基础代谢率\n• 评估身体成分健康\n• 指导运动和营养计划\n\n提高方法：\n• 力量训练增肌\n• 充足蛋白质摄入\n• 规律的抗阻运动\n• 避免过度有氧运动'
+        content: [
+          { type: 'formula', text: '瘦体重 = 总体重 - 脂肪重量' },
+          { type: 'intro', text: '瘦体重是指除脂肪以外的身体重量，包括肌肉、骨骼、内脏和水分等。' },
+          { type: 'section', text: '组成成分：' },
+          { type: 'list', items: [
+            '肌肉组织 (约45-50%)',
+            '骨骼系统 (约15-20%)',
+            '内脏器官 (约20-25%)',
+            '体液水分 (约10-15%)',
+            '其他组织 (皮肤、神经等)'
+          ]},
+          { type: 'section', text: '重要意义：' },
+          { type: 'list', items: [
+            '反映肌肉量水平',
+            '影响基础代谢率 (肌肉消耗多)',
+            '评估身体成分健康',
+            '指导运动和营养计划',
+            '预测运动表现能力'
+          ]},
+          { type: 'section', text: '提高方法：' },
+          { type: 'list', items: [
+            '力量训练增肌 (每周3-4次)',
+            '充足蛋白质摄入 (1.6-2.2g/kg)',
+            '规律抗阻运动 (渐进负荷)',
+            '避免过度有氧运动',
+            '保证充足休息恢复'
+          ]},
+          { type: 'note', text: '瘦体重高的人基础代谢率更高，更容易维持健康体重。' }
+        ]
       },
       muscleRate: {
         title: '肌肉率',
-        content: '肌肉率是肌肉重量占总体重的百分比。\n\n健康范围：\n男性：\n• 20-29岁：38-54%\n• 30-39岁：37-52%\n• 40-49岁：35-50%\n• 50岁以上：33-48%\n\n女性：\n• 20-29岁：28-43%\n• 30-39岁：27-41%\n• 40-49岁：25-39%\n• 50岁以上：23-37%\n\n提升方法：\n• 力量训练\n• 高蛋白饮食\n• 充足休息\n• 渐进式超负荷训练'
+        content: [
+          { type: 'formula', text: '肌肉率 = 肌肉重量 ÷ 总体重 × 100%' },
+          { type: 'intro', text: '肌肉率反映肌肉组织在体重中的占比，是评估身体成分的重要指标。' },
+          { type: 'section', text: '男性健康范围：' },
+          { type: 'list', items: [
+            '20-29岁：38-54% (年轻成年期)',
+            '30-39岁：37-52% (成年期)',
+            '40-49岁：35-50% (中年期)',
+            '50岁以上：33-48% (中老年期)'
+          ]},
+          { type: 'section', text: '女性健康范围：' },
+          { type: 'list', items: [
+            '20-29岁：28-43% (年轻成年期)',
+            '30-39岁：27-41% (成年期)',
+            '40-49岁：25-39% (中年期)',
+            '50岁以上：23-37% (中老年期)'
+          ]},
+          { type: 'section', text: '提升方法：' },
+          { type: 'list', items: [
+            '力量训练 (每周3-4次抗阻)',
+            '高蛋白饮食 (1.6-2.2g/kg体重)',
+            '充足休息 (肌肉生长恢复期)',
+            '渐进式超负荷训练',
+            '复合动作训练 (深蹲、硬拉等)'
+          ]},
+          { type: 'note', text: '肌肉率随年龄自然下降，通过规律训练可以有效维持和提升。' }
+        ]
       },
       boneMass: {
         title: '骨量',
-        content: '骨量反映骨骼的重量和密度，是评估骨骼健康的重要指标。\n\n正常范围：\n• 成年男性：2.8-3.5kg\n• 成年女性：2.2-2.8kg\n• 随年龄增长会有所下降\n\n影响因素：\n• 年龄和性别\n• 体重和身高\n• 营养状况\n• 运动习惯\n• 激素水平\n\n保持健康：\n• 负重运动\n• 充足钙质摄入\n• 维生素D补充\n• 避免过度节食'
+        content: [
+          { type: 'intro', text: '骨量反映骨骼的重量和密度，是评估骨骼健康和预防骨质疏松的重要指标。' },
+          { type: 'section', text: '正常范围：' },
+          { type: 'list', items: [
+            '成年男性：2.8-3.5kg',
+            '成年女性：2.2-2.8kg',
+            '儿童青少年：随年龄增长',
+            '老年人：随年龄有所下降'
+          ]},
+          { type: 'section', text: '主要影响因素：' },
+          { type: 'list', items: [
+            '年龄和性别 (女性更易流失)',
+            '体重和身高 (体型影响)',
+            '营养状况 (钙、维D摄入)',
+            '运动习惯 (负重运动刺激)',
+            '激素水平 (雌激素、睾酮)',
+            '遗传因素 (家族史)'
+          ]},
+          { type: 'section', text: '保持健康方法：' },
+          { type: 'list', items: [
+            '负重运动 (走路、跑步、力量训练)',
+            '充足钙质摄入 (1000-1200mg/天)',
+            '维生素D补充 (促进钙吸收)',
+            '避免过度节食 (营养充足)',
+            '限制烟酒 (影响骨代谢)',
+            '定期检查骨密度'
+          ]},
+          { type: 'note', text: '骨峰值在30岁左右达到，之后逐渐下降，早期预防很重要。' }
+        ]
       },
       proteinNeeds: {
         title: '蛋白质需求',
-        content: '蛋白质需求是指每日所需的蛋白质摄入量。\n\n推荐摄入量：\n• 普通人群：0.8-1.2g/kg体重\n• 运动人群：1.2-1.6g/kg体重\n• 力量训练：1.6-2.2g/kg体重\n• 减脂期间：1.6-2.4g/kg体重\n\n主要功能：\n• 维持肌肉量\n• 支持免疫系统\n• 促进组织修复\n• 提供饱腹感\n\n优质来源：\n• 瘦肉、鱼类\n• 蛋类、奶制品\n• 豆类、坚果\n• 蛋白粉补充'
+        content: [
+          { type: 'intro', text: '蛋白质需求是指每日所需的蛋白质摄入量，是维持身体健康和肌肉量的基础。' },
+          { type: 'section', text: '推荐摄入量：' },
+          { type: 'list', items: [
+            '普通人群：0.8-1.2g/kg体重 (基本需求)',
+            '运动人群：1.2-1.6g/kg体重 (增加需求)',
+            '力量训练：1.6-2.2g/kg体重 (增肌需求)',
+            '减脂期间：1.6-2.4g/kg体重 (保肌需求)',
+            '老年人群：1.2-1.6g/kg体重 (防肌少症)'
+          ]},
+          { type: 'section', text: '主要生理功能：' },
+          { type: 'list', items: [
+            '维持肌肉量 (蛋白质合成)',
+            '支持免疫系统 (抗体生成)',
+            '促进组织修复 (伤口愈合)',
+            '提供饱腹感 (控制食欲)',
+            '维持代谢 (酶和激素合成)',
+            '能量供应 (应急状态)'
+          ]},
+          { type: 'section', text: '优质蛋白来源：' },
+          { type: 'list', items: [
+            '动物蛋白：瘦肉、鱼类、禽肉',
+            '乳制品：牛奶、酸奶、奶酪',
+            '蛋类：鸡蛋、鸭蛋 (完全蛋白)',
+            '植物蛋白：豆类、坚果、谷物',
+            '补充剂：乳清蛋白、酪蛋白'
+          ]},
+          { type: 'note', text: '分次摄入效果更好，每餐20-30g蛋白质有利于肌肉蛋白合成。' }
+        ]
       },
       healthScore: {
         title: '综合健康评分',

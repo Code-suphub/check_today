@@ -5,6 +5,10 @@ Component({
     isOpen: {
       type: Boolean,
       value: false
+    },
+    editingExercise: {
+      type: Object,
+      value: null
     }
   },
 
@@ -48,6 +52,11 @@ Component({
   observers: {
     'searchQuery, selectedCategory': function() {
       this.updateFilteredExercises();
+    },
+    'editingExercise': function(editingExercise) {
+      if (editingExercise && this.data.isOpen) {
+        this.handleEditingExercise(editingExercise);
+      }
     }
   },
 
@@ -140,6 +149,77 @@ Component({
       
       this.setData({ filteredExercises: exercises });
       console.log('🔍 筛选后运动数量:', exercises.length);
+    },
+
+    // 处理编辑运动
+    handleEditingExercise(editingExercise) {
+      console.log('✏️ 处理编辑运动:', editingExercise);
+      
+      // 在数据库中查找对应的运动定义
+      const { exerciseDatabase } = this.data;
+      if (!exerciseDatabase || !exerciseDatabase.categories) return;
+      
+      let foundExercise = null;
+      exerciseDatabase.categories.forEach(category => {
+        category.exercises.forEach(exercise => {
+          if (exercise.name === editingExercise.name) {
+            foundExercise = {
+              ...exercise,
+              categoryId: category.id,
+              categoryName: category.name,
+              id: `${category.id}_${exercise.name}`
+            };
+          }
+        });
+      });
+      
+      if (foundExercise) {
+        // 回填输入数据
+        const inputData = {};
+        if (editingExercise.details) {
+          Object.keys(editingExercise.details).forEach(key => {
+            inputData[key] = editingExercise.details[key];
+          });
+        }
+        
+        // 如果是多组运动，还需要处理组数据
+        let sets = [];
+        let setsInputMode = 'unified';
+        let unifiedSetData = { sets: '', reps: '', weight: '' };
+        
+        if (editingExercise.sets && Array.isArray(editingExercise.sets)) {
+          sets = editingExercise.sets.map((set, index) => ({
+            index: index + 1,
+            data: set
+          }));
+          setsInputMode = 'individual';
+        } else if (editingExercise.details) {
+          // 统一输入模式
+          unifiedSetData = {
+            sets: editingExercise.details.sets || '',
+            reps: editingExercise.details.reps || '',
+            weight: editingExercise.details.weight || ''
+          };
+        }
+        
+        // 直接进入输入表单状态
+        this.setData({
+          selectedExercise: foundExercise,
+          showInputForm: true,
+          inputData: inputData,
+          sets: sets,
+          setsInputMode: setsInputMode,
+          unifiedSetData: unifiedSetData
+        });
+        
+        console.log('✅ 编辑运动状态设置完成:', {
+          selectedExercise: foundExercise.name,
+          inputData: inputData,
+          setsInputMode: setsInputMode
+        });
+      } else {
+        console.warn('⚠️ 未找到对应的运动定义:', editingExercise.name);
+      }
     },
 
     // 分类切换

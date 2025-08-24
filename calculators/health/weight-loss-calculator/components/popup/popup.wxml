@@ -5,7 +5,7 @@
     <view class="popup-header">
       <text class="popup-title">{{title}}</text>
       <button class="popup-close-btn" bindtap="onClose">
-        <text class="iconfont icon-close"></text>
+        ✕
       </button>
     </view>
     

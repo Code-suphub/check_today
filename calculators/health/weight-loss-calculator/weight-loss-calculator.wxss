@@ -449,18 +449,65 @@
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
 }
 
+.advice-section.clickable {
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.advice-section.clickable:active {
+  transform: scale(0.98);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12);
+}
+
 .advice-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 24rpx 32rpx;
-  border-bottom: 1rpx solid #f0f0f0;
 }
 
 .advice-title {
   font-size: 28rpx;
   font-weight: 600;
   color: #333;
+}
+
+.advice-summary {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.advice-count {
+  font-size: 24rpx;
+  color: #4CAF50;
+  font-weight: 600;
+}
+
+.advice-hint {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.advice-preview {
+  padding: 16rpx 32rpx 24rpx;
+  background-color: #f8f9fa;
+}
+
+.advice-preview-text {
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.advice-more {
+  font-size: 24rpx;
+  color: #2196F3;
+  margin-left: 8rpx;
 }
 
 .advice-content {
