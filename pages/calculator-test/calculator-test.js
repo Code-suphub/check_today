@@ -105,6 +105,13 @@ Page({
         description: '支持长度、重量、面积、体积、温度等多种单位换算'
       },
       {
+        id: 'advanced-unit-converter',
+        name: '高级单位转换器',
+        path: '/calculators/lifestyle/advanced-unit-converter/index',
+        status: '已完成',
+        description: '仿照React版本的完整单位转换系统，支持搜索、收藏、历史记录等功能'
+      },
+      {
         id: 'bmi-calculator',
         name: 'BMI计算器',
         path: '/calculators/health/bmi-calculator/index',

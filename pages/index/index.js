@@ -420,6 +420,8 @@ Page({
         wx.navigateTo({ url: `/calculators/lifestyle/currency-converter/index` });
       } else if (calculatorId === 'unit-converter') {
         wx.navigateTo({ url: `/calculators/lifestyle/unit-converter/index` });
+      } else if (calculatorId === 'advanced-unit-converter') {
+        wx.navigateTo({ url: `/calculators/lifestyle/advanced-unit-converter/index` });
       } else if (calculatorId === 'bmi-calculator') {
         wx.navigateTo({ url: `/calculators/health/bmi-calculator/index` });
       } else if (calculatorId === 'date-calculator') {

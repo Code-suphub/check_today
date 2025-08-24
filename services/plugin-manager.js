@@ -45,6 +45,7 @@ class PluginManager {
       // 数学工具
       'base-converter': { enabled: true, category: 'mathematics' },
       'unit-converter': { enabled: true, category: 'mathematics' },
+      'advanced-unit-converter': { enabled: true, category: 'lifestyle' },
       'percentage-calculator': { enabled: true, category: 'mathematics' },
       'scientific-calculator': { enabled: true, category: 'mathematics' },
       'geometry-calculator': { enabled: true, category: 'mathematics' },

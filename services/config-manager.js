@@ -599,6 +599,14 @@ class ConfigManager {
                 "popular": true
               },
               {
+                "id": "advanced-unit-converter",
+                "name": "单位换算大师",
+                "description": "高级单位转换器，支持收藏、历史记录、精度设置，涵盖11个类别100+单位",
+                "icon": "📐",
+                "tags": ["单位转换", "收藏", "历史", "高精度", "科学计数法"],
+                "popular": true
+              },
+              {
                 "id": "date-calculator",
                 "name": "日期计算器",
                 "description": "计算日期间隔、工作日、节假日等日期相关计算",

@@ -57,6 +57,7 @@
         "decoration-calculator/index",
         "currency-converter/index",
         "unit-converter/index",
+        "advanced-unit-converter/index",
         "date-calculator/index",
         "time-calculator/index",
         "education-cost-calculator/index",
