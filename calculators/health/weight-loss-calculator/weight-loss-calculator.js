@@ -68,7 +68,17 @@ Page({
       waterIntake: 0,
       weight: null,
       totalCalories: 0,
-      totalExerciseCalories: 0
+      totalExerciseCalories: 0,
+      // 身体维度记录
+      bodyMeasurements: {
+        waist: '', // 腹围/腰围 (cm)
+        leftArm: '', // 左手臂围度 (cm)
+        rightArm: '', // 右手臂围度 (cm)
+        leftThigh: '', // 左大腿围度 (cm)
+        rightThigh: '', // 右大腿围度 (cm)
+        leftCalf: '', // 左小腿围度 (cm)
+        rightCalf: '' // 右小腿围度 (cm)
+      }
     },
     calorieNeeds: null,
     calorieDeficit: 0,
@@ -113,7 +123,11 @@ Page({
     chartTypeOptions: [
       { key: 'weight', label: '体重' },
       { key: 'calories', label: '热量' },
-      { key: 'exercise', label: '运动' }
+      { key: 'exercise', label: '运动' },
+      { key: 'waist', label: '腰围' },
+      { key: 'arms', label: '手臂围度' },
+      { key: 'thighs', label: '大腿围度' },
+      { key: 'calves', label: '小腿围度' }
     ],
     selectedTimeRange: '7d',
     timeRangeOptions: [
@@ -127,7 +141,17 @@ Page({
     visibleLines: {
       weight: true,
       calories: true,
-      exercise: true
+      exercise: true,
+      waist: true,
+      leftArm: true,
+      rightArm: true,
+      leftThigh: true,
+      rightThigh: true,
+      leftCalf: true,
+      rightCalf: true,
+      arms: true,
+      thighs: true,
+      calves: true
     },
     reportData: {
       recordDays: 0,
@@ -735,8 +759,10 @@ Page({
   // 切换图表类型
   onChartTypeChange(e) {
     const type = e.currentTarget.dataset.type;
-    this.setData({ selectedChartType: type });
-    this.updateChart();
+    this.setData({ selectedChartType: type }, () => {
+      // setData 完成后再更新图表
+      this.updateChart(type);
+    });
   },
   
   // 时间范围选择
@@ -1385,13 +1411,23 @@ Page({
       
       try {
         const record = wx.getStorageSync(`dailyRecord_${dateStr}`);
-        if (record) {
+        const measurements = wx.getStorageSync(`measurements_${dateStr}`);
+        
+        if (record || measurements) {
           chartData.push({
             date: dateStr,
             displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
-            weight: record.weight || 0,
-            calories: record.totalCalories || 0,
-            exercise: record.totalExerciseCalories || 0
+            weight: record?.weight || 0,
+            calories: record?.totalCalories || 0,
+            exercise: record?.totalExerciseCalories || 0,
+            // 身体维度数据
+            waist: measurements?.waist || 0,
+            leftArm: measurements?.leftArm || 0,
+            rightArm: measurements?.rightArm || 0,
+            leftThigh: measurements?.leftThigh || 0,
+            rightThigh: measurements?.rightThigh || 0,
+            leftCalf: measurements?.leftCalf || 0,
+            rightCalf: measurements?.rightCalf || 0
           });
         } else {
           // 如果没有记录，使用默认值
@@ -1400,7 +1436,15 @@ Page({
             displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
             weight: 0,
             calories: 0,
-            exercise: 0
+            exercise: 0,
+            // 身体维度默认值
+            waist: 0,
+            leftArm: 0,
+            rightArm: 0,
+            leftThigh: 0,
+            rightThigh: 0,
+            leftCalf: 0,
+            rightCalf: 0
           });
         }
       } catch (e) {
@@ -1410,11 +1454,18 @@ Page({
           displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
           weight: 0,
           calories: 0,
-          exercise: 0
+          exercise: 0,
+          // 身体维度默认值
+          waist: 0,
+          leftArm: 0,
+          rightArm: 0,
+          leftThigh: 0,
+          rightThigh: 0,
+          leftCalf: 0,
+          rightCalf: 0
         });
       }
     }
-    
     this.setData({ chartData });
   },
 
@@ -1446,7 +1497,15 @@ Page({
         bodyFat: record.bodyFat,
         steps: record.steps,
         water: record.water,
-        sleep: record.sleep
+        sleep: record.sleep,
+        // 身体维度数据
+        waist: record.waist || 0,
+        leftArm: record.leftArm || 0,
+        rightArm: record.rightArm || 0,
+        leftThigh: record.leftThigh || 0,
+        rightThigh: record.rightThigh || 0,
+        leftCalf: record.leftCalf || 0,
+        rightCalf: record.rightCalf || 0
       };
     });
     
@@ -1456,18 +1515,30 @@ Page({
       数据点数: chartData.length,
       时间范围: days + '天',
       第一天: chartData[0]?.date,
-      最后一天: chartData[chartData.length - 1]?.date
+      最后一天: chartData[chartData.length - 1]?.date,
+      身体维度样本: {
+        腰围: chartData[0]?.waist,
+        左手臂: chartData[0]?.leftArm,
+        右手臂: chartData[0]?.rightArm,
+        左大腿: chartData[0]?.leftThigh,
+        右大腿: chartData[0]?.rightThigh,
+        左小腿: chartData[0]?.leftCalf,
+        右小腿: chartData[0]?.rightCalf
+      }
     });
   },
   
   // 绘制单线图表
   drawChart(canvasId) {
     const { chartData, selectedChartType, visibleLines } = this.data;
-    
+
+    console.log('📈 绘制单线图表:', { chartData, selectedChartType, visibleLines});
+    console.log("drawChar数据查看",!chartData ,!visibleLines[selectedChartType],!chartData || !visibleLines[selectedChartType])
     if (!chartData || !visibleLines[selectedChartType]) return;
     
     const query = wx.createSelectorQuery().in(this);
     query.select(`#${canvasId}`).fields({ node: true, size: true }).exec((res) => {
+      console.log("drawChar数据查看res",res)
       if (!res[0]) return;
       
       const canvas = res[0].node;
@@ -1484,8 +1555,23 @@ Page({
       // 绘制网格并获取边距信息
       const margins = this.drawGrid(ctx, res[0].width, res[0].height);
       
-      // 绘制线条
-      this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height, null, margins);
+      // 根据图表类型绘制对应的线条
+      if (selectedChartType === 'arms') {
+        // 手臂围度 - 绘制左右两条线
+        if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
+        if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
+      } else if (selectedChartType === 'thighs') {
+        // 大腿围度 - 绘制左右两条线
+        if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
+        if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
+      } else if (selectedChartType === 'calves') {
+        // 小腿围度 - 绘制左右两条线
+        if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
+        if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
+      } else {
+        // 单线图表 - 绘制选中的线条
+        this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height, null, margins);
+      }
     });
   },
   
@@ -1510,13 +1596,22 @@ Page({
       // 清空画布
       ctx.clearRect(0, 0, res[0].width, res[0].height);
       
-      // 绘制网格
-      this.drawGrid(ctx, res[0].width, res[0].height);
+      // 绘制网格并获取边距信息
+      const margins = this.drawGrid(ctx, res[0].width, res[0].height);
       
-      // 绘制多条线
-      if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', res[0].width, res[0].height, '#2196F3');
-      if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', res[0].width, res[0].height, '#4CAF50');
-      if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', res[0].width, res[0].height, '#FF5252');
+      // 基础数据线条
+      if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', res[0].width, res[0].height, '#2196F3', margins);
+      if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', res[0].width, res[0].height, '#4CAF50', margins);
+      if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', res[0].width, res[0].height, '#FF5252', margins);
+      
+      // 身体维度线条
+      if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', res[0].width, res[0].height, '#9C27B0', margins);
+      if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
+      if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
+      if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
+      if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
+      if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
+      if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
     });
   },
   
@@ -1530,7 +1625,26 @@ Page({
     ctx.lineWidth = 1;
     
     // 计算数值范围用于Y轴标签
-    const values = chartData.map(d => d[selectedChartType]);
+    let values = [];
+    if (selectedChartType === 'arms') {
+      // 手臂围度 - 考虑左右两个数据源
+      values = chartData.flatMap(d => [d.leftArm, d.rightArm]).filter(v => v > 0);
+    } else if (selectedChartType === 'thighs') {
+      // 大腿围度 - 考虑左右两个数据源
+      values = chartData.flatMap(d => [d.leftThigh, d.rightThigh]).filter(v => v > 0);
+    } else if (selectedChartType === 'calves') {
+      // 小腿围度 - 考虑左右两个数据源
+      values = chartData.flatMap(d => [d.leftCalf, d.rightCalf]).filter(v => v > 0);
+    } else {
+      // 单一数据源
+      values = chartData.map(d => d[selectedChartType]).filter(v => v > 0);
+    }
+    
+    if (values.length === 0) {
+      // 如果没有有效数据，使用默认范围
+      values = [0, 100];
+    }
+    
     const min = Math.min(...values);
     const max = Math.max(...values);
     const range = max - min || 1;
@@ -1553,6 +1667,12 @@ Page({
         label = Math.round(value) + '卡';
       } else if (selectedChartType === 'exercise') {
         label = Math.round(value) + '卡';
+      } else if (['waist', 'arms', 'thighs', 'calves', 'leftArm', 'rightArm', 'leftThigh', 'rightThigh', 'leftCalf', 'rightCalf'].includes(selectedChartType)) {
+        // 身体维度类型 - 显示厘米
+        label = value.toFixed(1) + 'cm';
+      } else {
+        // 默认显示数值
+        label = value.toFixed(1);
       }
       labels.push(label);
       const labelWidth = ctx.measureText(label).width;
@@ -1747,12 +1867,53 @@ Page({
         value = Math.round(point.exercise);
         unit = '卡路里';
         break;
+      case 'waist':
+        value = point.waist ? point.waist.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'arms':
+      case 'leftArm':
+        value = point.leftArm ? point.leftArm.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'rightArm':
+        value = point.rightArm ? point.rightArm.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'thighs':
+      case 'leftThigh':
+        value = point.leftThigh ? point.leftThigh.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'rightThigh':
+        value = point.rightThigh ? point.rightThigh.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'calves':
+      case 'leftCalf':
+        value = point.leftCalf ? point.leftCalf.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
+      case 'rightCalf':
+        value = point.rightCalf ? point.rightCalf.toFixed(1) : '0.0';
+        unit = 'cm';
+        break;
     }
     
     const typeNames = {
       weight: '体重',
       calories: '热量摄入',
-      exercise: '运动消耗'
+      exercise: '运动消耗',
+      waist: '腰围',
+      arms: '手臂围度(左)',
+      leftArm: '左手臂围度',
+      rightArm: '右手臂围度',
+      thighs: '大腿围度(左)',
+      leftThigh: '左大腿围度',
+      rightThigh: '右大腿围度',
+      calves: '小腿围度(左)',
+      leftCalf: '左小腿围度',
+      rightCalf: '右小腿围度'
     };
     
     // 显示提示信息
@@ -1849,6 +2010,68 @@ Page({
   onWaterProgressTap(e) {
     // 暂不处理点击事件，滑动条已集成在进度条中
     console.log('💧 水分进度条点击');
+  },
+
+  // 身体维度输入处理
+  onMeasurementInput(e) {
+    const { field } = e.currentTarget.dataset;
+    const value = e.detail.value;
+    
+    console.log(`📏 身体维度输入: ${field} = ${value}`);
+    
+    this.setData({
+      [`dailyRecord.bodyMeasurements.${field}`]: value
+    });
+  },
+
+  // 保存身体维度
+  saveMeasurements() {
+    const { dailyRecord } = this.data;
+    const measurements = dailyRecord.bodyMeasurements;
+    
+    // 检查是否有输入的维度数据
+    const hasData = Object.values(measurements).some(value => value && value.trim() !== '');
+    
+    if (!hasData) {
+      wx.showToast({
+        title: '请输入至少一项身体维度',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    try {
+      // 保存到本地存储
+      const dateKey = this.data.currentDate || this.formatDate(new Date());
+      const measurementKey = `measurements_${dateKey}`;
+      
+      // 构建保存数据，只保存有值的字段
+      const saveData = {};
+      Object.keys(measurements).forEach(key => {
+        if (measurements[key] && measurements[key].trim() !== '') {
+          saveData[key] = parseFloat(measurements[key]);
+        }
+      });
+      
+      wx.setStorageSync(measurementKey, saveData);
+      
+      // 更新当天的记录
+      this.saveDailyRecord();
+      
+      wx.showToast({
+        title: '身体维度保存成功',
+        icon: 'success'
+      });
+      
+      console.log('📏 身体维度保存成功:', saveData);
+      
+    } catch (error) {
+      console.error('❌ 身体维度保存失败:', error);
+      wx.showToast({
+        title: '保存失败，请重试',
+        icon: 'none'
+      });
+    }
   },
 
   // 分享功能

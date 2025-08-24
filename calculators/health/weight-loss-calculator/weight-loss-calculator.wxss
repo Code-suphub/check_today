@@ -261,8 +261,14 @@
   font-size: 24rpx;
 }
 
-.edit-btn {
+.user-wrapper {
   display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.edit-btn {
+  display: inline-flex;
   align-items: center;
   background-color: #f5f5f5;
   border-radius: 12rpx;
@@ -1816,6 +1822,35 @@
   background-color: #FF5252;
 }
 
+/* 身体维度图例颜色 */
+.legend-dot.waist {
+  background-color: #9C27B0;
+}
+
+.legend-dot.left-arm {
+  background-color: #FF9800;
+}
+
+.legend-dot.right-arm {
+  background-color: #FFC107;
+}
+
+.legend-dot.left-thigh {
+  background-color: #607D8B;
+}
+
+.legend-dot.right-thigh {
+  background-color: #795548;
+}
+
+.legend-dot.left-calf {
+  background-color: #00BCD4;
+}
+
+.legend-dot.right-calf {
+  background-color: #009688;
+}
+
 .legend-item.inactive .legend-dot {
   background-color: #ccc !important;
 }
@@ -2224,6 +2259,136 @@
   font-family: 'iconfont';
 }
 
+/* === 身体维度记录样式 === */
+
+.measurements-section {
+  background-color: #fff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.measurements-icon {
+  color: #2196F3;
+  font-size: 28rpx;
+}
+
+.measurement-item {
+  margin: 20rpx 0;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.measurement-item:last-child {
+  border-bottom: none;
+}
+
+.measurement-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.measurement-input-group {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.measurement-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  background: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.measurement-input:focus {
+  border-color: #2196F3;
+  background: #fff;
+  box-shadow: 0 0 0 4rpx rgba(33, 150, 243, 0.1);
+}
+
+.measurement-input.small {
+  min-width: 140rpx;
+}
+
+.measurement-unit {
+  font-size: 24rpx;
+  color: #666;
+  min-width: 40rpx;
+}
+
+.measurement-dual-input {
+  display: flex;
+  gap: 20rpx;
+}
+
+.side-label {
+  font-size: 24rpx;
+  color: #666;
+  min-width: 30rpx;
+  text-align: center;
+  font-weight: 500;
+}
+
+.measurement-actions {
+  margin-top: 32rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.save-measurements-btn {
+  padding: 20rpx 32rpx;
+  background-color: #2196F3;
+  color: #fff;
+  border-radius: 12rpx;
+  border: none;
+  font-size: 26rpx;
+}
+
+.save-measurements-btn:active {
+  transform: translateY(2rpx);
+  opacity: 0.9;
+}
+
+.measurements-display {
+  margin-top: 24rpx;
+  padding: 20rpx;
+  background: linear-gradient(135deg, #E3F2FD, #F0F8FF);
+  border-radius: 12rpx;
+  border-left: 4rpx solid #2196F3;
+}
+
+.measurements-title {
+  font-size: 26rpx;
+  color: #2196F3;
+  margin-bottom: 16rpx;
+  font-weight: 600;
+}
+
+.measurement-result {
+  font-size: 24rpx;
+  color: #333;
+  margin: 8rpx 0;
+  line-height: 1.5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.measurement-result::before {
+  content: '•';
+  color: #2196F3;
+  font-weight: bold;
+  margin-right: 8rpx;
+}
+
 /* 响应式适配 */
 @media (max-width: 375px) {
   .metrics-grid {
@@ -2236,5 +2401,14 @@
   
   .quick-add-buttons {
     grid-template-columns: 1fr;
+  }
+  
+  .measurement-dual-input {
+    flex-direction: column;
+    gap: 16rpx;
+  }
+  
+  .measurement-input.small {
+    min-width: auto;
   }
 }

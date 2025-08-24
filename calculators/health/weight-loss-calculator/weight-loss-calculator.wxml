@@ -136,16 +136,18 @@
         <!-- 用户信息卡片 -->
         <view class="user-card">
           <view class="user-info">
+            <!--
             <view class="user-avatar">
               <text class="iconfont icon-user"></text>
             </view>
+            -->
             <view class="user-details">
               <view class="user-stats">
                 <text class="stat-item">{{profile.height}}cm</text>
                 <text class="stat-divider">|</text>
                 <text class="stat-item">{{profile.weight}}kg</text>
                 <text class="stat-divider">|</text>
-                <text class="stat-item">{{profile.age}}岁</text>
+                <text class="stat-item">{{profile.age}} 岁</text>
               </view>
               <view class="user-type">
                 <text>{{genderOptions[genderIndex]}} · {{activityLevelOptions[activityLevelIndex]}}</text>
@@ -164,8 +166,7 @@
           <view class="metric-card bmi-card">
             <view class="metric-header">
               <text class="metric-title">BMI</text>
-              <text class="metric-value bmi-{{metrics.bmi < 18.5 ? 'low' : metrics.bmi < 25 ? 'normal' : 'high'}}">
-                {{metrics.bmi}}
+              <text class="metric-value bmi-{{metrics.bmi < 18.5 ? 'low' : metrics.bmi < 25 ? 'normal' : 'high'}}">{{metrics.bmi}}
               </text>
             </view>
             <view class="metric-status">
@@ -233,8 +234,7 @@
             </view>
             <view class="advanced-item" wx:if="{{metrics.visceralFatLevel}}">
               <text class="item-label">内脏脂肪</text>
-              <text class="item-value level-{{metrics.visceralFatLevel <= 9 ? 'good' : metrics.visceralFatLevel <= 14 ? 'normal' : 'high'}}">
-                等级{{metrics.visceralFatLevel}}
+              <text class="item-value level-{{metrics.visceralFatLevel <= 9 ? 'good' : metrics.visceralFatLevel <= 14 ? 'normal' : 'high'}}">等级{{metrics.visceralFatLevel}}
               </text>
             </view>
             <view class="advanced-item" wx:if="{{metrics.proteinNeeds}}">
@@ -390,22 +390,18 @@
             <view class="section-title">
               <text class="iconfont icon-droplet water-icon"></text>
               <text>水分摄入</text>
-              <text class="water-amount-label">{{waterAmount}} ml</text>
             </view>
-            <view class="section-summary">{{dailyRecord.waterIntake}} ml</view>
+            <view class="section-summary">已摄入：{{dailyRecord.waterIntake}} ml</view>
           </view>
-          
-          <!-- 当前选择的水量显示 -->
-          <view class="water-current-amount">当前选择: {{waterAmount}} ml</view>
           
           <!-- 选择水量滑动条 -->
           <view class="water-slider-section">
             <view class="water-slider-header">
-              <text>选择水量</text>
+              <text>新增水量</text>
               <text>{{waterAmount}}ml</text>
             </view>
             <slider 
-              min="100" 
+              min="0" 
               max="1000" 
               step="50" 
               value="{{waterAmount}}" 
@@ -416,7 +412,7 @@
               class="water-amount-slider"
             />
             <view class="water-slider-labels">
-              <text>100ml</text>
+              <text>0ml</text>
               <text>1000ml</text>
             </view>
           </view>
@@ -437,7 +433,7 @@
           </view>
           
           <view class="water-controls">
-            <button class="add-water-btn" bindtap="addWater">添加 {{waterAmount}}ml</button>
+            <button class="add-water-btn" bindtap="addWater">添加</button>
           </view>
         </view>
 
@@ -451,13 +447,13 @@
           </view>
           
           <view class="weight-input-container">
-            <view class="weight-input-wrapper">
+            <view class="measurement-input-group">
               <input 
                 type="number" 
                 placeholder="输入今日体重" 
                 value="{{todayWeight}}" 
                 bindinput="onTodayWeightInput"
-                class="weight-input"
+                class="measurement-input"
               />
               <text class="weight-unit">kg</text>
               <button class="add-weight-btn" bindtap="addWeight" disabled="{{!todayWeight}}">添加</button>
@@ -467,6 +463,145 @@
           <view wx:if="{{dailyRecord.weight}}" class="weight-display">
             <view class="weight-result">
               今日体重：{{dailyRecord.weight}} kg
+            </view>
+          </view>
+        </view>
+
+        <!-- 身体维度记录 -->
+        <view class="measurements-section">
+          <view class="section-header">
+            <view class="section-title">
+              <text class="iconfont icon-ruler measurements-icon"></text>
+              <text>身体维度</text>
+            </view>
+          </view>
+          
+          <!-- 腰围 -->
+          <view class="measurement-item">
+            <view class="measurement-label">腰围</view>
+            <view class="measurement-input-group"><input 
+                type="number" 
+                placeholder="腰围" 
+                value="{{dailyRecord.bodyMeasurements.waist}}" 
+                bindinput="onMeasurementInput"
+                data-field="waist"
+                class="measurement-input"
+              /><text class="measurement-unit">cm</text>
+            </view>
+          </view>
+          
+          <!-- 手臂围度 -->
+          <view class="measurement-item">
+            <view class="measurement-label">手臂围度</view>
+            <view class="measurement-dual-input">
+              <view class="measurement-input-group">
+                <text class="side-label">左</text>
+                <input 
+                  type="number" 
+                  placeholder="左手臂" 
+                  value="{{dailyRecord.bodyMeasurements.leftArm}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="leftArm"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+              <view class="measurement-input-group">
+                <text class="side-label">右</text>
+                <input 
+                  type="number" 
+                  placeholder="右手臂" 
+                  value="{{dailyRecord.bodyMeasurements.rightArm}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="rightArm"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 大腿围度 -->
+          <view class="measurement-item">
+            <view class="measurement-label">大腿围度</view>
+            <view class="measurement-dual-input">
+              <view class="measurement-input-group">
+                <text class="side-label">左</text>
+                <input 
+                  type="number" 
+                  placeholder="左大腿" 
+                  value="{{dailyRecord.bodyMeasurements.leftThigh}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="leftThigh"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+              <view class="measurement-input-group">
+                <text class="side-label">右</text>
+                <input 
+                  type="number" 
+                  placeholder="右大腿" 
+                  value="{{dailyRecord.bodyMeasurements.rightThigh}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="rightThigh"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 小腿围度 -->
+          <view class="measurement-item">
+            <view class="measurement-label">小腿围度</view>
+            <view class="measurement-dual-input">
+              <view class="measurement-input-group">
+                <text class="side-label">左</text>
+                <input 
+                  type="number" 
+                  placeholder="左小腿" 
+                  value="{{dailyRecord.bodyMeasurements.leftCalf}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="leftCalf"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+              <view class="measurement-input-group">
+                <text class="side-label">右</text>
+                <input 
+                  type="number" 
+                  placeholder="右小腿" 
+                  value="{{dailyRecord.bodyMeasurements.rightCalf}}" 
+                  bindinput="onMeasurementInput"
+                  data-field="rightCalf"
+                  class="measurement-input small"
+                />
+                <text class="measurement-unit">cm</text>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 保存按钮 -->
+          <view class="measurement-actions">
+            <button class="save-measurements-btn" bindtap="saveMeasurements" disabled="{{!(dailyRecord.bodyMeasurements.leftCalf || dailyRecord.bodyMeasurements.rightCalf || dailyRecord.bodyMeasurements.leftArm || dailyRecord.bodyMeasurements.rightArm || dailyRecord.bodyMeasurements.leftThigh || dailyRecord.bodyMeasurements.rightThigh || dailyRecord.bodyMeasurements.waist)}}">保存身体维度</button>
+          </view>
+          
+          <!-- 显示已保存的维度 -->
+          <view wx:if="{{dailyRecord.bodyMeasurements.leftCalf || dailyRecord.bodyMeasurements.rightCalf || dailyRecord.bodyMeasurements.leftArm || dailyRecord.bodyMeasurements.rightArm || dailyRecord.bodyMeasurements.leftThigh || dailyRecord.bodyMeasurements.rightThigh || dailyRecord.bodyMeasurements.waist}}" class="measurements-display">
+            <view class="measurements-title">今日记录</view>
+            <view wx:if="{{dailyRecord.bodyMeasurements.waist}}" class="measurement-result">
+              腰围：{{dailyRecord.bodyMeasurements.waist}} cm
+            </view>
+            <view wx:if="{{dailyRecord.bodyMeasurements.leftArm || dailyRecord.bodyMeasurements.rightArm}}" class="measurement-result">
+              手臂：左{{dailyRecord.bodyMeasurements.leftArm || '--'}} / 右{{dailyRecord.bodyMeasurements.rightArm || '--'}} cm
+            </view>
+            <view wx:if="{{dailyRecord.bodyMeasurements.leftThigh || dailyRecord.bodyMeasurements.rightThigh}}" class="measurement-result">
+              大腿：左{{dailyRecord.bodyMeasurements.leftThigh || '--'}} / 右{{dailyRecord.bodyMeasurements.rightThigh || '--'}} cm
+            </view>
+            <view wx:if="{{dailyRecord.bodyMeasurements.leftCalf || dailyRecord.bodyMeasurements.rightCalf}}" class="measurement-result">
+              小腿：左{{dailyRecord.bodyMeasurements.leftCalf || '--'}} / 右{{dailyRecord.bodyMeasurements.rightCalf || '--'}} cm
             </view>
           </view>
         </view>
@@ -548,6 +683,54 @@
                 <text class="iconfont {{visibleLines.exercise ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
               </view>
             </view>
+            
+            <!-- 身体维度图例 -->
+            <view wx:if="{{selectedChartType === 'waist'}}" class="legend-items single-legend">
+              <view class="legend-item {{visibleLines.waist ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="waist">
+                <view class="legend-dot waist"></view>
+                <text class="legend-text">腰围 (cm)</text>
+                <text class="iconfont {{visibleLines.waist ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+            </view>
+            
+            <view wx:if="{{selectedChartType === 'arms'}}" class="legend-items single-legend">
+              <view class="legend-item {{visibleLines.leftArm ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="leftArm">
+                <view class="legend-dot left-arm"></view>
+                <text class="legend-text">左手臂 (cm)</text>
+                <text class="iconfont {{visibleLines.leftArm ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+              <view class="legend-item {{visibleLines.rightArm ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="rightArm">
+                <view class="legend-dot right-arm"></view>
+                <text class="legend-text">右手臂 (cm)</text>
+                <text class="iconfont {{visibleLines.rightArm ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+            </view>
+            
+            <view wx:if="{{selectedChartType === 'thighs'}}" class="legend-items single-legend">
+              <view class="legend-item {{visibleLines.leftThigh ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="leftThigh">
+                <view class="legend-dot left-thigh"></view>
+                <text class="legend-text">左大腿 (cm)</text>
+                <text class="iconfont {{visibleLines.leftThigh ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+              <view class="legend-item {{visibleLines.rightThigh ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="rightThigh">
+                <view class="legend-dot right-thigh"></view>
+                <text class="legend-text">右大腿 (cm)</text>
+                <text class="iconfont {{visibleLines.rightThigh ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+            </view>
+            
+            <view wx:if="{{selectedChartType === 'calves'}}" class="legend-items single-legend">
+              <view class="legend-item {{visibleLines.leftCalf ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="leftCalf">
+                <view class="legend-dot left-calf"></view>
+                <text class="legend-text">左小腿 (cm)</text>
+                <text class="iconfont {{visibleLines.leftCalf ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+              <view class="legend-item {{visibleLines.rightCalf ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="rightCalf">
+                <view class="legend-dot right-calf"></view>
+                <text class="legend-text">右小腿 (cm)</text>
+                <text class="iconfont {{visibleLines.rightCalf ? 'icon-eye' : 'icon-eye-off'}} legend-toggle"></text>
+              </view>
+            </view>
           </view>
         </view>
         
@@ -603,7 +786,9 @@
           <view class="summary-cards">
             <view class="summary-card">
               <text class="card-title">记录天数</text>
-              <text class="card-value">{{reportData.recordDays}}</text>
+              <text class="card-value">
+                {{reportData.recordDays}}
+              </text>
               <text class="card-unit">天</text>
             </view>
             
@@ -617,7 +802,9 @@
             
             <view class="summary-card">
               <text class="card-title">平均运动时长</text>
-              <text class="card-value">{{reportData.avgExerciseDuration}}</text>
+              <text class="card-value">
+                {{reportData.avgExerciseDuration}}
+              </text>
               <text class="card-unit">分钟</text>
             </view>
             

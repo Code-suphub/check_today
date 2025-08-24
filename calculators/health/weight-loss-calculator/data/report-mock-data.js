@@ -42,7 +42,33 @@ module.exports = {
       const bodyFatVariation = (Math.random() - 0.5) * 0.4; // ±0.2%的波动
       const bodyFat = Math.max(10, Math.round((baseBodyFat + bodyFatVariation) * 10) / 10);
       
-      data.push({
+      // 模拟身体维度变化 (逐渐减小)
+      const progress = (89 - i) / 89; // 进度比例 0-1
+      
+      // 腰围：从85cm减到80cm
+      const baseWaist = 85 - progress * 5;
+      const waistVariation = (Math.random() - 0.5) * 0.8;
+      const waist = Math.round((baseWaist + waistVariation) * 10) / 10;
+      
+      // 手臂围度：从30cm减到28cm
+      const baseArm = 30 - progress * 2;
+      const armVariation = (Math.random() - 0.5) * 0.4;
+      const leftArm = Math.round((baseArm + armVariation) * 10) / 10;
+      const rightArm = Math.round((baseArm + armVariation + (Math.random() - 0.5) * 0.2) * 10) / 10;
+      
+      // 大腿围度：从58cm减到55cm
+      const baseThigh = 58 - progress * 3;
+      const thighVariation = (Math.random() - 0.5) * 0.6;
+      const leftThigh = Math.round((baseThigh + thighVariation) * 10) / 10;
+      const rightThigh = Math.round((baseThigh + thighVariation + (Math.random() - 0.5) * 0.3) * 10) / 10;
+      
+      // 小腿围度：从38cm减到36cm
+      const baseCalf = 38 - progress * 2;
+      const calfVariation = (Math.random() - 0.5) * 0.4;
+      const leftCalf = Math.round((baseCalf + calfVariation) * 10) / 10;
+      const rightCalf = Math.round((baseCalf + calfVariation + (Math.random() - 0.5) * 0.2) * 10) / 10;
+      
+      const dataPoint = {
         date: date.toISOString().split('T')[0], // YYYY-MM-DD格式
         weight: weight,
         calories: caloriesIntake,
@@ -51,8 +77,28 @@ module.exports = {
         bodyFat: bodyFat,
         steps: Math.round(6000 + Math.random() * 6000), // 6000-12000步
         water: Math.round(1500 + Math.random() * 1000), // 1.5-2.5L水
-        sleep: Math.round((6.5 + Math.random() * 2) * 10) / 10 // 6.5-8.5小时睡眠
-      });
+        sleep: Math.round((6.5 + Math.random() * 2) * 10) / 10, // 6.5-8.5小时睡眠
+        // 身体维度数据
+        waist: waist,
+        leftArm: leftArm,
+        rightArm: rightArm,
+        leftThigh: leftThigh,
+        rightThigh: rightThigh,
+        leftCalf: leftCalf,
+        rightCalf: rightCalf
+      };
+      
+      // 调试：每10天输出一次数据样本
+      if (i % 10 === 0) {
+        console.log(`📊 Mock数据样本 (第${90-i}天):`, {
+          日期: dataPoint.date,
+          腰围: dataPoint.waist,
+          左手臂: dataPoint.leftArm,
+          右手臂: dataPoint.rightArm
+        });
+      }
+      
+      data.push(dataPoint);
     }
     
     return data;

@@ -4,7 +4,7 @@
   <view wx:if="{{step === 'form'}}" class="form-page">
     <!-- 头部信息 -->
     <view class="header">
-      <!-- 头像部分 -->
+      <!-- 头像部分 
       <view class="avatar-section">
         <view class="avatar-container" bindtap="onChooseAvatar">
           <image 
@@ -21,6 +21,7 @@
           </view>
         </view>
       </view>
+      -->
       
       <view class="title-section">
         <text class="main-title">基础信息</text>
