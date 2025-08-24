@@ -2008,68 +2008,110 @@ Page({
 
   // 从文件夹选择文件
   chooseFromFiles() {
-    // 尝试多种文件选择方式
+    // 尝试多种文件选择方式，优先使用文件管理器
     this.tryFileSelection([
-      // 方案1：使用文档选择API（如果支持）
+      // 方案1：使用wx.getFileSystemManager + 临时文件方案
       () => {
-        if (typeof wx.chooseDocument !== 'undefined') {
-          wx.chooseDocument({
-            count: 1,
-            type: 'all',
-            extension: ['csv'],
-            success: (res) => {
-              console.log('📁 使用文档选择API:', res);
-              this.validateAndImportFile(res.tempFilePath, res.size);
-            },
-            fail: (err) => {
-              throw new Error('文档选择失败: ' + err.errMsg);
-            }
-          });
-        } else {
-          throw new Error('不支持文档选择API');
-        }
-      },
-      
-      // 方案2：使用媒体选择API
-      () => {
-        if (typeof wx.chooseMedia === 'function') {
-          wx.chooseMedia({
-            count: 1,
-            mediaType: ['mix'],
-            sourceType: ['album'],
-            success: (res) => {
-              console.log('📁 使用媒体选择API:', res);
-              const file = res.tempFiles[0];
-              if (file && file.tempFilePath) {
-                this.validateAndImportFile(file.tempFilePath, file.size);
-              } else {
-                throw new Error('未选择有效文件');
-              }
-            },
-            fail: (err) => {
-              throw new Error('媒体选择失败: ' + err.errMsg);
-            }
-          });
-        } else {
-          throw new Error('不支持媒体选择API');
-        }
-      },
-      
-      // 方案3：降级到提示用户使用聊天记录
-      () => {
+        // 先提示用户操作步骤
         wx.showModal({
-          title: '文件选择提示',
-          content: '当前微信版本不支持直接从文件夹选择文件。\n\n请使用以下方式：\n1. 将CSV文件发送到微信聊天\n2. 点击"从聊天记录选择"',
-          confirmText: '从聊天选择',
-          cancelText: '取消',
-          success: (res) => {
-            if (res.confirm) {
+          title: '选择CSV文件',
+          content: '请按以下步骤操作：\n\n1. 确保CSV文件已保存在手机中\n2. 点击确定后选择文件\n3. 在文件管理器中找到CSV文件\n\n如果无法打开文件管理器，请使用"从聊天记录选择"功能。',
+          confirmText: '打开文件管理器',
+          cancelText: '从聊天选择',
+          success: (modalRes) => {
+            if (modalRes.confirm) {
+              // 尝试使用文档选择API
+              this.openFileManager();
+            } else {
+              // 用户选择从聊天记录选择
               this.chooseFromMessages();
             }
           }
         });
       }
     ]);
+  },
+
+  // 打开文件管理器
+  openFileManager() {
+    // 尝试不同的文件选择API
+    const tryMethods = [
+      // 方法1: wx.chooseDocument (最直接)
+      () => {
+        if (typeof wx.chooseDocument === 'function') {
+          wx.chooseDocument({
+            count: 1,
+            type: 'all',
+            extension: ['csv', 'txt'], // 扩展支持txt格式
+            success: (res) => {
+              console.log('📁 文档选择成功:', res);
+              this.validateAndImportFile(res.tempFilePath, res.size);
+            },
+            fail: (err) => {
+              console.warn('文档选择失败:', err);
+              if (err.errMsg.includes('cancel')) {
+                // 用户取消，不显示错误
+                return;
+              }
+              throw new Error('文档选择失败');
+            }
+          });
+          return true;
+        }
+        return false;
+      },
+
+      // 方法2: 使用云开发文件上传（如果项目支持）
+      () => {
+        if (typeof wx.cloud !== 'undefined' && wx.cloud.uploadFile) {
+          wx.chooseImage({
+            count: 1,
+            sourceType: ['album'],
+            success: (res) => {
+              // 这种方法有限制，但可以作为备选
+              wx.showModal({
+                title: '文件格式提醒',
+                content: '请确保选择的是CSV格式的文件。\n\n如果无法正确导入，请使用"从聊天记录选择"功能。',
+                showCancel: false
+              });
+            },
+            fail: () => {
+              throw new Error('图片选择失败');
+            }
+          });
+          return true;
+        }
+        return false;
+      },
+
+      // 方法3: 降级方案
+      () => {
+        wx.showModal({
+          title: '文件选择不支持',
+          content: '当前微信版本不支持从文件管理器选择文件。\n\n建议使用以下方式：\n\n1. 📱 将CSV文件通过QQ、邮箱等发送到微信\n2. 💬 使用"从聊天记录选择"功能\n3. 🔄 更新微信到最新版本',
+          confirmText: '从聊天选择',
+          cancelText: '知道了',
+          success: (res) => {
+            if (res.confirm) {
+              this.chooseFromMessages();
+            }
+          }
+        });
+        return true;
+      }
+    ];
+
+    // 依次尝试各种方法
+    for (let method of tryMethods) {
+      try {
+        if (method()) {
+          break;
+        }
+      } catch (error) {
+        console.warn('文件选择方法失败:', error.message);
+        continue;
+      }
+    }
   },
 
   // 尝试多种文件选择方案
@@ -2274,6 +2316,9 @@ Page({
       return;
     }
     
+    // 验证数据字段
+    const validationResult = this.validateImportData(groupedData);
+    
     // 检查重复ID
     const duplicateInfo = this.checkDuplicateIds(groupedData);
     
@@ -2285,11 +2330,41 @@ Page({
     
     let content = `即将导入以下数据：\n\n${summary.join('\n')}\n\n总计 ${totalRecords} 条记录`;
     
+    // 添加验证结果
+    if (!validationResult.isValid) {
+      content += `\n\n❌ 数据验证失败：\n${validationResult.errors.slice(0, 3).join('\n')}`;
+      if (validationResult.errors.length > 3) {
+        content += `\n... 还有 ${validationResult.errors.length - 3} 个错误`;
+      }
+      
+      wx.showModal({
+        title: '数据验证失败',
+        content: content + '\n\n请修复数据错误后重新导入。',
+        showCancel: false
+      });
+      return;
+    }
+    
+    // 添加警告信息
+    if (validationResult.warnings.length > 0) {
+      content += `\n\n⚠️ 发现 ${validationResult.warnings.length} 个警告：`;
+      const displayWarnings = validationResult.warnings.slice(0, 2);
+      content += `\n${displayWarnings.join('\n')}`;
+      if (validationResult.warnings.length > 2) {
+        content += `\n... 还有 ${validationResult.warnings.length - 2} 个警告`;
+      }
+    }
+    
+    // 添加ID相关信息
+    if (validationResult.missingIds > 0) {
+      content += `\n\n🆔 ID处理：\n• ${validationResult.missingIds} 条记录缺少或ID无效，将自动生成新ID`;
+    }
+    
+    // 添加重复检查结果
     if (duplicateInfo.hasDuplicates) {
-      content += `\n\n⚠️ 检测到 ${duplicateInfo.duplicateCount} 条记录可能与现有数据重复`;
-      content += '\n\n导入策略：\n• 相同ID的记录会被新数据覆盖\n• 新记录会添加到对应日期';
+      content += `\n\n🔄 重复记录：\n• 检测到 ${duplicateInfo.duplicateCount} 条记录与现有数据重复\n• 相同ID的记录会被新数据覆盖`;
     } else {
-      content += '\n\n✅ 未检测到重复记录\n所有数据都是新的，将直接添加';
+      content += '\n\n✅ 无重复记录，所有数据都是新的';
     }
     
     wx.showModal({
@@ -2301,6 +2376,220 @@ Page({
         }
       }
     });
+  },
+
+  // 验证导入数据字段
+  validateImportData(groupedData) {
+    const result = {
+      isValid: true,
+      warnings: [],
+      errors: [],
+      missingIds: 0,
+      invalidRecords: 0
+    };
+
+    // 验证食物记录
+    if (groupedData.food && groupedData.food.length > 0) {
+      const foodValidation = this.validateFoodRecords(groupedData.food);
+      result.warnings.push(...foodValidation.warnings);
+      result.errors.push(...foodValidation.errors);
+      result.missingIds += foodValidation.missingIds;
+      result.invalidRecords += foodValidation.invalidRecords;
+    }
+
+    // 验证运动记录
+    if (groupedData.exercise && groupedData.exercise.length > 0) {
+      const exerciseValidation = this.validateExerciseRecords(groupedData.exercise);
+      result.warnings.push(...exerciseValidation.warnings);
+      result.errors.push(...exerciseValidation.errors);
+      result.missingIds += exerciseValidation.missingIds;
+      result.invalidRecords += exerciseValidation.invalidRecords;
+    }
+
+    // 验证体重记录
+    if (groupedData.weight && groupedData.weight.length > 0) {
+      const weightValidation = this.validateWeightRecords(groupedData.weight);
+      result.warnings.push(...weightValidation.warnings);
+      result.errors.push(...weightValidation.errors);
+    }
+
+    // 验证身体维度记录
+    if (groupedData.body && groupedData.body.length > 0) {
+      const bodyValidation = this.validateBodyRecords(groupedData.body);
+      result.warnings.push(...bodyValidation.warnings);
+      result.errors.push(...bodyValidation.errors);
+    }
+
+    result.isValid = result.errors.length === 0;
+    return result;
+  },
+
+  // 验证食物记录
+  validateFoodRecords(records) {
+    const result = { warnings: [], errors: [], missingIds: 0, invalidRecords: 0 };
+    const requiredFields = ['name', 'mealType', 'amount', 'calories'];
+    const optionalFields = ['id', 'date'];
+
+    records.forEach((record, index) => {
+      // 检查必需字段
+      const missingFields = requiredFields.filter(field => {
+        const value = record[field] || record[this.getChineseFieldName(field)];
+        return !value || value.toString().trim() === '';
+      });
+
+      if (missingFields.length > 0) {
+        result.errors.push(`食物记录第${index + 1}行缺少必需字段: ${missingFields.join(', ')}`);
+        result.invalidRecords++;
+        return;
+      }
+
+      // 检查ID
+      const id = record.id;
+      if (!id || !this.isValidId(id)) {
+        result.missingIds++;
+        if (!id) {
+          result.warnings.push(`食物记录第${index + 1}行缺少ID，将自动生成`);
+        } else {
+          result.warnings.push(`食物记录第${index + 1}行ID格式无效，将重新生成`);
+        }
+      }
+
+      // 检查数据类型
+      const amount = parseFloat((record.amount || record['重量'] || '').toString().replace(/[^\d.]/g, ''));
+      const calories = parseFloat((record.calories || record['热量'] || '').toString().replace(/[^\d.]/g, ''));
+
+      if (isNaN(amount) || amount <= 0) {
+        result.warnings.push(`食物记录第${index + 1}行重量数据无效: ${record.amount || record['重量']}`);
+      }
+
+      if (isNaN(calories) || calories < 0) {
+        result.warnings.push(`食物记录第${index + 1}行热量数据无效: ${record.calories || record['热量']}`);
+      }
+    });
+
+    return result;
+  },
+
+  // 验证运动记录
+  validateExerciseRecords(records) {
+    const result = { warnings: [], errors: [], missingIds: 0, invalidRecords: 0 };
+    const requiredFields = ['name'];
+    const numericFields = ['duration', 'calories'];
+
+    records.forEach((record, index) => {
+      // 检查必需字段
+      const missingFields = requiredFields.filter(field => {
+        const value = record[field] || record[this.getChineseFieldName(field)];
+        return !value || value.toString().trim() === '';
+      });
+
+      if (missingFields.length > 0) {
+        result.errors.push(`运动记录第${index + 1}行缺少必需字段: ${missingFields.join(', ')}`);
+        result.invalidRecords++;
+        return;
+      }
+
+      // 检查ID
+      const id = record.id;
+      if (!id || !this.isValidId(id)) {
+        result.missingIds++;
+        if (!id) {
+          result.warnings.push(`运动记录第${index + 1}行缺少ID，将自动生成`);
+        } else {
+          result.warnings.push(`运动记录第${index + 1}行ID格式无效，将重新生成`);
+        }
+      }
+
+      // 检查数值字段
+      numericFields.forEach(field => {
+        const value = record[field] || record[this.getChineseFieldName(field)];
+        if (value) {
+          const numValue = parseFloat(value.toString().replace(/[^\d.]/g, ''));
+          if (isNaN(numValue) || numValue < 0) {
+            result.warnings.push(`运动记录第${index + 1}行${field}数据无效: ${value}`);
+          }
+        }
+      });
+    });
+
+    return result;
+  },
+
+  // 验证体重记录
+  validateWeightRecords(records) {
+    const result = { warnings: [], errors: [] };
+
+    records.forEach((record, index) => {
+      const weight = parseFloat((record.weight || record['体重'] || '').toString().replace(/[^\d.]/g, ''));
+
+      if (isNaN(weight) || weight <= 0 || weight > 1000) {
+        result.errors.push(`体重记录第${index + 1}行体重数据无效: ${record.weight || record['体重']}`);
+      }
+
+      // 检查其他数值字段
+      ['bodyFat', 'muscleMass'].forEach(field => {
+        const value = record[field] || record[this.getChineseFieldName(field)];
+        if (value) {
+          const numValue = parseFloat(value.toString().replace(/[^\d.]/g, ''));
+          if (isNaN(numValue) || numValue < 0) {
+            result.warnings.push(`体重记录第${index + 1}行${field}数据可能无效: ${value}`);
+          }
+        }
+      });
+    });
+
+    return result;
+  },
+
+  // 验证身体维度记录
+  validateBodyRecords(records) {
+    const result = { warnings: [], errors: [] };
+    const measurementFields = ['waist', 'leftArm', 'rightArm', 'leftThigh', 'rightThigh', 'leftCalf', 'rightCalf'];
+
+    records.forEach((record, index) => {
+      let hasValidMeasurement = false;
+
+      measurementFields.forEach(field => {
+        const value = record[field] || record[this.getChineseFieldName(field)];
+        if (value) {
+          const numValue = parseFloat(value.toString().replace(/[^\d.]/g, ''));
+          if (!isNaN(numValue) && numValue > 0) {
+            hasValidMeasurement = true;
+          } else {
+            result.warnings.push(`身体维度记录第${index + 1}行${field}数据无效: ${value}`);
+          }
+        }
+      });
+
+      if (!hasValidMeasurement) {
+        result.errors.push(`身体维度记录第${index + 1}行没有有效的测量数据`);
+      }
+    });
+
+    return result;
+  },
+
+  // 获取字段的中文名称
+  getChineseFieldName(field) {
+    const fieldMap = {
+      name: '名称',
+      mealType: '餐次',
+      amount: '重量',
+      calories: '热量',
+      duration: '时长',
+      weight: '体重',
+      bodyFat: '体脂率',
+      muscleMass: '肌肉量',
+      waist: '腰围',
+      leftArm: '左臂围',
+      rightArm: '右臂围',
+      leftThigh: '左腿围',
+      rightThigh: '右腿围',
+      leftCalf: '左小腿围',
+      rightCalf: '右小腿围'
+    };
+
+    return fieldMap[field] || field;
   },
 
   // 检查重复ID
@@ -3152,8 +3441,92 @@ Page({
       ctx.fillText(endLabel, width - 20, height - 15);
     }
     
+    // 绘制图表标题、轴标签
+    this.drawChartTitlesAndLabels(ctx, width, height, leftMargin);
+    
     // 返回计算的边距供其他方法使用
     return { leftMargin, stepX };
+  },
+
+  // 绘制图表标题和轴标签
+  drawChartTitlesAndLabels(ctx, width, height, leftMargin) {
+    const { selectedChartType } = this.data;
+    
+    // 保存当前状态
+    ctx.save();
+    
+    // 获取图表信息
+    const chartInfo = this.getChartInfo(selectedChartType);
+    
+    // 绘制图表标题（顶部居中）
+    ctx.fillStyle = '#333';
+    ctx.font = 'bold 16px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(chartInfo.title, width / 2, 5);
+    
+    // 绘制Y轴标签（左侧垂直）
+    ctx.save();
+    ctx.translate(15, height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.font = '12px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#666';
+    ctx.fillText(chartInfo.yLabel, 0, 0);
+    ctx.restore();
+    
+    // 绘制X轴标签（底部居中）
+    ctx.font = '12px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#666';
+    ctx.fillText(chartInfo.xLabel, width / 2, height - 2);
+    
+    // 绘制时间范围（右上角）
+    const timeRange = this.getCurrentTimeRangeForChart();
+    ctx.font = '10px Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#999';
+    ctx.fillText(timeRange, width - 10, 5);
+    
+    // 恢复状态
+    ctx.restore();
+  },
+
+  // 获取当前图表的时间范围
+  getCurrentTimeRangeForChart() {
+    const { chartData, chartDateRange } = this.data;
+    
+    if (chartDateRange && chartDateRange.start && chartDateRange.end) {
+      const startDate = chartDateRange.start.split('T')[0];
+      const endDate = chartDateRange.end.split('T')[0];
+      
+      if (startDate === endDate) {
+        return startDate;
+      } else {
+        // 简化显示：只显示月日
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        return `${start.getMonth() + 1}/${start.getDate()} - ${end.getMonth() + 1}/${end.getDate()}`;
+      }
+    }
+    
+    if (chartData && chartData.length > 0) {
+      const firstDate = new Date(chartData[0].date);
+      const lastDate = new Date(chartData[chartData.length - 1].date);
+      
+      if (chartData.length === 1) {
+        return `${firstDate.getMonth() + 1}/${firstDate.getDate()}`;
+      } else {
+        return `${firstDate.getMonth() + 1}/${firstDate.getDate()} - ${lastDate.getMonth() + 1}/${lastDate.getDate()}`;
+      }
+    }
+    
+    // 默认显示当前日期
+    const today = new Date();
+    return `${today.getMonth() + 1}/${today.getDate()}`;
   },
   
   // 绘制线条
