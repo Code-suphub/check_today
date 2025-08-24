@@ -170,20 +170,7 @@
   },
   "requiredBackgroundModes": [],
   "plugins": {},
-  "preloadRule": {
-    "pages/index/index": {
-      "network": "wifi",
-      "packages": ["taxPackage", "financePackage"]
-    },
-    "pages/calculator/calculator": {
-      "network": "all",
-      "packages": ["healthPackage", "mathPackage", "toolsPackage"]
-    },
-    "tools-sub/cycle-tracker/cycle-tracker": {
-      "network": "all",
-      "packages": ["toolsSub"]
-    }
-  },
+  "preloadRule": {},
   "usingComponents": {},
   "componentFramework": "exparser",
   "style": "v2",
