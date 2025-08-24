@@ -772,6 +772,16 @@ Page({
 
   // 生成报告数据
   generateReportData() {
+    // 检查是否启用mock数据
+    const reportMockData = require('./data/report-mock-data.js');
+    
+    if (reportMockData.enableMockData) {
+      console.log('📊 使用Mock数据生成报告');
+      this.generateMockReportData(reportMockData);
+      return;
+    }
+    
+    console.log('📊 使用真实数据生成报告');
     const { selectedTimeRange } = this.data;
     const days = selectedTimeRange === '7d' ? 7 : selectedTimeRange === '30d' ? 30 : 90;
     
@@ -847,6 +857,74 @@ Page({
         dietControl,
         suggestions
       }
+    });
+  },
+
+  // 使用Mock数据生成报告
+  generateMockReportData(mockData) {
+    const { selectedTimeRange } = this.data;
+    const days = selectedTimeRange === '7d' ? 7 : selectedTimeRange === '30d' ? 30 : 90;
+    
+    // 从mock数据中获取指定时间范围的数据
+    const historyData = mockData.mockHistoryData.slice(-days);
+    
+    // 计算统计数据
+    let totalCalorieDeficit = 0;
+    let totalExercise = 0;
+    let recordDays = historyData.length;
+    
+    historyData.forEach(record => {
+      // 假设TDEE为2200
+      const tdee = 2200;
+      const calorieDeficit = tdee - record.calories + record.exercise;
+      totalCalorieDeficit += calorieDeficit;
+      totalExercise += record.exercise;
+    });
+    
+    const avgCalorieDeficit = recordDays > 0 ? Math.round(totalCalorieDeficit / recordDays) : 0;
+    const avgExerciseDuration = recordDays > 0 ? Math.round(totalExercise / 8) : 0; // 假设每100卡路里约8分钟
+    
+    // 计算体重变化
+    let weightChange = 0;
+    let weightTrend = 'stable';
+    if (historyData.length >= 2) {
+      const firstWeight = historyData[0].weight;
+      const lastWeight = historyData[historyData.length - 1].weight;
+      weightChange = Math.round((lastWeight - firstWeight) * 10) / 10;
+      
+      if (weightChange < -0.5) weightTrend = 'down';
+      else if (weightChange > 0.5) weightTrend = 'up';
+    }
+    
+    // 生成建议
+    const suggestions = this.generateHealthSuggestions(avgCalorieDeficit, avgExerciseDuration, weightTrend);
+    
+    // 评估运动频率和饮食控制
+    const exerciseFrequency = avgExerciseDuration >= 30 ? '优秀' : avgExerciseDuration >= 15 ? '良好' : '需要加强';
+    const dietControl = avgCalorieDeficit > 200 ? '控制良好' : avgCalorieDeficit > 0 ? '一般' : '需要改善';
+    
+    // 设置报告数据
+    this.setData({
+      reportData: {
+        recordDays,
+        avgCalorieDeficit,
+        avgExerciseDuration,
+        weightChange,
+        weightTrend,
+        exerciseFrequency,
+        dietControl,
+        suggestions
+      },
+      // 同时设置历史数据供图表使用
+      historyData: historyData
+    });
+    
+    console.log('📊 Mock报告数据生成完成:', {
+      记录天数: recordDays,
+      平均热量缺口: avgCalorieDeficit,
+      平均运动时长: avgExerciseDuration,
+      体重变化: weightChange,
+      趋势: weightTrend
     });
   },
 
@@ -1228,6 +1306,16 @@ Page({
   generateReportChartData() {
     const { selectedTimeRange, customDateRange } = this.data;
     
+    // 检查是否使用mock数据
+    const reportMockData = require('./data/report-mock-data.js');
+    
+    if (reportMockData.enableMockData) {
+      console.log('📈 使用Mock数据生成图表数据');
+      this.generateMockChartData(reportMockData);
+      return;
+    }
+    
+    console.log('📈 使用真实数据生成图表数据');
     let days;
     if (selectedTimeRange === 'custom' && customDateRange) {
       const start = new Date(customDateRange.start);
@@ -1244,17 +1332,81 @@ Page({
       const date = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
       const dateStr = this.formatDate(date);
       
-      // 生成模拟数据（实际项目中从历史记录中获取）
-      chartData.push({
-        date: dateStr,
-        displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
-        weight: 65 + (Math.random() - 0.5) * 4,
-        calories: 1800 + Math.random() * 400,
-        exercise: Math.random() * 60
-      });
+      try {
+        const record = wx.getStorageSync(`dailyRecord_${dateStr}`);
+        if (record) {
+          chartData.push({
+            date: dateStr,
+            displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
+            weight: record.weight || 0,
+            calories: record.totalCalories || 0,
+            exercise: record.totalExerciseCalories || 0
+          });
+        } else {
+          // 如果没有记录，使用默认值
+          chartData.push({
+            date: dateStr,
+            displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
+            weight: 0,
+            calories: 0,
+            exercise: 0
+          });
+        }
+      } catch (e) {
+        console.warn('读取图表数据失败:', dateStr);
+        chartData.push({
+          date: dateStr,
+          displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
+          weight: 0,
+          calories: 0,
+          exercise: 0
+        });
+      }
     }
     
     this.setData({ chartData });
+  },
+
+  // 使用Mock数据生成图表数据
+  generateMockChartData(mockData) {
+    const { selectedTimeRange, customDateRange } = this.data;
+    
+    let days;
+    if (selectedTimeRange === 'custom' && customDateRange) {
+      const start = new Date(customDateRange.start);
+      const end = new Date(customDateRange.end);
+      days = Math.ceil((end - start) / (24 * 60 * 60 * 1000)) + 1;
+    } else {
+      days = selectedTimeRange === '7d' ? 7 : selectedTimeRange === '30d' ? 30 : 90;
+    }
+    
+    // 从mock历史数据中获取对应天数的数据
+    const historyData = mockData.mockHistoryData.slice(-days);
+    
+    const chartData = historyData.map(record => {
+      const date = new Date(record.date);
+      return {
+        date: record.date,
+        displayDate: `${date.getMonth() + 1}-${date.getDate()}`,
+        weight: record.weight,
+        calories: record.calories,
+        exercise: record.exercise,
+        bmi: record.bmi,
+        bodyFat: record.bodyFat,
+        steps: record.steps,
+        water: record.water,
+        sleep: record.sleep
+      };
+    });
+    
+    this.setData({ chartData });
+    
+    console.log('📈 Mock图表数据生成完成:', {
+      数据点数: chartData.length,
+      时间范围: days + '天',
+      第一天: chartData[0]?.date,
+      最后一天: chartData[chartData.length - 1]?.date
+    });
   },
   
   // 绘制单线图表
@@ -1269,7 +1421,7 @@ Page({
       
       const canvas = res[0].node;
       const ctx = canvas.getContext('2d');
-      const dpr = wx.getSystemInfoSync().pixelRatio;
+      const dpr = wx.getWindowInfo().pixelRatio;
       
       canvas.width = res[0].width * dpr;
       canvas.height = res[0].height * dpr;
@@ -1298,7 +1450,7 @@ Page({
       
       const canvas = res[0].node;
       const ctx = canvas.getContext('2d');
-      const dpr = wx.getSystemInfoSync().pixelRatio;
+      const dpr = wx.getWindowInfo().pixelRatio;
       
       canvas.width = res[0].width * dpr;
       canvas.height = res[0].height * dpr;
@@ -1317,31 +1469,78 @@ Page({
     });
   },
   
-  // 绘制网格
+  // 绘制网格和坐标轴
   drawGrid(ctx, width, height) {
+    const { chartData, selectedChartType } = this.data;
+    if (!chartData || chartData.length === 0) return;
+    
+    // 设置网格样式
     ctx.strokeStyle = '#f0f0f0';
     ctx.lineWidth = 1;
     
-    // 横线
-    for (let i = 1; i < 5; i++) {
-      const y = (height / 5) * i;
+    // 计算数值范围用于Y轴标签
+    const values = chartData.map(d => d[selectedChartType]);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = max - min || 1;
+    
+    // 绘制横线和Y轴标签
+    ctx.fillStyle = '#666';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    
+    for (let i = 0; i <= 4; i++) {
+      const y = 20 + (height - 40) * (i / 4);
+      const value = max - (range * i / 4);
+      
+      // 绘制横线
       ctx.beginPath();
       ctx.moveTo(40, y);
       ctx.lineTo(width - 20, y);
       ctx.stroke();
+      
+      // Y轴标签
+      let label = '';
+      if (selectedChartType === 'weight') {
+        label = value.toFixed(1) + 'kg';
+      } else if (selectedChartType === 'calories') {
+        label = Math.round(value) + '卡';
+      } else if (selectedChartType === 'exercise') {
+        label = Math.round(value) + '卡';
+      }
+      
+      ctx.fillText(label, 35, y);
     }
     
-    // 竖线
-    const { chartData } = this.data;
-    if (chartData) {
-      const stepX = (width - 60) / (chartData.length - 1);
-      for (let i = 0; i < chartData.length; i++) {
-        const x = 40 + i * stepX;
-        ctx.beginPath();
-        ctx.moveTo(x, 20);
-        ctx.lineTo(x, height - 20);
-        ctx.stroke();
-      }
+    // 绘制竖线（适当减少数量）
+    const stepX = (width - 60) / (chartData.length - 1);
+    const showEvery = Math.max(1, Math.floor(chartData.length / 5)); // 最多显示5条竖线
+    
+    for (let i = 0; i < chartData.length; i += showEvery) {
+      const x = 40 + i * stepX;
+      ctx.beginPath();
+      ctx.moveTo(x, 20);
+      ctx.lineTo(x, height - 20);
+      ctx.stroke();
+    }
+    
+    // X轴日期标签（只显示开始和结束日期）
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    
+    // 开始日期
+    if (chartData.length > 0) {
+      const startDate = new Date(chartData[0].date);
+      const startLabel = `${startDate.getMonth() + 1}/${startDate.getDate()}`;
+      ctx.fillText(startLabel, 40, height - 15);
+    }
+    
+    // 结束日期
+    if (chartData.length > 1) {
+      const endDate = new Date(chartData[chartData.length - 1].date);
+      const endLabel = `${endDate.getMonth() + 1}/${endDate.getDate()}`;
+      ctx.fillText(endLabel, width - 20, height - 15);
     }
   },
   
@@ -1396,7 +1595,7 @@ Page({
   
   // 图表触摸事件
   onChartTouchStart(e) {
-    // 处理图表触摸开始
+    this.handleChartTouch(e, 'lineChart');
   },
   
   onChartTouchMove(e) {
@@ -1408,7 +1607,7 @@ Page({
   },
   
   onMultiChartTouchStart(e) {
-    // 处理多线图表触摸开始
+    this.handleChartTouch(e, 'multiLineChart');
   },
   
   onMultiChartTouchMove(e) {
@@ -1417,6 +1616,78 @@ Page({
   
   onMultiChartTouchEnd(e) {
     // 处理多线图表触摸结束
+  },
+
+  // 处理图表触摸
+  handleChartTouch(e, canvasId) {
+    const { chartData, selectedChartType } = this.data;
+    if (!chartData || chartData.length === 0) return;
+
+    const touch = e.touches[0];
+    const query = wx.createSelectorQuery().in(this);
+    
+    query.select(`#${canvasId}`).fields({ node: true, size: true }).exec((res) => {
+      if (!res[0]) return;
+      
+      const rect = res[0];
+      const x = touch.x - rect.left;
+      const y = touch.y - rect.top;
+      
+      // 计算点击位置对应的数据点
+      const chartWidth = rect.width - 60; // 去除边距
+      const stepX = chartWidth / (chartData.length - 1);
+      const pointIndex = Math.round((x - 40) / stepX);
+      
+      // 检查是否点击在有效范围内
+      if (pointIndex >= 0 && pointIndex < chartData.length) {
+        const point = chartData[pointIndex];
+        this.showChartTooltip(point, selectedChartType, touch.x, touch.y);
+      }
+    });
+  },
+
+  // 显示图表提示框
+  showChartTooltip(point, type, x, y) {
+    const date = new Date(point.date);
+    const dateStr = `${date.getMonth() + 1}月${date.getDate()}日`;
+    
+    let value = '';
+    let unit = '';
+    
+    switch(type) {
+      case 'weight':
+        value = point.weight.toFixed(1);
+        unit = 'kg';
+        break;
+      case 'calories':
+        value = Math.round(point.calories);
+        unit = '卡路里';
+        break;
+      case 'exercise':
+        value = Math.round(point.exercise);
+        unit = '卡路里';
+        break;
+    }
+    
+    const typeNames = {
+      weight: '体重',
+      calories: '热量摄入',
+      exercise: '运动消耗'
+    };
+    
+    // 显示提示信息
+    wx.showToast({
+      title: `${dateStr}\n${typeNames[type]}: ${value}${unit}`,
+      icon: 'none',
+      duration: 2000
+    });
+    
+    console.log('📊 图表点击:', {
+      日期: dateStr,
+      类型: typeNames[type],
+      数值: `${value}${unit}`,
+      原始数据: point
+    });
   },
 
   // 分享功能

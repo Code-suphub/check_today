@@ -494,7 +494,8 @@
           <!-- 图表容器 -->
           <view class="chart-container">
             <canvas 
-              canvas-id="lineChart" 
+              type="2d"
+              id="lineChart" 
               class="line-chart"
               bindtouchstart="onChartTouchStart"
               bindtouchmove="onChartTouchMove"
@@ -539,7 +540,8 @@
           <!-- 多线图表容器 -->
           <view class="chart-container">
             <canvas 
-              canvas-id="multiLineChart" 
+              type="2d"
+              id="multiLineChart" 
               class="multi-line-chart"
               bindtouchstart="onMultiChartTouchStart"
               bindtouchmove="onMultiChartTouchMove"
