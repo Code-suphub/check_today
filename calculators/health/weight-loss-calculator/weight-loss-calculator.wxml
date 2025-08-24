@@ -247,7 +247,7 @@
         </view>
 
         <!-- 健康评分 -->
-        <view wx:if="{{metrics.healthScore}}" class="health-score-section">
+        <view wx:if="{{metrics.healthScore}}" class="health-score-section clickable" bindtap="showMetricHelp" data-metric="healthScore">
           <view class="score-header">
             <text class="score-title">综合健康评分</text>
             <view class="score-value-container">
@@ -313,25 +313,25 @@
       <view class="daily-content">
         <!-- 食物摄入 -->
         <view class="food-intake-section">
-          <view class="section-header" bindtap="toggleSection" data-section="foodIntake">
+          <view class="section-header">
             <view class="section-title">
               <text class="section-icon">🍽️</text>
               <text>食物摄入</text>
             </view>
             <view class="section-summary">
               <text>已记录 {{dailyRecord.foods.length}} 项 共 {{dailyRecord.totalCalories}} kcal</text>
-              <text class="expand-icon {{expandedSections.foodIntake ? 'expanded' : ''}}">▼</text>
             </view>
           </view>
           
           <view class="meal-types">
             <view wx:for="{{mealTypes}}" wx:key="key" class="meal-type-card">
               <view class="meal-header">
-                <view class="meal-info">
+                <view class="meal-info" bindtap="toggleMealSection" data-meal-type="{{item.key}}">
                   <text class="meal-name">{{item.label}}</text>
                   <view wx:if="{{getMealFoods(item.key).length > 0}}" class="meal-summary">
                     <text class="meal-count">{{getMealFoods(item.key).length}}项</text>
                     <text class="meal-calories">{{getMealCalories(item.key)}}kcal</text>
+                    <text class="expand-icon {{expandedMeals[item.key] ? 'expanded' : ''}}">▼</text>
                   </view>
                 </view>
                 <button class="add-meal-btn" bindtap="showFoodPicker" data-meal-type="{{item.key}}">
@@ -339,6 +339,7 @@
                 </button>
               </view>
               
+              <!-- 基础食物列表 (总是显示) -->
               <view wx:if="{{getMealFoods(item.key).length > 0}}" class="meal-foods">
                 <view wx:for="{{getMealFoods(item.key)}}" wx:for-item="food" wx:key="id" class="food-item">
                   <view class="food-info">
@@ -354,24 +355,23 @@
               <view wx:if="{{getMealFoods(item.key).length === 0}}" class="meal-empty">
                 <text class="empty-text">{{getMealFoodNames(item.key)}}</text>
               </view>
-            </view>
-          </view>
-          
-          <!-- 展开的详细食物记录 -->
-          <view wx:if="{{expandedSections.foodIntake && dailyRecord.foods.length > 0}}" class="detailed-records">
-            <view class="records-title">详细记录</view>
-            <view wx:for="{{dailyRecord.foods}}" wx:key="id" class="detailed-record-item">
-              <view class="record-info">
-                <view class="record-name">{{item.name}}</view>
-                <view class="record-details">
-                  <text class="record-amount">{{item.amount}}g</text>
-                  <text class="record-calories">{{item.calories}}kcal</text>
-                  <text class="record-meal">{{getMealTypeName(item.mealType)}}</text>
+              
+              <!-- 展开时显示的详细记录 -->
+              <view wx:if="{{expandedMeals[item.key] && getMealFoods(item.key).length > 0}}" class="detailed-records">
+                <view class="records-title">{{item.label}}详细管理</view>
+                <view wx:for="{{getMealFoods(item.key)}}" wx:for-item="food" wx:key="id" class="detailed-record-item">
+                  <view class="record-info">
+                    <view class="record-name">{{food.name}}</view>
+                    <view class="record-details">
+                      <text class="record-amount">{{food.amount}}g</text>
+                      <text class="record-calories">{{food.calories}}kcal</text>
+                    </view>
+                  </view>
+                  <view class="record-actions">
+                    <button class="edit-record-btn" bindtap="editFoodRecord" data-id="{{food.id}}">编辑</button>
+                    <button class="delete-record-btn" bindtap="removeFood" data-id="{{food.id}}">删除</button>
+                  </view>
                 </view>
-              </view>
-              <view class="record-actions">
-                <button class="edit-record-btn" bindtap="editFoodRecord" data-id="{{item.id}}">编辑</button>
-                <button class="delete-record-btn" bindtap="removeFood" data-id="{{item.id}}">删除</button>
               </view>
             </view>
           </view>
@@ -1056,7 +1056,7 @@
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">开发者</text>
-                  <text class="setting-desc">健康管理团队</text>
+                  <text class="setting-desc">菜鸟入门</text>
                 </view>
               </view>
             </view>
@@ -1068,7 +1068,7 @@
                 </view>
                 <view class="setting-details">
                   <text class="setting-name">更新时间</text>
-                  <text class="setting-desc">2024-01-15</text>
+                  <text class="setting-desc">2025-08-31</text>
                 </view>
               </view>
             </view>
@@ -1146,4 +1146,43 @@
     bind:close="onDatePickerClose"
     bind:confirm="onDateRangeSelect"
   />
+  
+  <!-- 自定义帮助弹窗 -->
+  <view wx:if="{{showHelpModal}}" class="help-modal-overlay" bindtap="closeHelpModal">
+    <view class="help-modal" catchtap="stopPropagation">
+      <view class="help-modal-header">
+        <text class="help-modal-title">{{helpModalContent.title}}</text>
+        <button class="help-modal-close" bindtap="closeHelpModal">✕</button>
+      </view>
+      <view class="help-modal-content">
+        <view wx:for="{{helpModalContent.content}}" wx:key="index" class="help-content-item">
+          <!-- 公式 -->
+          <view wx:if="{{item.type === 'formula'}}" class="help-formula">
+            {{item.text}}
+          </view>
+          <!-- 介绍文字 -->
+          <view wx:elif="{{item.type === 'intro'}}" class="help-intro">
+            {{item.text}}
+          </view>
+          <!-- 章节标题 -->
+          <view wx:elif="{{item.type === 'section'}}" class="help-section">
+            {{item.text}}
+          </view>
+          <!-- 列表 -->
+          <view wx:elif="{{item.type === 'list'}}" class="help-list">
+            <view wx:for="{{item.items}}" wx:for-item="listItem" wx:key="*this" class="help-list-item">
+              • {{listItem}}
+            </view>
+          </view>
+          <!-- 注意事项 -->
+          <view wx:elif="{{item.type === 'note'}}" class="help-note">
+            💡 {{item.text}}
+          </view>
+        </view>
+      </view>
+      <view class="help-modal-footer">
+        <button class="help-modal-confirm" bindtap="closeHelpModal">我知道了</button>
+      </view>
+    </view>
+  </view>
 </view>

@@ -98,7 +98,6 @@
       <!-- 多组训练 (仅对包含sets参数的运动显示) -->
       <view wx:if="{{selectedExercise.type === 'sets_reps' || selectedExercise.type === 'sets_reps_weight'}}" class="sets-section">
         <view class="sets-header">
-          <text class="sets-title">训练组数</text>
           <view class="sets-mode-switch">
             <button 
               class="mode-btn {{setsInputMode === 'unified' ? 'active' : ''}}" 

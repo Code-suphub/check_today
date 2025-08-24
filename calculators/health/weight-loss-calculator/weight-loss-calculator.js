@@ -83,8 +83,22 @@ Page({
     
     // 记录展开状态
     expandedSections: {
-      foodIntake: false,
       exerciseRecord: false
+    },
+    
+    // 每餐展开状态
+    expandedMeals: {
+      breakfast: false,
+      lunch: false,
+      dinner: false,
+      snack: false
+    },
+    
+    // 帮助弹窗状态
+    showHelpModal: false,
+    helpModalContent: {
+      title: '',
+      content: ''
     },
     
     calorieNeeds: null,
@@ -2426,6 +2440,19 @@ Page({
     console.log('🔄 切换记录展开状态:', section, !currentValue);
   },
 
+  // 切换每餐展开/收起
+  toggleMealSection(e) {
+    const { mealType } = e.currentTarget.dataset;
+    const key = `expandedMeals.${mealType}`;
+    const currentValue = this.data.expandedMeals[mealType];
+    
+    this.setData({
+      [key]: !currentValue
+    });
+    
+    console.log('🔄 切换餐次展开状态:', mealType, !currentValue);
+  },
+
   // 获取餐次类型名称
   getMealTypeName(mealType) {
     const mealTypeMap = {
@@ -2475,12 +2502,26 @@ Page({
     const metric = e.currentTarget.dataset.metric;
     const helpContent = this.getMetricHelpContent(metric);
     
-    wx.showModal({
-      title: helpContent.title,
-      content: helpContent.content,
-      showCancel: false,
-      confirmText: '我知道了'
+    this.setData({
+      showHelpModal: true,
+      helpModalContent: helpContent
     });
+  },
+  
+  // 关闭帮助弹窗
+  closeHelpModal() {
+    this.setData({
+      showHelpModal: false,
+      helpModalContent: {
+        title: '',
+        content: ''
+      }
+    });
+  },
+  
+  // 阻止事件冒泡
+  stopPropagation() {
+    // 空方法，用于阻止事件冒泡
   },
 
   // 获取健康指标帮助内容
@@ -2488,11 +2529,36 @@ Page({
     const helpData = {
       bmi: {
         title: 'BMI (体重指数)',
-        content: 'BMI = 体重(kg) ÷ 身高²(m)\n\n正常范围：18.5-24.9\n• 低于18.5：体重过轻\n• 18.5-24.9：正常体重\n• 25-29.9：超重\n• 30以上：肥胖\n\nBMI是评估体重与身高比例的简单指标，但不能区分肌肉和脂肪。'
+        content: [
+          { type: 'formula', text: 'BMI = 体重(kg) ÷ 身高²(m)' },
+          { type: 'section', text: '正常范围：18.5-24.9' },
+          { type: 'list', items: [
+            '低于18.5：体重过轻',
+            '18.5-24.9：正常体重', 
+            '25-29.9：超重',
+            '30以上：肥胖'
+          ]},
+          { type: 'note', text: 'BMI是评估体重与身高比例的简单指标，但不能区分肌肉和脂肪。' }
+        ]
       },
       bmr: {
         title: '基础代谢率 (BMR)',
-        content: '基础代谢率是身体在完全休息状态下维持基本生命活动所需的最低能量。\n\n影响因素：\n• 性别：男性通常比女性高\n• 年龄：随年龄增长而下降\n• 体重：体重越大BMR越高\n• 肌肉量：肌肉消耗更多能量\n\n提高BMR的方法：\n• 增加肌肉量（力量训练）\n• 保证充足睡眠\n• 适量蛋白质摄入'
+        content: [
+          { type: 'intro', text: '基础代谢率是身体在完全休息状态下维持基本生命活动所需的最低能量。' },
+          { type: 'section', text: '影响因素：' },
+          { type: 'list', items: [
+            '性别：男性通常比女性高',
+            '年龄：随年龄增长而下降',
+            '体重：体重越大BMR越高',
+            '肌肉量：肌肉消耗更多能量'
+          ]},
+          { type: 'section', text: '提高BMR的方法：' },
+          { type: 'list', items: [
+            '增加肌肉量（力量训练）',
+            '保证充足睡眠',
+            '适量蛋白质摄入'
+          ]}
+        ]
       },
       tdee: {
         title: '每日总能量消耗 (TDEE)',
@@ -2533,12 +2599,43 @@ Page({
       proteinNeeds: {
         title: '蛋白质需求',
         content: '蛋白质需求是指每日所需的蛋白质摄入量。\n\n推荐摄入量：\n• 普通人群：0.8-1.2g/kg体重\n• 运动人群：1.2-1.6g/kg体重\n• 力量训练：1.6-2.2g/kg体重\n• 减脂期间：1.6-2.4g/kg体重\n\n主要功能：\n• 维持肌肉量\n• 支持免疫系统\n• 促进组织修复\n• 提供饱腹感\n\n优质来源：\n• 瘦肉、鱼类\n• 蛋类、奶制品\n• 豆类、坚果\n• 蛋白粉补充'
+      },
+      healthScore: {
+        title: '综合健康评分',
+        content: [
+          { type: 'intro', text: '综合健康评分是基于多项健康指标的综合评估，满分100分。' },
+          { type: 'section', text: '评分标准：' },
+          { type: 'list', items: [
+            '80-100分：优秀，健康状况良好',
+            '60-79分：良好，可适当改善',
+            '0-59分：需要关注，建议调整生活方式'
+          ]},
+          { type: 'section', text: '评估维度：' },
+          { type: 'list', items: [
+            'BMI指数 (20分)',
+            '体脂率水平 (20分)',
+            '代谢年龄 (15分)',
+            '内脏脂肪等级 (15分)',
+            '基础代谢效率 (15分)',
+            '整体健康状况 (15分)'
+          ]},
+          { type: 'section', text: '提升建议：' },
+          { type: 'list', items: [
+            '合理控制体重',
+            '规律运动锻炼',
+            '均衡营养饮食',
+            '充足优质睡眠',
+            '定期健康检查'
+          ]}
+        ]
       }
     };
     
     return helpData[metric] || {
       title: '健康指标',
-      content: '这是一个重要的健康指标，建议咨询专业医生了解更多信息。'
+      content: [
+        { type: 'intro', text: '这是一个重要的健康指标，建议咨询专业医生了解更多信息。' }
+      ]
     };
   }
 });

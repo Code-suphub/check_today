@@ -628,6 +628,14 @@
 
 .meal-info {
   flex: 1;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  border-radius: 8rpx;
+  padding: 8rpx;
+}
+
+.meal-info:active {
+  background-color: #f5f5f5;
 }
 
 .meal-name {
@@ -1573,6 +1581,16 @@
   padding: 32rpx;
   margin-bottom: 24rpx;
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.health-score-section.clickable {
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.health-score-section.clickable:active {
+  transform: scale(0.98);
+  box-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.12);
 }
 
 .score-header {
@@ -2542,15 +2560,20 @@
 
 .record-actions {
   display: flex;
-  gap: 12rpx;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 120rpx;
 }
 
 .edit-record-btn,
 .delete-record-btn {
-  padding: 8rpx 16rpx;
+  padding: 12rpx 16rpx;
   border-radius: 8rpx;
-  font-size: 24rpx;
+  font-size: 22rpx;
   border: none;
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
 }
 
 .edit-record-btn {
@@ -2561,4 +2584,145 @@
 .delete-record-btn {
   background-color: #FF3B30;
   color: white;
+}
+
+/* 自定义帮助弹窗样式 */
+.help-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 40rpx;
+}
+
+.help-modal {
+  background-color: white;
+  border-radius: 24rpx;
+  max-width: 600rpx;
+  width: 100%;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.3);
+}
+
+.help-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 24rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.help-modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.help-modal-close {
+  background: none;
+  border: none;
+  font-size: 32rpx;
+  color: #999;
+  padding: 8rpx;
+  border-radius: 50%;
+  min-width: auto;
+  line-height: 1;
+}
+
+.help-modal-close:active {
+  background-color: #f0f0f0;
+}
+
+.help-modal-content {
+  padding: 24rpx 32rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.help-content-item {
+  margin-bottom: 24rpx;
+}
+
+.help-content-item:last-child {
+  margin-bottom: 0;
+}
+
+.help-formula {
+  background-color: #f8f9fa;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  font-family: 'Courier New', monospace;
+  font-size: 28rpx;
+  color: #2196F3;
+  font-weight: 600;
+  border-left: 6rpx solid #2196F3;
+}
+
+.help-intro {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+.help-section {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #4CAF50;
+  margin-bottom: 12rpx;
+}
+
+.help-list {
+  margin-left: 16rpx;
+}
+
+.help-list-item {
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+}
+
+.help-note {
+  background-color: #fff3cd;
+  padding: 16rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #856404;
+  border-left: 6rpx solid #ffc107;
+  line-height: 1.5;
+}
+
+.help-modal-footer {
+  padding: 24rpx 32rpx 32rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.help-modal-confirm {
+  width: 100%;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.help-modal-confirm:active {
+  background-color: #45a049;
+}
+
+/* 在较大屏幕上使用水平布局 */
+@media screen and (min-width: 750rpx) {
+  .record-actions {
+    flex-direction: row;
+    gap: 12rpx;
+  }
 }
