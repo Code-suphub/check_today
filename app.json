@@ -67,7 +67,8 @@
         "travel-cost-calculator/index",
         "renovation-calculator/index",
         "carbon-footprint-calculator/index",
-        "house-area-calculator/index"
+        "house-area-calculator/index",
+        "power-consumption-calculator/index"
       ]
     },
     {

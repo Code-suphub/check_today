@@ -105,6 +105,7 @@ class RefactorTracker {
       { id: 'pet-cost-calculator', name: '宠物费用计算器', category: 'lifestyle' },
       { id: 'travel-cost-calculator', name: '旅行费用计算器', category: 'lifestyle' },
       { id: 'carbon-footprint-calculator', name: '环保节能计算器', category: 'lifestyle' },
+      { id: 'power-consumption-calculator', name: '功耗计算器', category: 'lifestyle' },
       
       // 数学工具
       { id: 'scientific-calculator', name: '科学计算器', category: 'mathematics' },

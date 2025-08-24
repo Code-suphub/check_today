@@ -709,6 +709,14 @@ class ConfigManager {
                 "icon": "🌱",
                 "tags": ["环保", "碳排放", "节能"],
                 "popular": false
+              },
+              {
+                "id": "power-consumption-calculator",
+                "name": "功耗计算器",
+                "description": "专业的功耗计算器，支持多种家用和商用设备的功耗、电费和碳排放计算",
+                "icon": "⚡",
+                "tags": ["功耗", "电器", "节能", "碳排放"],
+                "popular": true
               }
             ]
           },
@@ -1855,6 +1863,15 @@ class ConfigManager {
         if (!obj) return;
         if (obj[idField] && !obj.svg) {
           const id = String(obj[idField]);
+          // Skip adding SVG for calculators that don't have corresponding SVG files
+          const skipSvgIds = [
+            'power-consumption-calculator',
+            'carbon-footprint-calculator',
+            'house-area-calculator'
+          ];
+          if (skipSvgIds.includes(id)) {
+            return;
+          }
           obj.svg = `/images/icons/${id}.svg`;
         }
       };

@@ -65,6 +65,7 @@ Page({
       'pet-cost-calculator': '宠物费用计算器',
       'travel-cost-calculator': '旅行费用计算器',
       'carbon-footprint-calculator': '环保节能计算器',
+      'power-consumption-calculator': '功耗计算器',
       'mortgage-calculator': '房贷计算器',
       'investment-return-calculator': '投资收益计算器',
       'deposit-interest': '存款利息计算器',

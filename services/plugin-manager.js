@@ -26,6 +26,7 @@ class PluginManager {
       'pet-cost-calculator': { enabled: true, category: 'lifestyle' },
       'travel-cost-calculator': { enabled: true, category: 'lifestyle' },
       'carbon-footprint-calculator': { enabled: true, category: 'lifestyle' },
+      'power-consumption-calculator': { enabled: true, category: 'lifestyle' },
 
       // 金融理财
       'mortgage-calculator': { enabled: true, category: 'finance' },

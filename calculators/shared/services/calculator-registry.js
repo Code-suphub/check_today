@@ -195,6 +195,16 @@ class CalculatorRegistry {
             icon: '⚡',
             tags: ['电费', '阶梯电价', '峰谷电价'],
             popular: true
+          },
+          {
+            id: 'power-consumption-calculator',
+            name: '功耗计算器',
+            description: '专业的功耗计算器，支持多种家用和商用设备的功耗、电费和碳排放计算',
+            category: 'lifestyle',
+            path: '/calculators/lifestyle/power-consumption-calculator/index',
+            icon: '⚡',
+            tags: ['功耗', '电器', '节能', '碳排放'],
+            popular: true
           }
           // 其他生活实用计算器...
         ]

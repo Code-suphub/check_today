@@ -468,6 +468,8 @@ Page({
         wx.navigateTo({ url: `/calculators/lifestyle/renovation-calculator/index` });
       } else if (calculatorId === 'carbon-footprint-calculator') {
         wx.navigateTo({ url: `/calculators/lifestyle/carbon-footprint-calculator/index` });
+      } else if (calculatorId === 'power-consumption-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/power-consumption-calculator/index` });
       } else if (calculatorId === 'house-area-calculator') {
         wx.navigateTo({ url: `/calculators/lifestyle/house-area-calculator/index` });
       } else if (calculatorId === 'health-calculator') {

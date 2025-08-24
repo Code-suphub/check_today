@@ -166,6 +166,13 @@ Page({
         path: '/calculators/tools/random-generator/index',
         status: '已完成',
         description: '生成随机数、随机字符串、抽奖、密码等随机内容'
+      },
+      {
+        id: 'power-consumption-calculator',
+        name: '功耗计算器',
+        path: '/calculators/lifestyle/power-consumption-calculator/index',
+        status: '已完成',
+        description: '专业的功耗计算器，支持多种家用和商用设备的功耗、电费和碳排放计算，仿照src2设计的微信版本'
       }
     ],
     testResults: []

@@ -1,0 +1,475 @@
+<!--功耗计算器页面 - 仿照src2设计的微信版本-->
+
+<view class="container">
+  <!-- Header -->
+  <view class="header">
+    <view class="header-content">
+      <view class="header-title-section">
+        <view wx:if="{{currentPage !== 'calculate'}}" class="back-button" bindtap="onPageChange" data-page="calculate">
+          <view class="back-icon">‹</view>
+        </view>
+        <view class="header-icon">⚡</view>
+        <view class="header-text">
+          <view class="header-title">功耗计算器</view>
+          <view class="header-subtitle">
+            <text wx:if="{{currentPage === 'calculate'}}">选择设备 → 填写参数 → 查看结果</text>
+            <text wx:if="{{currentPage === 'favorites'}}">我的收藏和计算记录</text>
+            <text wx:if="{{currentPage === 'settings'}}">应用设置和关于信息</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Main Content -->
+  <view class="main-content">
+    <!-- 计算页面 -->
+    <view wx:if="{{currentPage === 'calculate'}}" class="calculate-page">
+      
+      <!-- 无结果时显示的内容 -->
+      <view wx:if="{{!calculationResult}}">
+        <!-- Search Bar -->
+        <view class="search-section">
+          <view class="search-bar">
+            <view class="search-icon">🔍</view>
+            <input 
+              class="search-input" 
+              placeholder="搜索设备..."
+              value="{{searchQuery}}"
+              bindinput="onSearchInput"
+            />
+          </view>
+        </view>
+
+        <!-- Category Filter -->
+        <view class="category-filter">
+          <scroll-view class="category-scroll" scroll-x="true">
+            <view class="category-list">
+              <view 
+                wx:for="{{categories}}" 
+                wx:key="id"
+                class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+                bindtap="onCategoryChange"
+                data-category="{{item.id}}"
+              >
+                <text class="category-icon">{{item.icon}}</text>
+                <text class="category-name">{{item.name}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- Device Grid -->
+        <view class="device-section">
+          <view wx:if="{{filteredDevices.length === 0}}" class="no-devices">
+            <view class="no-devices-icon">🔍</view>
+            <view class="no-devices-title">没有找到相关设备</view>
+            <view class="no-devices-desc">请尝试其他搜索关键词或选择不同的分类</view>
+          </view>
+          
+          <view wx:else class="device-grid">
+            <view 
+              wx:for="{{filteredDevices}}" 
+              wx:key="id"
+              class="device-card"
+              bindtap="onDeviceClick"
+              data-device-id="{{item.id}}"
+            >
+              <view class="device-icon">{{item.icon}}</view>
+              <view class="device-info">
+                <view class="device-name">{{item.name}}</view>
+                <view class="device-power">{{item.powerRangeText}}</view>
+              </view>
+              <view class="device-favorite" catchtap="onFavoriteDevice" data-device-id="{{item.id}}">
+                <view class="favorite-icon {{item.isFavorited ? 'favorited' : ''}}">♥</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 结果显示 -->
+      <view wx:if="{{calculationResult}}" class="result-section">
+        <view class="result-container">
+          <view class="result-header">
+            <view class="back-to-devices" bindtap="onSelectNewDevice">
+              <view class="back-icon">‹</view>
+              <text class="back-text">重新选择设备</text>
+            </view>
+          </view>
+          
+          <!-- Result Card -->
+          <view class="result-card">
+            <view class="result-title-section">
+              <view class="result-title-left">
+                <view class="result-title">计算结果</view>
+                <view class="result-device-name">{{calculationResult.deviceName}}</view>
+              </view>
+              
+              <!-- 收藏按钮移动到右上角 -->
+              <view class="result-favorite-btn" catchtap="onSaveToFavorites">
+                <view class="favorite-icon {{calculationResult.isFavorited ? 'favorited' : ''}}">♥</view>
+              </view>
+            </view>
+
+            <view class="result-metrics">
+              <!-- 功耗 -->
+              <view class="metric-card">
+                <view class="metric-value power">{{processedCalculationResult.formattedPowerConsumption}}</view>
+                <view class="metric-label">本次耗电</view>
+              </view>
+
+              <!-- 电费 -->
+              <view class="metric-card">
+                <view class="metric-value cost">{{processedCalculationResult.formattedCost}}</view>
+                <view class="metric-label">电费支出</view>
+              </view>
+
+              <!-- 碳排放 -->
+              <view class="metric-card">
+                <view class="metric-value carbon">{{processedCalculationResult.formattedCarbonFootprint}}</view>
+                <view class="metric-label">碳排放量</view>
+              </view>
+            </view>
+
+            <!-- 计算时间 -->
+            <view class="result-time">
+              计算时间：{{calculationResult.timestampFormatted}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收藏页面 -->
+    <view wx:if="{{currentPage === 'favorites'}}" class="favorites-page">
+      <view class="page-content">
+        <!-- 收藏设备 -->
+        <view class="section">
+          <view class="section-header">
+            <view class="section-title">设备</view>
+          </view>
+          
+          <view wx:if="{{favoriteDevices.length === 0}}" class="empty-state">
+            <view class="empty-icon">♥</view>
+            <view class="empty-title">暂无收藏</view>
+            <view class="empty-desc">收藏常用设备，快速开始计算</view>
+          </view>
+          
+          <view wx:else class="favorites-list">
+            <view 
+              wx:for="{{favoriteDevices}}" 
+              wx:key="id"
+              class="favorite-item"
+            >
+              <view class="favorite-info" bindtap="onUseFavoriteDevice" data-favorite-id="{{item.id}}">
+                <view class="favorite-name">{{item.deviceName}}</view>
+                <view class="favorite-time">{{item.timestampFormatted}}</view>
+              </view>
+              <view class="favorite-action">
+                <button class="delete-btn" bindtap="onDeleteFavorite" data-favorite-id="{{item.id}}">删除</button>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 收藏的计算结果 -->
+        <view class="section">
+          <view class="section-header">
+            <view class="section-title">计算结果</view>
+            <button wx:if="{{favoriteResults.length > 0}}" class="clear-btn" bindtap="onClearFavoriteResults">清空</button>
+          </view>
+          
+          <view wx:if="{{favoriteResults.length === 0}}" class="empty-state">
+            <view class="empty-icon">♥</view>
+            <view class="empty-title">暂无收藏的计算结果</view>
+            <view class="empty-desc">收藏的计算结果可以快速重用</view>
+          </view>
+          
+          <view wx:else class="results-list">
+            <view 
+              wx:for="{{processedFavoriteResults}}" 
+              wx:key="id"
+              class="result-item"
+            >
+              <view class="result-info" bindtap="onUseFavoriteResult" data-favorite-id="{{item.id}}">
+                <view class="result-device">{{item.deviceName}}</view>
+                <view class="result-metrics">
+                  <text class="result-power">{{item.formattedPowerConsumption}}</text>
+                  <text class="result-cost">{{item.formattedCost}}</text>
+                  <text class="result-carbon">{{item.formattedCarbonFootprint}}</text>
+                </view>
+                <view class="result-time">{{item.favoriteTimestampFormatted}}</view>
+              </view>
+              <view class="result-action">
+                <button class="delete-btn" bindtap="onDeleteFavoriteResult" data-favorite-id="{{item.id}}">删除</button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 设置页面 -->
+    <view wx:if="{{currentPage === 'settings'}}" class="settings-page">
+      <view class="page-content">
+        <!-- 计费设置 -->
+        <view class="section">
+          <view class="section-title">计费设置</view>
+          
+          <view class="setting-item">
+            <view class="setting-label">电价 (元/kWh)</view>
+            <input 
+              class="setting-input" 
+              type="digit" 
+              value="{{electricityPrice}}"
+              bindinput="onSettingChange"
+              data-type="electricityPrice"
+            />
+          </view>
+          
+          <view class="setting-item">
+            <view class="setting-label">碳排放系数 (kg CO₂/kWh)</view>
+            <input 
+              class="setting-input" 
+              type="digit" 
+              value="{{carbonFactor}}"
+              bindinput="onSettingChange"
+              data-type="carbonFactor"
+            />
+          </view>
+        </view>
+
+        <!-- 关于信息 -->
+        <view class="section">
+          <view class="section-title">关于</view>
+          
+          <view class="about-item">
+            <view class="about-label">版本号</view>
+            <view class="about-value">1.0.0</view>
+          </view>
+          
+          <view class="about-item">
+            <view class="about-label">开发者</view>
+            <view class="about-value">功耗计算器团队</view>
+          </view>
+          
+          <view class="about-desc">
+            这是一个专业的功耗计算器，支持多种家用和商用设备的功耗计算，帮助您更好地了解和管理电力消耗。
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Parameter Form Modal -->
+  <view wx:if="{{selectedDevice && showParameterForm}}" class="modal-overlay">
+    <view class="parameter-form">
+      <!-- Form Header -->
+      <view class="form-header">
+        <view class="form-title-section">
+          <text class="form-device-icon">{{selectedDevice.icon}}</text>
+          <text class="form-device-name">{{selectedDevice.name}}</text>
+        </view>
+        <view class="form-close" bindtap="onCloseParameterForm">✕</view>
+      </view>
+
+      <!-- Form Content -->
+      <scroll-view class="form-content" scroll-y="true">
+        <!-- Required Parameters -->
+        <view class="form-section">
+          <view class="form-section-title">
+            <text>必填参数</text>
+            <text class="required-mark">*</text>
+          </view>
+          
+          <view wx:for="{{processedDevice.required}}" wx:key="key" class="form-field">
+            <view class="field-label">
+              <text>{{item.label}}</text>
+              <text class="required-mark">*</text>
+              <text wx:if="{{item.unit}}" class="field-unit">({{item.unit}})</text>
+            </view>
+            
+            <!-- Number Input -->
+            <input 
+              wx:if="{{item.type === 'number'}}"
+              class="field-input"
+              type="digit"
+              placeholder="请输入{{item.label}}"
+              value="{{currentParameters[item.key]}}"
+              bindinput="onParameterInput"
+              data-key="{{item.key}}"
+              data-field="{{item}}"
+            />
+            
+            <!-- Slider -->
+            <view wx:if="{{item.type === 'slider'}}" class="field-slider">
+              <slider
+                class="slider"
+                min="{{item.min}}"
+                max="{{item.max}}"
+                step="0.1"
+                value="{{currentParameters[item.key]}}"
+                bindchange="onSliderChange"
+                data-key="{{item.key}}"
+                show-value
+              />
+              <view class="slider-range">
+                <text>{{item.min}}</text>
+                <text>{{item.max}}</text>
+              </view>
+            </view>
+            
+            <!-- Select -->
+            <picker 
+              wx:if="{{item.type === 'select'}}"
+              class="field-picker"
+              mode="selector"
+              range="{{item.options}}"
+              range-key="label"
+              value="{{item.currentIndex}}"
+              bindchange="onPickerChange"
+              data-key="{{item.key}}"
+              data-field="{{item}}"
+            >
+              <view class="picker-text">
+                {{item.currentLabel || '请选择'}}
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- Optional Parameters -->
+        <view wx:if="{{processedDevice.optional.length > 0}}" class="form-section">
+          <view class="form-section-toggle" bindtap="onToggleAdvanced">
+            <text>高级选项 ({{processedDevice.optional.length}})</text>
+            <text class="toggle-icon">{{showAdvanced ? '▲' : '▼'}}</text>
+          </view>
+          
+          <view wx:if="{{showAdvanced}}" class="optional-fields">
+            <view wx:for="{{processedDevice.optional}}" wx:key="key" class="form-field">
+              <view class="field-label">
+                <text>{{item.label}}</text>
+                <text wx:if="{{item.unit}}" class="field-unit">({{item.unit}})</text>
+              </view>
+              
+              <!-- Number Input -->
+              <input 
+                wx:if="{{item.type === 'number'}}"
+                class="field-input"
+                type="digit"
+                placeholder="请输入{{item.label}}"
+                value="{{currentParameters[item.key]}}"
+                bindinput="onParameterInput"
+                data-key="{{item.key}}"
+                data-field="{{item}}"
+              />
+              
+              <!-- Slider -->
+              <view wx:if="{{item.type === 'slider'}}" class="field-slider">
+                <slider
+                  class="slider"
+                  min="{{item.min}}"
+                  max="{{item.max}}"
+                  step="0.1"
+                  value="{{currentParameters[item.key]}}"
+                  bindchange="onSliderChange"
+                  data-key="{{item.key}}"
+                  show-value
+                />
+                <view class="slider-range">
+                  <text>{{item.min}}</text>
+                  <text>{{item.max}}</text>
+                </view>
+              </view>
+              
+              <!-- Switch -->
+              <switch 
+                wx:if="{{item.type === 'switch'}}"
+                class="field-switch"
+                checked="{{currentParameters[item.key]}}"
+                bindchange="onSwitchChange"
+                data-key="{{item.key}}"
+              />
+              
+              <!-- Select -->
+              <picker 
+                wx:if="{{item.type === 'select'}}"
+                class="field-picker"
+                mode="selector"
+                range="{{item.options}}"
+                range-key="label"
+                value="{{item.currentIndex}}"
+                bindchange="onPickerChange"
+                data-key="{{item.key}}"
+                data-field="{{item}}"
+              >
+                <view class="picker-text">
+                  {{item.currentLabel || '请选择'}}
+                </view>
+              </picker>
+            </view>
+          </view>
+        </view>
+
+        <!-- Real-time Result Preview 
+        <view wx:if="{{processedCalculationResult}}" class="form-preview">
+          <view class="preview-title">实时计算结果</view>
+          <view class="preview-metrics">
+            <view class="preview-metric">
+              <text class="preview-value">{{processedCalculationResult.formattedPowerConsumption}}</text>
+              <text class="preview-label">功耗</text>
+            </view>
+            <view class="preview-metric">
+              <text class="preview-value">{{processedCalculationResult.formattedCost}}</text>
+              <text class="preview-label">电费</text>
+            </view>
+            <view class="preview-metric">
+              <text class="preview-value">{{processedCalculationResult.formattedCarbonFootprint}}</text>
+              <text class="preview-label">碳排放</text>
+            </view>
+          </view>
+        </view>
+        -->
+      </scroll-view>
+
+      <!-- Form Actions -->
+      <view class="form-actions">
+        <button class="form-btn cancel" bindtap="onCloseParameterForm">取消</button>
+        <button class="form-btn confirm" bindtap="onCalculate">计算</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bottom Navigation -->
+  <view class="bottom-nav">
+    <view class="nav-container">
+      <view 
+        class="nav-item {{currentPage === 'calculate' ? 'active' : ''}}"
+        bindtap="onPageChange"
+        data-page="calculate"
+      >
+        <view class="nav-icon">🔢</view>
+        <text class="nav-label">计算</text>
+      </view>
+      
+      <view 
+        class="nav-item {{currentPage === 'favorites' ? 'active' : ''}}"
+        bindtap="onPageChange"
+        data-page="favorites"
+      >
+        <view class="nav-icon">♥</view>
+        <text class="nav-label">收藏</text>
+      </view>
+      
+      <view 
+        class="nav-item {{currentPage === 'settings' ? 'active' : ''}}"
+        bindtap="onPageChange"
+        data-page="settings"
+      >
+        <view class="nav-icon">⚙</view>
+        <text class="nav-label">设置</text>
+      </view>
+    </view>
+  </view>
+</view>
