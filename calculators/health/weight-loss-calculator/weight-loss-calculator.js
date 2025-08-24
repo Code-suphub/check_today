@@ -4,6 +4,7 @@
  */
 
 const { calculateHealthMetrics, getHealthAdvice, calculateCalorieNeeds } = require('./services/health-calculator.js');
+const reportMockData = require("./data/report-mock-data");
 
 Page({
   data: {
@@ -2908,6 +2909,7 @@ Page({
                   key === 'calorieNeeds' ||
                   key === 'settings') {
                 wx.removeStorageSync(key);
+                reportMockData.enableMockData = false; // 禁用Mock数据
               }
             });
             
@@ -3147,7 +3149,12 @@ Page({
   drawChart(canvasId) {
     const { chartData, selectedChartType, visibleLines } = this.data;
 
-    console.log('📈 绘制单线图表:', { chartData, selectedChartType, visibleLines});
+    console.log('📈 绘制单线图表:', { 
+      chartData: chartData ? `${chartData.length} 个数据点` : '无数据', 
+      selectedChartType, 
+      visibleLines,
+      第一个数据点: chartData && chartData[0] ? chartData[0] : '无'
+    });
     console.log("drawChar数据查看",!chartData ,!visibleLines[selectedChartType],!chartData || !visibleLines[selectedChartType])
     if (!chartData || !visibleLines[selectedChartType]) return;
     
@@ -3167,8 +3174,8 @@ Page({
       // 清空画布
       ctx.clearRect(0, 0, res[0].width, res[0].height);
       
-      // 绘制网格并获取边距信息
-      const margins = this.drawGrid(ctx, res[0].width, res[0].height);
+      // 绘制网格并获取边距信息（使用完整版本）
+      const margins = this.drawCompleteGrid(ctx, res[0].width, res[0].height);
       
       // 根据图表类型绘制对应的线条
       if (selectedChartType === 'arms') {
@@ -3197,6 +3204,12 @@ Page({
   drawMultiChart(canvasId) {
     const { chartData, visibleLines } = this.data;
     
+    console.log('📊 绘制多线图表:', { 
+      chartData: chartData ? `${chartData.length} 个数据点` : '无数据', 
+      visibleLines,
+      第一个数据点: chartData && chartData[0] ? chartData[0] : '无'
+    });
+    
     if (!chartData) return;
     
     const query = wx.createSelectorQuery().in(this);
@@ -3214,8 +3227,8 @@ Page({
       // 清空画布
       ctx.clearRect(0, 0, res[0].width, res[0].height);
       
-      // 绘制网格并获取边距信息
-      const margins = this.drawGrid(ctx, res[0].width, res[0].height);
+      // 绘制网格并获取边距信息（使用完整版本）
+      const margins = this.drawCompleteGrid(ctx, res[0].width, res[0].height);
       
       // 基础数据线条
       if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', res[0].width, res[0].height, '#2196F3', margins);
@@ -3236,8 +3249,8 @@ Page({
     });
   },
   
-  // 绘制网格和坐标轴
-  drawGrid(ctx, width, height) {
+  // 绘制网格和坐标轴（完整版本，包含轴值和标签）
+  drawCompleteGrid(ctx, width, height) {
     const { chartData, selectedChartType } = this.data;
     if (!chartData || chartData.length === 0) return;
     
@@ -3303,9 +3316,9 @@ Page({
     // 根据标签宽度动态调整左边距，给Y轴标签更多空间
     const leftMargin = Math.max(80, maxLabelWidth + 35); // 增加最小边距
     
-    // 调整顶部和底部边距以避免重叠
-    const topMargin = 60; // 给标题更多空间
-    const bottomMargin = 60; // 给X轴标签更多空间
+    // 调整顶部和底部边距以避免重叠，适配新的标题位置
+    const topMargin = 40; // 从60减少到40，因为标题向上移动了
+    const bottomMargin = 40; // 从60减少到40，给X轴标签适当空间
     
     for (let i = 0; i <= 4; i++) {
       const y = topMargin + (height - topMargin - bottomMargin) * (i / 4);
@@ -3352,8 +3365,17 @@ Page({
     
     // 不在这里绘制标题，由单独的函数处理
     
-    // 返回计算的边距供其他方法使用
-    return { leftMargin, stepX, topMargin, bottomMargin };
+    // 返回计算的边距供其他方法使用（使用正确的属性名）
+    return { 
+      left: leftMargin, 
+      right: 20, 
+      top: topMargin, 
+      bottom: bottomMargin,
+      leftMargin, // 保留原有属性名以保持兼容性
+      stepX, 
+      topMargin, 
+      bottomMargin 
+    };
   },
 
   // 绘制图表标题和轴标签
@@ -3366,12 +3388,12 @@ Page({
     // 获取图表信息
     const chartInfo = this.getChartInfo(selectedChartType);
     
-    // 绘制图表标题（顶部居中，增加上边距避免重叠）
+    // 绘制图表标题（顶部居中，向上移动避免重叠）
     ctx.fillStyle = '#333';
     ctx.font = 'bold 16px Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(chartInfo.title, width / 2, 35); // 从15调整到35，增加间距
+    ctx.fillText(chartInfo.title, width / 2, 5); // 进一步向上到5，避免与图表重叠
     
     // 绘制Y轴标签（左侧垂直，进一步左移避免重叠）
     ctx.save();
@@ -3389,7 +3411,7 @@ Page({
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = '#666';
-    ctx.fillText(chartInfo.xLabel, width / 2, height - 25); // 从12调整到25，增加间距
+    ctx.fillText(chartInfo.xLabel, width / 2, height - 10); // 从25调整到10，向下移动
     
     // 绘制时间范围（右上角，调整位置避免与标题重叠）
     const timeRange = this.getCurrentTimeRangeForChart();
@@ -3397,7 +3419,7 @@ Page({
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#999';
-    ctx.fillText(timeRange, width - 15, 55); // 从15调整到55，避免与标题重叠
+    ctx.fillText(timeRange, width - 15, 30); // 从55调整到30，避免与标题重叠
     
     // 恢复状态
     ctx.restore();
@@ -3902,30 +3924,56 @@ Page({
 
   // 绘制线条
   drawLine(ctx, chartData, dataType, width, height, color, margins) {
-    const dataPoints = chartData.map(item => item[dataType]);
+    if (!chartData || chartData.length === 0) {
+      console.warn(`⚠️ drawLine: 无效的图表数据`);
+      return;
+    }
+    
+    const dataPoints = chartData.map(item => item[dataType]).filter(v => v != null && v > 0);
+    
+    if (dataPoints.length === 0) {
+      console.warn(`⚠️ drawLine: 没有有效的 ${dataType} 数据点`);
+      return;
+    }
+    
+    console.log(`📈 drawLine: 绘制 ${dataType} 线条, 数据点数: ${dataPoints.length}`);
+    
     const minData = Math.min(...dataPoints);
     const maxData = Math.max(...dataPoints);
-    const dataRange = maxData - minData;
+    const dataRange = maxData - minData || 1; // 避免除以零
     
-    const numPoints = dataPoints.length;
-    const pointSpacing = (width - margins.left - margins.right) / (numPoints - 1);
+    const numPoints = chartData.length;
+    const pointSpacing = (width - margins.left - margins.right) / (Math.max(numPoints - 1, 1));
     
+    ctx.save();
     ctx.beginPath();
     ctx.strokeStyle = color || '#000000';
     ctx.lineWidth = 2;
     
+    let hasDrawnPoint = false;
     for (let i = 0; i < numPoints; i++) {
-      const x = margins.left + i * pointSpacing;
-      const y = height - margins.bottom - ((dataPoints[i] - minData) / dataRange) * (height - margins.top - margins.bottom);
-      
-      if (i === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
+      const dataValue = chartData[i][dataType];
+      if (dataValue != null && dataValue > 0) {
+        const x = margins.left + i * pointSpacing;
+        const y = height - margins.bottom - ((dataValue - minData) / dataRange) * (height - margins.top - margins.bottom);
+        
+        if (!hasDrawnPoint) {
+          ctx.moveTo(x, y);
+          hasDrawnPoint = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
     }
     
-    ctx.stroke();
+    if (hasDrawnPoint) {
+      ctx.stroke();
+      console.log(`✅ drawLine: ${dataType} 线条绘制成功`);
+    } else {
+      console.warn(`⚠️ drawLine: ${dataType} 没有可绘制的数据点`);
+    }
+    
+    ctx.restore();
   },
 
   // 绘制线条（带主题）
@@ -3955,80 +4003,69 @@ Page({
   // 处理图表画布
   processChartCanvas(canvas, canvasId) {
     try {
-      const ctx = canvas.getContext('2d');
       const { chartData, selectedChartType, visibleLines } = this.data;
       
-      // 清空画布并重新绘制
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      // 设置白色背景
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      if (chartData && chartData.length > 0) {
-        // 获取画布尺寸
-        const dpr = wx.getWindowInfo().pixelRatio;
-        const width = canvas.width / dpr;
-        const height = canvas.height / dpr;
-        
-        // 重新绘制整个图表（确保正确的绘制顺序）
-        if (canvasId === 'multiLineChart') {
-          // 多线图表
-          const margins = this.drawGrid(ctx, width, height);
-          
-          // 绘制所有可见的线条
-          if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', width, height, '#2196F3', margins);
-          if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', width, height, '#4CAF50', margins);
-          if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', width, height, '#FF5252', margins);
-          if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', width, height, '#9C27B0', margins);
-          if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#FF9800', margins);
-          if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#FFC107', margins);
-          if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-          if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#795548', margins);
-          if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-          if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#009688', margins);
-        } else {
-          // 单线图表
-          if (visibleLines[selectedChartType]) {
-            const margins = this.drawGrid(ctx, width, height);
-            
-            if (selectedChartType === 'arms') {
-              if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#FF9800', margins);
-              if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#FFC107', margins);
-            } else if (selectedChartType === 'thighs') {
-              if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-              if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#795548', margins);
-            } else if (selectedChartType === 'calves') {
-              if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-              if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#009688', margins);
-            } else {
-              // 单线图表
-              this.drawLine(ctx, chartData, selectedChartType, width, height, null, margins);
-            }
-          }
-        }
-      }
-      
-      // 最后添加标题和轴标签（确保在线条之后绘制）
-      this.addChartLabels(canvas, canvasId);
-      
-      // 使用分片的方式生成图像，避免阻塞主线程
-      const tempCanvas = wx.createOffscreenCanvas({
+      // 创建一个独立的导出画布，不影响原始显示
+      const exportCanvas = wx.createOffscreenCanvas({
         type: '2d',
         width: canvas.width,
         height: canvas.height
       });
       
-      const tempCtx = tempCanvas.getContext('2d');
+      const exportCtx = exportCanvas.getContext('2d');
+      const dpr = wx.getWindowInfo().pixelRatio;
+      const width = canvas.width / dpr;
+      const height = canvas.height / dpr;
       
-      // 复制原始画布内容
-      tempCtx.drawImage(canvas, 0, 0);
+      // 设置白色背景
+      exportCtx.fillStyle = '#ffffff';
+      exportCtx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      if (chartData && chartData.length > 0) {
+        // 重新绘制整个图表（确保正确的绘制顺序：grid → lines → titles）
+        
+        // 1. 绘制网格和轴标签（使用完整版本）
+        const margins = this.drawCompleteGrid(exportCtx, width, height);
+        
+        // 2. 绘制数据线条
+        if (canvasId === 'multiLineChart') {
+          // 多线图表
+          if (visibleLines.weight) this.drawLine(exportCtx, chartData, 'weight', width, height, '#2196F3', margins);
+          if (visibleLines.calories) this.drawLine(exportCtx, chartData, 'calories', width, height, '#4CAF50', margins);
+          if (visibleLines.exercise) this.drawLine(exportCtx, chartData, 'exercise', width, height, '#FF5252', margins);
+          if (visibleLines.waist) this.drawLine(exportCtx, chartData, 'waist', width, height, '#9C27B0', margins);
+          if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
+          if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
+          if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
+          if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
+          if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
+          if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
+        } else {
+          // 单线图表
+          if (visibleLines[selectedChartType]) {
+            if (selectedChartType === 'arms') {
+              if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
+              if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
+            } else if (selectedChartType === 'thighs') {
+              if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
+              if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
+            } else if (selectedChartType === 'calves') {
+              if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
+              if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
+            } else {
+              this.drawLine(exportCtx, chartData, selectedChartType, width, height, null, margins);
+            }
+          }
+        }
+        
+        // 3. 最后添加标题和轴标签
+        this.drawChartTitlesAndLabels(exportCtx, width, height, margins.leftMargin);
+      }
       
       // 分块处理，减少单次处理时间
       setTimeout(() => {
         try {
-          // 使用较低的质量和较小的尺寸来提高速度
-          const base64 = tempCanvas.toDataURL('image/jpeg', 0.9);
+          const base64 = exportCanvas.toDataURL('image/jpeg', 0.9);
           
           if (base64) {
             this.saveImageToPhotos(base64, canvasId);
