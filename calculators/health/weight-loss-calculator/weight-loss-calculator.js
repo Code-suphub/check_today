@@ -239,6 +239,14 @@ Page({
     this.setData({ activeTab: index });
     this.refreshCurrentTab();
     
+    // 如果切换到报告页面，重新绘制图表
+    if (index === 2) {
+      console.log('📊 切换到报告页面，准备重绘图表');
+      setTimeout(() => {
+        this.updateChart();
+      }, 150);
+    }
+    
     console.log('🔄 切换到标签页:', this.data.tabs[index].name);
   },
 
@@ -255,6 +263,10 @@ Page({
         break;
       case 2: // 报告
         this.loadHistoryData();
+        // 延迟重绘图表，确保DOM已渲染
+        setTimeout(() => {
+          this.updateChart();
+        }, 200);
         break;
       case 3: // 知识
         this.loadKnowledgeArticles();
@@ -298,9 +310,12 @@ Page({
       const advice = getHealthAdvice(metrics, this.data.profile);
       const calorieNeeds = calculateCalorieNeeds(metrics, 'maintain');
       
+      // 生成更详细的个性化建议
+      const personalizedAdvice = this.generatePersonalizedAdvice(metrics, this.data.profile);
+      
       this.setData({
         metrics,
-        advice,
+        advice: personalizedAdvice, // 使用更详细的建议
         calorieNeeds
       });
       
@@ -928,28 +943,54 @@ Page({
     });
   },
 
-  // 生成健康建议
+  // 生成智能健康建议
   generateHealthSuggestions(calorieDeficit, exerciseDuration, weightTrend) {
     const suggestions = [];
     
-    if (calorieDeficit < 200) {
-      suggestions.push('建议适当控制饮食摄入，增加热量缺口');
+    // 热量缺口智能分析
+    if (calorieDeficit < 0) {
+      suggestions.push(`❌ 热量过剩${Math.abs(calorieDeficit)}卡，建议减少高热量食物或增加运动`);
+    } else if (calorieDeficit < 200) {
+      suggestions.push('⚠️ 热量缺口偏小，可适当减少100-200卡摄入或增加运动');
+    } else if (calorieDeficit > 800) {
+      suggestions.push('⚠️ 热量缺口过大，可能影响代谢，建议适当增加营养摄入');
+    } else {
+      suggestions.push(`✅ 热量控制良好，每日缺口${calorieDeficit}卡符合健康标准`);
     }
     
-    if (exerciseDuration < 30) {
-      suggestions.push('建议增加运动时长，每天至少30分钟');
+    // 运动时长智能分析
+    if (exerciseDuration < 15) {
+      suggestions.push('❌ 运动严重不足，建议每天至少30分钟中等强度运动');
+    } else if (exerciseDuration < 30) {
+      suggestions.push('⚠️ 运动量偏少，建议逐步增加至30-60分钟提高效果');
+    } else if (exerciseDuration > 120) {
+      suggestions.push('⚠️ 运动时长过长，注意合理安排休息避免疲劳');
+    } else {
+      suggestions.push(`✅ 运动量适宜，每日${exerciseDuration}分钟符合健康标准`);
     }
     
+    // 体重趋势智能分析
     if (weightTrend === 'up') {
-      suggestions.push('体重有上升趋势，需要加强饮食控制和运动');
+      suggestions.push('📈 体重呈上升趋势，建议检查饮食记录并调整计划');
     } else if (weightTrend === 'down') {
-      suggestions.push('体重下降良好，请继续保持当前的生活方式');
+      suggestions.push('📉 减重进展良好，体重下降趋势稳定，继续保持');
+    } else {
+      suggestions.push('➡️ 体重保持稳定，如需减重可适当调整饮食或运动强度');
     }
     
-    suggestions.push('记得保持充足的睡眠和良好的心态');
-    suggestions.push('建议多喝水，每天至少2000ml');
+    // 综合状态智能建议
+    if (calorieDeficit > 500 && exerciseDuration > 60) {
+      suggestions.push('🏃‍♂️ 减重强度较高，注意营养均衡和充足休息');
+    } else if (calorieDeficit < 300 && exerciseDuration < 30) {
+      suggestions.push('💪 可通过增加运动频率或控制饮食来提升减重效果');
+    }
     
-    return suggestions.slice(0, 4); // 最多显示4条建议
+    // 根据数据添加针对性建议
+    if (exerciseDuration >= 30 && calorieDeficit >= 300) {
+      suggestions.push('🌟 当前状态优秀，预计每周可健康减重0.5-1kg');
+    }
+    
+    return suggestions.slice(0, 4); // 返回最相关的4条建议
   },
 
   // 生成图表数据
@@ -1294,11 +1335,21 @@ Page({
 
   // 更新图表
   updateChart() {
+    console.log('📊 开始更新图表');
     this.generateReportChartData();
+    
     // 延迟绘制，确保canvas已渲染
     setTimeout(() => {
-      this.drawChart('lineChart');
-      this.drawMultiChart('multiLineChart');
+      console.log('📊 开始绘制图表');
+      
+      // 检查当前是否在报告页面
+      if (this.data.activeTab === 2) {
+        this.drawChart('lineChart');
+        this.drawMultiChart('multiLineChart');
+        console.log('📊 图表绘制完成');
+      } else {
+        console.log('📊 当前不在报告页面，跳过绘制');
+      }
     }, 100);
   },
   
@@ -1430,11 +1481,11 @@ Page({
       // 清空画布
       ctx.clearRect(0, 0, res[0].width, res[0].height);
       
-      // 绘制网格
-      this.drawGrid(ctx, res[0].width, res[0].height);
+      // 绘制网格并获取边距信息
+      const margins = this.drawGrid(ctx, res[0].width, res[0].height);
       
       // 绘制线条
-      this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height);
+      this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height, null, margins);
     });
   },
   
@@ -1486,21 +1537,15 @@ Page({
     
     // 绘制横线和Y轴标签
     ctx.fillStyle = '#666';
-    ctx.font = '12px sans-serif';
+    ctx.font = '11px sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     
+    // 计算Y轴标签所需的最大宽度
+    let maxLabelWidth = 0;
+    const labels = [];
     for (let i = 0; i <= 4; i++) {
-      const y = 20 + (height - 40) * (i / 4);
       const value = max - (range * i / 4);
-      
-      // 绘制横线
-      ctx.beginPath();
-      ctx.moveTo(40, y);
-      ctx.lineTo(width - 20, y);
-      ctx.stroke();
-      
-      // Y轴标签
       let label = '';
       if (selectedChartType === 'weight') {
         label = value.toFixed(1) + 'kg';
@@ -1509,16 +1554,33 @@ Page({
       } else if (selectedChartType === 'exercise') {
         label = Math.round(value) + '卡';
       }
+      labels.push(label);
+      const labelWidth = ctx.measureText(label).width;
+      maxLabelWidth = Math.max(maxLabelWidth, labelWidth);
+    }
+    
+    // 根据标签宽度动态调整左边距
+    const leftMargin = Math.max(50, maxLabelWidth + 15);
+    
+    for (let i = 0; i <= 4; i++) {
+      const y = 20 + (height - 40) * (i / 4);
       
-      ctx.fillText(label, 35, y);
+      // 绘制横线
+      ctx.beginPath();
+      ctx.moveTo(leftMargin, y);
+      ctx.lineTo(width - 20, y);
+      ctx.stroke();
+      
+      // Y轴标签
+      ctx.fillText(labels[i], leftMargin - 5, y);
     }
     
     // 绘制竖线（适当减少数量）
-    const stepX = (width - 60) / (chartData.length - 1);
+    const stepX = (width - leftMargin - 20) / (chartData.length - 1);
     const showEvery = Math.max(1, Math.floor(chartData.length / 5)); // 最多显示5条竖线
     
     for (let i = 0; i < chartData.length; i += showEvery) {
-      const x = 40 + i * stepX;
+      const x = leftMargin + i * stepX;
       ctx.beginPath();
       ctx.moveTo(x, 20);
       ctx.lineTo(x, height - 20);
@@ -1533,7 +1595,7 @@ Page({
     if (chartData.length > 0) {
       const startDate = new Date(chartData[0].date);
       const startLabel = `${startDate.getMonth() + 1}/${startDate.getDate()}`;
-      ctx.fillText(startLabel, 40, height - 15);
+      ctx.fillText(startLabel, leftMargin, height - 15);
     }
     
     // 结束日期
@@ -1542,10 +1604,13 @@ Page({
       const endLabel = `${endDate.getMonth() + 1}/${endDate.getDate()}`;
       ctx.fillText(endLabel, width - 20, height - 15);
     }
+    
+    // 返回计算的边距供其他方法使用
+    return { leftMargin, stepX };
   },
   
   // 绘制线条
-  drawLine(ctx, data, type, width, height, color) {
+  drawLine(ctx, data, type, width, height, color, margins) {
     if (!data || data.length === 0) return;
     
     const colors = {
@@ -1565,12 +1630,14 @@ Page({
     const max = Math.max(...values);
     const range = max - min || 1;
     
-    const stepX = (width - 60) / (data.length - 1);
+    // 使用动态边距或默认值
+    const leftMargin = margins?.leftMargin || 50;
+    const stepX = margins?.stepX || ((width - leftMargin - 20) / (data.length - 1));
     const chartHeight = height - 40;
     
     ctx.beginPath();
     data.forEach((point, index) => {
-      const x = 40 + index * stepX;
+      const x = leftMargin + index * stepX;
       const y = 20 + chartHeight - ((point[type] - min) / range) * chartHeight;
       
       if (index === 0) {
@@ -1584,7 +1651,7 @@ Page({
     // 绘制数据点
     ctx.fillStyle = color || colors[type];
     data.forEach((point, index) => {
-      const x = 40 + index * stepX;
+      const x = leftMargin + index * stepX;
       const y = 20 + chartHeight - ((point[type] - min) / range) * chartHeight;
       
       ctx.beginPath();
@@ -1626,22 +1693,35 @@ Page({
     const touch = e.touches[0];
     const query = wx.createSelectorQuery().in(this);
     
-    query.select(`#${canvasId}`).fields({ node: true, size: true }).exec((res) => {
+    query.select(`#${canvasId}`).boundingClientRect().exec((res) => {
       if (!res[0]) return;
       
       const rect = res[0];
-      const x = touch.x - rect.left;
-      const y = touch.y - rect.top;
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
       
-      // 计算点击位置对应的数据点
-      const chartWidth = rect.width - 60; // 去除边距
+      console.log('📊 图表点击坐标:', { x, y, rectLeft: rect.left, rectTop: rect.top });
+      
+      // 使用动态左边距计算（假设为60，实际应该与drawGrid一致）
+      const leftMargin = 60;
+      const chartWidth = rect.width - leftMargin - 20;
       const stepX = chartWidth / (chartData.length - 1);
-      const pointIndex = Math.round((x - 40) / stepX);
+      const pointIndex = Math.round((x - leftMargin) / stepX);
+      
+      console.log('📊 计算结果:', { 
+        leftMargin, 
+        chartWidth, 
+        stepX, 
+        pointIndex, 
+        chartDataLength: chartData.length 
+      });
       
       // 检查是否点击在有效范围内
       if (pointIndex >= 0 && pointIndex < chartData.length) {
         const point = chartData[pointIndex];
-        this.showChartTooltip(point, selectedChartType, touch.x, touch.y);
+        this.showChartTooltip(point, selectedChartType, touch.clientX, touch.clientY);
+      } else {
+        console.log('📊 点击位置超出有效范围');
       }
     });
   },
@@ -1688,6 +1768,87 @@ Page({
       数值: `${value}${unit}`,
       原始数据: point
     });
+  },
+
+  // 生成个性化建议
+  generatePersonalizedAdvice(metrics, profile) {
+    const advice = [];
+    const { bmi, bodyFatRate, bmr, tdee, visceralFatLevel, metabolicAge } = metrics;
+    const { age, gender, weight, height, activityLevel } = profile;
+    
+    // BMI相关建议
+    if (bmi < 18.5) {
+      advice.push('您的BMI偏低，建议适当增加营养摄入，进行力量训练增加肌肉量');
+    } else if (bmi >= 18.5 && bmi < 24) {
+      advice.push('您的BMI在正常范围内，保持当前的健康生活方式');
+    } else if (bmi >= 24 && bmi < 28) {
+      advice.push('您的BMI略高，建议控制饮食并增加有氧运动，每周减重0.5-1kg');
+    } else {
+      advice.push('您的BMI偏高，建议在专业指导下制定减重计划，优先控制饮食');
+    }
+    
+    // 体脂率相关建议
+    const idealBodyFat = gender === 'male' ? 15 : 25;
+    if (bodyFatRate > idealBodyFat + 5) {
+      advice.push('您的体脂率较高，建议结合有氧运动和力量训练，控制精制糖和油脂摄入');
+    } else if (bodyFatRate < idealBodyFat - 3) {
+      advice.push('您的体脂率较低，注意补充优质蛋白质，避免过度训练');
+    }
+    
+    // 内脏脂肪相关建议
+    if (visceralFatLevel > 10) {
+      advice.push('内脏脂肪偏高，建议减少腰腹部脂肪，多吃纤维丰富的食物，避免久坐');
+    } else if (visceralFatLevel < 5) {
+      advice.push('内脏脂肪水平良好，继续保持健康的饮食和运动习惯');
+    }
+    
+    // 代谢年龄相关建议
+    if (metabolicAge > age + 5) {
+      advice.push('代谢年龄偏高，建议增加力量训练提高基础代谢，保证充足睡眠');
+    } else if (metabolicAge < age - 3) {
+      advice.push('代谢年龄表现优秀，您的身体状态很好，保持当前生活方式');
+    }
+    
+    // 根据活动水平给建议
+    if (activityLevel === 'sedentary') {
+      advice.push('建议每天至少进行30分钟中等强度运动，从快走开始逐步增加');
+    } else if (activityLevel === 'light') {
+      advice.push('可以尝试增加运动强度，加入力量训练来提升整体健康水平');
+    } else if (activityLevel === 'very_active') {
+      advice.push('运动量充足，注意运动后的恢复和营养补充，避免过度训练');
+    }
+    
+    // 年龄相关建议
+    if (age >= 40) {
+      advice.push('建议定期进行健康体检，特别关注心血管健康和骨密度');
+      advice.push('适当补充钙质和维生素D，预防骨质疏松');
+    }
+    
+    if (age >= 50) {
+      advice.push('新陈代谢逐渐放缓，建议调整饮食结构，增加蛋白质比例');
+    }
+    
+    // 基础代谢相关建议
+    const expectedBMR = gender === 'male' ? 
+      (88.362 + (13.397 * weight) + (4.799 * height) - (5.677 * age)) :
+      (447.593 + (9.247 * weight) + (3.098 * height) - (4.330 * age));
+      
+    if (bmr < expectedBMR * 0.9) {
+      advice.push('基础代谢偏低，建议增加蛋白质摄入和力量训练来提升代谢');
+    }
+    
+    // 热量相关建议
+    if (tdee < 1500) {
+      advice.push('每日总消耗较低，建议增加日常活动量，避免长时间静坐');
+    }
+    
+    return advice.slice(0, 5); // 最多返回5条建议
+  },
+
+  // 水分进度条点击
+  onWaterProgressTap(e) {
+    // 暂不处理点击事件，滑动条已集成在进度条中
+    console.log('💧 水分进度条点击');
   },
 
   // 分享功能

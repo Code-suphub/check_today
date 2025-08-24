@@ -390,36 +390,54 @@
             <view class="section-title">
               <text class="iconfont icon-droplet water-icon"></text>
               <text>水分摄入</text>
+              <text class="water-amount-label">{{waterAmount}} ml</text>
             </view>
             <view class="section-summary">{{dailyRecord.waterIntake}} ml</view>
           </view>
           
-          <view class="water-controls">
-            <view class="water-slider-container">
-              <slider 
-                min="100" 
-                max="500" 
-                step="50" 
-                value="{{waterAmount}}" 
-                bindchange="onWaterAmountChange"
-                activeColor="#2196F3"
-                backgroundColor="#e5e7eb"
-                block-size="20"
-                class="water-slider"
-              />
-              <view class="water-amount-display">{{waterAmount}} ml</view>
+          <!-- 当前选择的水量显示 -->
+          <view class="water-current-amount">当前选择: {{waterAmount}} ml</view>
+          
+          <!-- 选择水量滑动条 -->
+          <view class="water-slider-section">
+            <view class="water-slider-header">
+              <text>选择水量</text>
+              <text>{{waterAmount}}ml</text>
             </view>
-            <button class="add-water-btn" bindtap="addWater">添加</button>
+            <slider 
+              min="100" 
+              max="1000" 
+              step="50" 
+              value="{{waterAmount}}" 
+              bindchange="onWaterAmountChange"
+              activeColor="#2196F3"
+              backgroundColor="#e0e0e0"
+              block-size="20"
+              class="water-amount-slider"
+            />
+            <view class="water-slider-labels">
+              <text>100ml</text>
+              <text>1000ml</text>
+            </view>
           </view>
           
+          <!-- 目标进度条 -->
           <view class="water-progress-container">
+            <view class="water-progress-header">
+              <text>目标进度</text>
+              <text>{{dailyRecord.waterIntake}} / 2500ml</text>
+            </view>
             <view class="water-progress-bar">
-              <view class="water-progress-fill" style="width: {{Math.min(100, (dailyRecord.waterIntake / 2000) * 100)}}%"></view>
+              <view class="water-progress-fill" style="width: {{Math.min(100, (dailyRecord.waterIntake / 2500) * 100)}}%"></view>
             </view>
             <view class="water-progress-labels">
               <text>0ml</text>
-              <text>目标: 2000ml</text>
+              <text>2500ml</text>
             </view>
+          </view>
+          
+          <view class="water-controls">
+            <button class="add-water-btn" bindtap="addWater">添加 {{waterAmount}}ml</button>
           </view>
         </view>
 
@@ -493,14 +511,16 @@
           
           <!-- 图表容器 -->
           <view class="chart-container">
-            <canvas 
-              type="2d"
-              id="lineChart" 
-              class="line-chart"
-              bindtouchstart="onChartTouchStart"
-              bindtouchmove="onChartTouchMove"
-              bindtouchend="onChartTouchEnd"
-            ></canvas>
+            <view class="chart-wrapper">
+              <canvas 
+                type="2d"
+                id="lineChart" 
+                class="line-chart"
+                bindtouchstart="onChartTouchStart"
+                bindtouchmove="onChartTouchMove"
+                bindtouchend="onChartTouchEnd"
+              ></canvas>
+            </view>
           </view>
           
           <!-- 图例 -->
@@ -532,24 +552,25 @@
         </view>
         
         <!-- 综合趋势对比 -->
+        <!-- 
         <view class="multi-chart-section">
           <view class="chart-header">
             <text class="chart-title">综合趋势对比</text>
           </view>
           
-          <!-- 多线图表容器 -->
           <view class="chart-container">
-            <canvas 
-              type="2d"
-              id="multiLineChart" 
-              class="multi-line-chart"
-              bindtouchstart="onMultiChartTouchStart"
-              bindtouchmove="onMultiChartTouchMove"
-              bindtouchend="onMultiChartTouchEnd"
-            ></canvas>
+            <view class="chart-wrapper">
+              <canvas 
+                type="2d"
+                id="multiLineChart" 
+                class="multi-line-chart"
+                bindtouchstart="onMultiChartTouchStart"
+                bindtouchmove="onMultiChartTouchMove"
+                bindtouchend="onMultiChartTouchEnd"
+              ></canvas>
+            </view>
           </view>
           
-          <!-- 多线图例 -->
           <view class="chart-legend">
             <view class="legend-items multi-legend">
               <view class="legend-item {{visibleLines.weight ? 'active' : 'inactive'}}" bindtap="onToggleLineVisibility" data-line="weight">
@@ -571,7 +592,7 @@
               </view>
             </view>
           </view>
-        </view>
+        </view> -->
 
         <!-- 数据摘要 -->
         <view class="data-summary">
