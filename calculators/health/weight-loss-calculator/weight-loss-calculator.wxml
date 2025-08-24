@@ -694,7 +694,7 @@
           <view class="chart-header">
             <text class="chart-title">数据趋势图</text>
             <view class="chart-actions">
-              <button class="save-chart-btn" bindtap="saveChart" data-chart="main">
+              <button class="save-chart-btn" bindtap="showThemeSelector" data-chart="main">
                 📷 保存图表
               </button>
               <text class="iconfont icon-trending-up chart-icon"></text>
@@ -797,7 +797,7 @@
           <view class="chart-header">
             <text class="chart-title">综合趋势对比</text>
             <view class="chart-actions">
-              <button class="save-chart-btn" bindtap="saveChart" data-chart="multi">
+              <button class="save-chart-btn" bindtap="showThemeSelector" data-chart="multi">
                 📷 保存图表
               </button>
             </view>
@@ -1271,6 +1271,48 @@
         <button class="export-confirm-btn" bindtap="confirmExport" disabled="{{!hasSelectedTypes}}">
           确认导出
         </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主题选择弹窗 -->
+  <view wx:if="{{showThemeModal}}" class="theme-modal-overlay" bindtap="closeThemeModal">
+    <view class="theme-modal" catchtap="stopPropagation">
+      <view class="theme-modal-header">
+        <text class="theme-modal-title">选择导出主题</text>
+        <button class="theme-modal-close" bindtap="closeThemeModal">✕</button>
+      </view>
+      <view class="theme-modal-content">
+        <view class="theme-options">
+          <view class="theme-option" bindtap="selectTheme" data-theme="light">
+            <view class="theme-preview light-preview">
+              <view class="theme-chart-bg">
+                <view class="theme-line"></view>
+                <view class="theme-axis"></view>
+              </view>
+            </view>
+            <view class="theme-option-text">
+              <text class="theme-option-name">浅色主题</text>
+              <text class="theme-option-desc">白色背景，适合日间查看</text>
+            </view>
+          </view>
+          
+          <view class="theme-option" bindtap="selectTheme" data-theme="dark">
+            <view class="theme-preview dark-preview">
+              <view class="theme-chart-bg dark">
+                <view class="theme-line dark"></view>
+                <view class="theme-axis dark"></view>
+              </view>
+            </view>
+            <view class="theme-option-text">
+              <text class="theme-option-name">深色主题</text>
+              <text class="theme-option-desc">黑色背景，适合夜间查看</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="theme-modal-footer">
+        <button class="theme-cancel-btn" bindtap="closeThemeModal">取消</button>
       </view>
     </view>
   </view>

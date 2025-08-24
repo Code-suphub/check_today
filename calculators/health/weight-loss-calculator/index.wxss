@@ -2739,3 +2739,322 @@ switch {
 .help-confirm-btn:hover {
   background: #45a049;
 }
+
+/* === 档案页面的指标布局样式 === */
+
+/* 核心指标网格 */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin: 24rpx 0;
+  /* 确保在所有设备上都显示为两列 */
+  min-width: 100%;
+}
+
+/* 核心指标卡片 */
+.metric-card {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  /* 确保所有卡片宽度一致 */
+  min-height: 120rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.metric-card:hover {
+  transform: translateY(-4rpx);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
+}
+
+/* 高级指标区域 */
+.advanced-metrics {
+  background-color: #fff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.section-title {
+  font-size: 18rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+
+.advanced-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  background: #fff;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  /* 确保在所有设备上都显示为两列 */
+  min-width: 100%;
+}
+
+/* 高级指标单项 */
+.advanced-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  background: linear-gradient(135deg, #fafbfc 0%, #f1f5f9 100%);
+  border-radius: 12rpx;
+  border: 1px solid rgba(226, 232, 240, 0.5);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* 确保所有项目宽度一致 */
+  min-height: 100rpx;
+  justify-content: center;
+}
+
+.advanced-item:hover {
+  background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+  transform: translateY(-2rpx);
+}
+
+.advanced-item.clickable {
+  cursor: pointer;
+}
+
+.advanced-item.clickable:active {
+  transform: translateY(0);
+  background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+}
+
+/* 指标标签和值 */
+.item-label {
+  font-size: 26rpx;
+  color: #64748b;
+  margin-bottom: 8rpx;
+  font-weight: 500;
+  text-align: center;
+}
+
+.item-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+}
+
+/* 特殊指标颜色 */
+.metric-card.bmi-card .metric-value.bmi-normal {
+  color: #22c55e;
+}
+
+.metric-card.bmi-card .metric-value.bmi-low {
+  color: #3b82f6;
+}
+
+.metric-card.bmi-card .metric-value.bmi-high {
+  color: #ef4444;
+}
+
+/* 特殊布局优化 - 解决基础代谢和每日消耗宽度不一致问题 */
+.metric-card:nth-child(1), 
+.metric-card:nth-child(2) {
+  /* 基础代谢和每日消耗卡片 */
+  flex: 1;
+  min-width: 0; /* 防止内容溢出 */
+}
+
+/* 防止在小屏幕设备上变成单列 - 移除之前的响应式规则 */
+@media (max-width: 350px) {
+  .metrics-grid {
+    /* 即使在最小屏幕上也保持两列 */
+    grid-template-columns: 1fr 1fr;
+    gap: 12rpx;
+  }
+  
+  .advanced-grid {
+    /* 即使在最小屏幕上也保持两列 */
+    grid-template-columns: 1fr 1fr;
+    gap: 12rpx;
+  }
+  
+  .metric-card {
+    padding: 16rpx;
+    min-height: 100rpx;
+  }
+  
+  .advanced-item {
+    padding: 12rpx;
+    min-height: 80rpx;
+  }
+  
+  .item-label {
+    font-size: 22rpx;
+  }
+  
+  .item-value {
+    font-size: 26rpx;
+  }
+}
+
+.metric-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  border: 2rpx solid transparent;
+}
+
+.metric-card.clickable:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+}
+
+.metric-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.metric-title {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+  text-align: center;
+}
+
+.metric-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+}
+
+.metric-unit {
+  font-size: 20rpx;
+  color: #999;
+  text-align: center;
+}
+
+.metric-status {
+  text-align: center;
+}
+
+.status-text {
+  font-size: 20rpx;
+  color: #4CAF50;
+  padding: 4rpx 8rpx;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 8rpx;
+}
+
+/* BMI 颜色指示 */
+.metric-value.bmi-low {
+  color: #2196F3;
+}
+
+.metric-value.bmi-normal {
+  color: #4CAF50;
+}
+
+.metric-value.bmi-high {
+  color: #FF5252;
+}
+
+/* 高级指标布局 */
+.advanced-metrics {
+  margin: 32rpx 0;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 24rpx;
+  text-align: center;
+}
+
+.advanced-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  background: #fff;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.advanced-item {
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 2rpx solid transparent;
+  min-height: 80rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.advanced-item.clickable:active {
+  background: #e9ecef;
+  border-color: #4CAF50;
+  transform: scale(0.98);
+}
+
+.item-label {
+  font-size: 22rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.item-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* 年龄相关指标颜色 */
+.item-value.age-good {
+  color: #4CAF50;
+}
+
+.item-value.age-normal {
+  color: #333;
+}
+
+.item-value.age-high {
+  color: #FF5252;
+}
+
+/* 健康等级颜色 */
+.item-value.level-good {
+  color: #4CAF50;
+}
+
+.item-value.level-normal {
+  color: #FF9800;
+}
+
+.item-value.level-high {
+  color: #FF5252;
+}
+
+.advanced-item {
+padding: 16rpx;
+min-height: 60rpx;
+}
