@@ -1275,57 +1275,6 @@
     </view>
   </view>
 
-  <!-- Mock数据引导弹窗 -->
-  <view wx:if="{{showMockDataGuide}}" class="mock-guide-overlay">
-    <view class="mock-guide-modal">
-      <view class="mock-guide-header">
-        <text class="mock-guide-icon">📊</text>
-        <text class="mock-guide-title">欢迎使用智能减肥计算器</text>
-      </view>
-      
-      <view class="mock-guide-content">
-        <view class="mock-guide-section">
-          <text class="mock-guide-subtitle">🎉 为您准备了丰富的示例数据</text>
-          <text class="mock-guide-desc">包含90天的温化减重记录，可以直接体验所有功能和图表效果</text>
-        </view>
-        
-        <view class="mock-guide-section">
-          <text class="mock-guide-subtitle">📈 您可以选择：</text>
-          <view class="mock-guide-options">
-            <view class="mock-guide-option">
-              <text class="mock-guide-option-icon">📦</text>
-              <view class="mock-guide-option-text">
-                <text class="mock-guide-option-title">使用示例数据</text>
-                <text class="mock-guide-option-desc">先体验功能，后续可清空数据重新开始</text>
-              </view>
-            </view>
-            
-            <view class="mock-guide-option">
-              <text class="mock-guide-option-icon">✍️</text>
-              <view class="mock-guide-option-text">
-                <text class="mock-guide-option-title">直接填写真实数据</text>
-                <text class="mock-guide-option-desc">先填写您的档案信息，再开始记录</text>
-              </view>
-            </view>
-          </view>
-        </view>
-        
-        <view class="mock-guide-section">
-          <text class="mock-guide-note">💡 小提示：如果要使用真实数据，可在设置页面点击“清空所有数据”关闭示例数据</text>
-        </view>
-      </view>
-      
-      <view class="mock-guide-actions">
-        <button class="mock-guide-btn mock-guide-btn-demo" bindtap="useMockData">
-          📦 体验示例数据
-        </button>
-        <button class="mock-guide-btn mock-guide-btn-real" bindtap="useRealData">
-          ✍️ 填写真实数据
-        </button>
-      </view>
-    </view>
-  </view>
-  
   <!-- 主题选择弹窗 -->
   <view wx:if="{{showThemeModal}}" class="theme-modal-overlay" bindtap="closeThemeModal">
     <view class="theme-modal" catchtap="stopPropagation">
