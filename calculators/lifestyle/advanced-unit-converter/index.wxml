@@ -142,42 +142,49 @@
           </view>
           <view wx:else class="favorites-grid">
             <view 
-              wx:for="{{filteredFavorites}}"
-              wx:key="id"
-              class="favorite-card"
+              wx:for="{{favoritesRows}}"
+              wx:key="index"
+              class="favorites-row {{item.length === 1 ? 'single-item' : 'dual-items'}}"
             >
-              <!-- 第一行：原单位和数值 -->
-              <view class="favorite-row-1">
-                <text class="original-value">{{item.inputValue}} {{item.fromUnit.symbol}}</text>
-                <button 
-                  class="delete-favorite-btn"
-                  data-id="{{item.id}}"
-                  bindtap="confirmDeleteFavorite"
-                >
-                  ✕
-                </button>
-              </view>
-              
-              <!-- 第二行：转换结果 -->
-              <view class="favorite-row-2">
-                <text class="conversion-arrow">→</text>
-                <text class="converted-value">{{item.result}} {{item.toUnit.symbol}}</text>
-              </view>
-              
-              <!-- 第三行：单位描述 -->
-              <view class="favorite-row-3">
-                <text class="unit-description">{{item.fromUnit.name}} 转 {{item.toUnit.name}}</text>
-              </view>
-              
-              <!-- 第四行：使用按钮 -->
-              <view class="favorite-row-4">
-                <button 
-                  class="use-favorite-btn"
-                  data-conversion="{{item}}"
-                  bindtap="useFavoriteConversion"
-                >
-                  使用
-                </button>
+              <view 
+                wx:for="{{item}}"
+                wx:for-item="favorite"
+                wx:key="id"
+                class="favorite-card"
+              >
+                <!-- 第一行：原单位和数值 -->
+                <view class="favorite-row-1">
+                  <text class="original-value">{{favorite.inputValue}} {{favorite.fromUnit.symbol}}</text>
+                  <button 
+                    class="delete-favorite-btn"
+                    data-id="{{favorite.id}}"
+                    bindtap="confirmDeleteFavorite"
+                  >
+                    ✕
+                  </button>
+                </view>
+                
+                <!-- 第二行：转换结果 -->
+                <view class="favorite-row-2">
+                  <text class="conversion-arrow">→</text>
+                  <text class="converted-value">{{favorite.result}} {{favorite.toUnit.symbol}}</text>
+                </view>
+                
+                <!-- 第三行：单位描述 -->
+                <view class="favorite-row-3">
+                  <text class="unit-description">{{favorite.fromUnit.name}} 转 {{favorite.toUnit.name}}</text>
+                </view>
+                
+                <!-- 第四行：使用按钮 -->
+                <view class="favorite-row-4">
+                  <button 
+                    class="use-favorite-btn"
+                    data-conversion="{{favorite}}"
+                    bindtap="useFavoriteConversion"
+                  >
+                    使用
+                  </button>
+                </view>
               </view>
             </view>
           </view>

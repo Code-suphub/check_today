@@ -40,6 +40,7 @@ Page({
     history: [],
     favoritesSearchTerm: '', // 添加收藏搜索关键词
     filteredFavorites: [], // 添加过滤后的收藏列表
+    favoritesRows: [], // 智能行布局结构
     
     // UI 状态
     showCopyNotification: false,
@@ -175,7 +176,94 @@ Page({
       );
     }
     
-    this.setData({ filteredFavorites: filtered });
+    // 创建智能响应式行布局
+    const favoritesRows = this.createSmartRows(filtered);
+    
+    this.setData({ 
+      filteredFavorites: filtered,
+      favoritesRows: favoritesRows
+    });
+  },
+
+  // 创建智能行布局 - 根据数据长度决定每行显示1个或2个
+  createSmartRows(favorites) {
+    if (!favorites || favorites.length === 0) {
+      return [];
+    }
+
+    const rows = [];
+    let currentRow = [];
+
+    for (let i = 0; i < favorites.length; i++) {
+      const favorite = favorites[i];
+      
+      // 计算当前收藏项的数据长度
+      const dataLength = this.calculateFavoriteDataLength(favorite);
+      
+      // 如果当前行为空，直接添加
+      if (currentRow.length === 0) {
+        currentRow.push(favorite);
+      }
+      // 如果当前行已有1个项目，判断是否可以添加第2个
+      else if (currentRow.length === 1) {
+        const currentDataLength = this.calculateFavoriteDataLength(currentRow[0]);
+        
+        // 如果两个项目的数据都比较短，可以放在同一行
+        if (currentDataLength <= 30 && dataLength <= 30) {
+          currentRow.push(favorite);
+        } else {
+          // 否则开始新行
+          rows.push(currentRow);
+          currentRow = [favorite];
+        }
+      }
+      
+      // 如果当前行已满2个项目，开始新行
+      if (currentRow.length === 2) {
+        rows.push(currentRow);
+        currentRow = [];
+      }
+    }
+    
+    // 添加最后一行
+    if (currentRow.length > 0) {
+      rows.push(currentRow);
+    }
+    
+    return rows;
+  },
+
+  // 计算收藏项的数据长度（用于判断布局）
+  calculateFavoriteDataLength(favorite) {
+    if (!favorite) return 0;
+    
+    const inputText = `${favorite.inputValue} ${favorite.fromUnit.symbol}`;
+    const resultText = `${favorite.result} ${favorite.toUnit.symbol}`;
+    const descriptionText = `${favorite.fromUnit.name} 转 ${favorite.toUnit.name}`;
+    
+    // 计算总字符长度（中文字符按2个字符计算）
+    const totalLength = this.calculateTextLength(inputText) + 
+                       this.calculateTextLength(resultText) + 
+                       this.calculateTextLength(descriptionText);
+                       
+    return totalLength;
+  },
+
+  // 计算文本长度（中文字符按2个字符计算）
+  calculateTextLength(text) {
+    if (!text) return 0;
+    
+    let length = 0;
+    for (let i = 0; i < text.length; i++) {
+      const char = text.charAt(i);
+      // 中文字符范围
+      if (char.match(/[\u4e00-\u9fa5]/)) {
+        length += 2;
+      } else {
+        length += 1;
+      }
+    }
+    return length;
   },
 
   // 分类过滤
@@ -415,7 +503,8 @@ Page({
         if (res.confirm) {
           this.setData({ 
             favorites: [],
-            filteredFavorites: []
+            filteredFavorites: [],
+            favoritesRows: []
           });
           wx.removeStorageSync('unit-converter-favorites');
           
@@ -487,9 +576,11 @@ Page({
       const history = wx.getStorageSync('unit-converter-history') || [];
       this.setData({ 
         favorites, 
-        history,
-        filteredFavorites: favorites // 初始化过滤后的收藏列表
+        history
       });
+      
+      // 初始化过滤后的收藏列表和智能行布局
+      this.filterFavorites();
     } catch (error) {
       console.error('加载本地数据失败:', error);
     }

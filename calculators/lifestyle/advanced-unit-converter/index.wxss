@@ -291,11 +291,40 @@
   text-align: center;
 }
 
-/* 收藏网格布局 */
+/* 收藏网格布局 - 纵向排列，智能响应式 */
 .favorites-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 24rpx;
+}
+
+/* 收藏行容器 - 可包含1-2个卡片 */
+.favorites-row {
+  display: flex;
+  gap: 24rpx;
+  width: 100%;
+}
+
+/* 单个卡片占满一行 - 较宽的卡片 */
+.favorites-row.single-item {
+  justify-content: center;
+}
+
+.favorites-row.single-item .favorite-card {
+  width: 100%;
+  max-width: 500rpx;
+  flex: none;
+}
+
+/* 两个卡片平分一行 - 较窄的卡片 */
+.favorites-row.dual-items {
+  justify-content: space-between;
+}
+
+.favorites-row.dual-items .favorite-card {
+  width: calc(50% - 12rpx);
+  max-width: 320rpx;
+  flex: none;
 }
 
 /* 收藏卡片 - 4行布局 */
@@ -408,6 +437,20 @@
   font-size: 24rpx;
   font-weight: 500;
   box-sizing: border-box;
+}
+
+/* 双卡片行中的使用按钮 - 较窄 */
+.favorites-row.dual-items .use-favorite-btn {
+  width: 100%;
+  font-size: 22rpx;
+  padding: 14rpx;
+}
+
+/* 单卡片行中的使用按钮 - 较宽 */
+.favorites-row.single-item .use-favorite-btn {
+  width: 100%;
+  font-size: 26rpx;
+  padding: 18rpx;
 }
 
 .use-favorite-btn::after {
