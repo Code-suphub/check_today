@@ -1,0 +1,329 @@
+<!--高级单位转换器主页面-->
+<view class="app-container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">正在加载...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="main-content">
+    <!-- 头部 -->
+    <view class="header">
+      <view class="header-content">
+        <text class="header-title">单位换算大师</text>
+        <text class="header-subtitle">覆盖99%日常、学习、工程场景</text>
+      </view>
+    </view>
+
+    <!-- 主内容区域 -->
+    <view class="content-wrapper">
+      <!-- 转换器页面 -->
+      <view wx:if="{{activeTab === 'converter'}}" class="converter-content">
+        <!-- 顶部分类切换 -->
+        <view class="top-category-switch">
+          <view 
+            class="category-group-item {{activeGroup === 'math' ? 'active' : ''}}"
+            data-group="math"
+            bindtap="onGroupChange"
+          >
+            <text class="group-name">数学</text>
+          </view>
+          <view 
+            class="category-group-item {{activeGroup === 'life' ? 'active' : ''}}"
+            data-group="life"
+            bindtap="onGroupChange"
+          >
+            <text class="group-name">生活</text>
+          </view>
+          <view 
+            class="category-group-item {{activeGroup === 'engineering' ? 'active' : ''}}"
+            data-group="engineering"
+            bindtap="onGroupChange"
+          >
+            <text class="group-name">工程&科学</text>
+          </view>
+        </view>
+
+        <!-- 搜索栏 -->
+        <view class="search-container">
+          <view class="search-box">
+            <text class="search-icon">🔍</text>
+            <input 
+              class="search-input"
+              placeholder="搜索单位名称或符号..."
+              value="{{searchTerm}}"
+              bindinput="onSearchInput"
+            />
+          </view>
+        </view>
+
+        <!-- 分类过滤器 -->
+        <view class="category-filter">
+          <scroll-view class="category-scroll" scroll-x="true">
+            <view class="category-list">
+              <view 
+                class="category-item {{activeCategory === 'all' ? 'active' : ''}}"
+                data-category="all"
+                bindtap="onCategoryChange"
+              >
+                <text class="category-name">全部</text>
+              </view>
+              <view 
+                wx:for="{{currentCategories}}"
+                wx:key="id"
+                class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+                data-category="{{item.id}}"
+                bindtap="onCategoryChange"
+              >
+                <text class="category-icon">{{item.icon}}</text>
+                <text class="category-name">{{item.name}}</text>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+
+        <!-- 单位卡片网格 -->
+        <view class="units-container">
+          <view wx:if="{{filteredUnits.length === 0}}" class="empty-state">
+            <text class="empty-icon">🔍</text>
+            <text class="empty-text">没有找到匹配的单位</text>
+          </view>
+          <view wx:else class="units-grid">
+            <view 
+              wx:for="{{filteredUnits}}"
+              wx:key="id"
+              class="unit-card"
+              data-unit="{{item}}"
+              bindtap="onUnitClick"
+            >
+              <view class="unit-symbol">{{item.symbol}}</view>
+              <view class="unit-name">{{item.name}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 收藏页面 -->
+      <view wx:if="{{activeTab === 'favorites'}}" class="favorites-content">
+        <view class="favorites-header">
+          <text class="favorites-title">收藏的转换</text>
+          <button 
+            wx:if="{{favorites.length > 0}}"
+            class="clear-all-btn"
+            bindtap="clearAllFavorites"
+          >
+            全部清除
+          </button>
+        </view>
+
+        <!-- 收藏搜索栏 -->
+        <view class="favorites-search-container">
+          <view class="search-box">
+            <text class="search-icon">🔍</text>
+            <input 
+              class="search-input"
+              placeholder="搜索收藏的转换..."
+              value="{{favoritesSearchTerm}}"
+              bindinput="onFavoritesSearchInput"
+            />
+          </view>
+        </view>
+
+        <!-- 收藏列表 -->
+        <view class="favorites-section">
+          <view wx:if="{{filteredFavorites.length === 0 && favorites.length === 0}}" class="empty-favorites">
+            <text class="empty-icon">⭐</text>
+            <text class="empty-text">还没有收藏的转换</text>
+          </view>
+          <view wx:elif="{{filteredFavorites.length === 0 && favoritesSearchTerm}}" class="empty-favorites">
+            <text class="empty-icon">🔍</text>
+            <text class="empty-text">没有找到匹配的收藏</text>
+          </view>
+          <view wx:else class="favorites-grid">
+            <view 
+              wx:for="{{filteredFavorites}}"
+              wx:key="id"
+              class="favorite-card"
+            >
+              <!-- 第一行：原单位和数值 -->
+              <view class="favorite-row-1">
+                <text class="original-value">{{item.inputValue}} {{item.fromUnit.symbol}}</text>
+                <button 
+                  class="delete-favorite-btn"
+                  data-id="{{item.id}}"
+                  bindtap="confirmDeleteFavorite"
+                >
+                  ✕
+                </button>
+              </view>
+              
+              <!-- 第二行：转换结果 -->
+              <view class="favorite-row-2">
+                <text class="conversion-arrow">→</text>
+                <text class="converted-value">{{item.result}} {{item.toUnit.symbol}}</text>
+              </view>
+              
+              <!-- 第三行：单位描述 -->
+              <view class="favorite-row-3">
+                <text class="unit-description">{{item.fromUnit.name}} 转 {{item.toUnit.name}}</text>
+              </view>
+              
+              <!-- 第四行：使用按钮 -->
+              <view class="favorite-row-4">
+                <button 
+                  class="use-favorite-btn"
+                  data-conversion="{{item}}"
+                  bindtap="useFavoriteConversion"
+                >
+                  使用
+                </button>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 转换面板 -->
+    <view wx:if="{{showConversionPanel}}" class="conversion-panel-overlay">
+      <view class="conversion-panel">
+        <!-- 面板头部 -->
+        <view class="panel-header">
+          <text class="panel-title">单位转换</text>
+          <button class="panel-close-btn" bindtap="closeConversionPanel">✕</button>
+        </view>
+
+        <!-- 面板内容 -->
+        <view class="panel-content">
+          <!-- 输入值 -->
+          <view class="input-group">
+            <text class="input-label">输入值</text>
+            <input 
+              class="value-input"
+              type="digit"
+              value="{{inputValue}}"
+              placeholder="请输入数值"
+              bindinput="onInputChange"
+            />
+          </view>
+
+          <!-- 起始单位 -->
+          <view class="input-group">
+            <text class="input-label">从</text>
+            <picker 
+              mode="selector"
+              range="{{sameCategoryUnits}}"
+              range-key="name"
+              bindchange="onFromUnitChange"
+            >
+              <view class="picker-display">
+                <text class="picker-text">{{fromUnit.name}} ({{fromUnit.symbol}})</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+
+          <!-- 交换按钮 -->
+          <view class="swap-container">
+            <button class="swap-btn" bindtap="swapUnits">
+              <text class="swap-icon">⇅</text>
+            </button>
+          </view>
+
+          <!-- 目标单位 -->
+          <view class="input-group">
+            <text class="input-label">到</text>
+            <picker 
+              mode="selector"
+              range="{{sameCategoryUnits}}"
+              range-key="name"
+              bindchange="onToUnitChange"
+            >
+              <view class="picker-display">
+                <text class="picker-text">{{toUnit.name}} ({{toUnit.symbol}})</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+
+          <!-- 结果显示 -->
+          <view class="result-container">
+            <text class="result-label">结果</text>
+            <view class="result-box">
+              <text class="result-value">{{result}}</text>
+              <text class="result-unit">{{toUnit.symbol}}</text>
+            </view>
+          </view>
+
+          <!-- 操作按钮 -->
+          <view class="panel-actions">
+            <button class="action-button copy-btn" bindtap="copyResult">
+              <text class="btn-icon">📋</text>
+              <text class="btn-text">复制</text>
+            </button>
+            <button class="action-button favorite-btn" bindtap="addToFavorites">
+              <text class="btn-icon">⭐</text>
+              <text class="btn-text">收藏</text>
+            </button>
+            <button class="action-button settings-btn" bindtap="toggleSettings">
+              <text class="btn-icon">⚙️</text>
+              <text class="btn-text">设置</text>
+            </button>
+          </view>
+
+          <!-- 设置面板 -->
+          <view wx:if="{{showSettings}}" class="settings-panel">
+            <view class="settings-group">
+              <text class="settings-label">精度</text>
+              <picker 
+                mode="selector"
+                range="{{[2, 4, 6, 8, 10]}}"
+                value="{{[2, 4, 6, 8, 10].indexOf(precision)}}"
+                bindchange="onPrecisionChange"
+              >
+                <view class="settings-picker">
+                  <text>{{precision}} 位小数</text>
+                  <text class="picker-arrow">▼</text>
+                </view>
+              </picker>
+            </view>
+            <view class="settings-group">
+              <text class="settings-label">科学计数法</text>
+              <switch 
+                checked="{{isScientific}}"
+                bindchange="toggleScientific"
+                color="#2196F3"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部导航 -->
+    <view class="tab-bar">
+      <view 
+        class="tab-item {{activeTab === 'converter' ? 'active' : ''}}"
+        data-tab="converter"
+        bindtap="onTabChange"
+      >
+        <text class="tab-icon">🔄</text>
+        <text class="tab-text">转换器</text>
+      </view>
+      <view 
+        class="tab-item {{activeTab === 'favorites' ? 'active' : ''}}"
+        data-tab="favorites"
+        bindtap="onTabChange"
+      >
+        <text class="tab-icon">⭐</text>
+        <text class="tab-text">收藏</text>
+      </view>
+    </view>
+
+    <!-- 复制提示 -->
+    <view wx:if="{{showCopyNotification}}" class="copy-notification">
+      <text class="copy-text">✅ 已复制到剪贴板</text>
+    </view>
+  </view>
+</view>
