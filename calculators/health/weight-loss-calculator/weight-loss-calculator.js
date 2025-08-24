@@ -242,7 +242,11 @@ Page({
     // 主题选择相关
     showThemeModal: false,
     selectedTheme: 'light', // 'light' | 'dark'
-    selectedChart: 'main' // 'main' | 'multi'
+    selectedChart: 'main', // 'main' | 'multi'
+    
+    // Mock数据引导相关
+    showMockDataGuide: false,
+    isMockDataMode: false
   },
 
   onLoad() {
@@ -359,6 +363,14 @@ Page({
   // 加载用户档案
   async loadUserProfile() {
     try {
+      // 检查Mock数据状态
+      const reportMockData = require('./data/report-mock-data.js');
+      const isMockMode = reportMockData.enableMockData;
+      
+      console.log('📊 检查Mock数据状态:', isMockMode);
+      
+      this.setData({ isMockDataMode: isMockMode });
+      
       const savedProfile = wx.getStorageSync('userProfile');
       if (savedProfile && savedProfile.height && savedProfile.weight && savedProfile.age) {
         console.log('📦 加载已保存的用户档案:', savedProfile);
@@ -374,13 +386,24 @@ Page({
         });
         
         await this.calculateAndShowMetrics();
+        
+        // 如果是Mock模式且是首次访问，显示引导
+        if (isMockMode && !wx.getStorageSync('mockDataGuideShown')) {
+          this.showMockDataGuidance();
+        }
       } else {
         console.log('👋 首次使用，引导用户填写档案');
-        // 首次使用，自动跳转到档案页面
-        this.setData({ 
-          activeTab: 3, // 档案页面的新索引
-          profileStep: 'form'
-        });
+        
+        // 如果是Mock模式，显示引导弹窗
+        if (isMockMode) {
+          this.showMockDataGuidance();
+        } else {
+          // 非模拟模式，直接跳转到档案页面
+          this.setData({ 
+            activeTab: 3, // 档案页面的新索引
+            profileStep: 'form'
+          });
+        }
       }
     } catch (error) {
       console.error('❌ 加载用户档案失败:', error);
@@ -419,6 +442,61 @@ Page({
     } catch (error) {
       console.error('❌ 计算健康指标失败:', error);
     }
+  },
+  
+  // === Mock数据引导方法 ===
+  
+  // 显示Mock数据引导
+  showMockDataGuidance() {
+    console.log('📊 显示Mock数据引导弹窗');
+    this.setData({ showMockDataGuide: true });
+  },
+  
+  // 关闭mock数据引导
+  closeMockDataGuide() {
+    this.setData({ showMockDataGuide: false });
+    // 记录已显示过引导
+    wx.setStorageSync('mockDataGuideShown', true);
+  },
+  
+  // 用户选择使用模拟数据
+  useMockData() {
+    console.log('📊 用户选择使用模拟数据');
+    this.closeMockDataGuide();
+    
+    wx.showToast({
+      title: '已启用示例数据',
+      icon: 'success'
+    });
+    
+    // 跳转到报告页面查看数据
+    this.setData({ activeTab: 1 });
+    this.refreshCurrentTab();
+  },
+  
+  // 用户选择填写真实数据
+  useRealData() {
+    console.log('📊 用户选择填写真实数据');
+    this.closeMockDataGuide();
+    
+    // 禁用Mock数据
+    const reportMockData = require('./data/report-mock-data.js');
+    reportMockData.enableMockData = false;
+    
+    // 跳转到档案页面
+    this.setData({ 
+      activeTab: 3,
+      profileStep: 'form',
+      isMockDataMode: false
+    });
+    
+    wx.showToast({
+      title: '请先填写您的档案信息',
+      icon: 'none',
+      duration: 2000
+    });
+    
+    this.refreshCurrentTab();
   },
 
   // 档案输入处理
@@ -2893,9 +2971,9 @@ Page({
   // 清空所有数据
   onDeleteAllData() {
     wx.showModal({
-      title: '删除所有数据',
-      content: '警告：此操作将永久删除您的所有用户数据和记录，无法恢复。请确认您真的要执行此操作。',
-      confirmText: '确认删除',
+      title: '清空所有数据',
+      content: '警告：此操作将永久删除您的所有用户数据和记录，并关闭模拟数据模式，无法恢复。清空后您可以输入真实的个人档案数据。请确认您真的要执行此操作。',
+      confirmText: '确认清空',
       confirmColor: '#FF5252',
       success: (res) => {
         if (res.confirm) {
@@ -2907,21 +2985,36 @@ Page({
                   key === 'userProfile' || 
                   key === 'healthMetrics' || 
                   key === 'calorieNeeds' ||
-                  key === 'settings') {
+                  key === 'settings' ||
+                  key === 'mockDataGuideShown') {
                 wx.removeStorageSync(key);
-                reportMockData.enableMockData = false; // 禁用Mock数据
               }
             });
             
-            wx.showToast({
-              title: '数据已清除',
-              icon: 'success'
+            // 禁用Mock数据
+            const reportMockData = require('./data/report-mock-data.js');
+            reportMockData.enableMockData = false;
+            
+            // 更新当前状态
+            this.setData({ 
+              isMockDataMode: false,
+              showMockDataGuide: false,
+              activeTab: 3, // 跳转到档案页面
+              profileStep: 'form' // 重置为表单步骤
             });
             
-            // 重新初始化
-            setTimeout(() => {
-              this.initApp();
-            }, 1000);
+            wx.showModal({
+              title: '数据清空成功',
+              content: '模拟数据已关闭，现在您可以输入真实的个人信息来创建您的健康档案。准确的身体数据是科学管理的基础。',
+              showCancel: false,
+              confirmText: '开始填写',
+              success: () => {
+                // 重新初始化
+                setTimeout(() => {
+                  this.initApp();
+                }, 500);
+              }
+            });
             
           } catch (error) {
             console.error('❌ 清空数据失败:', error);
@@ -3179,17 +3272,17 @@ Page({
       
       // 根据图表类型绘制对应的线条
       if (selectedChartType === 'arms') {
-        // 手臂围度 - 绘制左右两条线
-        if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
-        if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
+        // 手臂围度 - 绘制左右两条线（改进颜色对比度）
+        if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF6B35', margins);
+        if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#1976D2', margins);
       } else if (selectedChartType === 'thighs') {
-        // 大腿围度 - 绘制左右两条线
-        if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
-        if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
+        // 大腿围度 - 绘制左右两条线（改进颜色对比度）
+        if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#7B1FA2', margins);
+        if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#388E3C', margins);
       } else if (selectedChartType === 'calves') {
-        // 小腿围度 - 绘制左右两条线
-        if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
-        if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
+        // 小腿围度 - 绘制左右两条线（改进颜色对比度）
+        if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00ACC1', margins);
+        if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#D32F2F', margins);
       } else {
         // 单线图表 - 绘制选中的线条
         this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height, null, margins);
@@ -3235,14 +3328,14 @@ Page({
       if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', res[0].width, res[0].height, '#4CAF50', margins);
       if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', res[0].width, res[0].height, '#FF5252', margins);
       
-      // 身体维度线条
+      // 身体维度线条（改进颜色对比度）
       if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', res[0].width, res[0].height, '#9C27B0', margins);
-      if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
-      if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
-      if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
-      if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
-      if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
-      if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
+      if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF6B35', margins);
+      if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#1976D2', margins);
+      if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#7B1FA2', margins);
+      if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#388E3C', margins);
+      if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00ACC1', margins);
+      if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#D32F2F', margins);
       
       // 在线条绘制完成后添加标题和标签
       this.drawChartTitlesAndLabels(ctx, res[0].width, res[0].height, margins.leftMargin);
@@ -3947,7 +4040,7 @@ Page({
     
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = color || '#000000';
+    ctx.strokeStyle = color || '#2196F3'; // 更换默认的黑色为蓝色
     ctx.lineWidth = 2;
     
     let hasDrawnPoint = false;
@@ -4034,24 +4127,24 @@ Page({
           if (visibleLines.calories) this.drawLine(exportCtx, chartData, 'calories', width, height, '#4CAF50', margins);
           if (visibleLines.exercise) this.drawLine(exportCtx, chartData, 'exercise', width, height, '#FF5252', margins);
           if (visibleLines.waist) this.drawLine(exportCtx, chartData, 'waist', width, height, '#9C27B0', margins);
-          if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
-          if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
-          if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-          if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
-          if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-          if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
+          if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF6B35', margins);
+          if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#1976D2', margins);
+          if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#7B1FA2', margins);
+          if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#388E3C', margins);
+          if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00ACC1', margins);
+          if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#D32F2F', margins);
         } else {
           // 单线图表
           if (visibleLines[selectedChartType]) {
             if (selectedChartType === 'arms') {
-              if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
-              if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
+              if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF6B35', margins);
+              if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#1976D2', margins);
             } else if (selectedChartType === 'thighs') {
-              if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-              if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
+              if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#7B1FA2', margins);
+              if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#388E3C', margins);
             } else if (selectedChartType === 'calves') {
-              if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-              if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
+              if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00ACC1', margins);
+              if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#D32F2F', margins);
             } else {
               this.drawLine(exportCtx, chartData, selectedChartType, width, height, null, margins);
             }
@@ -4404,12 +4497,15 @@ Page({
       arms: '#FF9800',
       thighs: '#607D8B',
       calves: '#00BCD4',
-      leftArm: '#FF9800',
-      rightArm: '#FFC107',
-      leftThigh: '#607D8B',
-      rightThigh: '#795548',
-      leftCalf: '#00BCD4',
-      rightCalf: '#009688'
+      // 改进手臂颜色对比度：橙色 vs 深蓝色
+      leftArm: '#FF6B35',
+      rightArm: '#1976D2',
+      // 改进大腿颜色对比度：深紫色 vs 绿色
+      leftThigh: '#7B1FA2',
+      rightThigh: '#388E3C',
+      // 改进小腿颜色对比度：青色 vs 深红色
+      leftCalf: '#00ACC1',
+      rightCalf: '#D32F2F'
     };
     
     const darkColors = {
@@ -4420,12 +4516,15 @@ Page({
       arms: '#FFB74D',
       thighs: '#90A4AE',
       calves: '#4DD0E1',
-      leftArm: '#FFB74D',
-      rightArm: '#FFCC02',
-      leftThigh: '#90A4AE',
-      rightThigh: '#A1887F',
-      leftCalf: '#4DD0E1',
-      rightCalf: '#26A69A'
+      // 改进手臂颜色对比度（深色主题）：亮橙色 vs 亮蓝色
+      leftArm: '#FF8A65',
+      rightArm: '#42A5F5',
+      // 改进大腿颜色对比度（深色主题）：亮紫色 vs 亮绿色
+      leftThigh: '#AB47BC',
+      rightThigh: '#66BB6A',
+      // 改进小腿颜色对比度（深色主题）：亮青色 vs 亮红色
+      leftCalf: '#26C6DA',
+      rightCalf: '#EF5350'
     };
     
     const colors = theme === 'dark' ? darkColors : lightColors;
