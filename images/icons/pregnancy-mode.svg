@@ -1,0 +1,28 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Baby silhouette -->
+  <circle cx="12" cy="8" r="3" stroke="#ec4899" stroke-width="2" fill="#fdf2f8"/>
+  
+  <!-- Baby body -->
+  <ellipse cx="12" cy="15" rx="4" ry="5" stroke="#ec4899" stroke-width="2" fill="#fdf2f8"/>
+  
+  <!-- Baby features -->
+  <circle cx="10.5" cy="7.5" r="0.5" fill="#ec4899"/>
+  <circle cx="13.5" cy="7.5" r="0.5" fill="#ec4899"/>
+  <path d="M11 9c0.5 0.5 1.5 0.5 2 0" stroke="#ec4899" stroke-width="1" stroke-linecap="round"/>
+  
+  <!-- Arms -->
+  <ellipse cx="8" cy="13" rx="1.5" ry="2.5" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+  <ellipse cx="16" cy="13" rx="1.5" ry="2.5" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.5"/>
+  
+  <!-- Heart symbol for love/care -->
+  <path d="M12 3c-1-2-4-2-4 1s4 4 4 4 4-1 4-4-3-3-4-1z" fill="#ef4444"/>
+  
+  <!-- Fertility symbols -->
+  <path d="M4 12c0-1 1-2 2-1.5s1 1.5 0 2.5-2-0.5-2-1z" fill="#10b981" opacity="0.7"/>
+  <path d="M18 12c0-1 1-2 2-1.5s1 1.5 0 2.5-2-0.5-2-1z" fill="#10b981" opacity="0.7"/>
+  
+  <!-- Planning calendar indicator -->
+  <rect x="2" y="19" width="4" height="3" rx="0.5" fill="#a855f7" opacity="0.8"/>
+  <line x1="3" y1="18.5" x2="3" y2="19.5" stroke="#a855f7" stroke-width="1"/>
+  <line x1="5" y1="18.5" x2="5" y2="19.5" stroke="#a855f7" stroke-width="1"/>
+</svg>

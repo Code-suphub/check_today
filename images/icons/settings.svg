@@ -1,0 +1,35 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Main gear -->
+  <circle cx="12" cy="12" r="3" stroke="#ec4899" stroke-width="2" fill="none"/>
+  <circle cx="12" cy="12" r="1.5" fill="#a855f7"/>
+  
+  <!-- Gear teeth -->
+  <rect x="11" y="4" width="2" height="3" rx="1" fill="#ec4899"/>
+  <rect x="11" y="17" width="2" height="3" rx="1" fill="#ec4899"/>
+  <rect x="4" y="11" width="3" height="2" rx="1" fill="#ec4899"/>
+  <rect x="17" y="11" width="3" height="2" rx="1" fill="#ec4899"/>
+  
+  <!-- Diagonal teeth -->
+  <rect x="17.5" y="5.5" width="2" height="2" rx="1" fill="#a855f7" transform="rotate(45 18.5 6.5)"/>
+  <rect x="17.5" y="16.5" width="2" height="2" rx="1" fill="#a855f7" transform="rotate(45 18.5 17.5)"/>
+  <rect x="4.5" y="5.5" width="2" height="2" rx="1" fill="#a855f7" transform="rotate(-45 5.5 6.5)"/>
+  <rect x="4.5" y="16.5" width="2" height="2" rx="1" fill="#a855f7" transform="rotate(-45 5.5 17.5)"/>
+  
+  <!-- Small gear -->
+  <circle cx="18" cy="6" r="1.5" stroke="#6366f1" stroke-width="1.5" fill="none"/>
+  <circle cx="18" cy="6" r="0.7" fill="#6366f1"/>
+  <rect x="17.5" y="3.5" width="1" height="1.5" rx="0.5" fill="#6366f1"/>
+  <rect x="17.5" y="7" width="1" height="1.5" rx="0.5" fill="#6366f1"/>
+  <rect x="16" y="5.5" width="1.5" height="1" rx="0.5" fill="#6366f1"/>
+  <rect x="18.5" y="5.5" width="1.5" height="1" rx="0.5" fill="#6366f1"/>
+  
+  <!-- Configuration indicators -->
+  <path d="M3 18h4m2 0h12" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="7" cy="18" r="1.5" fill="#10b981"/>
+  
+  <path d="M3 21h8m2 0h8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="11" cy="21" r="1.5" fill="#f59e0b"/>
+  
+  <!-- Adjustment handle -->
+  <path d="M12 8v8" stroke="#ec4899" stroke-width="1" stroke-linecap="round"/>
+</svg>

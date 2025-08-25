@@ -1,0 +1,48 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Chart background -->
+  <rect x="3" y="5" width="18" height="14" rx="2" stroke="#ec4899" stroke-width="2" fill="#fdf2f8"/>
+  
+  <!-- Grid lines -->
+  <line x1="7" y1="7" x2="7" y2="17" stroke="#f3e8ff" stroke-width="1"/>
+  <line x1="12" y1="7" x2="12" y2="17" stroke="#f3e8ff" stroke-width="1"/>
+  <line x1="17" y1="7" x2="17" y2="17" stroke="#f3e8ff" stroke-width="1"/>
+  <line x1="5" y1="10" x2="19" y2="10" stroke="#f3e8ff" stroke-width="1"/>
+  <line x1="5" y1="14" x2="19" y2="14" stroke="#f3e8ff" stroke-width="1"/>
+  
+  <!-- Cycle curve -->
+  <path d="M5 15 Q7 8 9 12 T13 9 Q15 12 17 10 T19 8" stroke="#ec4899" stroke-width="3" stroke-linecap="round" fill="none"/>
+  
+  <!-- Cycle data points -->
+  <circle cx="5" cy="15" r="1.5" fill="#ef4444"/>    <!-- Period start -->
+  <circle cx="9" cy="12" r="1.2" fill="#f59e0b"/>     <!-- Follicular -->
+  <circle cx="13" cy="9" r="1.5" fill="#22c55e"/>     <!-- Ovulation -->
+  <circle cx="17" cy="10" r="1.2" fill="#3b82f6"/>    <!-- Luteal -->
+  <circle cx="19" cy="8" r="1.5" fill="#a855f7"/>     <!-- Prediction -->
+  
+  <!-- Period flow bars -->
+  <rect x="4.5" y="13" width="1" height="4" fill="#ef4444" opacity="0.7"/>
+  <rect x="8.5" y="14" width="1" height="3" fill="#f59e0b" opacity="0.5"/>
+  <rect x="16.5" y="11" width="1" height="6" fill="#3b82f6" opacity="0.5"/>
+  
+  <!-- Trend arrow -->
+  <path d="M19 8l2-1v2l-2-1z" fill="#10b981"/>
+  <path d="M17 9l4-2" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+  
+  <!-- Legend indicators -->
+  <circle cx="2" cy="21" r="0.8" fill="#ef4444"/>
+  <text x="4" y="22" font-family="Arial" font-size="6" fill="#64748b">Period</text>
+  
+  <circle cx="8" cy="21" r="0.8" fill="#22c55e"/>
+  <text x="10" y="22" font-family="Arial" font-size="6" fill="#64748b">Ovulation</text>
+  
+  <circle cx="16" cy="21" r="0.8" fill="#a855f7"/>
+  <text x="18" y="22" font-family="Arial" font-size="6" fill="#64748b">Prediction</text>
+  
+  <!-- Cycle count -->
+  <rect x="2" y="2" width="6" height="2" rx="1" fill="#ec4899"/>
+  <text x="5" y="3.5" font-family="Arial" font-size="7" fill="#ffffff" text-anchor="middle">Cycle 6</text>
+  
+  <!-- Analysis indicator -->
+  <circle cx="20" cy="3" r="2" fill="#6366f1"/>
+  <path d="M19.5 3l0.5-0.5 1 1" stroke="#ffffff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,40 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Syringe body -->
+  <rect x="6" y="10" width="12" height="3" rx="1.5" stroke="#06b6d4" stroke-width="2" fill="#cffafe"/>
+  
+  <!-- Plunger -->
+  <rect x="4" y="10.5" width="3" height="2" rx="1" fill="#0891b2"/>
+  <circle cx="3" cy="11.5" r="1" fill="#0891b2"/>
+  
+  <!-- Needle -->
+  <rect x="18" y="11.2" width="4" height="0.6" fill="#64748b"/>
+  <path d="M22 11.5l1.5 0.3v-0.6l-1.5 0.3z" fill="#64748b"/>
+  
+  <!-- Medicine level -->
+  <rect x="7" y="10.8" width="8" height="1.4" rx="0.7" fill="#06b6d4"/>
+  <rect x="13" y="10.8" width="3" height="1.4" rx="0.7" fill="#0284c7"/>
+  
+  <!-- Measurement marks -->
+  <line x1="8" y1="9.5" x2="8" y2="10" stroke="#06b6d4" stroke-width="1"/>
+  <line x1="10" y1="9.5" x2="10" y2="10" stroke="#06b6d4" stroke-width="1"/>
+  <line x1="12" y1="9.5" x2="12" y2="10" stroke="#06b6d4" stroke-width="1"/>
+  <line x1="14" y1="9.5" x2="14" y2="10" stroke="#06b6d4" stroke-width="1"/>
+  <line x1="16" y1="9.5" x2="16" y2="10" stroke="#06b6d4" stroke-width="1"/>
+  
+  <!-- Medical cross -->
+  <circle cx="6" cy="6" r="3" fill="#10b981" opacity="0.2"/>
+  <path d="M6 4v4m-2-2h4" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+  
+  <!-- Long-acting indicator -->
+  <path d="M12 4c2 0 3 1 3 3s-1 3-3 3" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <circle cx="12" cy="4" r="0.8" fill="#06b6d4"/>
+  <circle cx="12" cy="7" r="0.8" fill="#0284c7"/>
+  
+  <!-- Schedule indicator -->
+  <rect x="4" y="17" width="16" height="2" rx="1" fill="#e2e8f0"/>
+  <rect x="5" y="17.5" width="3" height="1" rx="0.5" fill="#06b6d4"/>
+  <text x="10" y="18.5" font-family="Arial" font-size="8" fill="#64748b" text-anchor="middle">3 months</text>
+  
+  <!-- Injection site -->
+  <circle cx="18" cy="18" r="1.5" stroke="#f59e0b" stroke-width="1.5" fill="none" stroke-dasharray="2,1"/>
+</svg>

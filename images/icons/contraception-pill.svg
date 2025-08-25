@@ -1,0 +1,72 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Elegant pill blister pack design -->
+  <defs>
+    <linearGradient id="pillGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="pillGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f472b6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="packGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8fafc;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#e2e8f0;stop-opacity:1" />
+    </linearGradient>
+    <filter id="pillShadow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#000000" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  
+  <!-- Blister pack background -->
+  <rect x="3" y="5" width="18" height="14" rx="2" fill="url(#packGrad)" stroke="#cbd5e1" stroke-width="1" filter="url(#pillShadow)"/>
+  
+  <!-- Individual pill slots (3x7 grid) -->
+  <g opacity="0.8">
+    <!-- Row 1 -->
+    <circle cx="6" cy="8" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="9" cy="8" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="12" cy="8" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="15" cy="8" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="18" cy="8" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    
+    <!-- Row 2 -->
+    <circle cx="6" cy="12" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="9" cy="12" r="1.2" fill="url(#pillGrad1)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="12" cy="12" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="15" cy="12" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="18" cy="12" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    
+    <!-- Row 3 -->
+    <circle cx="6" cy="16" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="9" cy="16" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="12" cy="16" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="15" cy="16" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+    <circle cx="18" cy="16" r="1.2" fill="url(#pillGrad2)" stroke="#ffffff" stroke-width="0.5"/>
+  </g>
+  
+  <!-- Some pills taken (empty slots) -->
+  <circle cx="6" cy="8" r="1.2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.5" opacity="0.6"/>
+  <circle cx="9" cy="8" r="1.2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.5" opacity="0.6"/>
+  <circle cx="12" cy="8" r="1.2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.5" opacity="0.6"/>
+  
+  <!-- Current pill highlighted -->
+  <circle cx="15" cy="8" r="1.5" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.8"/>
+  
+  <!-- Days of week indicators -->
+  <rect x="4" y="3" width="16" height="1" rx="0.5" fill="#64748b" opacity="0.5"/>
+  
+  <!-- Weekly dividers -->
+  <path d="M7.5 5v14M10.5 5v14M13.5 5v14M16.5 5v14" stroke="#cbd5e1" stroke-width="0.3" opacity="0.7"/>
+  
+  <!-- Schedule reminder -->
+  <circle cx="20" cy="4" r="1.5" fill="#f59e0b" opacity="0.7"/>
+  <text x="20" y="5" font-family="sans-serif" font-size="6" fill="#ffffff" text-anchor="middle">!</text>
+  
+  <!-- Protection indicator -->
+  <circle cx="2" cy="20" r="1.5" fill="#10b981" opacity="0.6"/>
+  <path d="M1.3 20l0.4 0.4 0.8-0.8" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/>
+  
+  <!-- Brand/medical symbol -->
+  <path d="M20 20h2m-1-1v2" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+</svg>

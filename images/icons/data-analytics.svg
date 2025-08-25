@@ -1,0 +1,59 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Chart background with subtle gradient -->
+  <defs>
+    <linearGradient id="chartGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:0.1" />
+      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:0.3" />
+    </linearGradient>
+    <linearGradient id="barGrad1" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#ec4899;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="barGrad2" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#a78bfa;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="barGrad3" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#34d399;stop-opacity:1" />
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#3b82f6" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Chart container -->
+  <rect x="2" y="4" width="20" height="16" rx="2" fill="url(#chartGrad)" stroke="#e2e8f0" stroke-width="1" opacity="0.5"/>
+  
+  <!-- Grid lines -->
+  <path d="M4 6h16M4 9h16M4 12h16M4 15h16M4 18h16" stroke="#94a3b8" stroke-width="0.3" opacity="0.7"/>
+  <path d="M6 6v12M10 6v12M14 6v12M18 6v12" stroke="#94a3b8" stroke-width="0.3" opacity="0.5"/>
+  
+  <!-- Animated chart bars -->
+  <rect x="6" y="12" width="2.5" height="6" rx="1" fill="url(#barGrad1)" filter="url(#glow)"/>
+  <rect x="10" y="8" width="2.5" height="10" rx="1" fill="url(#barGrad2)" filter="url(#glow)"/>
+  <rect x="14" y="14" width="2.5" height="4" rx="1" fill="url(#barGrad3)" filter="url(#glow)"/>
+  <rect x="18" y="10" width="2.5" height="8" rx="1" fill="url(#barGrad1)" filter="url(#glow)"/>
+  
+  <!-- Trend line -->
+  <path d="M7 13 Q12 7 15 15 Q18 12 19 11" stroke="#f59e0b" stroke-width="2" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+  
+  <!-- Data points -->
+  <circle cx="7" cy="13" r="1.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="11.5" cy="9" r="1.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="15.5" cy="15" r="1.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="19" cy="11" r="1.5" fill="#ffffff" stroke="#f59e0b" stroke-width="2"/>
+  
+  <!-- Growth arrow -->
+  <path d="M20 3l2 2-2 2M20 3h2" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  
+  <!-- Percentage indicator -->
+  <circle cx="21" cy="6" r="2" fill="#10b981" opacity="0.2"/>
+  <text x="21" y="7" font-family="sans-serif" font-size="6" fill="#10b981" text-anchor="middle" font-weight="bold">%</text>
+  
+  <!-- Chart title decoration -->
+  <rect x="3" y="2" width="4" height="1" rx="0.5" fill="#64748b" opacity="0.7"/>
+  
+  <!-- Subtle shadow -->
+  <ellipse cx="12" cy="21" rx="9" ry="1" fill="#000000" opacity="0.05"/>
+</svg>
