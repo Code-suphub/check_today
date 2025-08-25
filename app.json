@@ -22,6 +22,7 @@
       "root": "calculators/finance",
       "name": "financePackage",
       "pages": [
+        "advanced-investment-calculator/index",
         "mortgage-calculator/index",
         "investment-calculator/index",
         "loan-calculator/index",

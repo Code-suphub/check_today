@@ -1,532 +1,1412 @@
 /**
- * 投资产品数据库
- * 基于React版本的完整投资产品分类体系
+ * 投资产品数据库 - 完整版
+ * 基于React版本的完整投资产品分类体系（96个产品）
  */
 
 // 投资分类定义
 const investmentCategories = [
   {
-    id: 'cash',
-    name: '现金存款',
-    icon: '🏦',
-    description: '无风险现金类产品',
-    riskRange: 'R0',
-    color: 'bg-green-100 text-green-800'
+    id: "cash",
+    name: "现金存款",
+    icon: "📊",
+    description: "无风险现金类产品",
+    riskRange: "R0",
+    color: "bg-green-100 text-green-800"
   },
   {
-    id: 'fixed-income',
-    name: '固定收益',
-    icon: '🛡️',
-    description: '债券及固收类产品',
-    riskRange: 'R1-R2',
-    color: 'bg-blue-100 text-blue-800'
+    id: "fixed-income",
+    name: "固定收益",
+    icon: "📊",
+    description: "债券及固收类产品",
+    riskRange: "R1-R2",
+    color: "bg-blue-100 text-blue-800"
   },
   {
-    id: 'equity',
-    name: '股票权益',
-    icon: '📈',
-    description: '股票及股票基金',
-    riskRange: 'R2-R4',
-    color: 'bg-purple-100 text-purple-800'
+    id: "equity",
+    name: "股票权益",
+    icon: "📊",
+    description: "股票及股票基金",
+    riskRange: "R2-R4",
+    color: "bg-purple-100 text-purple-800"
   },
   {
-    id: 'derivatives',
-    name: '衍生产品',
-    icon: '⚡',
-    description: '期货期权等衍生品',
-    riskRange: 'R3-R5',
-    color: 'bg-orange-100 text-orange-800'
+    id: "derivatives",
+    name: "衍生产品",
+    icon: "📊",
+    description: "期货期权等衍生品",
+    riskRange: "R3-R5",
+    color: "bg-orange-100 text-orange-800"
   },
   {
-    id: 'funds',
-    name: '基金资管',
-    icon: '📊',
-    description: '各类投资基金产品',
-    riskRange: 'R2-R4',
-    color: 'bg-indigo-100 text-indigo-800'
+    id: "funds",
+    name: "基金资管",
+    icon: "📊",
+    description: "各类投资基金产品",
+    riskRange: "R2-R4",
+    color: "bg-indigo-100 text-indigo-800"
   },
   {
-    id: 'insurance',
-    name: '保险产品',
-    icon: '☂️',
-    description: '保险理财产品',
-    riskRange: 'R1-R3',
-    color: 'bg-cyan-100 text-cyan-800'
+    id: "insurance",
+    name: "保险产品",
+    icon: "📊",
+    description: "保险理财产品",
+    riskRange: "R1-R3",
+    color: "bg-cyan-100 text-cyan-800"
   },
   {
-    id: 'real-estate',
-    name: '房地产',
-    icon: '🏠',
-    description: '房地产投资产品',
-    riskRange: 'R2-R4',
-    color: 'bg-emerald-100 text-emerald-800'
+    id: "real-estate",
+    name: "房地产",
+    icon: "📊",
+    description: "房地产投资产品",
+    riskRange: "R2-R4",
+    color: "bg-emerald-100 text-emerald-800"
   },
   {
-    id: 'crypto',
-    name: '加密资产',
-    icon: '₿',
-    description: '数字货币及DeFi',
-    riskRange: 'R4-R5',
-    color: 'bg-yellow-100 text-yellow-800'
+    id: "crypto",
+    name: "加密资产",
+    icon: "📊",
+    description: "数字货币及DeFi",
+    riskRange: "R4-R5",
+    color: "bg-yellow-100 text-yellow-800"
   },
   {
-    id: 'alternative',
-    name: '另类投资',
-    icon: '⭐',
-    description: '新兴另类投资品',
-    riskRange: 'R3-R5',
-    color: 'bg-rose-100 text-rose-800'
+    id: "alternative",
+    name: "另类投资",
+    icon: "📊",
+    description: "新兴另类投资品",
+    riskRange: "R3-R5",
+    color: "bg-rose-100 text-rose-800"
   }
 ];
 
-// 风险等级定义
-const riskLevels = [
-  { id: 'R0', name: 'R0 - 无风险', color: 'bg-green-100 text-green-800', description: '银行存款等无风险产品' },
-  { id: 'R1', name: 'R1 - 极低风险', color: 'bg-emerald-100 text-emerald-800', description: '国债、货币基金等' },
-  { id: 'R2', name: 'R2 - 低风险', color: 'bg-blue-100 text-blue-800', description: '投资级债券、保险产品等' },
-  { id: 'R3', name: 'R3 - 中等风险', color: 'bg-yellow-100 text-yellow-800', description: '股票基金、REITs等' },
-  { id: 'R4', name: 'R4 - 高风险', color: 'bg-orange-100 text-orange-800', description: '个股、商品期货等' },
-  { id: 'R5', name: 'R5 - 极高风险', color: 'bg-red-100 text-red-800', description: '杠杆产品、加密货币等' }
-];
-
-// 完整投资产品数据库
+// 投资产品数组
 const investmentAssets = [
   // A. 现金 & 存款（R0）
   {
-    id: 'demand-deposit',
-    name: '活期存款',
-    code: 'DEMAND',
-    category: 'cash',
-    subcategory: '活期存款',
-    risk: 'R0',
-    expectedReturn: '0.3%',
-    liquidity: '极高',
-    tags: ['监管', '流动性'],
-    description: '银行活期存款，随时存取',
-    currency: 'CNY',
-    minInvestment: '¥1',
-    algorithms: ['simple_interest']
+    id: "demand-deposit",
+    name: "活期存款",
+    code: "DEMAND",
+    category: "cash",
+    subcategory: "活期存款",
+    risk: "R0",
+    expectedReturn: "0.3%",
+    liquidity: "极高",
+    tags: ["监管", "流动性"],
+    description: "银行活期存款，随时存取",
+    currency: "CNY",
+    minInvestment: "¥1"
   },
   {
-    id: 'time-deposit-1y',
-    name: '1年期定期存款',
-    code: 'TD1Y',
-    category: 'cash',
-    subcategory: '定期存款',
-    risk: 'R0',
-    expectedReturn: '2.1%',
-    liquidity: '低',
-    tags: ['监管', '保本'],
-    description: '银行1年期定期存款产品',
-    currency: 'CNY',
-    minInvestment: '¥1,000',
-    algorithms: ['compound_interest']
+    id: "time-deposit-3m",
+    name: "3个月定期存款",
+    code: "TD3M",
+    category: "cash",
+    subcategory: "定期存款",
+    risk: "R0",
+    expectedReturn: "1.5%",
+    liquidity: "低",
+    tags: ["监管", "保本"],
+    description: "银行3个月定期存款产品",
+    currency: "CNY",
+    minInvestment: "¥1,000"
+  },
+  {
+    id: "time-deposit-1y",
+    name: "1年期定期存款",
+    code: "TD1Y",
+    category: "cash",
+    subcategory: "定期存款",
+    risk: "R0",
+    expectedReturn: "2.1%",
+    liquidity: "低",
+    tags: ["监管", "保本"],
+    description: "银行1年期定期存款产品",
+    currency: "CNY",
+    minInvestment: "¥1,000"
+  },
+  {
+    id: "large-deposit-certificate",
+    name: "大额存单",
+    code: "LDC",
+    category: "cash",
+    subcategory: "大额存单",
+    risk: "R0",
+    expectedReturn: "2.8%",
+    liquidity: "中",
+    tags: ["监管", "保本"],
+    description: "银行大额存单，收益率较高",
+    currency: "CNY",
+    minInvestment: "¥200,000"
+  },
+  {
+    id: "structured-deposit",
+    name: "结构性存款",
+    code: "STRUCT",
+    category: "cash",
+    subcategory: "结构性存款",
+    risk: "R0",
+    expectedReturn: "3.2%",
+    liquidity: "低",
+    tags: ["监管", "衍生品"],
+    description: "银行结构性存款产品",
+    currency: "CNY",
+    minInvestment: "¥50,000"
   },
 
   // B. 固收（R1-R2）
   {
-    id: 'china-treasury-10y',
-    name: '中国10年期国债',
-    code: '019666',
-    category: 'fixed-income',
-    subcategory: '国债',
-    risk: 'R1',
-    expectedReturn: '2.6%',
-    liquidity: '高',
-    tags: ['监管', '对冲'],
-    description: '中华人民共和国10年期国债',
-    region: '中国',
-    currency: 'CNY',
-    algorithms: ['bond_pricing', 'duration_analysis']
+    id: "china-treasury-10y",
+    name: "中国10年期国债",
+    code: "019666",
+    category: "fixed-income",
+    subcategory: "国债",
+    risk: "R1",
+    expectedReturn: "2.6%",
+    liquidity: "高",
+    tags: ["监管", "对冲"],
+    description: "中华人民共和国10年期国债",
+    region: "中国",
+    currency: "CNY"
   },
   {
-    id: 'us-treasury-10y',
-    name: '美国10年期国债',
-    code: 'US10Y',
-    category: 'fixed-income',
-    subcategory: '国债',
-    risk: 'R1',
-    expectedReturn: '4.2%',
-    liquidity: '高',
-    tags: ['监管', '对冲'],
-    description: '美国政府10年期国债',
-    region: '美国',
-    currency: 'USD',
-    algorithms: ['bond_pricing', 'duration_analysis']
+    id: "us-treasury-10y",
+    name: "美国10年期国债",
+    code: "US10Y",
+    category: "fixed-income",
+    subcategory: "国债",
+    risk: "R1",
+    expectedReturn: "4.2%",
+    liquidity: "高",
+    tags: ["监管", "对冲"],
+    description: "美国政府10年期国债",
+    region: "美国",
+    currency: "USD"
+  },
+  {
+    id: "german-bund-10y",
+    name: "德国10年期国债",
+    code: "DE10Y",
+    category: "fixed-income",
+    subcategory: "国债",
+    risk: "R1",
+    expectedReturn: "2.1%",
+    liquidity: "高",
+    tags: ["监管", "对冲"],
+    description: "德国政府10年期国债",
+    region: "欧洲",
+    currency: "EUR"
+  },
+  {
+    id: "policy-bank-bond",
+    name: "政策性金融债",
+    code: "POLICY",
+    category: "fixed-income",
+    subcategory: "政策性金融债",
+    risk: "R1",
+    expectedReturn: "2.8%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "国开行等政策性银行发行债券",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "local-government-bond",
+    name: "地方政府债",
+    code: "LOCAL",
+    category: "fixed-income",
+    subcategory: "地方债",
+    risk: "R1",
+    expectedReturn: "3.1%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "地方政府发行的债券",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "corporate-bond-aaa",
+    name: "AAA级企业债",
+    code: "CORP-AAA",
+    category: "fixed-income",
+    subcategory: "投资级企业债",
+    risk: "R2",
+    expectedReturn: "3.8%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "AAA评级投资级企业债券",
+    currency: "CNY"
+  },
+  {
+    id: "convertible-bond",
+    name: "可转换债券",
+    code: "CONVERT",
+    category: "fixed-income",
+    subcategory: "可转债",
+    risk: "R2",
+    expectedReturn: "5.2%",
+    liquidity: "高",
+    tags: ["监管", "衍生品"],
+    description: "可转换为股票的债券",
+    currency: "CNY"
+  },
+  {
+    id: "perpetual-bond",
+    name: "永续债",
+    code: "PERP",
+    category: "fixed-income",
+    subcategory: "永续债",
+    risk: "R2",
+    expectedReturn: "4.5%",
+    liquidity: "低",
+    tags: ["监管"],
+    description: "无到期日的债券产品",
+    currency: "CNY"
+  },
+  {
+    id: "money-market-fund",
+    name: "货币市场基金",
+    code: "MMF",
+    category: "fixed-income",
+    subcategory: "货币基金",
+    risk: "R1",
+    expectedReturn: "2.3%",
+    liquidity: "极高",
+    tags: ["监管", "流动性"],
+    description: "投资短期货币市场工具的基金",
+    currency: "CNY"
+  },
+  {
+    id: "short-term-bond-etf",
+    name: "短融ETF",
+    code: "STETF",
+    category: "fixed-income",
+    subcategory: "短融ETF",
+    risk: "R1",
+    expectedReturn: "2.8%",
+    liquidity: "高",
+    tags: ["监管", "流动性"],
+    description: "投资短期融资券的ETF",
+    currency: "CNY"
   },
 
   // C. 股票（R2-R4）
   {
-    id: 'csi300-etf',
-    name: '沪深300ETF',
-    code: '510300',
-    category: 'equity',
-    subcategory: 'A股ETF',
-    risk: 'R3',
-    expectedReturn: '8.5%',
-    liquidity: '极高',
-    tags: ['监管', '流动性'],
-    description: '跟踪沪深300指数的ETF',
-    region: '中国',
-    currency: 'CNY',
-    algorithms: ['dcf_valuation', 'capm', 'var_calculation']
+    id: "csi300-etf",
+    name: "沪深300ETF",
+    code: "510300",
+    category: "equity",
+    subcategory: "A股ETF",
+    risk: "R3",
+    expectedReturn: "8.5%",
+    liquidity: "极高",
+    tags: ["监管", "流动性"],
+    description: "跟踪沪深300指数的ETF",
+    region: "中国",
+    currency: "CNY"
   },
   {
-    id: 'spy-etf',
-    name: 'SPDR S&P 500 ETF',
-    code: 'SPY',
-    category: 'equity',
-    subcategory: '美股ETF',
-    risk: 'R3',
-    expectedReturn: '10.2%',
-    liquidity: '极高',
-    tags: ['监管'],
-    description: '跟踪标普500指数的ETF',
-    region: '美国',
-    currency: 'USD',
-    algorithms: ['dcf_valuation', 'capm', 'var_calculation']
+    id: "sse50-etf",
+    name: "上证50ETF",
+    code: "510050",
+    category: "equity",
+    subcategory: "A股ETF",
+    risk: "R3",
+    expectedReturn: "7.2%",
+    liquidity: "极高",
+    tags: ["监管", "流动性"],
+    description: "跟踪上证50指数的ETF",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "hsi-etf",
+    name: "恒生指数ETF",
+    code: "2828.HK",
+    category: "equity",
+    subcategory: "港股ETF",
+    risk: "R3",
+    expectedReturn: "6.8%",
+    liquidity: "高",
+    tags: ["监管"],
+    description: "跟踪恒生指数的ETF",
+    region: "香港",
+    currency: "HKD"
+  },
+  {
+    id: "spy-etf",
+    name: "SPDR S&P 500 ETF",
+    code: "SPY",
+    category: "equity",
+    subcategory: "美股ETF",
+    risk: "R3",
+    expectedReturn: "10.2%",
+    liquidity: "极高",
+    tags: ["监管"],
+    description: "跟踪标普500指数的ETF",
+    region: "美国",
+    currency: "USD"
+  },
+  {
+    id: "nikkei-etf",
+    name: "日经225ETF",
+    code: "1321.T",
+    category: "equity",
+    subcategory: "日股ETF",
+    risk: "R3",
+    expectedReturn: "7.8%",
+    liquidity: "高",
+    tags: ["监管"],
+    description: "跟踪日经225指数的ETF",
+    region: "日本",
+    currency: "JPY"
+  },
+  {
+    id: "dax-etf",
+    name: "DAX指数ETF",
+    code: "EXS1.DE",
+    category: "equity",
+    subcategory: "德股ETF",
+    risk: "R3",
+    expectedReturn: "8.9%",
+    liquidity: "高",
+    tags: ["监管"],
+    description: "跟踪德国DAX指数的ETF",
+    region: "德国",
+    currency: "EUR"
+  },
+  {
+    id: "sensex-etf",
+    name: "印度Sensex ETF",
+    code: "SENSEX",
+    category: "equity",
+    subcategory: "印股ETF",
+    risk: "R4",
+    expectedReturn: "12.5%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "跟踪印度Sensex指数的ETF",
+    region: "印度",
+    currency: "INR"
+  },
+  {
+    id: "ai-etf",
+    name: "AI人工智能ETF",
+    code: "AIETF",
+    category: "equity",
+    subcategory: "行业ETF",
+    risk: "R4",
+    expectedReturn: "15.3%",
+    liquidity: "高",
+    tags: ["监管", "科技"],
+    description: "投资人工智能相关股票的ETF",
+    currency: "USD"
+  },
+  {
+    id: "semiconductor-etf",
+    name: "半导体ETF",
+    code: "SOXX",
+    category: "equity",
+    subcategory: "行业ETF",
+    risk: "R4",
+    expectedReturn: "18.7%",
+    liquidity: "高",
+    tags: ["监管", "科技"],
+    description: "投资半导体行业股票的ETF",
+    currency: "USD"
+  },
+  {
+    id: "dividend-etf",
+    name: "红利ETF",
+    code: "510880",
+    category: "equity",
+    subcategory: "行业ETF",
+    risk: "R2",
+    expectedReturn: "6.8%",
+    liquidity: "高",
+    tags: ["监管", "红利"],
+    description: "投资高股息股票的ETF",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "esg-etf",
+    name: "ESG可持续发展ETF",
+    code: "ESG",
+    category: "equity",
+    subcategory: "行业ETF",
+    risk: "R3",
+    expectedReturn: "9.1%",
+    liquidity: "高",
+    tags: ["监管", "ESG"],
+    description: "投资ESG评级高的股票ETF",
+    currency: "USD"
+  },
+  {
+    id: "leveraged-etf-2x",
+    name: "2倍杠杆ETF",
+    code: "TQQQ",
+    category: "equity",
+    subcategory: "杠杆ETF",
+    risk: "R5",
+    expectedReturn: "25.6%",
+    liquidity: "高",
+    tags: ["衍生品", "杠杆"],
+    description: "2倍做多纳斯达克100的杠杆ETF",
+    currency: "USD"
+  },
+  {
+    id: "inverse-etf",
+    name: "反向ETF",
+    code: "SQQQ",
+    category: "equity",
+    subcategory: "反向ETF",
+    risk: "R5",
+    expectedReturn: "-12.3%",
+    liquidity: "高",
+    tags: ["衍生品", "对冲"],
+    description: "反向做空纳斯达克100的ETF",
+    currency: "USD"
   },
 
   // D. 衍生品（R3-R5）
   {
-    id: 'vanilla-call-option',
-    name: '看涨期权',
-    code: 'CALL',
-    category: 'derivatives',
-    subcategory: 'Vanilla期权',
-    risk: 'R5',
-    expectedReturn: '35.6%',
-    liquidity: '高',
-    tags: ['衍生品', '杠杆'],
-    description: '标准看涨期权',
-    currency: 'USD',
-    algorithms: ['black_scholes', 'greek_calculation', 'monte_carlo']
+    id: "csi300-futures",
+    name: "沪深300股指期货",
+    code: "IF",
+    category: "derivatives",
+    subcategory: "股指期货",
+    risk: "R4",
+    expectedReturn: "12.5%",
+    liquidity: "高",
+    tags: ["衍生品", "杠杆"],
+    description: "沪深300指数期货合约",
+    region: "中国",
+    currency: "CNY"
   },
   {
-    id: 'btc-perpetual',
-    name: 'BTC永续合约',
-    code: 'BTC-PERP',
-    category: 'derivatives',
-    subcategory: '永续合约',
-    risk: 'R5',
-    expectedReturn: '38.7%',
-    liquidity: '极高',
-    tags: ['衍生品', '链上', '杠杆'],
-    description: '比特币永续合约',
-    currency: 'USDT',
-    algorithms: ['funding_rate_arbitrage', 'var_calculation']
+    id: "crude-oil-futures",
+    name: "原油期货",
+    code: "CL",
+    category: "derivatives",
+    subcategory: "商品期货",
+    risk: "R5",
+    expectedReturn: "18.9%",
+    liquidity: "高",
+    tags: ["衍生品", "商品"],
+    description: "WTI原油期货合约",
+    currency: "USD"
+  },
+  {
+    id: "copper-futures",
+    name: "铜期货",
+    code: "HG",
+    category: "derivatives",
+    subcategory: "商品期货",
+    risk: "R4",
+    expectedReturn: "14.2%",
+    liquidity: "高",
+    tags: ["衍生品", "商品"],
+    description: "铜期货合约",
+    currency: "USD"
+  },
+  {
+    id: "gold-futures",
+    name: "黄金期货",
+    code: "GC",
+    category: "derivatives",
+    subcategory: "商品期货",
+    risk: "R3",
+    expectedReturn: "8.7%",
+    liquidity: "高",
+    tags: ["衍生品", "实物", "对冲"],
+    description: "黄金期货合约",
+    currency: "USD"
+  },
+  {
+    id: "natural-gas-futures",
+    name: "天然气期货",
+    code: "NG",
+    category: "derivatives",
+    subcategory: "商品期货",
+    risk: "R5",
+    expectedReturn: "22.1%",
+    liquidity: "高",
+    tags: ["衍生品", "商品"],
+    description: "天然气期货合约",
+    currency: "USD"
+  },
+  {
+    id: "treasury-futures",
+    name: "国债期货",
+    code: "TF",
+    category: "derivatives",
+    subcategory: "利率期货",
+    risk: "R3",
+    expectedReturn: "5.8%",
+    liquidity: "高",
+    tags: ["衍生品", "对冲"],
+    description: "10年期国债期货",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "carbon-futures",
+    name: "碳排放期货",
+    code: "CFI",
+    category: "derivatives",
+    subcategory: "碳排放期货",
+    risk: "R4",
+    expectedReturn: "16.3%",
+    liquidity: "中",
+    tags: ["衍生品", "ESG"],
+    description: "欧盟碳排放配额期货",
+    currency: "EUR"
+  },
+  {
+    id: "vanilla-call-option",
+    name: "看涨期权",
+    code: "CALL",
+    category: "derivatives",
+    subcategory: "Vanilla期权",
+    risk: "R5",
+    expectedReturn: "35.6%",
+    liquidity: "高",
+    tags: ["衍生品", "杠杆"],
+    description: "标准看涨期权",
+    currency: "USD"
+  },
+  {
+    id: "barrier-option",
+    name: "障碍期权",
+    code: "BARRIER",
+    category: "derivatives",
+    subcategory: "Barrier期权",
+    risk: "R5",
+    expectedReturn: "28.9%",
+    liquidity: "低",
+    tags: ["衍生品", "结构化"],
+    description: "带有障碍条件的期权",
+    currency: "USD"
+  },
+  {
+    id: "deribit-btc-option",
+    name: "Deribit BTC期权",
+    code: "BTC-OPT",
+    category: "derivatives",
+    subcategory: "加密期权",
+    risk: "R5",
+    expectedReturn: "45.2%",
+    liquidity: "中",
+    tags: ["衍生品", "链上"],
+    description: "Deribit平台比特币期权",
+    currency: "BTC"
+  },
+  {
+    id: "btc-perpetual",
+    name: "BTC永续合约",
+    code: "BTC-PERP",
+    category: "derivatives",
+    subcategory: "永续合约",
+    risk: "R5",
+    expectedReturn: "38.7%",
+    liquidity: "极高",
+    tags: ["衍生品", "链上", "杠杆"],
+    description: "比特币永续合约",
+    currency: "USDT"
+  },
+  {
+    id: "funding-rate-arbitrage",
+    name: "资金费率套利",
+    code: "FUNDING-ARB",
+    category: "derivatives",
+    subcategory: "资金费率套利",
+    risk: "R4",
+    expectedReturn: "12.8%",
+    liquidity: "高",
+    tags: ["衍生品", "链上", "套利"],
+    description: "永续合约资金费率套利策略",
+    currency: "USDT"
+  },
+  {
+    id: "snowball-note",
+    name: "雪球票据",
+    code: "SNOWBALL",
+    category: "derivatives",
+    subcategory: "结构化票据",
+    risk: "R4",
+    expectedReturn: "8.5%",
+    liquidity: "低",
+    tags: ["衍生品", "结构化"],
+    description: "雪球结构化票据产品",
+    currency: "CNY"
+  },
+  {
+    id: "phoenix-note",
+    name: "凤凰票据",
+    code: "PHOENIX",
+    category: "derivatives",
+    subcategory: "结构化票据",
+    risk: "R4",
+    expectedReturn: "9.2%",
+    liquidity: "低",
+    tags: ["衍生品", "结构化"],
+    description: "凤凰结构化票据产品",
+    currency: "CNY"
+  },
+  {
+    id: "shark-fin-note",
+    name: "鲨鱼鳍票据",
+    code: "SHARKFIN",
+    category: "derivatives",
+    subcategory: "结构化票据",
+    risk: "R3",
+    expectedReturn: "6.8%",
+    liquidity: "低",
+    tags: ["衍生品", "结构化"],
+    description: "鲨鱼鳍结构化票据产品",
+    currency: "USD"
   },
 
   // E. 基金 & 资管（R2-R4）
   {
-    id: 'money-market-fund',
-    name: '货币市场基金',
-    code: 'MMF',
-    category: 'funds',
-    subcategory: '货币基金',
-    risk: 'R1',
-    expectedReturn: '2.3%',
-    liquidity: '极高',
-    tags: ['监管', '流动性'],
-    description: '投资短期货币市场工具的基金',
-    currency: 'CNY',
-    algorithms: ['simple_interest', 'nav_calculation']
+    id: "qdii-fund",
+    name: "QDII基金",
+    code: "QDII",
+    category: "funds",
+    subcategory: "QDII",
+    risk: "R3",
+    expectedReturn: "9.8%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "投资海外市场的QDII基金",
+    currency: "CNY"
+  },
+  {
+    id: "fof-fund",
+    name: "FOF基金",
+    code: "FOF",
+    category: "funds",
+    subcategory: "FOF",
+    risk: "R3",
+    expectedReturn: "7.5%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "基金中基金产品",
+    currency: "CNY"
+  },
+  {
+    id: "reits-fund",
+    name: "REITs基金",
+    code: "REITS",
+    category: "funds",
+    subcategory: "REITs",
+    risk: "R3",
+    expectedReturn: "6.8%",
+    liquidity: "高",
+    tags: ["监管", "实物"],
+    description: "房地产投资信托基金",
+    currency: "CNY"
+  },
+  {
+    id: "rental-housing-reits",
+    name: "保障性租赁住房REITs",
+    code: "RENTAL-REITS",
+    category: "funds",
+    subcategory: "REITs",
+    risk: "R2",
+    expectedReturn: "5.2%",
+    liquidity: "中",
+    tags: ["监管", "实物", "ESG"],
+    description: "保障性租赁住房REITs产品",
+    region: "中国",
+    currency: "CNY"
+  },
+  {
+    id: "index-enhanced-fund",
+    name: "指数增强基金",
+    code: "INDEX-ENH",
+    category: "funds",
+    subcategory: "指数增强",
+    risk: "R3",
+    expectedReturn: "10.2%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "在指数基础上增强收益的基金",
+    currency: "CNY"
+  },
+  {
+    id: "smart-beta-fund",
+    name: "Smart Beta基金",
+    code: "SMART-BETA",
+    category: "funds",
+    subcategory: "Smart Beta",
+    risk: "R3",
+    expectedReturn: "11.5%",
+    liquidity: "中",
+    tags: ["监管"],
+    description: "基于因子投资的Smart Beta基金",
+    currency: "USD"
+  },
+  {
+    id: "quant-hedge-mom",
+    name: "量化对冲MOM",
+    code: "QUANT-MOM",
+    category: "funds",
+    subcategory: "量化对冲MOM",
+    risk: "R3",
+    expectedReturn: "8.9%",
+    liquidity: "低",
+    tags: ["对冲"],
+    description: "量化对冲管理人中管理人产品",
+    currency: "CNY"
+  },
+  {
+    id: "private-securities",
+    name: "私募证券基金",
+    code: "PRIVATE-SEC",
+    category: "funds",
+    subcategory: "私募证券",
+    risk: "R4",
+    expectedReturn: "15.6%",
+    liquidity: "低",
+    tags: ["私募"],
+    description: "私募证券投资基金",
+    currency: "CNY",
+    minInvestment: "¥1,000,000"
+  },
+  {
+    id: "venture-capital",
+    name: "VC风险投资",
+    code: "VC",
+    category: "funds",
+    subcategory: "私募股权",
+    risk: "R5",
+    expectedReturn: "25.8%",
+    liquidity: "极低",
+    tags: ["私募"],
+    description: "早期风险投资基金",
+    currency: "USD",
+    minInvestment: "$250,000"
+  },
+  {
+    id: "buyout-fund",
+    name: "Buyout并购基金",
+    code: "BUYOUT",
+    category: "funds",
+    subcategory: "私募股权",
+    risk: "R4",
+    expectedReturn: "18.9%",
+    liquidity: "极低",
+    tags: ["私募"],
+    description: "并购投资基金",
+    currency: "USD",
+    minInvestment: "$1,000,000"
+  },
+  {
+    id: "secondaries-fund",
+    name: "Secondaries二手份额",
+    code: "SECOND",
+    category: "funds",
+    subcategory: "私募股权",
+    risk: "R4",
+    expectedReturn: "16.2%",
+    liquidity: "极低",
+    tags: ["私募"],
+    description: "私募股权二手份额基金",
+    currency: "USD",
+    minInvestment: "$500,000"
   },
 
   // F. 保险（R1-R3）
   {
-    id: 'whole-life-insurance',
-    name: '增额终身寿险',
-    code: 'WHOLE-LIFE',
-    category: 'insurance',
-    subcategory: '增额终身寿',
-    risk: 'R1',
-    expectedReturn: '3.5%',
-    liquidity: '低',
-    tags: ['监管', '保障'],
-    description: '保额递增的终身寿险产品',
-    currency: 'CNY',
-    algorithms: ['actuarial_calculation', 'compound_interest']
+    id: "whole-life-insurance",
+    name: "增额终身寿险",
+    code: "WHOLE-LIFE",
+    category: "insurance",
+    subcategory: "增额终身寿",
+    risk: "R1",
+    expectedReturn: "3.5%",
+    liquidity: "低",
+    tags: ["监管", "保障"],
+    description: "保额递增的终身寿险产品",
+    currency: "CNY"
+  },
+  {
+    id: "annuity-insurance",
+    name: "年金保险",
+    code: "ANNUITY",
+    category: "insurance",
+    subcategory: "年金",
+    risk: "R1",
+    expectedReturn: "4.2%",
+    liquidity: "低",
+    tags: ["监管", "保障"],
+    description: "定期给付年金的保险产品",
+    currency: "CNY"
+  },
+  {
+    id: "universal-life",
+    name: "万能险",
+    code: "UNIVERSAL",
+    category: "insurance",
+    subcategory: "万能险",
+    risk: "R2",
+    expectedReturn: "4.8%",
+    liquidity: "中",
+    tags: ["监管", "保障"],
+    description: "灵活缴费的万能寿险",
+    currency: "CNY"
+  },
+  {
+    id: "investment-linked",
+    name: "投资连结险",
+    code: "INVEST-LINK",
+    category: "insurance",
+    subcategory: "投连险",
+    risk: "R3",
+    expectedReturn: "7.2%",
+    liquidity: "中",
+    tags: ["监管", "保障"],
+    description: "与投资账户连结的保险产品",
+    currency: "CNY"
   },
 
   // G. 房地产（R2-R4）
   {
-    id: 'residential-property',
-    name: '住宅房产',
-    code: 'RESIDENTIAL',
-    category: 'real-estate',
-    subcategory: '住宅',
-    risk: 'R3',
-    expectedReturn: '5.8%',
-    liquidity: '极低',
-    tags: ['实物'],
-    description: '住宅类房地产投资',
-    currency: 'CNY',
-    algorithms: ['real_estate_valuation', 'rental_yield']
+    id: "residential-property",
+    name: "住宅房产",
+    code: "RESIDENTIAL",
+    category: "real-estate",
+    subcategory: "住宅",
+    risk: "R3",
+    expectedReturn: "5.8%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "住宅类房地产投资",
+    currency: "CNY"
+  },
+  {
+    id: "commercial-property",
+    name: "商业地产",
+    code: "COMMERCIAL",
+    category: "real-estate",
+    subcategory: "商铺",
+    risk: "R4",
+    expectedReturn: "7.2%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "商业用途房地产投资",
+    currency: "CNY"
+  },
+  {
+    id: "overseas-property",
+    name: "海外房产",
+    code: "OVERSEAS-RE",
+    category: "real-estate",
+    subcategory: "海外地产",
+    risk: "R4",
+    expectedReturn: "8.5%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "海外房地产投资",
+    currency: "USD"
+  },
+  {
+    id: "real-estate-crowdfunding",
+    name: "房地产众筹",
+    code: "RE-CROWD",
+    category: "real-estate",
+    subcategory: "房地产众筹",
+    risk: "R3",
+    expectedReturn: "9.8%",
+    liquidity: "低",
+    tags: ["众筹"],
+    description: "房地产项目众筹投资",
+    currency: "CNY"
   },
 
   // H. 加密资产（R4-R5）
   {
-    id: 'bitcoin',
-    name: '比特币',
-    code: 'BTC',
-    category: 'crypto',
-    subcategory: '现货',
-    risk: 'R5',
-    expectedReturn: '45.6%',
-    liquidity: '极高',
-    tags: ['链上'],
-    description: '第一大加密货币比特币',
-    currency: 'USD',
-    algorithms: ['stock_to_flow', 'var_calculation', 'volatility_analysis']
+    id: "bitcoin",
+    name: "比特币",
+    code: "BTC",
+    category: "crypto",
+    subcategory: "现货",
+    risk: "R5",
+    expectedReturn: "45.6%",
+    liquidity: "极高",
+    tags: ["链上"],
+    description: "第一大加密货币比特币",
+    currency: "USD"
   },
   {
-    id: 'ethereum',
-    name: '以太坊',
-    code: 'ETH',
-    category: 'crypto',
-    subcategory: '现货',
-    risk: 'R5',
-    expectedReturn: '38.9%',
-    liquidity: '极高',
-    tags: ['链上', 'DeFi'],
-    description: '智能合约平台以太坊',
-    currency: 'USD',
-    algorithms: ['defi_yield_farming', 'staking_rewards', 'var_calculation']
+    id: "ethereum",
+    name: "以太坊",
+    code: "ETH",
+    category: "crypto",
+    subcategory: "现货",
+    risk: "R5",
+    expectedReturn: "38.9%",
+    liquidity: "极高",
+    tags: ["链上", "DeFi"],
+    description: "智能合约平台以太坊",
+    currency: "USD"
   },
   {
-    id: 'lido-staking',
-    name: 'Lido 质押',
-    code: 'stETH',
-    category: 'crypto',
-    subcategory: '质押',
-    risk: 'R4',
-    expectedReturn: '5.2%',
-    liquidity: '中',
-    tags: ['链上', '质押'],
-    description: '以太坊流动性质押',
-    currency: 'ETH',
-    algorithms: ['staking_rewards', 'defi_yield_calculation']
+    id: "binance-coin",
+    name: "币安币",
+    code: "BNB",
+    category: "crypto",
+    subcategory: "现货",
+    risk: "R5",
+    expectedReturn: "28.7%",
+    liquidity: "极高",
+    tags: ["链上"],
+    description: "币安交易所平台币",
+    currency: "USD"
+  },
+  {
+    id: "solana",
+    name: "Solana",
+    code: "SOL",
+    category: "crypto",
+    subcategory: "现货",
+    risk: "R5",
+    expectedReturn: "52.3%",
+    liquidity: "高",
+    tags: ["链上", "DeFi"],
+    description: "高性能区块链Solana",
+    currency: "USD"
+  },
+  {
+    id: "polygon",
+    name: "Polygon",
+    code: "MATIC",
+    category: "crypto",
+    subcategory: "现货",
+    risk: "R5",
+    expectedReturn: "35.2%",
+    liquidity: "高",
+    tags: ["链上", "Layer-2"],
+    description: "以太坊Layer 2扩容方案",
+    currency: "USD"
+  },
+  {
+    id: "arbitrum",
+    name: "Arbitrum",
+    code: "ARB",
+    category: "crypto",
+    subcategory: "Layer-2",
+    risk: "R5",
+    expectedReturn: "42.1%",
+    liquidity: "高",
+    tags: ["链上", "Layer-2"],
+    description: "Arbitrum Layer 2代币",
+    currency: "USD"
+  },
+  {
+    id: "optimism",
+    name: "Optimism",
+    code: "OP",
+    category: "crypto",
+    subcategory: "Layer-2",
+    risk: "R5",
+    expectedReturn: "38.6%",
+    liquidity: "高",
+    tags: ["链上", "Layer-2"],
+    description: "Optimism Layer 2代币",
+    currency: "USD"
+  },
+  {
+    id: "starknet",
+    name: "Starknet",
+    code: "STRK",
+    category: "crypto",
+    subcategory: "Layer-2",
+    risk: "R5",
+    expectedReturn: "55.8%",
+    liquidity: "中",
+    tags: ["链上", "Layer-2"],
+    description: "Starknet Layer 2代币",
+    currency: "USD"
+  },
+  {
+    id: "polkadot",
+    name: "Polkadot",
+    code: "DOT",
+    category: "crypto",
+    subcategory: "跨链",
+    risk: "R5",
+    expectedReturn: "29.4%",
+    liquidity: "高",
+    tags: ["链上", "跨链"],
+    description: "跨链协议Polkadot",
+    currency: "USD"
+  },
+  {
+    id: "cosmos",
+    name: "Cosmos",
+    code: "ATOM",
+    category: "crypto",
+    subcategory: "跨链",
+    risk: "R5",
+    expectedReturn: "31.7%",
+    liquidity: "高",
+    tags: ["链上", "跨链"],
+    description: "区块链互联网Cosmos",
+    currency: "USD"
+  },
+  {
+    id: "layerzero",
+    name: "LayerZero",
+    code: "ZRO",
+    category: "crypto",
+    subcategory: "跨链",
+    risk: "R5",
+    expectedReturn: "48.9%",
+    liquidity: "中",
+    tags: ["链上", "跨链"],
+    description: "全链互操作协议LayerZero",
+    currency: "USD"
+  },
+  {
+    id: "zcash",
+    name: "Zcash",
+    code: "ZEC",
+    category: "crypto",
+    subcategory: "隐私",
+    risk: "R5",
+    expectedReturn: "25.6%",
+    liquidity: "中",
+    tags: ["链上", "隐私"],
+    description: "隐私保护加密货币Zcash",
+    currency: "USD"
+  },
+  {
+    id: "findora",
+    name: "Findora",
+    code: "FRA",
+    category: "crypto",
+    subcategory: "隐私",
+    risk: "R5",
+    expectedReturn: "67.8%",
+    liquidity: "低",
+    tags: ["链上", "隐私"],
+    description: "隐私保护区块链Findora",
+    currency: "USD"
+  },
+  {
+    id: "monero",
+    name: "Monero",
+    code: "XMR",
+    category: "crypto",
+    subcategory: "隐私",
+    risk: "R5",
+    expectedReturn: "18.9%",
+    liquidity: "中",
+    tags: ["链上", "隐私"],
+    description: "匿名加密货币Monero",
+    currency: "USD"
+  },
+  {
+    id: "lido-dao",
+    name: "Lido DAO",
+    code: "LDO",
+    category: "crypto",
+    subcategory: "DeFi 2.0",
+    risk: "R5",
+    expectedReturn: "42.3%",
+    liquidity: "高",
+    tags: ["链上", "DeFi", "质押"],
+    description: "流动性质押协议Lido",
+    currency: "USD"
+  },
+  {
+    id: "pendle",
+    name: "Pendle",
+    code: "PENDLE",
+    category: "crypto",
+    subcategory: "DeFi 2.0",
+    risk: "R5",
+    expectedReturn: "89.7%",
+    liquidity: "中",
+    tags: ["链上", "DeFi"],
+    description: "收益代币化协议Pendle",
+    currency: "USD"
+  },
+  {
+    id: "compound",
+    name: "Compound",
+    code: "COMP",
+    category: "crypto",
+    subcategory: "DeFi 2.0",
+    risk: "R5",
+    expectedReturn: "35.8%",
+    liquidity: "高",
+    tags: ["链上", "DeFi"],
+    description: "去中心化借贷协议Compound",
+    currency: "USD"
+  },
+  {
+    id: "aave",
+    name: "Aave",
+    code: "AAVE",
+    category: "crypto",
+    subcategory: "DeFi 2.0",
+    risk: "R5",
+    expectedReturn: "28.4%",
+    liquidity: "高",
+    tags: ["链上", "DeFi"],
+    description: "去中心化借贷协议Aave",
+    currency: "USD"
+  },
+  {
+    id: "ondo-finance",
+    name: "Ondo Finance",
+    code: "ONDO",
+    category: "crypto",
+    subcategory: "RWA",
+    risk: "R4",
+    expectedReturn: "78.9%",
+    liquidity: "中",
+    tags: ["链上", "RWA"],
+    description: "现实世界资产代币化平台",
+    currency: "USD"
+  },
+  {
+    id: "centrifuge",
+    name: "Centrifuge",
+    code: "CFG",
+    category: "crypto",
+    subcategory: "RWA",
+    risk: "R4",
+    expectedReturn: "45.6%",
+    liquidity: "低",
+    tags: ["链上", "RWA"],
+    description: "现实资产DeFi协议Centrifuge",
+    currency: "USD"
+  },
+  {
+    id: "blur",
+    name: "Blur",
+    code: "BLUR",
+    category: "crypto",
+    subcategory: "NFT基础设施",
+    risk: "R5",
+    expectedReturn: "156.7%",
+    liquidity: "中",
+    tags: ["链上", "NFT"],
+    description: "NFT交易平台Blur",
+    currency: "USD"
+  },
+  {
+    id: "looksrare",
+    name: "LooksRare",
+    code: "LOOKS",
+    category: "crypto",
+    subcategory: "NFT基础设施",
+    risk: "R5",
+    expectedReturn: "89.3%",
+    liquidity: "低",
+    tags: ["链上", "NFT"],
+    description: "NFT交易平台LooksRare",
+    currency: "USD"
+  },
+  {
+    id: "rocket-pool",
+    name: "Rocket Pool",
+    code: "RPL",
+    category: "crypto",
+    subcategory: "质押",
+    risk: "R4",
+    expectedReturn: "32.1%",
+    liquidity: "中",
+    tags: ["链上", "质押"],
+    description: "去中心化以太坊质押协议",
+    currency: "USD"
+  },
+  {
+    id: "frax-share",
+    name: "Frax Share",
+    code: "FXS",
+    category: "crypto",
+    subcategory: "质押",
+    risk: "R5",
+    expectedReturn: "41.8%",
+    liquidity: "中",
+    tags: ["链上", "质押"],
+    description: "Frax协议治理代币",
+    currency: "USD"
+  },
+  {
+    id: "eigenlayer",
+    name: "EigenLayer",
+    code: "EIGEN",
+    category: "crypto",
+    subcategory: "质押",
+    risk: "R5",
+    expectedReturn: "67.4%",
+    liquidity: "低",
+    tags: ["链上", "质押"],
+    description: "重新质押协议EigenLayer",
+    currency: "USD"
+  },
+  {
+    id: "mev-arbitrage",
+    name: "MEV套利",
+    code: "MEV-ARB",
+    category: "crypto",
+    subcategory: "MEV套利",
+    risk: "R5",
+    expectedReturn: "125.6%",
+    liquidity: "高",
+    tags: ["链上", "套利"],
+    description: "最大可提取价值套利策略",
+    currency: "ETH"
+  },
+  {
+    id: "nexus-mutual",
+    name: "Nexus Mutual",
+    code: "NXM",
+    category: "crypto",
+    subcategory: "链上保险",
+    risk: "R4",
+    expectedReturn: "28.9%",
+    liquidity: "低",
+    tags: ["链上", "保险"],
+    description: "去中心化保险协议",
+    currency: "USD"
   },
 
   // I. 新兴 & 另类（R3-R5）
   {
-    id: 'carbon-credits-verra',
-    name: 'Verra碳信用',
-    code: 'VCS',
-    category: 'alternative',
-    subcategory: '碳信用',
-    risk: 'R4',
-    expectedReturn: '18.7%',
-    liquidity: '低',
-    tags: ['ESG', '实物'],
-    description: 'Verra标准碳信用额度',
-    currency: 'USD',
-    algorithms: ['commodity_pricing', 'esg_valuation']
+    id: "carbon-credits-verra",
+    name: "Verra碳信用",
+    code: "VCS",
+    category: "alternative",
+    subcategory: "碳信用",
+    risk: "R4",
+    expectedReturn: "18.7%",
+    liquidity: "低",
+    tags: ["ESG", "实物"],
+    description: "Verra标准碳信用额度",
+    currency: "USD"
+  },
+  {
+    id: "carbon-credits-gold",
+    name: "Gold Standard碳信用",
+    code: "GS",
+    category: "alternative",
+    subcategory: "碳信用",
+    risk: "R4",
+    expectedReturn: "22.3%",
+    liquidity: "低",
+    tags: ["ESG", "实物"],
+    description: "Gold Standard碳信用额度",
+    currency: "USD"
+  },
+  {
+    id: "renewable-energy-crowdfunding",
+    name: "可再生能源众筹",
+    code: "RENEW-CROWD",
+    category: "alternative",
+    subcategory: "可再生能源众筹",
+    risk: "R3",
+    expectedReturn: "12.5%",
+    liquidity: "极低",
+    tags: ["ESG", "众筹"],
+    description: "太阳能风能等项目众筹",
+    currency: "USD"
+  },
+  {
+    id: "art-investment",
+    name: "艺术品投资",
+    code: "ART",
+    category: "alternative",
+    subcategory: "艺术品",
+    risk: "R4",
+    expectedReturn: "15.8%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "艺术品收藏投资",
+    currency: "USD"
+  },
+  {
+    id: "wine-investment",
+    name: "红酒投资",
+    code: "WINE",
+    category: "alternative",
+    subcategory: "红酒",
+    risk: "R3",
+    expectedReturn: "9.8%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "精品红酒收藏投资",
+    currency: "USD"
+  },
+  {
+    id: "watch-investment",
+    name: "手表投资",
+    code: "WATCH",
+    category: "alternative",
+    subcategory: "手表",
+    risk: "R4",
+    expectedReturn: "13.2%",
+    liquidity: "极低",
+    tags: ["实物"],
+    description: "奢侈品手表收藏投资",
+    currency: "USD"
+  },
+  {
+    id: "domain-investment",
+    name: "域名投资",
+    code: "DOMAIN",
+    category: "alternative",
+    subcategory: "域名",
+    risk: "R5",
+    expectedReturn: "45.6%",
+    liquidity: "低",
+    tags: ["数字资产"],
+    description: "互联网域名投资",
+    currency: "USD"
   }
 ];
 
-// 投资标签
-const investmentTags = [
-  { id: 'regulated', name: '监管', color: 'bg-blue-100 text-blue-800' },
-  { id: 'liquidity', name: '流动性', color: 'bg-green-100 text-green-800' },
-  { id: 'hedge', name: '对冲', color: 'bg-purple-100 text-purple-800' },
-  { id: 'onchain', name: '链上', color: 'bg-yellow-100 text-yellow-800' },
-  { id: 'derivatives', name: '衍生品', color: 'bg-orange-100 text-orange-800' },
-  { id: 'physical', name: '实物', color: 'bg-gray-100 text-gray-800' },
-  { id: 'esg', name: 'ESG', color: 'bg-emerald-100 text-emerald-800' },
-  { id: 'defi', name: 'DeFi', color: 'bg-indigo-100 text-indigo-800' },
-  { id: 'staking', name: '质押', color: 'bg-violet-100 text-violet-800' },
-  { id: 'leverage', name: '杠杆', color: 'bg-red-100 text-red-800' },
-  { id: 'insurance', name: '保险', color: 'bg-cyan-100 text-cyan-800' }
-];
-
-/**
- * 投资产品数据服务
- */
-class InvestmentUniverseService {
-  
-  /**
-   * 获取所有分类
-   */
-  static getCategories() {
+// 导出模块
+module.exports = {
+  // 获取所有分类
+  getCategories() {
     return investmentCategories;
-  }
+  },
 
-  /**
-   * 获取所有资产
-   */
-  static getAllAssets() {
+  // 获取所有投资产品
+  getAssets() {
     return investmentAssets;
-  }
+  },
 
-  /**
-   * 根据ID获取资产
-   */
-  static getAssetById(id) {
+  // 根据ID获取资产
+  getAssetById(id) {
     return investmentAssets.find(asset => asset.id === id);
-  }
+  },
 
-  /**
-   * 根据分类获取资产
-   */
-  static getAssetsByCategory(categoryId) {
+  // 根据分类获取资产
+  getAssetsByCategory(categoryId) {
     return investmentAssets.filter(asset => asset.category === categoryId);
-  }
+  },
 
-  /**
-   * 根据风险等级获取资产
-   */
-  static getAssetsByRisk(riskLevel) {
+  // 根据风险等级获取资产
+  getAssetsByRisk(riskLevel) {
     return investmentAssets.filter(asset => asset.risk === riskLevel);
-  }
+  },
 
-  /**
-   * 搜索资产
-   */
-  static searchAssets(query) {
-    const lowercaseQuery = query.toLowerCase();
+  // 搜索资产
+  searchAssets(query) {
+    const q = query.toLowerCase();
     return investmentAssets.filter(asset => 
-      asset.name.toLowerCase().includes(lowercaseQuery) ||
-      asset.code.toLowerCase().includes(lowercaseQuery) ||
-      asset.description.toLowerCase().includes(lowercaseQuery) ||
-      asset.tags.some(tag => tag.toLowerCase().includes(lowercaseQuery))
+      asset.name.toLowerCase().includes(q) ||
+      asset.description.toLowerCase().includes(q) ||
+      asset.tags.some(tag => tag.toLowerCase().includes(q))
     );
   }
-
-  /**
-   * 获取风险等级定义
-   */
-  static getRiskLevels() {
-    return riskLevels;
-  }
-
-  /**
-   * 获取投资标签
-   */
-  static getInvestmentTags() {
-    return investmentTags;
-  }
-
-  /**
-   * 根据分类获取分类信息
-   */
-  static getCategoryById(categoryId) {
-    return investmentCategories.find(category => category.id === categoryId);
-  }
-
-  /**
-   * 获取资产的算法列表
-   */
-  static getAssetAlgorithms(assetId) {
-    const asset = this.getAssetById(assetId);
-    return asset ? asset.algorithms || [] : [];
-  }
-
-  /**
-   * 筛选资产
-   */
-  static filterAssets(filters = {}) {
-    let assets = [...investmentAssets];
-
-    // 按分类筛选
-    if (filters.category && filters.category !== 'all') {
-      assets = assets.filter(asset => asset.category === filters.category);
-    }
-
-    // 按风险等级筛选
-    if (filters.riskLevel && filters.riskLevel !== 'all') {
-      assets = assets.filter(asset => asset.risk === filters.riskLevel);
-    }
-
-    // 按标签筛选
-    if (filters.tags && filters.tags.length > 0) {
-      assets = assets.filter(asset => 
-        filters.tags.some(tag => asset.tags.includes(tag))
-      );
-    }
-
-    // 按流动性筛选
-    if (filters.liquidity) {
-      assets = assets.filter(asset => asset.liquidity === filters.liquidity);
-    }
-
-    // 按预期收益排序
-    if (filters.sortBy === 'expectedReturn') {
-      assets.sort((a, b) => {
-        const aReturn = parseFloat(a.expectedReturn.replace('%', ''));
-        const bReturn = parseFloat(b.expectedReturn.replace('%', ''));
-        return filters.sortOrder === 'desc' ? bReturn - aReturn : aReturn - bReturn;
-      });
-    }
-
-    return assets;
-  }
-
-  /**
-   * 获取投资建议
-   */
-  static getInvestmentAdvice(asset, userProfile = {}) {
-    const riskTolerance = userProfile.riskTolerance || 'moderate';
-    const investmentHorizon = userProfile.investmentHorizon || 'medium';
-    
-    const advice = {
-      suitability: this.calculateSuitability(asset, userProfile),
-      recommendations: [],
-      warnings: [],
-      tips: []
-    };
-
-    // 基于风险等级的建议
-    const riskLevel = asset.risk;
-    if (riskLevel === 'R5' && riskTolerance !== 'aggressive') {
-      advice.warnings.push('该产品风险极高，仅适合风险承受能力极强的投资者');
-    }
-
-    // 基于流动性的建议
-    if (asset.liquidity === '极低' && investmentHorizon === 'short') {
-      advice.warnings.push('该产品流动性较差，不适合短期投资');
-    }
-
-    // 基于产品特性的建议
-    if (asset.tags.includes('杠杆')) {
-      advice.tips.push('杠杆产品可能放大收益和损失，请谨慎使用');
-    }
-
-    if (asset.tags.includes('链上')) {
-      advice.tips.push('加密资产具有较高波动性，建议分散投资');
-    }
-
-    return advice;
-  }
-
-  /**
-   * 计算产品适合度
-   */
-  static calculateSuitability(asset, userProfile) {
-    let score = 50; // 基础分数
-
-    const riskMapping = { 'R0': 0, 'R1': 20, 'R2': 40, 'R3': 60, 'R4': 80, 'R5': 100 };
-    const userRiskMapping = { 'conservative': 20, 'moderate': 60, 'aggressive': 100 };
-    
-    const assetRisk = riskMapping[asset.risk] || 50;
-    const userRisk = userRiskMapping[userProfile.riskTolerance] || 50;
-
-    // 风险匹配度
-    const riskDiff = Math.abs(assetRisk - userRisk);
-    score -= riskDiff * 0.5;
-
-    // 流动性匹配度
-    const liquidityScore = {
-      '极高': 100, '高': 80, '中': 60, '低': 40, '极低': 20
-    };
-    const assetLiquidity = liquidityScore[asset.liquidity] || 50;
-    const requiredLiquidity = userProfile.liquidityNeed || 50;
-    const liquidityDiff = Math.abs(assetLiquidity - requiredLiquidity);
-    score -= liquidityDiff * 0.3;
-
-    return Math.max(0, Math.min(100, score));
-  }
-}
-
-module.exports = InvestmentUniverseService;
+};

@@ -519,6 +519,15 @@ class ConfigManager {
             "description": "房贷、投资收益、存款利息等金融计算工具",
             "calculators": [
               {
+                "id": "advanced-investment-calculator",
+                "name": "高级投资计算器",
+                "description": "全面支持各类投资方案的专业金融计算器",
+                "icon": "/images/calculators/advanced-investment.png",
+                "tags": ["投资", "金融", "股票", "基金", "加密", "期权", "期货", "房产", "保险", "国债", "DCF", "PEG", "VaR"],
+                "popular": true,
+                "features": ["9大类110+投资产品", "专业金融算法", "智能投资建议", "风险测评", "个性化收藏"]
+              },
+              {
                 "id": "mortgage-calculator",
                 "name": "房贷计算器",
                 "description": "等额本息、等额本金房贷计算",

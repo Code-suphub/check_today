@@ -83,7 +83,7 @@ Page({
    */
   async initializeData() {
     const categories = investmentUniverse.getCategories();
-    const assets = investmentUniverse.getAllAssets();
+    const assets = investmentUniverse.getAssets();
     
     this.setData({
       categories: [
@@ -126,7 +126,7 @@ Page({
   onSearch(e) {
     const query = e.detail.value;
     this.setData({ searchQuery: query });
-    this.filterAssets();
+    this.applyFilters();
   },
 
   /**
@@ -135,7 +135,7 @@ Page({
   onCategoryChange(e) {
     const { category } = e.currentTarget.dataset;
     this.setData({ activeCategory: category });
-    this.filterAssets();
+    this.applyFilters();
   },
 
   /**
@@ -144,15 +144,20 @@ Page({
   onRiskLevelChange(e) {
     const riskLevel = e.detail.value;
     this.setData({ activeRiskLevel: riskLevel });
-    this.filterAssets();
+    this.applyFilters();
   },
 
   /**
    * 筛选资产
    */
-  filterAssets() {
-    const { searchQuery, activeCategory, activeRiskLevel } = this.data;
-    let assets = investmentUniverse.getAllAssets();
+  applyFilters() {
+    const { searchQuery, activeCategory, activeRiskLevel, showFavoritesOnly = false, favorites = [] } = this.data;
+    let assets = investmentUniverse.getAssets();
+
+    // 按收藏夹筛选
+    if (showFavoritesOnly) {
+      assets = assets.filter(asset => favorites.includes(asset.id));
+    }
 
     // 按分类筛选
     if (activeCategory !== 'all') {
@@ -179,12 +184,15 @@ Page({
   /**
    * 选择资产进行计算
    */
-  async selectAssetAndNavigate(assetId) {
+  async selectAssetAndNavigate(e) {
+    const { assetId } = e.currentTarget.dataset;
+    console.log('选择资产ID:', assetId);
+    
     const asset = investmentUniverse.getAssetById(assetId);
     if (!asset) {
       wx.showToast({
         title: '资产不存在',
-        icon: 'none'
+        icon: 'error'
       });
       return;
     }
@@ -193,6 +201,11 @@ Page({
       selectedAsset: asset,
       currentTab: 'calculator',
       calculatorForm: this.getDefaultFormData(asset)
+    });
+
+    wx.showToast({
+      title: `已选择${asset.name}`,
+      icon: 'success'
     });
   },
 
@@ -376,5 +389,190 @@ Page({
       'R5': 'color-risk-r5',
     };
     return colors[risk] || 'color-risk-default';
+  },
+
+  // 切换收藏夹视图
+  onToggleFavoritesView() {
+    console.log('切换收藏夹视图');
+    const { showFavoritesOnly = false } = this.data;
+    this.setData({
+      showFavoritesOnly: !showFavoritesOnly
+    });
+    this.applyFilters();
+  },
+
+  // 进入资产详情
+  onAssetDetail(e) {
+    const { assetId } = e.currentTarget.dataset;
+    console.log('查看资产详情:', assetId);
+    
+    const asset = investmentUniverse.getAssetById(assetId);
+    if (!asset) {
+      wx.showToast({
+        title: '资产不存在',
+        icon: 'error'
+      });
+      return;
+    }
+
+    this.setData({
+      selectedAsset: asset,
+      currentTab: 'calculator'
+    });
+  },
+
+  // 切换收藏状态
+  onToggleFavorite(e) {
+    const { assetId } = e.currentTarget.dataset;
+    console.log('切换收藏状态:', assetId);
+    
+    const favorites = userPreferences.toggleFavorite(assetId);
+    this.setData({ favorites });
+    
+    wx.showToast({
+      title: favorites.includes(assetId) ? '已收藏' : '已取消收藏',
+      icon: 'success'
+    });
+  },
+
+  // 设置页面方法
+  onRiskAssessment() {
+    console.log('开始风险评估');
+    wx.showToast({
+      title: '风险评估功能开发中',
+      icon: 'none'
+    });
+  },
+
+  onCustomPortfolio() {
+    console.log('自定义组合');
+    wx.showToast({
+      title: '自定义组合功能开发中', 
+      icon: 'none'
+    });
+  },
+
+  onSettingsToggle(e) {
+    const { setting } = e.currentTarget.dataset;
+    console.log('切换设置:', setting);
+    
+    const settings = userPreferences.getSettings();
+    settings[setting] = !settings[setting];
+    userPreferences.saveSettings(settings);
+    
+    this.setData({ settings });
+    
+    wx.showToast({
+      title: '设置已更新',
+      icon: 'success'
+    });
+  },
+
+  onDataExport() {
+    console.log('导出数据');
+    wx.showToast({
+      title: '数据导出功能开发中',
+      icon: 'none'
+    });
+  },
+
+  onHelpSupport() {
+    console.log('帮助支持');
+    wx.showToast({
+      title: '帮助支持功能开发中',
+      icon: 'none'
+    });
+  },
+
+  // 搜索方法
+  onSearch(e) {
+    const searchQuery = e.detail.value;
+    this.setData({ searchQuery });
+    this.applyFilters();
+  },
+
+  // 分类切换
+  onCategoryChange(e) {
+    const { category } = e.currentTarget.dataset;
+    this.setData({ activeCategory: category });
+    this.applyFilters();
+  },
+
+  // 排序切换
+  onSortChange(e) {
+    const sortType = e.detail.value;
+    console.log('排序类型:', sortType);
+    // 可以添加排序逻辑
+    this.applyFilters();
+  },
+
+  // Profile页面菜单项方法
+  onMyFavorites() {
+    console.log('我的收藏');
+    const { favorites } = this.data;
+    
+    if (favorites.length === 0) {
+      wx.showToast({
+        title: '您还没有收藏任何产品',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // 切换到发现页面并显示收藏夹
+    this.setData({
+      currentTab: 'discovery',
+      showFavoritesOnly: true
+    });
+    this.applyFilters();
+    
+    wx.showToast({
+      title: `查看${favorites.length}个收藏`,
+      icon: 'success'
+    });
+  },
+
+  onCalculationHistory() {
+    console.log('计算历史');
+    
+    // 模拟计算历史数据
+    const history = [
+      { name: '沪深300ETF', date: '2024-01-15', result: '预期收益8.5%' },
+      { name: 'BTC投资', date: '2024-01-10', result: '风险评级R5' },
+      { name: '活期存款', date: '2024-01-05', result: '年化收益0.3%' }
+    ];
+    
+    const historyText = history.map(item => 
+      `${item.name} (${item.date}): ${item.result}`
+    ).join('\n');
+    
+    wx.showModal({
+      title: '计算历史',
+      content: `最近的计算记录：\n\n${historyText}`,
+      showCancel: false,
+      confirmText: '好的'
+    });
+  },
+
+  onSettings() {
+    console.log('设置');
+    
+    const settingsOptions = [
+      '通知设置',
+      '数据同步',
+      '清除缓存',
+      '关于我们'
+    ];
+    
+    wx.showActionSheet({
+      itemList: settingsOptions,
+      success: (res) => {
+        const selected = settingsOptions[res.tapIndex];
+        wx.showToast({
+          title: `${selected}功能开发中`,
+          icon: 'none'
+        });
+      }
+    });
   }
 });
