@@ -1945,27 +1945,27 @@
 }
 
 .legend-dot.left-arm {
-  background-color: #FF9800;
+  background-color: #1E88E5; /* Bright Blue - 左手臂 */
 }
 
 .legend-dot.right-arm {
-  background-color: #FFC107;
+  background-color: #E53935; /* Bright Red - 右手臂 */
 }
 
 .legend-dot.left-thigh {
-  background-color: #607D8B;
+  background-color: #43A047; /* Bright Green - 左大腿 */
 }
 
 .legend-dot.right-thigh {
-  background-color: #795548;
+  background-color: #8E24AA; /* Bright Purple - 右大腿 */
 }
 
 .legend-dot.left-calf {
-  background-color: #00BCD4;
+  background-color: #FB8C00; /* Bright Orange - 左小腿 */
 }
 
 .legend-dot.right-calf {
-  background-color: #009688;
+  background-color: #5D4037; /* Dark Brown - 右小腿 */
 }
 
 .legend-item.inactive .legend-dot {

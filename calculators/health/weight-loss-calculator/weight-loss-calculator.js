@@ -3176,21 +3176,34 @@ Page({
       
       // 绘制网格并获取边距信息（使用完整版本）
       const margins = this.drawCompleteGrid(ctx, res[0].width, res[0].height);
-      
+      console.log("selectedChartType", selectedChartType)
       // 根据图表类型绘制对应的线条
       if (selectedChartType === 'arms') {
         // 手臂围度 - 绘制左右两条线
-        if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
-        if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
+        if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#1E88E5', margins);
+        if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#E53935', margins);
       } else if (selectedChartType === 'thighs') {
         // 大腿围度 - 绘制左右两条线
-        if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
-        if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
+        if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#43A047', margins);
+        if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#8E24AA', margins);
       } else if (selectedChartType === 'calves') {
         // 小腿围度 - 绘制左右两条线
-        if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
-        if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
-      } else {
+        if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#FB8C00', margins);
+        if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#5D4037', margins);
+      } else if (selectedChartType === 'waist') {
+        // 腰围 - 绘制一条线
+        if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', res[0].width, res[0].height, '#9C27B0', margins);
+      } else if (selectedChartType === 'weight') {
+        // 体重 - 绘制一条线
+        if (visibleLines.weight) this.drawLine(ctx, chartData, 'weight', res[0].width, res[0].height, '#2196F3', margins);
+      } else if (selectedChartType === 'calories') {
+        // 体重 - 绘制一条线
+        if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', res[0].width, res[0].height, '#4CAF50', margins);
+      } else if (selectedChartType === 'exercise') {
+        // 身体脂肪率 - 绘制一条线
+        if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', res[0].width, res[0].height, '#FF5252', margins);
+      }
+      else {
         // 单线图表 - 绘制选中的线条
         this.drawLine(ctx, chartData, selectedChartType, res[0].width, res[0].height, null, margins);
       }
@@ -3237,12 +3250,12 @@ Page({
       
       // 身体维度线条
       if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', res[0].width, res[0].height, '#9C27B0', margins);
-      if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#FF9800', margins);
-      if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#FFC107', margins);
-      if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#607D8B', margins);
-      if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#795548', margins);
-      if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#00BCD4', margins);
-      if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#009688', margins);
+      if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', res[0].width, res[0].height, '#1E88E5', margins);
+      if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', res[0].width, res[0].height, '#E53935', margins);
+      if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', res[0].width, res[0].height, '#43A047', margins);
+      if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', res[0].width, res[0].height, '#8E24AA', margins);
+      if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', res[0].width, res[0].height, '#FB8C00', margins);
+      if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', res[0].width, res[0].height, '#5D4037', margins);
       
       // 在线条绘制完成后添加标题和标签
       this.drawChartTitlesAndLabels(ctx, res[0].width, res[0].height, margins.leftMargin);
@@ -3463,13 +3476,14 @@ Page({
   drawLine(ctx, data, type, width, height, color, margins) {
     if (!data || data.length === 0) return;
     
-    const colors = {
-      weight: '#2196F3',
-      calories: '#4CAF50', 
-      exercise: '#FF5252'
-    };
+    // const colors = {
+    //   weight: '#2196F3',
+    //   calories: '#4CAF50', 
+    //   exercise: '#FF5252'
+    // };
+    console.log("当前颜色 clour", color)
     
-    ctx.strokeStyle = color || colors[type];
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -3501,7 +3515,7 @@ Page({
     ctx.stroke();
     
     // 绘制数据点
-    ctx.fillStyle = color || colors[type];
+    ctx.fillStyle = color;
     data.forEach((point, index) => {
       const x = leftMargin + index * stepX;
       const y = topMargin + chartHeight - ((point[type] - min) / range) * chartHeight;
@@ -3750,26 +3764,27 @@ Page({
           if (visibleLines.calories) this.drawLine(ctx, chartData, 'calories', width, height, '#4CAF50', margins);
           if (visibleLines.exercise) this.drawLine(ctx, chartData, 'exercise', width, height, '#FF5252', margins);
           if (visibleLines.waist) this.drawLine(ctx, chartData, 'waist', width, height, '#9C27B0', margins);
-          if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#FF9800', margins);
-          if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#FFC107', margins);
-          if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-          if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#795548', margins);
-          if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-          if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#009688', margins);
+          if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#1E88E5', margins);
+          if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#E53935', margins);
+          if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#43A047', margins);
+          if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#8E24AA', margins);
+          if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#FB8C00', margins);
+          if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#5D4037', margins);
         } else {
+          console.log('************单线图表')
           // 单线图表
           if (visibleLines[selectedChartType]) {
             const margins = this.drawGrid(ctx, width, height);
             
             if (selectedChartType === 'arms') {
-              if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#FF9800', margins);
-              if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#FFC107', margins);
+              if (visibleLines.leftArm) this.drawLine(ctx, chartData, 'leftArm', width, height, '#1E88E5', margins);
+              if (visibleLines.rightArm) this.drawLine(ctx, chartData, 'rightArm', width, height, '#E53935', margins);
             } else if (selectedChartType === 'thighs') {
-              if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-              if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#795548', margins);
+              if (visibleLines.leftThigh) this.drawLine(ctx, chartData, 'leftThigh', width, height, '#43A047', margins);
+              if (visibleLines.rightThigh) this.drawLine(ctx, chartData, 'rightThigh', width, height, '#8E24AA', margins);
             } else if (selectedChartType === 'calves') {
-              if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-              if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#009688', margins);
+              if (visibleLines.leftCalf) this.drawLine(ctx, chartData, 'leftCalf', width, height, '#FB8C00', margins);
+              if (visibleLines.rightCalf) this.drawLine(ctx, chartData, 'rightCalf', width, height, '#5D4037', margins);
             } else {
               // 单线图表
               this.drawLine(ctx, chartData, selectedChartType, width, height, null, margins);
@@ -3936,7 +3951,7 @@ Page({
       return;
     }
     
-    console.log(`📈 drawLine: 绘制 ${dataType} 线条, 数据点数: ${dataPoints.length}`);
+    console.log(`📈 drawLine: 绘制 ${dataType} 线条, 数据点数: ${dataPoints.length}, 颜色: ${color}`);
     
     const minData = Math.min(...dataPoints);
     const maxData = Math.max(...dataPoints);
@@ -3947,7 +3962,7 @@ Page({
     
     ctx.save();
     ctx.beginPath();
-    ctx.strokeStyle = color || '#000000';
+    ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     
     let hasDrawnPoint = false;
@@ -3988,7 +4003,7 @@ Page({
       const pointSpacing = (width - margins.left - margins.right) / (numPoints - 1);
 
       ctx.beginPath();
-      ctx.strokeStyle = color || (theme === 'dark' ? '#ffffff' : '#000000');
+      ctx.strokeStyle = color || (theme === 'dark' ? '#ffffff' : '#2196F3');
       ctx.lineWidth = 2;
     } catch (error) {
       wx.hideLoading();
@@ -4034,25 +4049,34 @@ Page({
           if (visibleLines.calories) this.drawLine(exportCtx, chartData, 'calories', width, height, '#4CAF50', margins);
           if (visibleLines.exercise) this.drawLine(exportCtx, chartData, 'exercise', width, height, '#FF5252', margins);
           if (visibleLines.waist) this.drawLine(exportCtx, chartData, 'waist', width, height, '#9C27B0', margins);
-          if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
-          if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
-          if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-          if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
-          if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-          if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
+          if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#1E88E5', margins);
+          if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#E53935', margins);
+          if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#43A047', margins);
+          if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#8E24AA', margins);
+          if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#FB8C00', margins);
+          if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#5D4037', margins);
         } else {
+          console.log('#############单线图表')
           // 单线图表
           if (visibleLines[selectedChartType]) {
             if (selectedChartType === 'arms') {
-              if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#FF9800', margins);
-              if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#FFC107', margins);
+              if (visibleLines.leftArm) this.drawLine(exportCtx, chartData, 'leftArm', width, height, '#1E88E5', margins);
+              if (visibleLines.rightArm) this.drawLine(exportCtx, chartData, 'rightArm', width, height, '#E53935', margins);
             } else if (selectedChartType === 'thighs') {
-              if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#607D8B', margins);
-              if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#795548', margins);
+              if (visibleLines.leftThigh) this.drawLine(exportCtx, chartData, 'leftThigh', width, height, '#43A047', margins);
+              if (visibleLines.rightThigh) this.drawLine(exportCtx, chartData, 'rightThigh', width, height, '#8E24AA', margins);
             } else if (selectedChartType === 'calves') {
-              if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#00BCD4', margins);
-              if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#009688', margins);
-            } else {
+              if (visibleLines.leftCalf) this.drawLine(exportCtx, chartData, 'leftCalf', width, height, '#FB8C00', margins);
+              if (visibleLines.rightCalf) this.drawLine(exportCtx, chartData, 'rightCalf', width, height, '#5D4037', margins);
+            } else if (selectedChartType === 'waist') {
+              this.drawLine(exportCtx, chartData, 'waist', width, height, '#9C27B0', margins);
+            } else if (selectedChartType === 'weight') {
+              this.drawLine(exportCtx, chartData, 'weight', width, height, '#2196F3', margins);
+            } else if (selectedChartType === 'calories') {
+              this.drawLine(exportCtx, chartData, 'calories', width, height, '#4CAF50', margins);
+            } else if (selectedChartType === 'exercise') {
+              this.drawLine(exportCtx, chartData, 'exercise', width, height, '#FF5252', margins);
+            }else{
               this.drawLine(exportCtx, chartData, selectedChartType, width, height, null, margins);
             }
           }
@@ -4397,35 +4421,41 @@ Page({
   // 获取图表线条颜色
   getChartLineColor(chartType, theme) {
     const lightColors = {
-      weight: '#2196F3',
-      calories: '#4CAF50',
-      exercise: '#FF5252',
-      waist: '#9C27B0',
-      arms: '#FF9800',
-      thighs: '#607D8B',
-      calves: '#00BCD4',
-      leftArm: '#FF9800',
-      rightArm: '#FFC107',
-      leftThigh: '#607D8B',
-      rightThigh: '#795548',
-      leftCalf: '#00BCD4',
-      rightCalf: '#009688'
+      weight: '#2196F3',      // Blue - 体重
+      calories: '#4CAF50',    // Green - 热量
+      exercise: '#FF5252',    // Red - 运动
+      waist: '#9C27B0',       // Purple - 腰围
+      arms: '#FF9800',        // Orange (for general arms category)
+      thighs: '#795548',      // Brown (for general thighs category) 
+      calves: '#607D8B',      // Blue Grey (for general calves category)
+      // 左右手臂围度 - 高对比度组合
+      leftArm: '#1E88E5',     // Bright Blue - 左手臂
+      rightArm: '#E53935',    // Bright Red - 右手臂
+      // 左右大腿围度 - 高对比度组合  
+      leftThigh: '#43A047',   // Bright Green - 左大腿
+      rightThigh: '#8E24AA',  // Bright Purple - 右大腿
+      // 左右小腿围度 - 高对比度组合
+      leftCalf: '#FB8C00',    // Bright Orange - 左小腿
+      rightCalf: '#5D4037'    // Dark Brown - 右小腿
     };
     
     const darkColors = {
-      weight: '#64B5F6',
-      calories: '#81C784',
-      exercise: '#E57373',
-      waist: '#BA68C8',
-      arms: '#FFB74D',
-      thighs: '#90A4AE',
-      calves: '#4DD0E1',
-      leftArm: '#FFB74D',
-      rightArm: '#FFCC02',
-      leftThigh: '#90A4AE',
-      rightThigh: '#A1887F',
-      leftCalf: '#4DD0E1',
-      rightCalf: '#26A69A'
+      weight: '#64B5F6',      // Light Blue - 体重
+      calories: '#81C784',    // Light Green - 热量
+      exercise: '#EF5350',    // Light Red - 运动
+      waist: '#BA68C8',       // Light Purple - 腰围
+      arms: '#FFB74D',        // Light Orange
+      thighs: '#A1887F',      // Light Brown
+      calves: '#90A4AE',      // Light Blue Grey
+      // 左右手臂围度 - 深色主题高对比度
+      leftArm: '#42A5F5',     // Light Bright Blue - 左手臂
+      rightArm: '#EF5350',    // Light Bright Red - 右手臂
+      // 左右大腿围度 - 深色主题高对比度
+      leftThigh: '#66BB6A',   // Light Bright Green - 左大腿
+      rightThigh: '#AB47BC',  // Light Bright Purple - 右大腿
+      // 左右小腿围度 - 深色主题高对比度
+      leftCalf: '#FFA726',    // Light Bright Orange - 左小腿
+      rightCalf: '#8D6E63'    // Light Dark Brown - 右小腿
     };
     
     const colors = theme === 'dark' ? darkColors : lightColors;

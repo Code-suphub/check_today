@@ -1,5 +1,15 @@
 /* 高级单位转换器样式 - 仿照 React 版本设计 */
 
+/* 全局输入框样式 - 确保占位符居中 */
+input {
+  text-align: center !important;
+}
+
+input::placeholder {
+  text-align: center !important;
+  color: #999 !important;
+}
+
 .app-container {
   min-height: 100vh;
   background-color: #f5f5f5;
@@ -130,6 +140,12 @@
   flex: 1;
   font-size: 28rpx;
   color: #333;
+  text-align: center !important;
+}
+
+.search-input::placeholder {
+  text-align: center !important;
+  color: #999 !important;
 }
 
 /* 分类过滤器 */
@@ -575,6 +591,11 @@
   background: #f8f9fa;
   text-align: center;
   line-height: 1.2;
+}
+
+.value-input::placeholder {
+  text-align: center !important;
+  color: #999 !important;
 }
 
 .value-input:focus {
