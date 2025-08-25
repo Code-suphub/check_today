@@ -59,14 +59,14 @@
     <view class="quick-panel">
       <view class="quick-row">
         <view class="quick-label-btn {{quick.periodStart || quick.periodEnd ? 'active' : ''}}" bindtap="onPeriodButtonTap">
-          <text class="label-icon">🩸</text>
+          <text class="label-icon modern-icon">●</text>
           <text class="label-text">经期记录</text>
           <text class="label-status">{{quick.periodStart ? '开始' : quick.periodEnd ? '结束' : ''}}</text>
         </view>
       </view>
       <view class="quick-row">
         <view class="quick-label-btn" bindtap="onSexButtonTap">
-          <text class="label-icon">💕</text>
+          <text class="label-icon modern-icon">♥</text>
           <text class="label-text">爱爱</text>
           <text class="label-add-icon">+</text>
         </view>
@@ -146,7 +146,7 @@
         <!-- 经血量 -->
         <view wx:if="{{contentSettings.symptomRecord.flow}}" class="symptom-item">
           <view class="symptom-header">
-            <view class="symptom-icon flow">🩸</view>
+            <view class="symptom-icon flow modern-icon">●</view>
             <text class="symptom-label">经血量</text>
           </view>
           <view class="slider-container">
@@ -247,7 +247,7 @@
     <!-- 今日笔记 -->
     <view wx:if="{{contentSettings.symptomRecord.notes}}" class="notes-card">
       <view class="notes-header">
-        <text class="notes-icon">📝</text>
+        <text class="notes-icon modern-icon">◈</text>
         <text class="notes-title">今日笔记</text>
       </view>
       <textarea class="notes-input" 
@@ -270,7 +270,7 @@
     
     <!-- 日期范围选择 -->
     <view class="date-range-selector">
-      <text class="selector-label">📅 分析范围</text>
+      <text class="selector-label modern-icon">◐ 分析范围</text>
       <picker mode="selector" 
               range="{{analytics.dateRangeOptions}}" 
               range-key="label" 
@@ -287,7 +287,7 @@
     <view class="analytics-overview">
       <view class="overview-card gradient-pink">
         <view class="card-header">
-          <text class="card-icon">📅</text>
+          <text class="card-icon modern-icon">◐</text>
           <text class="card-label">平均周期</text>
         </view>
         <text class="card-value">{{analytics.avgCycleLength}}</text>
@@ -296,7 +296,7 @@
       
       <view class="overview-card gradient-red">
         <view class="card-header">
-          <text class="card-icon">🔴</text>
+          <text class="card-icon modern-icon">●</text>
           <text class="card-label">经期长度</text>
         </view>
         <text class="card-value">{{analytics.avgPeriodLength}}</text>
@@ -305,7 +305,7 @@
       
       <view class="overview-card gradient-blue">
         <view class="card-header">
-          <text class="card-icon">📈</text>
+          <text class="card-icon modern-icon">◆</text>
           <text class="card-label">预测准确率</text>
         </view>
         <text class="card-value">{{analytics.predictionAccuracy}}</text>
@@ -314,7 +314,7 @@
       
       <view class="overview-card gradient-green">
         <view class="card-header">
-          <text class="card-icon">📝</text>
+          <text class="card-icon modern-icon">◈</text>
           <text class="card-label">记录天数</text>
         </view>
         <text class="card-value">{{analytics.recordDays}}</text>
@@ -324,7 +324,7 @@
 
     <!-- 周期趋势图 -->
     <view wx:if="{{contentSettings.analytics.trendChart}}" class="analytics-section">
-      <view class="section-title">📊 周期长度趋势</view>
+      <view class="section-title modern-icon">◆ 周期长度趋势</view>
       <view class="trend-chart">
         <view class="chart-container">
           <view wx:for="{{analytics.cycleData}}" wx:key="cycle" class="chart-bar">
@@ -838,7 +838,7 @@
     <!-- 保存按钮 -->
     <view class="profile-actions">
       <button class="save-profile-btn" bindtap="savePersonalProfile">
-        <text class="btn-icon">💾</text>
+        <text class="btn-icon modern-icon">●</text>
         <text class="btn-text">保存档案</text>
       </button>
     </view>
@@ -847,22 +847,16 @@
   <!-- 知识中心 -->
   <view wx:if="{{activeTab === 5}}" class="knowledge-hub">
     
-    <!-- 头部标签切换 -->
+    <!-- 简化的头部 -->
     <view class="knowledge-header">
-      <view class="knowledge-tabs">
-        <view class="knowledge-tab {{knowledgeActiveTab==='articles'?'active':''}}" data-tab="articles" bindtap="switchKnowledgeTab">
-          <text class="tab-icon">📖</text>
-          <text class="tab-text">知识文章</text>
-        </view>
-        <view class="knowledge-tab {{knowledgeActiveTab==='community'?'active':''}}" data-tab="community" bindtap="switchKnowledgeTab">
-          <text class="tab-icon">👥</text>
-          <text class="tab-text">社群讨论</text>
-        </view>
+      <view class="knowledge-title">
+        <text class="title-icon modern-icon">◉</text>
+        <text class="title-text">知识文章</text>
       </view>
     </view>
 
     <!-- 知识文章内容 -->
-    <view wx:if="{{knowledgeActiveTab==='articles'}}" class="articles-section">
+    <view class="articles-section">
       
       <!-- 分类筛选 -->
       <view class="category-filter">
@@ -891,7 +885,7 @@
             <view class="article-image">
               <text class="image-emoji">{{item.image}}</text>
               <view wx:if="{{item.isVideo}}" class="video-indicator">
-                <text class="play-icon">▶️</text>
+                <text class="play-icon modern-icon">▶</text>
               </view>
             </view>
             <view class="article-category">
@@ -905,74 +899,24 @@
             
             <view class="article-meta">
               <view class="meta-item">
-                <text class="meta-icon">⏱️</text>
+                <text class="meta-icon modern-icon">◐</text>
                 <text class="meta-text">{{item.readTime}}</text>
               </view>
               <view class="meta-item">
-                <text class="meta-icon">⭐</text>
+                <text class="meta-icon modern-icon">◆</text>
                 <text class="meta-text">{{item.rating}}</text>
               </view>
             </view>
           </view>
         </view>
       </view>
-    </view>
-
-    <!-- 社群讨论内容 -->
-    <view wx:if="{{knowledgeActiveTab==='community'}}" class="community-section">
       
-      <!-- 发布新帖 -->
-      <view class="new-post-card">
-        <view class="post-header">
-          <text class="post-icon">💝</text>
-          <text class="post-title">分享你的经验</text>
-        </view>
-        <view class="post-input-area">
-          <textarea class="post-textarea" 
-                    value="{{newPostContent}}" 
-                    bindinput="onNewPostInput"
-                    placeholder="分享你的经验、疑问或者给其他姐妹一些建议..."
-                    maxlength="500"></textarea>
-        </view>
-        <view class="post-actions">
-          <label class="anonymous-checkbox">
-            <checkbox value="{{newPostAnonymous}}" bindchange="toggleAnonymousPost"/>
-            <text class="checkbox-text">匿名发布</text>
-          </label>
-          <button class="publish-btn" bindtap="publishNewPost">发布</button>
-        </view>
-      </view>
-
-      <!-- 社群帖子列表 -->
-      <view class="community-posts">
-        <view wx:for="{{communityPosts}}" wx:key="id" 
-              class="community-post" 
-              data-id="{{item.id}}" 
-              bindtap="viewPostDetail">
-          
-          <view class="post-user-info">
-            <view class="user-avatar {{item.isAnonymous ? 'anonymous' : ''}}">
-              <text class="avatar-text">{{item.isAnonymous ? '🤗' : item.author.charAt(0)}}</text>
-            </view>
-            <view class="user-details">
-              <text class="user-name">{{item.author}}</text>
-              <text class="post-time">{{item.timeAgo}}</text>
-            </view>
-          </view>
-          
-          <view class="post-content">
-            <view class="post-topic">{{item.topic}}</view>
-            <view class="post-excerpt">{{item.excerpt}}</view>
-          </view>
-          
-          <view class="post-footer">
-            <view class="reply-info">
-              <text class="reply-icon">💬</text>
-              <text class="reply-count">{{item.replies}} 回复</text>
-            </view>
-            <view class="view-detail-btn">查看详情</view>
-          </view>
-        </view>
+      <!-- 导出功能 -->
+      <view class="knowledge-export-section">
+        <button class="export-btn primary full-width" bindtap="exportAnalysisReport">
+          <text class="btn-icon modern-icon">◆</text>
+          <text class="btn-text">导出知识文章长截屏</text>
+        </button>
       </view>
     </view>
   </view>
@@ -1394,15 +1338,15 @@
       </view>
       <view class="sheet-options">
         <view class="option-item" data-type="start" bindtap="onPeriodOptionSelect">
-          <text class="option-icon">🩸</text>
+          <text class="option-icon modern-icon">●</text>
           <text class="option-text">经期开始</text>
         </view>
         <view class="option-item" data-type="end" bindtap="onPeriodOptionSelect">
-          <text class="option-icon">✅</text>
+          <text class="option-icon modern-icon">◎</text>
           <text class="option-text">经期结束</text>
         </view>
         <view class="option-item" data-type="none" bindtap="onPeriodOptionSelect">
-          <text class="option-icon">❌</text>
+          <text class="option-icon modern-icon">✖</text>
           <text class="option-text">无经期</text>
         </view>
       </view>
@@ -1418,14 +1362,14 @@
       </view>
       <view class="sheet-options">
         <view class="option-item" data-type="none" bindtap="onSexOptionSelect">
-          <text class="option-icon">❌</text>
+          <text class="option-icon modern-icon">✖</text>
           <text class="option-text">无</text>
         </view>
         <view wx:for="{{contraceptionOptions}}" wx:key="id" wx:if="{{item.id > 0}}"
               class="option-item" 
               data-contraception="{{item.id}}" 
               bindtap="onSexOptionSelect">
-          <text class="option-icon" style="color: {{item.color}};">{{item.icon}}</text>
+          <text class="option-icon modern-icon" style="color: {{item.color}};">{{item.icon}}</text>
           <text class="option-text">{{item.name}}</text>
         </view>
       </view>

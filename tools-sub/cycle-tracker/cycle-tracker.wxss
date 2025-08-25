@@ -1553,6 +1553,35 @@
   margin-right:8rpx;
 }
 
+/* 知识中心简化头部样式 */
+.knowledge-title{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:32rpx 0;
+  background:linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+  border-radius:24rpx;
+  margin:16rpx 24rpx;
+}
+
+.title-icon{
+  font-size:32rpx;
+  margin-right:12rpx;
+  color:#fff;
+}
+
+.title-text{
+  font-size:36rpx;
+  font-weight:700;
+  color:#fff;
+}
+
+/* 知识中心导出功能样式 */
+.knowledge-export-section{
+  margin:32rpx 24rpx;
+  padding:24rpx 0;
+}
+
 /* 顶部功能导航 */
 .nav-wrapper{
   background:linear-gradient(135deg, rgba(236,72,153,0.03) 0%, rgba(168,85,247,0.03) 100%);
@@ -3179,12 +3208,18 @@
 .form-input,
 .form-textarea{
   width:100%;
-  padding:16rpx;
+  padding: 0 24rpx;
+  height: 60rpx;       
+  line-height: 60rpx;
   border:2rpx solid #e5e7eb;
   border-radius:12rpx;
   font-size:28rpx;
   color:#1f2937;
   background:#fff;
+  text-align: center;
+  display: flex;
+  align-items: center;   /* 垂直居中 */
+  justify-content: center; /* 水平居中（可选） */
 }
 
 .form-textarea{

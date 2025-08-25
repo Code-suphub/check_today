@@ -180,13 +180,13 @@ Page({
     quick: { periodStart: false, periodEnd: false, sexYes: false, bbt: '', weight: '', moodIndex: 0, note: '', contraceptionId: 0 },
     // 底部标签栏数据
     tabs: [
-      { name: '日历', icon: '📅' },
-      { name: '症状记录', icon: '🩺' },
-      { name: '数据分析', icon: '📊' },
-      { name: '备孕模式', icon: '👶' },
-      { name: '个人档案', icon: '👤' },
-      { name: '知识中心', icon: '📖' },
-      { name: '设置', icon: '⚙️' }
+      { name: '日历', icon: '◐' },
+      { name: '症状记录', icon: '◈' },
+      { name: '数据分析', icon: '◆' },
+      { name: '备孕模式', icon: '◇' },
+      { name: '个人档案', icon: '●' },
+      { name: '知识中心', icon: '◉' },
+      { name: '设置', icon: '◎' }
     ],
     // 控制避孕措施下拉框显示
     showContraceptionDropdown: false,
@@ -1230,8 +1230,8 @@ Page({
       ctx.setFillStyle('#6b7280');
       ctx.setFontSize(14);
       ctx.setTextAlign('center');
-      ctx.fillText('💡 此报告仅供参考，如有异常请咨询医生', width/2, currentY);
-      ctx.fillText('💕 祝您健康愉快！', width/2, currentY + 30);
+      ctx.fillText('◉ 此报告仅供参考，如有异常请咨询医生', width/2, currentY);
+      ctx.fillText('♥ 祝您健康愉快！', width/2, currentY + 30);
       
       ctx.draw(false, () => {
         setTimeout(() => {
@@ -1365,12 +1365,12 @@ Page({
     ctx.setFillStyle('#1f2937');
     ctx.setFontSize(20);
     ctx.setTextAlign('left');
-    ctx.fillText('🔮 智能预测', 60, startY);
+    ctx.fillText('◆ 智能预测', 60, startY);
     
     const predData = [
-      { label: '下次经期', value: predictions.nextPeriod || '--', icon: '🔴' },
-      { label: '下次排卵', value: predictions.ovulation || '--', icon: '🌸' },
-      { label: '易孕窗口', value: predictions.fertileWindow || '--', icon: '💕' }
+      { label: '下次经期', value: predictions.nextPeriod || '--', icon: '●' },
+      { label: '下次排卵', value: predictions.ovulation || '--', icon: '◉' },
+              { label: '易孕窗口', value: predictions.fertileWindow || '--', icon: '♥' }
     ];
     
     predData.forEach((pred, index) => {
@@ -3650,25 +3650,32 @@ Page({
         data: '\uFEFF' + csvContent, // 添加BOM防止中文乱码
         encoding: 'utf8',
         success: () => {
-          // 尝试打开文件
-          wx.openDocument({
-            filePath,
-            fileType: 'csv',
-            success: () => {
-              wx.hideLoading();
-              wx.showToast({
-                title: '导出成功',
-                icon: 'success'
-              });
-            },
-            fail: (err) => {
-              console.error('打开文件失败:', err);
-              wx.hideLoading();
-              wx.showModal({
-                title: 'CSV导出成功',
-                content: `文件已保存到:\n${filePath}\n\n共导出 ${csvData.length - 8} 条记录`,
-                showCancel: false
-              });
+          wx.hideLoading();
+          wx.showModal({
+            title: 'CSV导出成功',
+            content: `文件已保存到:\n${filePath}\n\n共导出 ${Math.max(0, csvData.length - 8)} 条记录\n\n您可以通过文件管理器找到此文件`,
+            confirmText: '分享文件',
+            cancelText: '确定',
+            success: (res) => {
+              if (res.confirm) {
+                // 用户选择分享文件
+                wx.shareFileMessage({
+                  filePath: filePath,
+                  success: () => {
+                    wx.showToast({ title: '分享成功', icon: 'success' });
+                  },
+                  fail: (err) => {
+                    console.log('分享失败:', err);
+                    // 如果分享失败，尝试复制文件路径
+                    wx.setClipboardData({
+                      data: filePath,
+                      success: () => {
+                        wx.showToast({ title: '文件路径已复制', icon: 'success' });
+                      }
+                    });
+                  }
+                });
+              }
             }
           });
         },
@@ -3691,11 +3698,16 @@ Page({
       // 创建临时画布
       const ctx = wx.createCanvasContext('reportCanvas', this);
       
-      // 设置画布尺寸
-      const canvasWidth = 750;
-      const canvasHeight = 1200;
-      
-      this.generateReportCanvas(ctx, canvasWidth, canvasHeight);
+      // 根据当前页面类型决定导出内容
+      if (this.data.activeTab === 5) {
+        // 知识中心页面 - 导出知识文章长截屏
+        this.generateKnowledgeLongScreenshot(ctx);
+      } else {
+        // 数据分析页面 - 导出分析报告
+        const canvasWidth = 750;
+        const canvasHeight = 1200;
+        this.generateReportCanvas(ctx, canvasWidth, canvasHeight);
+      }
       
     } catch (error) {
       wx.hideLoading();
@@ -3779,6 +3791,135 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: '报告生成失败', icon: 'error' });
       console.error('绘制报告失败:', error);
+    }
+  },
+
+  // 生成知识中心长截屏
+  generateKnowledgeLongScreenshot(ctx) {
+    try {
+      const canvasWidth = 750;
+      const articles = this.data.filteredArticles || [];
+      const articleHeight = 220; // 每篇文章的高度
+      const headerHeight = 160; // 头部高度
+      const padding = 40; // 内边距
+      const canvasHeight = headerHeight + (articles.length * articleHeight) + padding * 2;
+      
+      // 设置白色背景
+      ctx.setFillStyle('#ffffff');
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      
+      // 绘制头部背景
+      const gradient = ctx.createLinearGradient(0, 0, canvasWidth, headerHeight);
+      gradient.addColorStop(0, '#ec4899');
+      gradient.addColorStop(1, '#a855f7');
+      ctx.setFillStyle(gradient);
+      ctx.fillRect(0, 0, canvasWidth, headerHeight);
+      
+      // 绘制标题
+      ctx.setFillStyle('#ffffff');
+      ctx.setFontSize(42);
+      ctx.setTextAlign('center');
+      ctx.fillText('生理周期知识中心', canvasWidth / 2, 70);
+      
+      // 绘制副标题
+      ctx.setFontSize(24);
+      ctx.fillText('专业医学知识，守护女性健康', canvasWidth / 2, 110);
+      
+      // 绘制文章列表
+      let currentY = headerHeight + padding;
+      articles.forEach((article, index) => {
+        this.drawArticleCard(ctx, article, padding, currentY, canvasWidth - padding * 2, articleHeight - 20);
+        currentY += articleHeight;
+      });
+      
+      // 绘制底部信息
+      ctx.setFillStyle('#6b7280');
+      ctx.setFontSize(20);
+      ctx.setTextAlign('center');
+      const footerY = currentY + 20;
+      const timestamp = new Date().toLocaleDateString('zh-CN');
+      ctx.fillText(`生成时间：${timestamp}`, canvasWidth / 2, footerY);
+      ctx.fillText('◉ 仅供参考，如有疑问请咨询专业医生', canvasWidth / 2, footerY + 30);
+      
+      const finalHeight = footerY + 60;
+      
+      // 绘制完成后生成图片
+      ctx.draw(false, () => {
+        setTimeout(() => {
+          wx.canvasToTempFilePath({
+            canvasId: 'reportCanvas',
+            width: canvasWidth,
+            height: finalHeight,
+            destWidth: canvasWidth,
+            destHeight: finalHeight,
+            success: (res) => {
+              this.saveImageToPhotos(res.tempFilePath, 'knowledge_center_articles');
+            },
+            fail: (error) => {
+              wx.hideLoading();
+              wx.showToast({ title: '长截屏生成失败', icon: 'error' });
+              console.error('知识中心长截屏失败:', error);
+            }
+          }, this);
+        }, 200);
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: '长截屏生成失败', icon: 'error' });
+      console.error('生成知识中心长截屏失败:', error);
+    }
+  },
+
+  // 绘制单篇文章卡片
+  drawArticleCard(ctx, article, x, y, width, height) {
+    try {
+      // 绘制卡片背景
+      ctx.setFillStyle('#f8fafc');
+      ctx.fillRect(x, y, width, height);
+      
+      // 绘制卡片边框
+      ctx.setStrokeStyle('#e5e7eb');
+      ctx.setLineWidth(2);
+      ctx.strokeRect(x, y, width, height);
+      
+      // 绘制分类标签
+      ctx.setFillStyle('#ec4899');
+      ctx.fillRect(x + 20, y + 15, 120, 30);
+      ctx.setFillStyle('#ffffff');
+      ctx.setFontSize(18);
+      ctx.setTextAlign('center');
+      ctx.fillText(article.categoryLabel || '健康知识', x + 80, y + 32);
+      
+      // 绘制文章标题
+      ctx.setFillStyle('#1f2937');
+      ctx.setFontSize(28);
+      ctx.setTextAlign('left');
+      const title = article.title.length > 20 ? article.title.substring(0, 20) + '...' : article.title;
+      ctx.fillText(title, x + 20, y + 75);
+      
+      // 绘制文章摘要
+      ctx.setFillStyle('#6b7280');
+      ctx.setFontSize(22);
+      const summary = article.summary.length > 40 ? article.summary.substring(0, 40) + '...' : article.summary;
+      ctx.fillText(summary, x + 20, y + 110);
+      
+      // 绘制元信息
+      ctx.setFillStyle('#9ca3af');
+      ctx.setFontSize(18);
+      ctx.fillText(`◐ ${article.readTime}`, x + 20, y + 145);
+      ctx.fillText(`◆ ${article.rating}`, x + 150, y + 145);
+      
+      // 如果是视频，绘制视频图标
+      if (article.isVideo) {
+        ctx.setFillStyle('#ec4899');
+        ctx.setFontSize(24);
+        ctx.setTextAlign('right');
+        ctx.fillText('▶ 视频', x + width - 20, y + 75);
+      }
+      
+    } catch (error) {
+      console.error('绘制文章卡片失败:', error);
     }
   },
   
