@@ -21,8 +21,20 @@
       <view class="days">
         <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
           <text class="day-num">{{item.day}}</text>
+          
+          <!-- 多个爱爱记录图标环绕显示 -->
+          <view wx:if="{{item.loveRecords && item.loveRecords.length > 0}}" class="love-icons-wrapper">
+            <view wx:for="{{item.loveRecords}}" wx:for-item="love" wx:for-index="loveIndex" wx:key="id" 
+                  class="love-icon-item position-{{loveIndex < 8 ? loveIndex : 7}}">
+              <view class="love-icon-svg" 
+                    style="background-color: {{contraceptionOptions[love.contraceptionId].color}};">
+                {{contraceptionOptions[love.contraceptionId].icon}}
+              </view>
+            </view>
+          </view>
+          
+          <!-- 其他标记 -->
           <view class="markers">
-            <text wx:if="{{item.markerSex}}" class="marker-heart {{item.sexType}}">♥</text>
             <text wx:if="{{item.markerNote}}" class="marker-dot">•</text>
           </view>
         </view>
@@ -43,23 +55,28 @@
       </view>
     </view>
 
-    <!-- 日历下方：快捷操作（按钮式） -->
+    <!-- 日历下方：快捷操作（直接点击式） -->
     <view class="quick-panel">
       <view class="quick-row">
-        <text class="quick-label">🩸 经期记录</text>
-        <button class="quick-btn {{quick.periodStart || quick.periodEnd ? 'active' : ''}}" bindtap="onPeriodButtonTap">
-          <text class="btn-text">
-            {{quick.periodStart ? '开始' : quick.periodEnd ? '结束' : '无'}}
-          </text>
-        </button>
+        <view class="quick-label-btn {{quick.periodStart || quick.periodEnd ? 'active' : ''}}" bindtap="onPeriodButtonTap">
+          <text class="label-icon">🩸</text>
+          <text class="label-text">经期记录</text>
+          <text class="label-status">{{quick.periodStart ? '开始' : quick.periodEnd ? '结束' : ''}}</text>
+        </view>
       </view>
       <view class="quick-row">
-        <text class="quick-label">💕 爱爱</text>
-        <button class="quick-btn {{quick.sexYes ? 'active' : ''}}" bindtap="onSexButtonTap">
-          <text class="btn-text">
-            {{quick.sexYes ? (contraceptionOptions[quick.contraceptionId] ? contraceptionOptions[quick.contraceptionId].name : '是') : '无'}}
-          </text>
-        </button>
+        <view class="quick-label-btn" bindtap="onSexButtonTap">
+          <text class="label-icon">💕</text>
+          <text class="label-text">爱爱</text>
+          <text class="label-add-icon">+</text>
+        </view>
+        <!-- 多次爱爱记录显示区 -->
+        <view wx:if="{{dayLoveRecords && dayLoveRecords.length > 0}}" class="love-records-display">
+          <view wx:for="{{dayLoveRecords}}" wx:key="id" class="love-record-item" bindtap="onLoveRecordTap" data-index="{{index}}">
+            <text class="love-icon" style="color: {{contraceptionOptions[item.contraceptionId].color}};">{{contraceptionOptions[item.contraceptionId].icon}}</text>
+            <text class="love-time">{{item.time}}</text>
+          </view>
+        </view>
       </view>
     </view>
 
@@ -181,50 +198,51 @@
             </view>
           </view>
         </view>
-      </view>
-    </view>
-
-    <!-- 常见症状选择 -->
-    <view wx:if="{{contentSettings.symptomRecord.commonSymptoms}}" class="common-symptoms-card">
-      <text class="symptoms-title">常见症状</text>
-      <view class="symptoms-grid">
-        <view wx:for="{{commonSymptoms}}" wx:key="*this" 
-              class="symptom-tag {{selectedSymptoms.indexOf(item) >= 0 ? 'selected' : ''}}" 
-              data-symptom="{{item}}" 
-              bindtap="toggleCommonSymptom">
-          {{item}}
+        
+        <!-- 饮水量（移到今日症状记录中） -->
+        <view wx:if="{{contentSettings.symptomRecord.water}}" class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon water">💧</view>
+            <text class="symptom-label">饮水量</text>
+          </view>
+          <view class="input-group">
+            <input class="symptom-input" type="number" value="{{record.water}}" data-field="water" bindinput="onRecordInput" placeholder="2000"/>
+            <text class="input-unit">ml</text>
+          </view>
+        </view>
+        
+        <!-- 排卵试纸（只在排卵期范围内显示） -->
+        <view wx:if="{{contentSettings.symptomRecord.opk && isInOvulationWindow}}" class="symptom-item">
+          <view class="symptom-header">
+            <view class="symptom-icon opk">🧪</view>
+            <text class="symptom-label">排卵试纸</text>
+          </view>
+          <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
+            <view class="picker-input symptom-input">{{opkOptions[record.opkIndex]}}</view>
+          </picker>
         </view>
       </view>
     </view>
 
-    <!-- 饮水量记录 -->
-    <view wx:if="{{contentSettings.symptomRecord.water}}" class="other-records-card">
-      <text class="record-section-title">饮水记录</text>
-      <view class="other-record-item">
-        <view class="record-label">
-          <text class="record-icon">💧</text>
-          <text>饮水量</text>
-        </view>
-        <view class="input-group">
-          <input class="symptom-input" type="number" value="{{record.water}}" data-field="water" bindinput="onRecordInput" placeholder="2000"/>
-          <text class="input-unit">ml</text>
+    <!-- 高级症状记录（可折叠） -->
+    <view wx:if="{{contentSettings.symptomRecord.commonSymptoms}}" class="advanced-symptoms-card">
+      <view class="advanced-symptoms-header" bindtap="toggleAdvancedSymptoms">
+        <text class="advanced-symptoms-title">高级症状记录</text>
+        <text class="toggle-icon">{{showAdvancedSymptoms ? '▲' : '▼'}}</text>
+      </view>
+      <view wx:if="{{showAdvancedSymptoms}}" class="advanced-symptoms-content">
+        <view class="symptoms-grid">
+          <view wx:for="{{commonSymptoms}}" wx:key="*this" 
+                class="symptom-tag {{selectedSymptoms.indexOf(item) >= 0 ? 'selected' : ''}}" 
+                data-symptom="{{item}}" 
+                bindtap="toggleCommonSymptom">
+            {{item}}
+          </view>
         </view>
       </view>
     </view>
 
-    <!-- 排卵试纸记录 -->
-    <view wx:if="{{contentSettings.symptomRecord.opk}}" class="other-records-card">
-      <text class="record-section-title">排卵试纸</text>
-      <view class="other-record-item">
-        <view class="record-label">
-          <text class="record-icon">🧪</text>
-          <text>排卵试纸</text>
-        </view>
-      <picker mode="selector" range="{{opkOptions}}" value="{{record.opkIndex}}" bindchange="onRecordPicker" data-field="opkIndex">
-          <view class="picker-input">{{opkOptions[record.opkIndex]}}</view>
-      </picker>
-      </view>
-    </view>
+
 
     <!-- 今日笔记 -->
     <view wx:if="{{contentSettings.symptomRecord.notes}}" class="notes-card">
@@ -232,13 +250,18 @@
         <text class="notes-icon">📝</text>
         <text class="notes-title">今日笔记</text>
       </view>
-      <textarea class="notes-input" value="{{record.note}}" data-field="note" bindinput="onRecordInput" placeholder="记录今天的感受、特殊情况或任何想要记住的事情..."></textarea>
+      <textarea class="notes-input" 
+                value="{{record.note}}" 
+                data-field="note" 
+                bindinput="onRecordInput" 
+                placeholder="记录今天的感受、特殊情况或任何想要记住的事情..."
+                auto-height="{{true}}"
+                style="min-height: {{notesMinHeight}}rpx; max-height: 400rpx;"></textarea>
     </view>
 
     <!-- 保存按钮 -->
     <view class="save-section">
       <button class="save-btn primary" bindtap="saveRecord">保存今日记录</button>
-      <button class="save-btn secondary" bindtap="exportCSV">导出数据</button>
     </view>
   </view>
 
@@ -359,13 +382,9 @@
 
     <!-- 导出功能 -->
     <view wx:if="{{contentSettings.analytics.exportData}}" class="export-section">
-      <button class="export-btn primary" bindtap="exportCSV">
-        <text class="btn-icon">📊</text>
-        <text class="btn-text">导出 CSV</text>
-      </button>
-      <button class="export-btn secondary" bindtap="exportAnalysisReport">
+      <button class="export-btn primary full-width" bindtap="exportAnalysisReport">
         <text class="btn-icon">🖼️</text>
-        <text class="btn-text">导出图片</text>
+        <text class="btn-text">导出分析图片</text>
       </button>
     </view>
 
@@ -593,7 +612,7 @@
     <!-- 基本信息（必填） -->
     <view class="profile-section">
       <view class="section-header">
-        <text class="section-icon">📊</text>
+        <text class="section-icon modern-icon">●</text>
         <text class="section-title">基本信息（必填）</text>
       </view>
       
@@ -648,7 +667,7 @@
     <!-- 生理信息（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="physiological" bindtap="toggleProfileSection">
-        <text class="section-icon">🩺</text>
+        <text class="section-icon modern-icon">♥</text>
         <text class="section-title">生理信息（高级选项）</text>
         <text class="collapse-arrow {{profileSections.physiological ? 'expanded' : ''}}">▲</text>
       </view>
@@ -682,7 +701,7 @@
     <!-- 生活方式（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="lifestyle" bindtap="toggleProfileSection">
-        <text class="section-icon">🌱</text>
+        <text class="section-icon modern-icon">★</text>
         <text class="section-title">生活方式（高级选项）</text>
         <text class="collapse-arrow {{profileSections.lifestyle ? 'expanded' : ''}}">▲</text>
       </view>
@@ -761,7 +780,7 @@
     <!-- 生育计划（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="reproductive" bindtap="toggleProfileSection">
-        <text class="section-icon">👶</text>
+        <text class="section-icon modern-icon">♦</text>
         <text class="section-title">生育计划（高级选项）</text>
         <text class="collapse-arrow {{profileSections.reproductive ? 'expanded' : ''}}">▲</text>
       </view>
@@ -1406,7 +1425,7 @@
               class="option-item" 
               data-contraception="{{item.id}}" 
               bindtap="onSexOptionSelect">
-          <text class="option-icon">{{item.icon}}</text>
+          <text class="option-icon" style="color: {{item.color}};">{{item.icon}}</text>
           <text class="option-text">{{item.name}}</text>
         </view>
       </view>
