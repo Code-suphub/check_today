@@ -196,7 +196,7 @@ Page({
         { key: 'all', label: '全部数据' }
       ],
       // Mock数据状态
-      isMockDataEnabled: analyticsMockData.enableMockData
+      isMockDataEnabled: false
     },
 
     // 个人档案折叠区域状态
@@ -483,6 +483,17 @@ Page({
     const now = new Date();
     const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
     const settings = this.loadSettings();
+    
+    // 初始化mock数据状态
+    const isMockDataEnabled = wx.getStorageSync('isMockDataEnabled');
+    const analyticsMockData = require('./data/analytics-mock-data.js');
+    if (isMockDataEnabled !== null) {
+      analyticsMockData.enableMockData = isMockDataEnabled;
+    } else {
+      // 如果存储中没有设置，则使用默认值，但要保存到存储中
+      wx.setStorageSync('isMockDataEnabled', analyticsMockData.enableMockData);
+    }
+    
     this.setData({ 
       'todayInfo.weekday': weekdays[now.getDay()], 
       'todayInfo.date': `${now.getMonth()+1}月${now.getDate()}日`, 
@@ -490,7 +501,8 @@ Page({
       selectedDate: this.formatDate(now),
       yearOptions: years,
       selectedYear: currentYear,
-      selectedMonth: now.getMonth() + 1
+      selectedMonth: now.getMonth() + 1,
+      'analytics.isMockDataEnabled': analyticsMockData.enableMockData
     });
     
     await this.ensureConfig();
@@ -1974,12 +1986,11 @@ Page({
       wx.removeStorageSync('cycle_settings');
       wx.removeStorageSync('personal_profile');
       
-      // 检查是否为mock状态，如果是则关闭mock
+      // 关闭mock模式并保存状态
       const analyticsMockData = require('./data/analytics-mock-data.js');
-      if (analyticsMockData.enableMockData) {
-        analyticsMockData.enableMockData = false;
-        console.log('📋 数据清除后已关闭mock模式，切换到真实数据模式');
-      }
+      analyticsMockData.enableMockData = false;
+      wx.setStorageSync('isMockDataEnabled', false);
+      console.log('📋 数据清除后已关闭mock模式，切换到真实数据模式');
       
       // 重置数据状态
       this.setData({
@@ -2126,6 +2137,22 @@ Page({
   // 检查是否为首次使用且启用了模拟数据
   checkFirstTimeUserWithMockData() {
     // 检查是否启用了模拟数据
+    const isMockDataEnabled = wx.getStorageSync('isMockDataEnabled');
+    const analyticsMockData = require('./data/analytics-mock-data.js');
+    
+    if (isMockDataEnabled !== null) {
+      // 如果存储中有明确的设置，使用存储的值
+      analyticsMockData.enableMockData = isMockDataEnabled;
+    } else {
+      // 如果存储中没有设置，使用默认值并保存到存储中
+      wx.setStorageSync('isMockDataEnabled', analyticsMockData.enableMockData);
+    }
+    
+    // 更新data中的mock数据状态
+    this.setData({
+      'analytics.isMockDataEnabled': analyticsMockData.enableMockData
+    });
+    
     if (!analyticsMockData.enableMockData) {
       return; // 如果没有启用模拟数据，则不显示通知
     }
@@ -2162,6 +2189,20 @@ Page({
     try{
       // 检查是否启用mock数据
       const analyticsMockData = require('./data/analytics-mock-data.js');
+      
+      // 检查存储中的mock数据状态
+      const isMockDataEnabled = wx.getStorageSync('isMockDataEnabled');
+      if (isMockDataEnabled !== null) {
+        analyticsMockData.enableMockData = isMockDataEnabled;
+      } else {
+        // 如果存储中没有设置，使用当前data中的值
+        analyticsMockData.enableMockData = this.data.analytics.isMockDataEnabled;
+      }
+      
+      // 更新data中的mock数据状态
+      this.setData({
+        'analytics.isMockDataEnabled': analyticsMockData.enableMockData
+      });
       
       if (analyticsMockData.enableMockData) {
         console.log('📊 使用Mock数据生成分析');
@@ -2269,18 +2310,83 @@ Page({
 
   // 计算周期数据
   calculateCycleData(){
+    // 获取真实的周期记录数据
+    const records = wx.getStorageSync('cycle_records') || [];
+    const dayFlags = wx.getStorageSync('day_flags') || {};
+    
+    // 如果有真实的用户数据，基于真实数据计算
+    if (records.length > 0 || Object.keys(dayFlags).length > 0) {
+      // 基于用户的实际记录数据计算周期信息
+      // 这里简化处理，实际应用中应该有更复杂的算法来识别周期模式
+      const cycleData = [];
+      
+      // 使用设置中的基础数据作为参考
+      const { lastPeriod, cycleLength } = this.data.settings;
+      
+      // 如果有记录数据，尝试从记录中分析周期模式
+      if (records.length > 0) {
+        // 按日期排序记录
+        const sortedRecords = records.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        // 简化处理：基于记录数量和日期范围估算周期数据
+        // 实际应用中应该有更精确的算法来识别月经周期
+        const firstRecordDate = new Date(sortedRecords[0].date);
+        const lastRecordDate = new Date(sortedRecords[sortedRecords.length - 1].date);
+        const totalDays = Math.ceil((lastRecordDate - firstRecordDate) / (1000 * 60 * 60 * 24));
+        
+        // 估算周期数量
+        const estimatedCycles = Math.max(1, Math.min(6, Math.floor(totalDays / cycleLength)));
+        
+        // 生成基于实际记录的周期数据
+        for(let i = estimatedCycles - 1; i >= 0; i--){
+          const startDate = new Date(lastPeriod);
+          startDate.setDate(startDate.getDate() - (cycleLength * i));
+          
+          // 基于用户设置的周期长度，减少随机变化
+          const actualCycleLength = cycleLength; // 使用用户设置的周期长度
+          const periodLength = 5; // 默认经期长度
+          
+          cycleData.push({
+            cycle: estimatedCycles - i,
+            length: actualCycleLength,
+            periodLength: periodLength,
+            date: this.formatDate(startDate)
+          });
+        }
+      } else {
+        // 只有标记数据但没有详细记录，基于设置生成数据
+        for(let i = 5; i >= 0; i--){
+          const startDate = new Date(lastPeriod);
+          startDate.setDate(startDate.getDate() - (cycleLength * i));
+          
+          // 使用用户设置的周期长度
+          const actualCycleLength = cycleLength;
+          const periodLength = 5;
+          
+          cycleData.push({
+            cycle: 6 - i,
+            length: actualCycleLength,
+            periodLength: periodLength,
+            date: this.formatDate(startDate)
+          });
+        }
+      }
+      
+      return cycleData;
+    }
+    
+    // 如果没有真实数据，基于用户设置生成稳定的模拟数据（减少随机性）
     const { lastPeriod, cycleLength } = this.data.settings;
     const cycleData = [];
     
-    // 生成最近6个周期的模拟数据
+    // 生成最近6个周期的数据，基于用户设置而非随机生成
     for(let i = 5; i >= 0; i--){
       const startDate = new Date(lastPeriod);
       startDate.setDate(startDate.getDate() - (cycleLength * i));
       
-      // 添加一些随机变化，但保持在合理范围内
-      const variation = Math.floor(Math.random() * 6) - 3; // -3 到 +3 天的变化
-      const actualCycleLength = Math.max(25, Math.min(35, cycleLength + variation));
-      const periodLength = Math.max(3, Math.min(7, 5 + (Math.floor(Math.random() * 3) - 1)));
+      // 使用固定的周期长度，不添加随机变化
+      const actualCycleLength = cycleLength;
+      const periodLength = 5; // 标准经期长度
       
       cycleData.push({
         cycle: 6 - i,
