@@ -582,7 +582,6 @@ input::placeholder {
 
 .value-input {
   width: 100%;
-  padding: 24rpx 32rpx;
   border: 2rpx solid #e0e0e0;
   border-radius: 16rpx;
   font-size: 32rpx;
@@ -591,6 +590,9 @@ input::placeholder {
   background: #f8f9fa;
   text-align: center;
   line-height: 1.2;
+  height: 80rpx;           /* 你想要的整体高度 */
+  line-height: 80rpx;      /* 关键：让文字垂直居中 */
+  padding: 0 24rpx;   
 }
 
 .value-input::placeholder {
