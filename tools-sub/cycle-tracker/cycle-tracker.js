@@ -4,13 +4,13 @@ const configManager = require('../../services/config-manager');
 
 Page({
   data: {
-    activeTab: 'calendar',
+    activeTab: 0, // 使用索引而非字符串
     todayInfo: { weekday: '', date: '', status: '', probability: '' },
     predictions: { nextPeriod: '', ovulation: '', fertileWindow: '' },
     calendar: { year: 0, month: 0, days: [] },
     cycleDots: [], // 圆形周期可视化数据
     cycleCollapsed: false, // 今日概览折叠状态
-    settings: { lastPeriod: '', cycleLength: 28 },
+    settings: { lastPeriod: '', periodEndDate: '', cycleLength: 28 },
     // 记录
     flowOptions: ['极少','较少','适中','较多','很多'],
     moodOptions: ['平稳','开心','易怒','焦虑','低落'],
@@ -165,7 +165,16 @@ Page({
     inlineEditor: { show: false, collapsed: false, date: '', sexIndex: 0, note: '' },
     selectedDate: '',
     // 日历下方快捷操作（含更多字段）
-    quick: { periodYes: false, sexYes: false, bbt: '', weight: '', moodIndex: 0, note: '', contraceptionId: 0 },
+    quick: { periodStart: false, periodEnd: false, sexYes: false, bbt: '', weight: '', moodIndex: 0, note: '', contraceptionId: 0 },
+    // 底部标签栏数据
+    tabs: [
+      { name: '日历', icon: '📅' },
+      { name: '症状记录', icon: '🩺' },
+      { name: '数据分析', icon: '📊' },
+      { name: '备孕模式', icon: '👶' },
+      { name: '知识中心', icon: '📖' },
+      { name: '设置', icon: '⚙️' }
+    ],
     // 控制避孕措施下拉框显示
     showContraceptionDropdown: false,
     // 数据分析统计
@@ -377,24 +386,33 @@ Page({
     this.generateCycleDots();
   },
 
-  // 顶部导航切换
-  switchTopTab(e){ 
-    const tab = e.currentTarget.dataset.tab;
-    this.setData({ activeTab: tab }); 
-    if(tab === 'analysis'){ 
-      this.calculateAnalytics();
-      this.drawChart(); 
-    } 
-  },
-  
-  // 新增：展开/收起环形概览
-  toggleCycle(){ this.setData({ cycleCollapsed: !this.data.cycleCollapsed }); },
+
 
   // ----------------- 配置与保存 -----------------
   loadSettings(){
-    try{ const s = wx.getStorageSync('cycle_settings') || {}; return { lastPeriod: s.lastPeriod || this.formatDate(new Date()), cycleLength: Number(s.cycleLength) || 28 }; }catch(e){ return { lastPeriod: this.formatDate(new Date()), cycleLength: 28 }; }
+    try{ 
+      const s = wx.getStorageSync('cycle_settings') || {}; 
+      return { 
+        lastPeriod: s.lastPeriod || this.formatDate(new Date()), 
+        periodEndDate: s.periodEndDate || '',
+        cycleLength: Number(s.cycleLength) || 28 
+      }; 
+    }catch(e){ 
+      return { 
+        lastPeriod: this.formatDate(new Date()), 
+        periodEndDate: '',
+        cycleLength: 28 
+      }; 
+    }
   },
-  saveSettings(){ wx.setStorageSync('cycle_settings', this.data.settings); },
+  saveSettings(){ 
+    const settings = {
+      lastPeriod: this.data.settings.lastPeriod || '',
+      periodEndDate: this.data.settings.periodEndDate || '',
+      cycleLength: this.data.settings.cycleLength || 28
+    };
+    wx.setStorageSync('cycle_settings', settings); 
+  },
 
   async ensureConfig(){
     if(this.data._mcConfig) return;
@@ -417,7 +435,7 @@ Page({
     // 同步快捷状态
     const d = this.data.selectedDate || this.formatDate(new Date());
     this.syncQuickState(d);
-    if (this.data.activeTab === 'analysis') {
+    if (this.data.activeTab === 2) {
       this.drawChart();
     }
   },
@@ -700,13 +718,46 @@ Page({
     this.saveDayFlags(date, sexIndex, note, { showToast: true });
     this.syncQuickState(date);
   },
-  switchTab(e){ this.setData({ activeTab: e.currentTarget.dataset.tab }); },
+  switchTab(e) {
+    const { index } = e.currentTarget.dataset;
+    const tabIndex = parseInt(index);
+    
+    // 根据模块设置决定是否显示某些模块
+    if (tabIndex === 1 && !this.data.contentSettings.symptomRecord.enabled) {
+      // 如果症状记录模块被禁用，则跳转到日历页面
+      this.setData({ activeTab: 0 });
+      wx.showToast({ title: '症状记录功能已关闭', icon: 'none' });
+      return;
+    }
+    
+    if (tabIndex === 2 && !this.data.contentSettings.analytics.enabled) {
+      this.setData({ activeTab: 0 });
+      wx.showToast({ title: '数据分析功能已关闭', icon: 'none' });
+      return;
+    }
+    
+    if (tabIndex === 3 && !this.data.contentSettings.fertilityMode.enabled) {
+      this.setData({ activeTab: 0 });
+      wx.showToast({ title: '备孕模式功能已关闭', icon: 'none' });
+      return;
+    }
+    
+    this.setData({ activeTab: tabIndex });
+    
+    // 在切换到分析页面时，重新绘制图表
+    if (tabIndex === 2) {
+      setTimeout(() => {
+        this.calculateAnalytics();
+        this.drawChart();
+      }, 100);
+    }
+  },
 
   // ----------------- 记录交互 -----------------
   onRecordPicker(e){ const field = e.currentTarget.dataset.field; this.setData({ [`record.${field}`]: Number(e.detail.value) }); },
   onRecordSlider(e){ const field = e.currentTarget.dataset.field; this.setData({ [`record.${field}`]: Number(e.detail.value) }); },
   onRecordInput(e){ const field = e.currentTarget.dataset.field; this.setData({ [`record.${field}`]: e.detail.value }); },
-  saveRecord(){ try{ const all = wx.getStorageSync('cycle_records') || []; const today = this.formatDate(new Date()); const rec = { date: today, ...this.data.record }; const rest = all.filter(r=>r.date!==today); rest.push(rec); wx.setStorageSync('cycle_records', rest); this.updateTodayInfo(); if(this.data.activeTab==='analysis'){ this.calculateAnalytics(); this.drawChart(); } wx.showToast({ title: '已保存', icon: 'success' }); }catch(e){ wx.showToast({ title:'保存失败', icon:'error' }); } },
+  saveRecord(){ try{ const all = wx.getStorageSync('cycle_records') || []; const today = this.formatDate(new Date()); const rec = { date: today, ...this.data.record }; const rest = all.filter(r=>r.date!==today); rest.push(rec); wx.setStorageSync('cycle_records', rest); this.updateTodayInfo(); if(this.data.activeTab === 2){ this.calculateAnalytics(); this.drawChart(); } wx.showToast({ title: '已保存', icon: 'success' }); }catch(e){ wx.showToast({ title:'保存失败', icon:'error' }); } },
   exportCSV(){ try{ const all = wx.getStorageSync('cycle_records') || []; const header = ['日期','经血量','疼痛','情绪','体温','体重','睡眠','饮水','OPK','备注']; const rows = all.map(r=>[r.date,this.flowOptions[r.flowIndex],r.pain,this.moodOptions[r.moodIndex],r.bbt,r.weight,r.sleep,r.water,this.opkOptions[r.opkIndex],(r.note||'').replace(/\n/g,' ')].join(',')); const csv = [header.join(','), ...rows].join('\n'); const fs = wx.getFileSystemManager(); const path = `${wx.env.USER_DATA_PATH}/cycle_export.csv`; fs.writeFileSync(path, csv, 'utf8'); wx.showModal({ title:'导出成功', content:`文件已保存至: ${path}`, showCancel:false }); }catch(e){ wx.showToast({ title:'导出失败', icon:'error' }); } },
 
   // 绘制美化图表
@@ -1349,37 +1400,57 @@ Page({
   onSettingDateChange(e){ const field = e.currentTarget.dataset.field; this.setData({ [`settings.${field}`]: e.detail.value }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
   onSettingInput(e){ const field = e.currentTarget.dataset.field; const v = Number(e.detail.value || 0) || 28; this.setData({ [`settings.${field}`]: v }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
 
-  onRecordPeriod(){ const today = this.formatDate(new Date()); this.setData({ 'settings.lastPeriod': today }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); if(this.data.activeTab==='analysis'){ this.calculateAnalytics(); } this.generateCycleDots(); wx.showToast({ title: '已记录为末次月经', icon: 'success' }); },
+  onRecordPeriod(){ const today = this.formatDate(new Date()); this.setData({ 'settings.lastPeriod': today }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); if(this.data.activeTab === 2){ this.calculateAnalytics(); } this.generateCycleDots(); wx.showToast({ title: '已记录为末次月经', icon: 'success' }); },
 
   // ----------------- 日历下方快捷操作 -----------------
   syncQuickState(date){
     try{
       const map = wx.getStorageSync('day_flags') || {};
       const flg = map[date] || {};
-      const periodYes = this.data.settings.lastPeriod === date;
+      
+      // 检查是否为经期开始或结束日
+      const periodStart = this.data.settings.lastPeriod === date;
+      const periodEndDate = this.data.settings.periodEndDate || '';
+      const periodEnd = periodEndDate === date;
+      
       const sexYes = Number(flg.sexIndex||0) > 0;
       const bbt = flg.bbt || '';
       const weight = flg.weight || '';
       const moodIndex = Number(flg.moodIndex||0);
       const note = flg.note || '';
       const contraceptionId = Number(flg.contraceptionId||0);
-      this.setData({ quick: { periodYes, sexYes, bbt, weight, moodIndex, note, contraceptionId } });
+      this.setData({ quick: { periodStart, periodEnd, sexYes, bbt, weight, moodIndex, note, contraceptionId } });
     }catch(e){ /* 忽略 */ }
   },
   onQuickPeriodTap(e){
-    const yes = e.currentTarget.dataset.yes === '1';
+    const type = e.currentTarget.dataset.type;
     const date = this.data.selectedDate || this.formatDate(new Date());
-    if (yes){
+    
+    if (type === 'start'){
       this.setData({ 'settings.lastPeriod': date });
       this.saveSettings();
-      const { year, month } = this.data.calendar; this.recomputeAll(year, month);
-      wx.showToast({ title:'已设为月经开始', icon:'success' });
+      const { year, month } = this.data.calendar; 
+      this.recomputeAll(year, month);
+      wx.showToast({ title:'已设为经期开始', icon:'success' });
+    } else if (type === 'end') {
+      this.setData({ 'settings.periodEndDate': date });
+      this.saveSettings();
+      const { year, month } = this.data.calendar;
+      this.recomputeAll(year, month);
+      wx.showToast({ title:'已设为经期结束', icon:'success' });
     } else {
+      // type === 'none' - 清除记录
       if (this.data.settings.lastPeriod === date){
-        wx.showToast({ title:'已记录，可在设置中修改', icon:'none' });
+        this.setData({ 'settings.lastPeriod': '' });
       }
-      this.syncQuickState(date);
+      if (this.data.settings.periodEndDate === date){
+        this.setData({ 'settings.periodEndDate': '' });
+      }
+      this.saveSettings();
+      const { year, month } = this.data.calendar;
+      this.recomputeAll(year, month);
     }
+    this.syncQuickState(date);
   },
   onQuickSexTap(e){
     const yes = e.currentTarget.dataset.yes === '1';

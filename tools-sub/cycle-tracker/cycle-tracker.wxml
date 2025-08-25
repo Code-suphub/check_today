@@ -3,38 +3,10 @@
     <text class="title">生理周期助手</text>
   </view>
 
-  <!-- 顶部功能导航 -->
-  <view class="nav-wrapper">
-  <scroll-view scroll-x class="top-nav">
-      <view class="nav-item {{activeTab==='calendar'?'active':''}}" data-tab="calendar" bindtap="switchTopTab">
-        <text class="nav-icon">📅</text>
-        <text class="nav-text">日历</text>
-      </view>
-      <view wx:if="{{contentSettings.symptomRecord.enabled}}" class="nav-item {{activeTab==='record'?'active':''}}" data-tab="record" bindtap="switchTopTab">
-        <text class="nav-icon">🩺</text>
-        <text class="nav-text">症状记录</text>
-      </view>
-      <view wx:if="{{contentSettings.analytics.enabled}}" class="nav-item {{activeTab==='analysis'?'active':''}}" data-tab="analysis" bindtap="switchTopTab">
-        <text class="nav-icon">📊</text>
-        <text class="nav-text">数据分析</text>
-      </view>
-      <view wx:if="{{contentSettings.fertilityMode.enabled}}" class="nav-item {{activeTab==='fertility'?'active':''}}" data-tab="fertility" bindtap="switchTopTab">
-        <text class="nav-icon">👶</text>
-        <text class="nav-text">备孕模式</text>
-      </view>
-      <view class="nav-item {{activeTab==='knowledge'?'active':''}}" data-tab="knowledge" bindtap="switchTopTab">
-        <text class="nav-icon">📖</text>
-        <text class="nav-text">知识中心</text>
-      </view>
-      <view class="nav-item {{activeTab==='settings'?'active':''}}" data-tab="settings" bindtap="switchTopTab">
-        <text class="nav-icon">⚙️</text>
-        <text class="nav-text">设置</text>
-      </view>
-  </scroll-view>
-  </view>
+
 
   <!-- 日历页：先显示月历，再显示可折叠的环形与预测卡 -->
-  <view wx:if="{{activeTab==='calendar'}}">
+  <view wx:if="{{activeTab === 0}}">
 
     <!-- 月视图日历（置顶） -->
     <view class="calendar">
@@ -50,7 +22,6 @@
         <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
           <text class="day-num">{{item.day}}</text>
           <view class="markers">
-            <text wx:if="{{item.type==='ovulation'}}" class="marker-ovu">🌸</text>
             <text wx:if="{{item.markerSex}}" class="marker-heart {{item.sexType}}">♥</text>
             <text wx:if="{{item.markerNote}}" class="marker-dot">•</text>
           </view>
@@ -66,19 +37,20 @@
         <view class="legend-item"><view class="legend-dot" style="background:#dcfce7"></view>易孕期</view>
       </view>
       <view class="legend">
-        <view class="legend-item"><view class="legend-dot" style="background:#f3faf7"></view>前安全期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#eef7f4"></view>后安全期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#efe7ff"></view>排卵日</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#e8f5e8"></view>前安全期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:#f0f4ff"></view>后安全期</view>
+        <view class="legend-item"><view class="legend-dot" style="background:radial-gradient(circle, #f3e8ff, #c4b5fd)"></view>🌸 排卵日</view>
       </view>
     </view>
 
     <!-- 日历下方：快捷操作（是/否） -->
     <view class="quick-panel">
       <view class="quick-row">
-        <text class="quick-label">🩸 大姨妈来了</text>
+        <text class="quick-label">🩸 经期记录</text>
         <view class="seg">
-          <view class="seg-btn {{quick.periodYes? 'on':''}}" data-yes="1" bindtap="onQuickPeriodTap">是</view>
-          <view class="seg-btn {{!quick.periodYes? 'on':''}}" data-yes="0" bindtap="onQuickPeriodTap">否</view>
+          <view class="seg-btn {{quick.periodStart? 'on':''}}" data-type="start" bindtap="onQuickPeriodTap">开始</view>
+          <view class="seg-btn {{quick.periodEnd? 'on':''}}" data-type="end" bindtap="onQuickPeriodTap">结束</view>
+          <view class="seg-btn {{!quick.periodStart && !quick.periodEnd? 'on':''}}" data-type="none" bindtap="onQuickPeriodTap">无</view>
         </view>
       </view>
       <view class="quick-row">
@@ -152,57 +124,12 @@
       </view>
     </view>
 
-    <!-- 今日概览 -->
-    <view class="today-overview-modern">
-      <view class="overview-header">
-        <text class="overview-title">今日概览</text>
-        <button class="collapse-btn" bindtap="toggleCycle">{{cycleCollapsed ? '展开' : '收起'}}</button>
-      </view>
-      
-      <view wx:if="{{!cycleCollapsed}}" class="overview-content">
-        <!-- 圆形周期可视化 -->
-        <view class="cycle-visualization">
-          <view class="cycle-ring-container">
-            <view class="cycle-dots">
-              <view wx:for="{{cycleDots}}" wx:key="index" 
-                    class="cycle-dot {{item.status}}" 
-                    style="transform: translate({{item.x}}rpx, {{item.y}}rpx);">
-              </view>
-            </view>
-            
-            <!-- 中心信息 -->
-            <view class="cycle-center">
-              <text class="center-date">{{todayInfo.date}}</text>
-              <text class="center-status">{{todayInfo.status}}</text>
-            </view>
-          </view>
-        </view>
 
-        <!-- 预测信息卡片 -->
-        <view class="prediction-info-cards">
-          <view class="info-card">
-            <text class="card-title">下次月经</text>
-            <text class="card-date">{{predictions.nextPeriod || '2025-09-12'}}</text>
-          </view>
-          <view class="info-card">
-            <text class="card-title">排卵日</text>
-            <text class="card-date">{{predictions.ovulation || '2025-08-29'}}</text>
-          </view>
-          <view class="info-card">
-            <text class="card-title">易孕期</text>
-            <text class="card-date">{{predictions.fertileWindow || '2025-08-27 - 2025-08-31'}}</text>
-          </view>
-        </view>
-
-        <!-- 记录经期按钮 -->
-        <button class="record-period-btn" bindtap="onRecordPeriod">记录经期</button>
-      </view>
-    </view>
 
   </view>
 
   <!-- 症状记录 -->
-  <view wx:if="{{activeTab==='record' && contentSettings.symptomRecord.enabled}}" class="symptom-tracker">
+  <view wx:if="{{activeTab === 1 && contentSettings.symptomRecord.enabled}}" class="symptom-tracker">
     
     <!-- 症状记录卡片 -->
     <view class="symptom-record-card">
@@ -357,7 +284,7 @@
   </view>
 
   <!-- 数据分析 -->
-  <view wx:if="{{activeTab==='analysis' && contentSettings.analytics.enabled}}" class="analytics-container">
+  <view wx:if="{{activeTab === 2 && contentSettings.analytics.enabled}}" class="analytics-container">
     
     <!-- 统计概览 -->
     <view class="analytics-overview">
@@ -474,7 +401,7 @@
   </view>
 
   <!-- 生育规划模式 -->
-  <view wx:if="{{activeTab==='fertility' && contentSettings.fertilityMode.enabled}}" class="fertility-mode">
+  <view wx:if="{{activeTab === 3 && contentSettings.fertilityMode.enabled}}" class="fertility-mode">
     
     <!-- 模式选择 -->
     <view class="mode-selection-card">
@@ -683,7 +610,7 @@
   </view>
 
   <!-- 知识中心 -->
-  <view wx:if="{{activeTab==='knowledge'}}" class="knowledge-hub">
+  <view wx:if="{{activeTab === 4}}" class="knowledge-hub">
     
     <!-- 头部标签切换 -->
     <view class="knowledge-header">
@@ -816,7 +743,7 @@
   </view>
 
   <!-- 设置页面 -->
-  <view wx:if="{{activeTab==='settings'}}" class="cycle-settings">
+  <view wx:if="{{activeTab === 5}}" class="cycle-settings">
     <view class="settings-header">
       <text class="settings-title">设置</text>
       <text class="settings-subtitle">个性化配置选项</text>
@@ -1168,6 +1095,20 @@
         <button class="btn btn-outline" bindtap="closeDayEditor">取消</button>
         <button class="btn" bindtap="saveDayEditor">保存</button>
       </view>
-      </view>
     </view>
   </view> 
+
+  <!-- 底部标签栏 -->
+  <view class="tab-bar">
+    <view 
+      wx:for="{{tabs}}" 
+      wx:key="name"
+      class="tab-item {{activeTab === index ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-index="{{index}}"
+    >
+      <text class="tab-icon">{{item.icon}}</text>
+      <text class="tab-text">{{item.name}}</text>
+    </view>
+  </view>
+</view>
