@@ -12,7 +12,7 @@
     <view class="calendar">
       <view class="cal-header">
         <button class="link" bindtap="prevMonth">‹</button>
-        <text class="month-title">{{calendar.year}}年{{calendar.month}}月</text>
+        <button class="month-title clickable" bindtap="showYearMonthPicker">{{calendar.year}}年{{calendar.month}}月</button>
         <button class="link" bindtap="nextMonth">›</button>
       </view>
       <view class="weekdays">
@@ -43,64 +43,23 @@
       </view>
     </view>
 
-    <!-- 日历下方：快捷操作（是/否） -->
+    <!-- 日历下方：快捷操作（按钮式） -->
     <view class="quick-panel">
       <view class="quick-row">
         <text class="quick-label">🩸 经期记录</text>
-        <view class="seg">
-          <view class="seg-btn {{quick.periodStart? 'on':''}}" data-type="start" bindtap="onQuickPeriodTap">开始</view>
-          <view class="seg-btn {{quick.periodEnd? 'on':''}}" data-type="end" bindtap="onQuickPeriodTap">结束</view>
-          <view class="seg-btn {{!quick.periodStart && !quick.periodEnd? 'on':''}}" data-type="none" bindtap="onQuickPeriodTap">无</view>
-        </view>
+        <button class="quick-btn {{quick.periodStart || quick.periodEnd ? 'active' : ''}}" bindtap="onPeriodButtonTap">
+          <text class="btn-text">
+            {{quick.periodStart ? '开始' : quick.periodEnd ? '结束' : '无'}}
+          </text>
+        </button>
       </view>
       <view class="quick-row">
         <text class="quick-label">💕 爱爱</text>
-        <view class="seg">
-          <view class="seg-btn {{quick.sexYes? 'on':''}}" data-yes="1" bindtap="onQuickSexTap">是</view>
-          <view class="seg-btn {{!quick.sexYes? 'on':''}}" data-yes="0" bindtap="onQuickSexTap">否</view>
-        </view>
-      </view>
-      
-      <!-- 避孕措施下拉选择框 -->
-      <view wx:if="{{showContraceptionDropdown}}" class="contraception-dropdown">
-        <view class="dropdown-mask" bindtap="hideContraceptionDropdown"></view>
-        <view class="dropdown-content">
-          <view class="dropdown-title">🔒 选择避孕措施</view>
-          <scroll-view class="dropdown-options" scroll-y>
-            <view wx:for="{{contraceptionOptions}}" wx:key="id" 
-                  class="dropdown-option {{quick.contraceptionId === item.id ? 'selected' : ''}}" 
-                  data-id="{{item.id}}" 
-                  bindtap="onContraceptionSelect">
-              <text class="option-icon">{{item.icon}}</text>
-              <text class="option-name">{{item.name}}</text>
-              <text wx:if="{{quick.contraceptionId === item.id}}" class="selected-mark">✓</text>
-            </view>
-          </scroll-view>
-        </view>
-      </view>
-      
-      <!-- 当前选择的避孕措施显示 -->
-      <view wx:if="{{quick.sexYes && quick.contraceptionId > 0}}" class="contraception-display">
-        <text class="contraception-label">当前避孕措施：</text>
-        <view class="contraception-selected">
-          <text class="selected-icon">{{contraceptionOptions[quick.contraceptionId].icon}}</text>
-          <text class="selected-name">{{contraceptionOptions[quick.contraceptionId].name}}</text>
-        </view>
-      </view>
-      
-      <view wx:if="{{contentSettings.symptomRecord.temperature}}" class="quick-row">
-        <view class="input-group">
-          <text class="input-label">🌡️ 体温</text>
-          <input class="input-field" type="digit" value="{{quick.bbt}}" data-field="bbt" bindinput="onQuickInput" placeholder="36.5"/>
-          <text class="input-unit">°C</text>
-        </view>
-      </view>
-      <view wx:if="{{contentSettings.symptomRecord.weight}}" class="quick-row" style="border-bottom:0">
-        <view class="input-group">
-          <text class="input-label">⚖️ 体重</text>
-          <input class="input-field" type="digit" value="{{quick.weight}}" data-field="weight" bindinput="onQuickInput" placeholder="50"/>
-          <text class="input-unit">kg</text>
-        </view>
+        <button class="quick-btn {{quick.sexYes ? 'active' : ''}}" bindtap="onSexButtonTap">
+          <text class="btn-text">
+            {{quick.sexYes ? (contraceptionOptions[quick.contraceptionId] ? contraceptionOptions[quick.contraceptionId].name : '是') : '无'}}
+          </text>
+        </button>
       </view>
     </view>
 
@@ -285,6 +244,21 @@
 
   <!-- 数据分析 -->
   <view wx:if="{{activeTab === 2 && contentSettings.analytics.enabled}}" class="analytics-container">
+    
+    <!-- 日期范围选择 -->
+    <view class="date-range-selector">
+      <text class="selector-label">📅 分析范围</text>
+      <picker mode="selector" 
+              range="{{analytics.dateRangeOptions}}" 
+              range-key="label" 
+              value="{{analytics.selectedDateRange}}" 
+              bindchange="onDateRangeChange">
+        <view class="range-picker">
+          <text class="range-text">{{analytics.dateRangeOptions[analytics.selectedDateRange].label}}</text>
+          <text class="range-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
     
     <!-- 统计概览 -->
     <view class="analytics-overview">
@@ -609,8 +583,250 @@
 
   </view>
 
+  <!-- 个人档案 -->
+  <view wx:if="{{activeTab === 4}}" class="personal-profile">
+    <view class="profile-header">
+      <text class="profile-title">👤 个人档案</text>
+      <text class="profile-subtitle">完善个人信息，获得更准确的预测</text>
+    </view>
+
+    <!-- 基本信息（必填） -->
+    <view class="profile-section">
+      <view class="section-header">
+        <text class="section-icon">📊</text>
+        <text class="section-title">基本信息（必填）</text>
+      </view>
+      
+      <view class="profile-form">
+        <view class="form-row">
+          <view class="form-item">
+            <text class="form-label">年龄</text>
+            <input class="form-input" 
+                   type="number" 
+                   value="{{personalProfile.age}}" 
+                   data-field="age" 
+                   bindinput="onProfileInput" 
+                   placeholder="25"/>
+            <text class="form-unit">岁</text>
+          </view>
+          
+          <view class="form-item">
+            <text class="form-label">身高</text>
+            <input class="form-input" 
+                   type="number" 
+                   value="{{personalProfile.height}}" 
+                   data-field="height" 
+                   bindinput="onProfileInput" 
+                   placeholder="165"/>
+            <text class="form-unit">cm</text>
+          </view>
+        </view>
+        
+        <view class="form-row">
+          <view class="form-item">
+            <text class="form-label">体重</text>
+            <input class="form-input" 
+                   type="digit" 
+                   value="{{personalProfile.weight}}" 
+                   data-field="weight" 
+                   bindinput="onProfileInput" 
+                   placeholder="55"/>
+            <text class="form-unit">kg</text>
+          </view>
+          
+          <view class="form-item calculated-bmi">
+            <text class="form-label">BMI</text>
+            <view class="bmi-display">
+              <text class="bmi-value">{{calculateBMI() || '--'}}</text>
+              <text class="bmi-status">{{getBMIStatus()}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 生理信息（高级选项） -->
+    <view class="profile-section">
+      <view class="section-header collapsible" data-section="physiological" bindtap="toggleProfileSection">
+        <text class="section-icon">🩺</text>
+        <text class="section-title">生理信息（高级选项）</text>
+        <text class="collapse-arrow {{profileSections.physiological ? 'expanded' : ''}}">▲</text>
+      </view>
+      
+      <view wx:if="{{profileSections.physiological}}" class="profile-form">
+        <view class="form-row">
+          <view class="form-item">
+            <text class="form-label">初潮年龄</text>
+            <input class="form-input" 
+                   type="number" 
+                   value="{{personalProfile.firstPeriodAge}}" 
+                   data-field="firstPeriodAge" 
+                   bindinput="onProfileInput" 
+                   placeholder="13"/>
+            <text class="form-unit">岁</text>
+          </view>
+          
+          <view class="form-item">
+            <text class="form-label">上次妇检</text>
+            <input class="form-input" 
+                   type="text" 
+                   value="{{personalProfile.lastGynecologyCheckup}}" 
+                   data-field="lastGynecologyCheckup" 
+                   bindinput="onProfileInput" 
+                   placeholder="2024-01-01"/>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 生活方式（高级选项） -->
+    <view class="profile-section">
+      <view class="section-header collapsible" data-section="lifestyle" bindtap="toggleProfileSection">
+        <text class="section-icon">🌱</text>
+        <text class="section-title">生活方式（高级选项）</text>
+        <text class="collapse-arrow {{profileSections.lifestyle ? 'expanded' : ''}}">▲</text>
+      </view>
+      
+      <view wx:if="{{profileSections.lifestyle}}" class="profile-form">
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">运动频率</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.exerciseFrequency}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('exerciseFrequency')}}" 
+                    data-field="exerciseFrequency" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('exerciseFrequency')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">压力水平</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.stressLevel}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('stressLevel')}}" 
+                    data-field="stressLevel" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('stressLevel')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">睡眠质量</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.sleepQuality}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('sleepQuality')}}" 
+                    data-field="sleepQuality" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('sleepQuality')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">饮食类型</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.dietType}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('dietType')}}" 
+                    data-field="dietType" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('dietType')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 生育计划（高级选项） -->
+    <view class="profile-section">
+      <view class="section-header collapsible" data-section="reproductive" bindtap="toggleProfileSection">
+        <text class="section-icon">👶</text>
+        <text class="section-title">生育计划（高级选项）</text>
+        <text class="collapse-arrow {{profileSections.reproductive ? 'expanded' : ''}}">▲</text>
+      </view>
+      
+      <view wx:if="{{profileSections.reproductive}}" class="profile-form">
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">避孕方式</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.contraceptiveMethod}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('contraceptiveMethod')}}" 
+                    data-field="contraceptiveMethod" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('contraceptiveMethod')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        
+        <view class="form-picker-row">
+          <view class="picker-item">
+            <text class="picker-label">生育计划</text>
+            <picker mode="selector" 
+                    range="{{profileOptions.pregnancyPlans}}" 
+                    range-key="label" 
+                    value="{{getProfilePickerIndex('pregnancyPlans')}}" 
+                    data-field="pregnancyPlans" 
+                    bindchange="onProfilePickerChange">
+              <view class="picker-display">
+                <text class="picker-text">{{getProfilePickerLabel('pregnancyPlans')}}</text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+        
+        <view class="form-row">
+          <view class="form-item">
+            <text class="form-label">孕史次数</text>
+            <input class="form-input" 
+                   type="number" 
+                   value="{{personalProfile.previousPregnancies}}" 
+                   data-field="previousPregnancies" 
+                   bindinput="onProfileInput" 
+                   placeholder="0"/>
+            <text class="form-unit">次</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 保存按钮 -->
+    <view class="profile-actions">
+      <button class="save-profile-btn" bindtap="savePersonalProfile">
+        <text class="btn-icon">💾</text>
+        <text class="btn-text">保存档案</text>
+      </button>
+    </view>
+  </view>
+
   <!-- 知识中心 -->
-  <view wx:if="{{activeTab === 4}}" class="knowledge-hub">
+  <view wx:if="{{activeTab === 5}}" class="knowledge-hub">
     
     <!-- 头部标签切换 -->
     <view class="knowledge-header">
@@ -743,7 +959,7 @@
   </view>
 
   <!-- 设置页面 -->
-  <view wx:if="{{activeTab === 5}}" class="cycle-settings">
+  <view wx:if="{{activeTab === 6}}" class="cycle-settings">
     <view class="settings-header">
       <text class="settings-title">设置</text>
       <text class="settings-subtitle">个性化配置选项</text>
@@ -803,6 +1019,16 @@
           </view>
           <button class="settings-action-btn" bindtap="exportCSV">
             <text class="settings-btn-text">导出 CSV</text>
+          </button>
+        </view>
+        
+        <view class="settings-toggle-item danger">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">清除所有数据</text>
+            <text class="settings-toggle-desc">清除所有记录数据，不可恢复</text>
+          </view>
+          <button class="settings-action-btn danger" bindtap="showClearDataDialog">
+            <text class="settings-btn-text">清除数据</text>
           </button>
         </view>
       </view>
@@ -1096,19 +1322,112 @@
         <button class="btn" bindtap="saveDayEditor">保存</button>
       </view>
     </view>
+  </view>
+
+  <!-- 年月选择器 -->
+  <view wx:if="{{showYearMonthPicker}}" class="overlay" bindtap="hideYearMonthPicker">
+    <view class="year-month-picker" catchtap="">
+      <view class="picker-header">
+        <text class="picker-title">选择年月</text>
+        <button class="close-btn" bindtap="hideYearMonthPicker">×</button>
+      </view>
+      <view class="picker-content">
+        <view class="picker-columns">
+          <view class="picker-column">
+            <text class="column-title">年份</text>
+            <scroll-view class="column-scroll" scroll-y scroll-into-view="year-{{selectedYear}}">
+              <view wx:for="{{yearOptions}}" wx:key="*this" 
+                    class="picker-item {{item === selectedYear ? 'selected' : ''}}" 
+                    id="year-{{item}}"
+                    data-year="{{item}}" 
+                    bindtap="onYearSelect">
+                {{item}}年
+              </view>
+            </scroll-view>
+          </view>
+          <view class="picker-column">
+            <text class="column-title">月份</text>
+            <scroll-view class="column-scroll" scroll-y scroll-into-view="month-{{selectedMonth}}">
+              <view wx:for="{{monthOptions}}" wx:key="*this" 
+                    class="picker-item {{item === selectedMonth ? 'selected' : ''}}" 
+                    id="month-{{item}}"
+                    data-month="{{item}}" 
+                    bindtap="onMonthSelect">
+                {{item}}月
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+        <view class="picker-actions">
+          <button class="picker-btn cancel" bindtap="hideYearMonthPicker">取消</button>
+          <button class="picker-btn confirm" bindtap="confirmYearMonth">确定</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 经期选择器 -->
+  <view wx:if="{{showPeriodPicker}}" class="overlay" bindtap="hidePeriodPicker">
+    <view class="action-sheet" catchtap="">
+      <view class="sheet-header">
+        <text class="sheet-title">经期记录</text>
+        <button class="close-btn" bindtap="hidePeriodPicker">×</button>
+      </view>
+      <view class="sheet-options">
+        <view class="option-item" data-type="start" bindtap="onPeriodOptionSelect">
+          <text class="option-icon">🩸</text>
+          <text class="option-text">经期开始</text>
+        </view>
+        <view class="option-item" data-type="end" bindtap="onPeriodOptionSelect">
+          <text class="option-icon">✅</text>
+          <text class="option-text">经期结束</text>
+        </view>
+        <view class="option-item" data-type="none" bindtap="onPeriodOptionSelect">
+          <text class="option-icon">❌</text>
+          <text class="option-text">无经期</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 爱爱/避孕选择器 -->
+  <view wx:if="{{showSexPicker}}" class="overlay" bindtap="hideSexPicker">
+    <view class="action-sheet" catchtap="">
+      <view class="sheet-header">
+        <text class="sheet-title">爱爱记录</text>
+        <button class="close-btn" bindtap="hideSexPicker">×</button>
+      </view>
+      <view class="sheet-options">
+        <view class="option-item" data-type="none" bindtap="onSexOptionSelect">
+          <text class="option-icon">❌</text>
+          <text class="option-text">无</text>
+        </view>
+        <view wx:for="{{contraceptionOptions}}" wx:key="id" wx:if="{{item.id > 0}}"
+              class="option-item" 
+              data-contraception="{{item.id}}" 
+              bindtap="onSexOptionSelect">
+          <text class="option-icon">{{item.icon}}</text>
+          <text class="option-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
   </view> 
 
   <!-- 底部标签栏 -->
   <view class="tab-bar">
-    <view 
-      wx:for="{{tabs}}" 
-      wx:key="name"
-      class="tab-item {{activeTab === index ? 'active' : ''}}"
-      bindtap="switchTab"
-      data-index="{{index}}"
-    >
-      <text class="tab-icon">{{item.icon}}</text>
-      <text class="tab-text">{{item.name}}</text>
-    </view>
+    <scroll-view class="tab-scroll" scroll-x="{{true}}" show-scrollbar="{{false}}">
+      <view class="tab-container">
+        <view 
+          wx:for="{{tabs}}" 
+          wx:key="name"
+          class="tab-item {{activeTab === index ? 'active' : ''}}"
+          bindtap="switchTab"
+          data-index="{{index}}"
+        >
+          <text class="tab-icon">{{item.icon}}</text>
+          <text class="tab-text">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>

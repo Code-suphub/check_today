@@ -1,6 +1,7 @@
 // pages/cycle-tracker/cycle-tracker.js
 const CalculatorDatetime = require('../services/calculator-datetime');
 const configManager = require('../../services/config-manager');
+const analyticsMockData = require('./data/analytics-mock-data');
 
 Page({
   data: {
@@ -172,6 +173,7 @@ Page({
       { name: '症状记录', icon: '🩺' },
       { name: '数据分析', icon: '📊' },
       { name: '备孕模式', icon: '👶' },
+      { name: '个人档案', icon: '👤' },
       { name: '知识中心', icon: '📖' },
       { name: '设置', icon: '⚙️' }
     ],
@@ -184,7 +186,24 @@ Page({
       predictionAccuracy: 92,
       recordDays: 0,
       cycleData: [],
-      healthInsights: []
+      healthInsights: [],
+      // 新增：日期范围选择
+      selectedDateRange: '3m', // 3m, 6m, 1y, all
+      dateRangeOptions: [
+        { key: '3m', label: '最近3个月' },
+        { key: '6m', label: '最近6个月' },
+        { key: '1y', label: '最近1年' },
+        { key: 'all', label: '全部数据' }
+      ],
+      // Mock数据状态
+      isMockDataEnabled: analyticsMockData.enableMockData
+    },
+
+    // 个人档案折叠区域状态
+    profileSections: {
+      physiological: false,  // 生理信息折叠
+      lifestyle: false,      // 生活方式折叠
+      reproductive: false    // 生育计划折叠
     },
 
     // 隐私设置
@@ -358,15 +377,122 @@ Page({
     newPostAnonymous: false,
 
     // 过滤后的文章列表
-    filteredArticles: []
+    filteredArticles: [],
+    
+    // 年月选择器
+    showYearMonthPicker: false,
+    yearOptions: [],
+    monthOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    selectedYear: new Date().getFullYear(),
+    selectedMonth: new Date().getMonth() + 1,
+    
+    // 新的模态框状态
+    showPeriodPicker: false,
+    showSexPicker: false,
+    
+    // ================ 个人档案数据 ================
+    personalProfile: {
+      // 基本信息
+      age: 25,
+      height: 165, // cm
+      weight: 55, // kg
+      // 生理信息
+      firstPeriodAge: 13,
+      averageCycleLength: 28,
+      averagePeriodLength: 5,
+      lastGynecologyCheckup: '',
+      // 生活方式
+      exerciseFrequency: 'moderate', // none, light, moderate, intense
+      stressLevel: 'moderate', // low, moderate, high
+      sleepQuality: 'good', // poor, fair, good, excellent
+      dietType: 'balanced', // balanced, vegetarian, vegan, keto, other
+      smokingStatus: 'never', // never, former, current
+      alcoholConsumption: 'occasional', // never, occasional, moderate, frequent
+      // 健康状况
+      medications: [],
+      medicalConditions: [],
+      allergies: [],
+      // 生育计划
+      contraceptiveMethod: 'none', // none, pill, iud, condom, other
+      pregnancyPlans: 'not_planning', // not_planning, trying, considering
+      previousPregnancies: 0
+    },
+    
+    // 个人档案选择器数据
+    profileOptions: {
+      exerciseFrequency: [
+        { key: 'none', label: '不运动' },
+        { key: 'light', label: '轻度运动 (1-2次/周)' },
+        { key: 'moderate', label: '中度运动 (3-4次/周)' },
+        { key: 'intense', label: '高强度运动 (5+次/周)' }
+      ],
+      stressLevel: [
+        { key: 'low', label: '压力较小' },
+        { key: 'moderate', label: '压力适中' },
+        { key: 'high', label: '压力较大' }
+      ],
+      sleepQuality: [
+        { key: 'poor', label: '睡眠质量差' },
+        { key: 'fair', label: '睡眠质量一般' },
+        { key: 'good', label: '睡眠质量良好' },
+        { key: 'excellent', label: '睡眠质量优秀' }
+      ],
+      dietType: [
+        { key: 'balanced', label: '均衡饮食' },
+        { key: 'vegetarian', label: '素食' },
+        { key: 'vegan', label: '纯素食' },
+        { key: 'keto', label: '生酮饮食' },
+        { key: 'other', label: '其他' }
+      ],
+      smokingStatus: [
+        { key: 'never', label: '从不吸烟' },
+        { key: 'former', label: '曾经吸烟' },
+        { key: 'current', label: '目前吸烟' }
+      ],
+      alcoholConsumption: [
+        { key: 'never', label: '从不饮酒' },
+        { key: 'occasional', label: '偶尔饮酒' },
+        { key: 'moderate', label: '适量饮酒' },
+        { key: 'frequent', label: '经常饮酒' }
+      ],
+      contraceptiveMethod: [
+        { key: 'none', label: '无避孕措施' },
+        { key: 'pill', label: '避孕药' },
+        { key: 'iud', label: '宫内节育器' },
+        { key: 'condom', label: '安全套' },
+        { key: 'other', label: '其他' }
+      ],
+      pregnancyPlans: [
+        { key: 'not_planning', label: '暂无计划' },
+        { key: 'trying', label: '正在备孕' },
+        { key: 'considering', label: '考虑中' }
+      ]
+    }
   },
 
   async onLoad() {
     this.calculator = new CalculatorDatetime();
+    
+    // 生成年份选项（2020-2030）
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let i = currentYear - 5; i <= currentYear + 5; i++) {
+      years.push(i);
+    }
+    
     const now = new Date();
     const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
     const settings = this.loadSettings();
-    this.setData({ 'todayInfo.weekday': weekdays[now.getDay()], 'todayInfo.date': `${now.getMonth()+1}月${now.getDate()}日`, settings, selectedDate: this.formatDate(now) });
+    this.setData({ 
+      'todayInfo.weekday': weekdays[now.getDay()], 
+      'todayInfo.date': `${now.getMonth()+1}月${now.getDate()}日`, 
+      settings, 
+      selectedDate: this.formatDate(now),
+      yearOptions: years,
+      selectedYear: currentYear,
+      selectedMonth: now.getMonth() + 1
+    });
+    
     await this.ensureConfig();
     this.recomputeAll(now.getFullYear(), now.getMonth()+1);
     // 初始化分析数据
@@ -384,9 +510,12 @@ Page({
     });
     // 生成周期可视化数据
     this.generateCycleDots();
+    // 加载个人档案
+    this.loadPersonalProfile();
+    
+    // 检查是否为首次使用且启用了模拟数据
+    this.checkFirstTimeUserWithMockData();
   },
-
-
 
   // ----------------- 配置与保存 -----------------
   loadSettings(){
@@ -1502,6 +1631,122 @@ Page({
     this.setData({ showContraceptionDropdown: false });
   },
 
+  // ================ 新的按钮式模态框交互 ================
+  
+  // 经期记录按钮点击事件
+  onPeriodButtonTap() {
+    this.setData({ showPeriodPicker: true });
+  },
+
+  // 性行为记录按钮点击事件
+  onSexButtonTap() {
+    this.setData({ showSexPicker: true });
+  },
+
+  // 年月选择器显示
+  showYearMonthPicker() {
+    this.setData({ showYearMonthPicker: true });
+  },
+
+  // 隐藏经期选择器
+  hidePeriodPicker() {
+    this.setData({ showPeriodPicker: false });
+  },
+
+  // 隐藏性行为选择器
+  hideSexPicker() {
+    this.setData({ showSexPicker: false });
+  },
+
+  // 隐藏年月选择器
+  hideYearMonthPicker() {
+    this.setData({ showYearMonthPicker: false });
+  },
+
+  // 经期选项选择
+  onPeriodOptionSelect(e) {
+    const type = e.currentTarget.dataset.type;
+    const date = this.data.selectedDate || this.formatDate(new Date());
+    
+    if (type === 'start') {
+      this.setData({ 'settings.lastPeriod': date });
+      this.saveSettings();
+      const { year, month } = this.data.calendar; 
+      this.recomputeAll(year, month);
+      wx.showToast({ title:'已设为经期开始', icon:'success' });
+    } else if (type === 'end') {
+      this.setData({ 'settings.periodEndDate': date });
+      this.saveSettings();
+      const { year, month } = this.data.calendar;
+      this.recomputeAll(year, month);
+      wx.showToast({ title:'已设为经期结束', icon:'success' });
+    }
+    
+    this.syncQuickState(date);
+    this.hidePeriodPicker();
+  },
+
+  // 性行为选项选择
+  onSexOptionSelect(e) {
+    const contraceptionId = Number(e.currentTarget.dataset.id);
+    const date = this.data.selectedDate || this.formatDate(new Date());
+    
+    try {
+      const map = wx.getStorageSync('day_flags') || {};
+      const prev = map[date] || {};
+      
+      // 根据避孕措施选择确定sexIndex：无避孕措施为0，有避孕措施为1，未避孕为2
+      let idx = 0;
+      if (contraceptionId > 0) {
+        idx = 1; // 有避孕措施
+      } else if (contraceptionId === 0) {
+        idx = 0; // 无性行为
+      }
+      
+      map[date] = { ...prev, sexIndex: idx, contraceptionId };
+      wx.setStorageSync('day_flags', map);
+      
+      // 更新状态
+      this.setData({ 
+        quick: { ...this.data.quick, contraceptionId }
+      });
+      
+      // 重新构建日历以更新标记
+      const { year, month } = this.data.calendar;
+      this.buildCalendar(year, month);
+      
+      const contraceptionName = this.data.contraceptionOptions.find(item => item.id === contraceptionId)?.name || '未选择';
+      wx.showToast({ title: `已选择：${contraceptionName}`, icon: 'success' });
+    } catch(err) { 
+      wx.showToast({ title: '保存失败', icon: 'error' });
+    }
+    
+    this.hideSexPicker();
+  },
+
+  // 年份选择
+  onYearSelect(e) {
+    const year = this.data.yearOptions[e.detail.value];
+    this.setData({ selectedYear: year });
+  },
+
+  // 月份选择
+  onMonthSelect(e) {
+    const month = this.data.monthOptions[e.detail.value];
+    this.setData({ selectedMonth: month });
+  },
+
+  // 确认年月选择
+  confirmYearMonth() {
+    const { selectedYear, selectedMonth } = this.data;
+    this.recomputeAll(selectedYear, selectedMonth);
+    this.hideYearMonthPicker();
+    wx.showToast({ 
+      title: `已切换到${selectedYear}年${selectedMonth}月`, 
+      icon: 'success' 
+    });
+  },
+
   // 切换常见症状选择
   toggleCommonSymptom(e){
     const symptom = e.currentTarget.dataset.symptom;
@@ -1687,9 +1932,244 @@ Page({
     }
   },
 
+  // ================ 日期范围选择功能 ================
+  
+  // 日期范围选择器事件
+  onDateRangeChange(e) {
+    const selectedRange = this.data.analytics.dateRangeOptions[e.detail.value].key;
+    this.setData({ 
+      'analytics.selectedDateRange': selectedRange 
+    });
+    
+    // 重新计算分析数据
+    this.calculateAnalytics();
+    
+    wx.showToast({
+      title: `已切换到${this.data.analytics.dateRangeOptions[e.detail.value].label}`,
+      icon: 'success'
+    });
+  },
+  
+  // ================ 数据清除功能 ================
+  
+  // 显示数据清除确认对话框
+  showClearDataDialog() {
+    wx.showModal({
+      title: '清除数据',
+      content: '确定要清除所有数据吗？此操作不可恢复。',
+      success: (res) => {
+        if (res.confirm) {
+          this.clearAllData();
+        }
+      }
+    });
+  },
+  
+  // 清除所有数据
+  clearAllData() {
+    try {
+      // 清除所有相关存储
+      wx.removeStorageSync('cycle_records');
+      wx.removeStorageSync('day_flags');
+      wx.removeStorageSync('cycle_settings');
+      wx.removeStorageSync('personal_profile');
+      
+      // 检查是否为mock状态，如果是则关闭mock
+      const analyticsMockData = require('./data/analytics-mock-data.js');
+      if (analyticsMockData.enableMockData) {
+        analyticsMockData.enableMockData = false;
+        console.log('📋 数据清除后已关闭mock模式，切换到真实数据模式');
+      }
+      
+      // 重置数据状态
+      this.setData({
+        settings: { lastPeriod: '', periodEndDate: '', cycleLength: 28 },
+        analytics: {
+          ...this.data.analytics,
+          avgCycleLength: 28,
+          avgPeriodLength: 5,
+          predictionAccuracy: 92,
+          recordDays: 0,
+          cycleData: [],
+          healthInsights: [],
+          isMockDataEnabled: false
+        },
+        personalProfile: {
+          ...this.data.personalProfile,
+          age: 25,
+          height: 165,
+          weight: 55
+        },
+        predictions: { nextPeriod: '', ovulation: '', fertileWindow: '' }
+      });
+      
+      // 重新计算
+      const now = new Date();
+      this.recomputeAll(now.getFullYear(), now.getMonth() + 1);
+      
+      wx.showToast({
+        title: '数据已清除',
+        icon: 'success'
+      });
+      
+    } catch(e) {
+      console.error('清除数据失败:', e);
+      wx.showToast({
+        title: '清除失败',
+        icon: 'error'
+      });
+    }
+  },
+  
+  // ================ 个人档案功能 ================
+  
+  // 保存个人档案
+  savePersonalProfile() {
+    try {
+      wx.setStorageSync('personal_profile', this.data.personalProfile);
+      wx.showToast({
+        title: '档案已保存',
+        icon: 'success'
+      });
+    } catch(e) {
+      console.error('保存个人档案失败:', e);
+      wx.showToast({
+        title: '保存失败',
+        icon: 'error'
+      });
+    }
+  },
+  
+  // 加载个人档案
+  loadPersonalProfile() {
+    try {
+      const savedProfile = wx.getStorageSync('personal_profile');
+      if (savedProfile) {
+        this.setData({
+          personalProfile: { ...this.data.personalProfile, ...savedProfile }
+        });
+      }
+    } catch(e) {
+      console.error('加载个人档案失败:', e);
+    }
+  },
+  
+  // 个人档案输入事件
+  onProfileInput(e) {
+    const field = e.currentTarget.dataset.field;
+    const value = e.detail.value;
+    
+    this.setData({
+      [`personalProfile.${field}`]: value
+    });
+  },
+  
+  // 个人档案选择器事件
+  onProfilePickerChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const options = this.data.profileOptions[field];
+    const selectedOption = options[e.detail.value];
+    
+    this.setData({
+      [`personalProfile.${field}`]: selectedOption.key
+    });
+  },
+  
+  // 获取选择器的当前索引
+  getProfilePickerIndex(field) {
+    const currentValue = this.data.personalProfile[field];
+    const options = this.data.profileOptions[field];
+    const index = options.findIndex(option => option.key === currentValue);
+    return Math.max(0, index);
+  },
+  
+  // 获取选择器的显示标签
+  getProfilePickerLabel(field) {
+    const currentValue = this.data.personalProfile[field];
+    const options = this.data.profileOptions[field];
+    const option = options.find(opt => opt.key === currentValue);
+    return option ? option.label : '请选择';
+  },
+  
+  // 计算BMI
+  calculateBMI() {
+    const { height, weight } = this.data.personalProfile;
+    if (height && weight) {
+      const heightInMeters = height / 100;
+      const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+      return parseFloat(bmi);
+    }
+    return null;
+  },
+  
+  // 获取BMI状态
+  getBMIStatus() {
+    const bmi = this.calculateBMI();
+    if (!bmi) return '未计算';
+    
+    if (bmi < 18.5) return '体重过轻';
+    if (bmi < 24) return '正常范围';
+    if (bmi < 28) return '超重';
+    return '肥胖';
+  },
+  
+  // 切换个人档案折叠区域
+  toggleProfileSection(e) {
+    const section = e.currentTarget.dataset.section;
+    const currentExpanded = this.data.profileSections[section];
+    
+    this.setData({
+      [`profileSections.${section}`]: !currentExpanded
+    });
+  },
+
+  // 检查是否为首次使用且启用了模拟数据
+  checkFirstTimeUserWithMockData() {
+    // 检查是否启用了模拟数据
+    if (!analyticsMockData.enableMockData) {
+      return; // 如果没有启用模拟数据，则不显示通知
+    }
+    
+    try {
+      // 检查是否已经显示过通知
+      const hasShownNotification = wx.getStorageSync('hasShownMockDataNotification');
+      
+      if (!hasShownNotification) {
+        // 显示首次使用通知
+        wx.showModal({
+          title: '📢 数据说明',
+          content: '您当前查看的是模拟数据演示。如需使用真实数据，请点击"清除数据"按钮，然后开始记录您的真实生理周期数据。',
+          confirmText: '我知道了',
+          cancelText: '清除数据',
+          success: (res) => {
+            // 无论用户点击哪个按钮，都标记为已显示通知
+            wx.setStorageSync('hasShownMockDataNotification', true);
+            
+            // 如果用户选择清除数据
+            if (!res.confirm) {
+              this.clearAllData();
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.error('检查首次使用通知失败:', e);
+    }
+  },
+
   // 计算统计分析数据
   calculateAnalytics(){
     try{
+      // 检查是否启用mock数据
+      const analyticsMockData = require('./data/analytics-mock-data.js');
+      
+      if (analyticsMockData.enableMockData) {
+        console.log('📊 使用Mock数据生成分析');
+        this.generateMockAnalytics(analyticsMockData);
+        return;
+      }
+      
+      // 使用真实数据
       const records = wx.getStorageSync('cycle_records') || [];
       const dayFlags = wx.getStorageSync('day_flags') || {};
       
@@ -1721,6 +2201,69 @@ Page({
       });
     }catch(e){
       console.warn('calculateAnalytics error', e);
+    }
+  },
+  
+  // 使用Mock数据生成分析
+  generateMockAnalytics(mockData) {
+    try {
+      // 根据选择的时间范围获取数据
+      const selectedRange = this.data.analytics.selectedDateRange;
+      let cycleData = [];
+      
+      switch(selectedRange) {
+        case '3m':
+          cycleData = mockData.mockCycleHistory.slice(-3);
+          break;
+        case '6m':
+          cycleData = mockData.mockCycleHistory.slice(-6);
+          break;
+        case '1y':
+          cycleData = mockData.mockCycleHistory.slice(-12);
+          break;
+        case 'all':
+        default:
+          cycleData = mockData.mockCycleHistory;
+          break;
+      }
+      
+      // 计算统计数据
+      const totalCycles = cycleData.length;
+      const avgCycleLength = totalCycles > 0 ? 
+        Math.round(cycleData.reduce((sum, cycle) => sum + cycle.cycleLength, 0) / totalCycles) : 28;
+      const avgPeriodLength = totalCycles > 0 ?
+        Math.round(cycleData.reduce((sum, cycle) => sum + cycle.periodLength, 0) / totalCycles) : 5;
+      
+      // 使用mock的预测准确率
+      const predictionAccuracy = mockData.mockAnalytics.predictionAccuracy;
+      
+      // 计算周期长度趋势（用于图表）
+      const cycleLengthTrend = cycleData.map(cycle => ({
+        date: cycle.startDate,
+        length: cycle.cycleLength,
+        periodLength: cycle.periodLength
+      }));
+      
+      // 使用mock的健康洞察
+      const healthInsights = mockData.mockHealthInsights;
+      
+      console.log('📊 Mock分析数据生成完成:', {
+        周期数量: totalCycles,
+        平均周期: avgCycleLength,
+        平均经期: avgPeriodLength,
+        时间范围: selectedRange
+      });
+      
+      this.setData({
+        'analytics.avgCycleLength': avgCycleLength,
+        'analytics.avgPeriodLength': avgPeriodLength,
+        'analytics.predictionAccuracy': predictionAccuracy,
+        'analytics.recordDays': totalCycles * avgCycleLength, // 模拟记录天数
+        'analytics.cycleData': cycleLengthTrend,
+        'analytics.healthInsights': healthInsights
+      });
+    } catch(e) {
+      console.error('生成Mock分析数据失败:', e);
     }
   },
 
@@ -2123,6 +2666,269 @@ Page({
         }
     } catch (error) {
       console.error('加载设置失败:', error);
+    }
+  },
+
+  // 导出CSV数据
+  exportCSV() {
+    try {
+      wx.showLoading({ title: '正在生成CSV...' });
+      
+      // 收集所有周期记录
+      const allKeys = wx.getStorageInfoSync().keys;
+      const cycleRecords = [];
+      
+      allKeys.forEach(key => {
+        if (key.startsWith('cycle_record_')) {
+          try {
+            const record = wx.getStorageSync(key);
+            if (record) {
+              cycleRecords.push({
+                ...record,
+                date: key.replace('cycle_record_', '')
+              });
+            }
+          } catch (e) {
+            console.warn('读取记录失败:', key);
+          }
+        }
+      });
+      
+      // 获取分析数据
+      const { analytics } = this.data;
+      
+      // 生成CSV数据
+      const csvData = [
+        ['生理周期数据导出'],
+        ['导出日期', new Date().toLocaleDateString('zh-CN')],
+        [''],
+        ['统计概览'],
+        ['指标', '数值'],
+        ['平均周期长度', `${analytics.avgCycleLength}天`],
+        ['平均经期长度', `${analytics.avgPeriodLength}天`],
+        ['预测准确率', `${analytics.predictionAccuracy}%`],
+        ['记录天数', `${analytics.recordDays}天`],
+        ['']
+      ];
+      
+      // 添加周期历史数据
+      if (analytics.cycleData && analytics.cycleData.length > 0) {
+        csvData.push(['周期历史数据']);
+        csvData.push(['周期编号', '开始日期', '周期长度', '经期长度']);
+        
+        analytics.cycleData.forEach((cycle, index) => {
+          csvData.push([
+            cycle.cycle || index + 1,
+            cycle.date || cycle.startDate || '',
+            `${cycle.length || cycle.cycleLength || ''}天`,
+            `${cycle.periodLength || ''}天`
+          ]);
+        });
+        
+        csvData.push(['']);
+      }
+      
+      // 添加症状记录数据
+      const dayFlags = wx.getStorageSync('day_flags') || {};
+      const flagKeys = Object.keys(dayFlags);
+      
+      if (flagKeys.length > 0) {
+        csvData.push(['症状记录数据']);
+        csvData.push(['日期', '性行为', '备注']);
+        
+        flagKeys.forEach(date => {
+          const flag = dayFlags[date];
+          const sexType = flag.sexIndex === 2 ? '未避孕' : (flag.sexIndex === 1 ? '避孕' : '无');
+          
+          csvData.push([
+            date,
+            sexType,
+            flag.note || ''
+          ]);
+        });
+        
+        csvData.push(['']);
+      }
+      
+      const csvContent = csvData.map(row => row.join(',')).join('\n');
+      const fileName = `menstrual_cycle_data_${new Date().toISOString().split('T')[0]}.csv`;
+      const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+      
+      wx.getFileSystemManager().writeFile({
+        filePath,
+        data: '\uFEFF' + csvContent, // 添加BOM防止中文乱码
+        encoding: 'utf8',
+        success: () => {
+          // 尝试打开文件
+          wx.openDocument({
+            filePath,
+            fileType: 'csv',
+            success: () => {
+              wx.hideLoading();
+              wx.showToast({
+                title: '导出成功',
+                icon: 'success'
+              });
+            },
+            fail: (err) => {
+              console.error('打开文件失败:', err);
+              wx.hideLoading();
+              wx.showModal({
+                title: 'CSV导出成功',
+                content: `文件已保存到:\n${filePath}\n\n共导出 ${csvData.length - 8} 条记录`,
+                showCancel: false
+              });
+            }
+          });
+        },
+        fail: () => {
+          wx.hideLoading();
+          wx.showToast({ title: 'CSV导出失败', icon: 'error' });
+        }
+      });
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: 'CSV导出失败', icon: 'error' });
+    }
+  },
+  
+  // 导出分析报告图片
+  exportAnalysisReport() {
+    try {
+      wx.showLoading({ title: '正在生成报告图片...' });
+      const query = wx.createSelectorQuery();
+      query.select('#reportCanvas')
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          if (res[0] && res[0].node) {
+            this.generateReportCanvas(res[0].node);
+          } else {
+            wx.hideLoading();
+            wx.showToast({ title: '获取画布失败', icon: 'error' });
+          }
+        });
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: '报告导出失败', icon: 'error' });
+    }
+  },
+  
+  // 生成报告画布
+  generateReportCanvas(canvas) {
+    try {
+      const ctx = canvas.getContext('2d');
+      const dpr = wx.getWindowInfo().pixelRatio;
+      
+      canvas.width = 750 * dpr;
+      canvas.height = 1200 * dpr;
+      ctx.scale(dpr, dpr);
+      
+      // 设置白色背景
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 750, 1200);
+      
+      // 绘制标题
+      const gradient = ctx.createLinearGradient(0, 0, 750, 120);
+      gradient.addColorStop(0, '#ec4899');
+      gradient.addColorStop(1, '#a855f7');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 750, 120);
+      
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 36px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('生理周期分析报告', 375, 70);
+      
+      // 绘制数据概览
+      const { analytics } = this.data;
+      const cards = [
+        { title: '平均周期', value: `${analytics.avgCycleLength}天` },
+        { title: '经期长度', value: `${analytics.avgPeriodLength}天` },
+        { title: '预测准确率', value: `${analytics.predictionAccuracy}%` },
+        { title: '记录天数', value: `${analytics.recordDays}天` }
+      ];
+      
+      cards.forEach((card, index) => {
+        const x = 40 + (index % 2) * 335;
+        const y = 200 + Math.floor(index / 2) * 100;
+        
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x, y, 300, 80);
+        ctx.strokeStyle = '#ec4899';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 300, 80);
+        
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(card.title, x + 20, y + 30);
+        
+        ctx.fillStyle = '#ec4899';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText(card.value, x + 20, y + 60);
+      });
+      
+      // 生成图片
+      setTimeout(() => {
+        try {
+          const base64 = canvas.toDataURL('image/jpeg', 0.9);
+          this.saveImageToPhotos(base64, 'cycle_analysis_report');
+        } catch (error) {
+          wx.hideLoading();
+          wx.showToast({ title: '报告生成失败', icon: 'error' });
+        }
+      }, 100);
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: '报告生成失败', icon: 'error' });
+    }
+  },
+  
+  // 保存图片到相册
+  saveImageToPhotos(base64, filename) {
+    try {
+      const fs = wx.getFileSystemManager();
+      const fileName = `${filename}_${new Date().toISOString().split('T')[0]}.jpg`;
+      const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+      
+      fs.writeFile({
+        filePath,
+        data: base64.split(',')[1],
+        encoding: 'base64',
+        success: () => {
+          wx.saveImageToPhotosAlbum({
+            filePath: filePath,
+            success: () => {
+              wx.hideLoading();
+              wx.showToast({ title: '已保存到相册', icon: 'success' });
+            },
+            fail: (err) => {
+              wx.hideLoading();
+              if (err.errMsg.includes('auth deny')) {
+                wx.showModal({
+                  title: '需要相册权限',
+                  content: '请在设置中开启相册权限',
+                  confirmText: '去设置',
+                  success: (res) => res.confirm && wx.openSetting()
+                });
+              } else {
+                wx.showModal({
+                  title: '图片已生成',
+                  content: `图片文件已保存到：\n${filePath}`,
+                  showCancel: false
+                });
+              }
+            }
+          });
+        },
+        fail: () => {
+          wx.hideLoading();
+          wx.showToast({ title: '图片生成失败', icon: 'error' });
+        }
+      });
+    } catch (error) {
+      wx.hideLoading();
+      wx.showToast({ title: '保存失败', icon: 'error' });
     }
   }
 });
