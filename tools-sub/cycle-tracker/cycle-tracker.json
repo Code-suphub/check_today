@@ -1,4 +1,53 @@
 {
   "navigationBarTitleText": "生理周期助手",
-  "usingComponents": {}
+  "usingComponents": {},
+  "tabBarConfig": {
+    "enabled": [
+      {
+        "id": "calendar",
+        "name": "日历",
+        "icon": "/images/icons/cycle-calendar.svg",
+        "order": 0
+      },
+      {
+        "id": "symptoms",
+        "name": "症状记录",
+        "icon": "/images/icons/symptom-record.svg",
+        "order": 1
+      },
+      {
+        "id": "analytics",
+        "name": "数据分析",
+        "icon": "/images/icons/data-analytics.svg",
+        "order": 2
+      },
+      {
+        "id": "profile",
+        "name": "个人档案",
+        "icon": "/images/icons/user-profile.svg",
+        "order": 3
+      },
+      {
+        "id": "knowledge",
+        "name": "知识中心",
+        "icon": "/images/icons/knowledge-center.svg",
+        "order": 4
+      },
+      {
+        "id": "settings",
+        "name": "设置",
+        "icon": "/images/icons/settings.svg",
+        "order": 5
+      }
+    ],
+    "disabled": [
+      {
+        "id": "fertility",
+        "name": "备孕模式",
+        "icon": "/images/icons/pregnancy-mode.svg",
+        "order": 3,
+        "reason": "功能暂未开放"
+      }
+    ]
+  }
 } 

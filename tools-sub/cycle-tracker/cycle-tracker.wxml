@@ -6,7 +6,7 @@
 
 
   <!-- 日历页：先显示月历，再显示可折叠的环形与预测卡 -->
-  <view wx:if="{{activeTab === 0}}">
+  <view wx:if="{{isCalendarActive}}">
 
     <!-- 月视图日历（置顶） -->
     <view class="calendar">
@@ -26,9 +26,10 @@
           <view wx:if="{{item.loveRecords && item.loveRecords.length > 0}}" class="love-icons-wrapper">
             <view wx:for="{{item.loveRecords}}" wx:for-item="love" wx:for-index="loveIndex" wx:key="id" 
                   class="love-icon-item position-{{loveIndex < 8 ? loveIndex : 7}}">
-              <view class="love-icon-svg" 
-                    style="background-color: {{contraceptionOptions[love.contraceptionId].color}};">
-                {{contraceptionOptions[love.contraceptionId].icon}}
+              <view class="love-icon-container">
+                <image class="love-icon-svg" 
+                       src="{{contraceptionOptions[love.contraceptionId].icon}}" 
+                       mode="aspectFit"></image>
               </view>
             </view>
           </view>
@@ -41,71 +42,81 @@
       </view>
     </view>
 
-    <!-- 图例（放在日历下方，两行布局） -->
+    <!-- 六色环图例 - 可点击控制显示 -->
     <view class="legend-wrapper">
       <view class="legend">
-        <view class="legend-item"><view class="legend-dot" style="background:#ff8fa3"></view>月经期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#ffd1e6"></view>预测经期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#dcfce7"></view>易孕期</view>
+        <view class="legend-item {{legendVisibility.period ? 'active' : 'inactive'}}" 
+              data-type="period" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#E53935;border-radius:8rpx;"></view>
+          <text>月经期</text>
+        </view>
+        <view class="legend-item {{legendVisibility['predicted-period'] ? 'active' : 'inactive'}}" 
+              data-type="predicted-period" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#F06292;border-radius:8rpx;"></view>
+          <text>预测经期</text>
+        </view>
+        <view class="legend-item {{legendVisibility.fertile ? 'active' : 'inactive'}}" 
+              data-type="fertile" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#FFCA28;border-radius:8rpx;"></view>
+          <text>易孕期</text>
+        </view>
       </view>
       <view class="legend">
-        <view class="legend-item"><view class="legend-dot" style="background:#e8f5e8"></view>前安全期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:#f0f4ff"></view>后安全期</view>
-        <view class="legend-item"><view class="legend-dot" style="background:radial-gradient(circle, #f3e8ff, #c4b5fd)"></view>🌸 排卵日</view>
+        <view class="legend-item {{legendVisibility['safe-before'] ? 'active' : 'inactive'}}" 
+              data-type="safe-before" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#66BB6A;border-radius:8rpx;"></view>
+          <text>前安全期</text>
+        </view>
+        <view class="legend-item {{legendVisibility['safe-after'] ? 'active' : 'inactive'}}" 
+              data-type="safe-after" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#42A5F5;border-radius:8rpx;"></view>
+          <text>后安全期</text>
+        </view>
+        <view class="legend-item {{legendVisibility.ovulation ? 'active' : 'inactive'}}" 
+              data-type="ovulation" bindtap="onLegendTap">
+          <view class="legend-dot" style="background:#FFA726;border-radius:8rpx;position:relative;"></view>
+          <text>🌸 排卵日</text>
+        </view>
       </view>
     </view>
 
-    <!-- 日历下方：快捷操作（直接点击式） -->
-    <view class="quick-panel">
+    <!-- 日历下方：快捷操作（未来日期时隐藏） -->
+    <view wx:if="{{!isFutureDate}}" class="quick-panel">
       <view class="quick-row">
         <view class="quick-label-btn {{quick.periodStart || quick.periodEnd ? 'active' : ''}}" bindtap="onPeriodButtonTap">
-          <text class="label-icon modern-icon">●</text>
+          <image class="label-icon" src="/images/icons/period-record.svg" mode="aspectFit"></image>
           <text class="label-text">经期记录</text>
           <text class="label-status">{{quick.periodStart ? '开始' : quick.periodEnd ? '结束' : ''}}</text>
         </view>
       </view>
       <view class="quick-row">
         <view class="quick-label-btn" bindtap="onSexButtonTap">
-          <text class="label-icon modern-icon">♥</text>
+          <image class="label-icon" src="/images/icons/love-record.svg" mode="aspectFit"></image>
           <text class="label-text">爱爱</text>
           <text class="label-add-icon">+</text>
         </view>
         <!-- 多次爱爱记录显示区 -->
         <view wx:if="{{dayLoveRecords && dayLoveRecords.length > 0}}" class="love-records-display">
           <view wx:for="{{dayLoveRecords}}" wx:key="id" class="love-record-item" bindtap="onLoveRecordTap" data-index="{{index}}">
-            <text class="love-icon" style="color: {{contraceptionOptions[item.contraceptionId].color}};">{{contraceptionOptions[item.contraceptionId].icon}}</text>
+            <image class="love-icon" src="{{contraceptionOptions[item.contraceptionId].icon}}" mode="aspectFit"></image>
             <text class="love-time">{{item.time}}</text>
           </view>
         </view>
       </view>
     </view>
-
-    <!-- 内联编辑栏（点击某天出现，可折叠） -->
-    <view wx:if="{{inlineEditor.show}}" class="panel" style="margin: 8rpx 24rpx 0;">
-      <view class="cal-header">
-        <text class="month-title">{{inlineEditor.date}} 的记录</text>
-        <button class="link" bindtap="toggleInlineEditor">{{inlineEditor.collapsed? '展开' : '收起'}}</button>
-      </view>
-      <view wx:if="{{!inlineEditor.collapsed}}">
-        <view class="chips">
-          <view wx:for="{{sexOptions}}" wx:key="index" data-index="{{index}}" bindtap="onInlineSexChipTap"
-                class="chip" style="{{inlineEditor.sexIndex===index?'background:#f5f3ff;color:#6d28d9;font-weight:700':''}}">{{item}}</view>
-        </view>
-        <view class="item" style="align-items:flex-start"><text>备注</text>
-          <textarea class="input" style="min-height:120rpx;width:70%" value="{{inlineEditor.note}}" bindinput="onInlineNoteInput" placeholder="可填写简要备注"/>
-        </view>
-        <view style="display:flex;gap:16rpx;justify-content:flex-end">
-          <button class="btn" bindtap="saveInlineEditor">保存</button>
-        </view>
-      </view>
+    
+    <!-- 未来日期提示 -->
+    <view wx:if="{{isFutureDate}}" class="future-date-tip">
+      <text class="tip-text">📅 未来日期暂不支持记录</text>
     </view>
+
 
 
 
   </view>
 
   <!-- 症状记录 -->
-  <view wx:if="{{activeTab === 1 && contentSettings.symptomRecord.enabled}}" class="symptom-tracker">
+  <view wx:if="{{isSymptomsActive && contentSettings.symptomRecord.enabled}}" class="symptom-tracker">
     
     <!-- 症状记录卡片 -->
     <view class="symptom-record-card">
@@ -146,7 +157,7 @@
         <!-- 经血量 -->
         <view wx:if="{{contentSettings.symptomRecord.flow}}" class="symptom-item">
           <view class="symptom-header">
-            <view class="symptom-icon flow modern-icon">●</view>
+            <image class="symptom-icon flow" src="/images/icons/period-record.svg" mode="aspectFit"></image>
             <text class="symptom-label">经血量</text>
           </view>
           <view class="slider-container">
@@ -247,7 +258,7 @@
     <!-- 今日笔记 -->
     <view wx:if="{{contentSettings.symptomRecord.notes}}" class="notes-card">
       <view class="notes-header">
-        <text class="notes-icon modern-icon">◈</text>
+        <image class="notes-icon" src="/images/icons/daily-notes.svg" mode="aspectFit"></image>
         <text class="notes-title">今日笔记</text>
       </view>
       <textarea class="notes-input" 
@@ -266,11 +277,14 @@
   </view>
 
   <!-- 数据分析 -->
-  <view wx:if="{{activeTab === 2 && contentSettings.analytics.enabled}}" class="analytics-container">
+  <view wx:if="{{isAnalyticsActive && contentSettings.analytics.enabled}}" class="analytics-container">
     
     <!-- 日期范围选择 -->
     <view class="date-range-selector">
-      <text class="selector-label modern-icon">◐ 分析范围</text>
+      <view class="selector-label">
+        <image class="selector-icon" src="/images/icons/analysis-range.svg" mode="aspectFit"></image>
+        <text>分析范围</text>
+      </view>
       <picker mode="selector" 
               range="{{analytics.dateRangeOptions}}" 
               range-key="label" 
@@ -287,7 +301,7 @@
     <view class="analytics-overview">
       <view class="overview-card gradient-pink">
         <view class="card-header">
-          <text class="card-icon modern-icon">◐</text>
+          <image class="card-icon" src="/images/icons/cycle-calendar.svg" mode="aspectFit"></image>
           <text class="card-label">平均周期</text>
         </view>
         <text class="card-value">{{analytics.avgCycleLength}}</text>
@@ -296,7 +310,7 @@
       
       <view class="overview-card gradient-red">
         <view class="card-header">
-          <text class="card-icon modern-icon">●</text>
+          <image class="card-icon" src="/images/icons/period-record.svg" mode="aspectFit"></image>
           <text class="card-label">经期长度</text>
         </view>
         <text class="card-value">{{analytics.avgPeriodLength}}</text>
@@ -305,7 +319,7 @@
       
       <view class="overview-card gradient-blue">
         <view class="card-header">
-          <text class="card-icon modern-icon">◆</text>
+          <image class="card-icon" src="/images/icons/data-analytics.svg" mode="aspectFit"></image>
           <text class="card-label">预测准确率</text>
         </view>
         <text class="card-value">{{analytics.predictionAccuracy}}</text>
@@ -314,7 +328,7 @@
       
       <view class="overview-card gradient-green">
         <view class="card-header">
-          <text class="card-icon modern-icon">◈</text>
+          <image class="card-icon" src="/images/icons/daily-notes.svg" mode="aspectFit"></image>
           <text class="card-label">记录天数</text>
         </view>
         <text class="card-value">{{analytics.recordDays}}</text>
@@ -324,7 +338,10 @@
 
     <!-- 周期趋势图 -->
     <view wx:if="{{contentSettings.analytics.trendChart}}" class="analytics-section">
-      <view class="section-title modern-icon">◆ 周期长度趋势</view>
+      <view class="section-title">
+        <image class="section-icon" src="/images/icons/cycle-trend.svg" mode="aspectFit"></image>
+        <text>周期长度趋势</text>
+      </view>
       <view class="trend-chart">
         <view class="chart-container">
           <view wx:for="{{analytics.cycleData}}" wx:key="cycle" class="chart-bar">
@@ -367,7 +384,10 @@
 
     <!-- 健康洞察 -->
     <view class="analytics-section">
-      <view class="section-title">💡 健康洞察</view>
+      <view class="section-title">
+        <image class="section-icon" src="/images/icons/health-heart.svg" mode="aspectFit"></image>
+        <text>健康洞察</text>
+      </view>
       <view class="insights-container">
         <view wx:for="{{analytics.healthInsights}}" wx:key="title" 
               class="insight-card {{item.color}}-insight">
@@ -394,9 +414,8 @@
   </view>
 
   <!-- 生育规划模式 -->
-  <view wx:if="{{activeTab === 3 && contentSettings.fertilityMode.enabled}}" class="fertility-mode">
+  <view wx:if="{{isFertilityActive && contentSettings.fertilityMode.enabled}}" class="fertility-mode">
     
-    <!-- 模式选择 -->
     <view class="mode-selection-card">
       <text class="mode-title">生育规划模式</text>
       
@@ -410,7 +429,7 @@
         
         <view class="mode-option {{fertilityMode === 'preventing' ? 'active preventing' : ''}}" 
               data-mode="preventing" bindtap="setFertilityMode">
-          <view class="mode-icon preventing">🎯</view>
+          <image class="mode-icon preventing" src="/images/icons/data-analytics.svg" mode="aspectFit"></image>
           <text class="mode-name">避孕模式</text>
           <text class="mode-desc">预防意外怀孕</text>
         </view>
@@ -424,7 +443,6 @@
       </view>
     </view>
 
-    <!-- 易孕窗口预测 -->
     <view class="fertility-window-card">
       <view class="window-header">
         <view class="window-icon">💗</view>
@@ -453,7 +471,7 @@
         
         <view class="window-item">
           <view class="window-item-header">
-            <text class="window-item-icon">🎯</text>
+            <image class="window-item-icon" src="/images/icons/data-analytics.svg" mode="aspectFit"></image>
             <text class="window-item-label">排卵高峰</text>
           </view>
           <text class="window-item-value">{{fertilityWindow.peak}}</text>
@@ -468,7 +486,6 @@
         </view>
       </view>
       
-      <!-- 备孕建议 -->
       <view wx:if="{{fertilityMode === 'trying'}}" class="advice-card trying-advice">
         <text class="advice-title">备孕建议</text>
         <view class="advice-list">
@@ -480,7 +497,6 @@
       </view>
     </view>
 
-    <!-- 基础体温图表 -->
     <view wx:if="{{contentSettings.fertilityMode.bbtChart}}" class="bbt-chart-card">
       <view class="chart-header">
         <view class="chart-title-section">
@@ -517,7 +533,6 @@
       </view>
     </view>
 
-    <!-- 排卵试纸记录 -->
     <view wx:if="{{contentSettings.fertilityMode.opkRecord}}" class="opk-record-card">
       <view class="opk-header">
         <view class="opk-title-section">
@@ -558,7 +573,6 @@
       </view>
     </view>
 
-    <!-- 个性化建议 -->
     <view class="personalized-advice-card">
       <view class="advice-header">
         <view class="advice-header-icon">📈</view>
@@ -599,11 +613,11 @@
         </view>
       </view>
     </view>
-
   </view>
 
+
   <!-- 个人档案 -->
-  <view wx:if="{{activeTab === 4}}" class="personal-profile">
+  <view wx:if="{{isProfileActive}}" class="personal-profile">
     <view class="profile-header">
       <text class="profile-title">👤 个人档案</text>
       <text class="profile-subtitle">完善个人信息，获得更准确的预测</text>
@@ -612,7 +626,7 @@
     <!-- 基本信息（必填） -->
     <view class="profile-section">
       <view class="section-header">
-        <text class="section-icon modern-icon">●</text>
+        <image class="section-icon" src="/images/icons/user-profile.svg" mode="aspectFit"></image>
         <text class="section-title">基本信息（必填）</text>
       </view>
       
@@ -656,8 +670,8 @@
           <view class="form-item calculated-bmi">
             <text class="form-label">BMI</text>
             <view class="bmi-display">
-              <text class="bmi-value">{{calculateBMI() || '--'}}</text>
-              <text class="bmi-status">{{getBMIStatus()}}</text>
+              <text class="bmi-value">{{calculatedBMI || '--'}}</text>
+              <text class="bmi-status">{{bmiStatus}}</text>
             </view>
           </view>
         </view>
@@ -667,7 +681,7 @@
     <!-- 生理信息（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="physiological" bindtap="toggleProfileSection">
-        <text class="section-icon modern-icon">♥</text>
+        <image class="section-icon" src="/images/icons/health-heart.svg" mode="aspectFit"></image>
         <text class="section-title">生理信息（高级选项）</text>
         <text class="collapse-arrow {{profileSections.physiological ? 'expanded' : ''}}">▲</text>
       </view>
@@ -701,7 +715,7 @@
     <!-- 生活方式（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="lifestyle" bindtap="toggleProfileSection">
-        <text class="section-icon modern-icon">★</text>
+        <image class="section-icon" src="/images/icons/lifestyle-activity.svg" mode="aspectFit"></image>
         <text class="section-title">生活方式（高级选项）</text>
         <text class="collapse-arrow {{profileSections.lifestyle ? 'expanded' : ''}}">▲</text>
       </view>
@@ -780,7 +794,7 @@
     <!-- 生育计划（高级选项） -->
     <view class="profile-section">
       <view class="section-header collapsible" data-section="reproductive" bindtap="toggleProfileSection">
-        <text class="section-icon modern-icon">♦</text>
+        <image class="section-icon" src="/images/icons/pregnancy-mode.svg" mode="aspectFit"></image>
         <text class="section-title">生育计划（高级选项）</text>
         <text class="collapse-arrow {{profileSections.reproductive ? 'expanded' : ''}}">▲</text>
       </view>
@@ -838,19 +852,19 @@
     <!-- 保存按钮 -->
     <view class="profile-actions">
       <button class="save-profile-btn" bindtap="savePersonalProfile">
-        <text class="btn-icon modern-icon">●</text>
+        <text class="btn-icon">💾</text>
         <text class="btn-text">保存档案</text>
       </button>
     </view>
   </view>
 
   <!-- 知识中心 -->
-  <view wx:if="{{activeTab === 5}}" class="knowledge-hub">
+  <view wx:if="{{isKnowledgeActive}}" class="knowledge-hub">
     
     <!-- 简化的头部 -->
     <view class="knowledge-header">
       <view class="knowledge-title">
-        <text class="title-icon modern-icon">◉</text>
+        <image class="title-icon" src="/images/icons/knowledge-center.svg" mode="aspectFit"></image>
         <text class="title-text">知识文章</text>
       </view>
     </view>
@@ -885,7 +899,7 @@
             <view class="article-image">
               <text class="image-emoji">{{item.image}}</text>
               <view wx:if="{{item.isVideo}}" class="video-indicator">
-                <text class="play-icon modern-icon">▶</text>
+                <image class="play-icon" src="/images/icons/data-analytics.svg" mode="aspectFit"></image>
               </view>
             </view>
             <view class="article-category">
@@ -899,30 +913,22 @@
             
             <view class="article-meta">
               <view class="meta-item">
-                <text class="meta-icon modern-icon">◐</text>
+                <image class="meta-icon" src="/images/icons/read-time.svg" mode="aspectFit"></image>
                 <text class="meta-text">{{item.readTime}}</text>
               </view>
               <view class="meta-item">
-                <text class="meta-icon modern-icon">◆</text>
+                <image class="meta-icon" src="/images/icons/rating-star.svg" mode="aspectFit"></image>
                 <text class="meta-text">{{item.rating}}</text>
               </view>
             </view>
           </view>
         </view>
       </view>
-      
-      <!-- 导出功能 -->
-      <view class="knowledge-export-section">
-        <button class="export-btn primary full-width" bindtap="exportAnalysisReport">
-          <text class="btn-icon modern-icon">◆</text>
-          <text class="btn-text">导出知识文章长截屏</text>
-        </button>
-      </view>
     </view>
   </view>
 
   <!-- 设置页面 -->
-  <view wx:if="{{activeTab === 6}}" class="cycle-settings">
+  <view wx:if="{{isSettingsActive}}" class="cycle-settings">
     <view class="settings-header">
       <text class="settings-title">设置</text>
       <text class="settings-subtitle">个性化配置选项</text>
@@ -942,6 +948,28 @@
       
       <!-- 隐私设置内容 -->
       <view wx:if="{{currentSettingType === 0}}" class="settings-section">
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">智能预测</text>
+            <text class="settings-toggle-desc">启用智能算法预测经期和排卵期</text>
+          </view>
+          <button class="settings-toggle-btn {{privacySettings.smartPrediction ? 'active' : ''}}" 
+                  bindtap="togglePrivacySetting" data-key="smartPrediction">
+            <text class="settings-toggle-text">{{privacySettings.smartPrediction ? '启用' : '关闭'}}</text>
+          </button>
+        </view>
+        
+        <!-- 手动设置经期（当智能预测关闭时显示） -->
+        <view wx:if="{{!privacySettings.smartPrediction}}" class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">手动设置经期</text>
+            <text class="settings-toggle-desc">手动输入经期开始和结束日期</text>
+          </view>
+          <button class="settings-action-btn" bindtap="showManualPeriodSetting">
+            <text class="settings-btn-text">设置经期</text>
+          </button>
+        </view>
+        
         <view class="settings-toggle-item">
           <view class="settings-toggle-info">
             <text class="settings-toggle-title">数据加密存储</text>
@@ -982,6 +1010,16 @@
           </view>
           <button class="settings-action-btn" bindtap="exportCSV">
             <text class="settings-btn-text">导出 CSV</text>
+          </button>
+        </view>
+
+        <view class="settings-toggle-item">
+          <view class="settings-toggle-info">
+            <text class="settings-toggle-title">数据导入</text>
+            <text class="settings-toggle-desc">从CSV文件导入数据</text>
+          </view>
+          <button class="settings-action-btn" bindtap="onImportData">
+            <text class="settings-btn-text">导入 CSV</text>
           </button>
         </view>
         
@@ -1177,7 +1215,7 @@
           </view>
         </view>
         
-        <!-- 备孕模式模块 -->
+        <!-- 备孕模式模块 
         <view class="settings-module-section">
           <view class="settings-module-header" bindtap="toggleModuleExpand" data-module="fertilityMode">
             <text class="settings-module-title">备孕模式</text>
@@ -1219,6 +1257,7 @@
             </view>
           </view>
         </view>
+        -->
         
         <!-- 数据分析模块 -->
         <view class="settings-module-section">
@@ -1292,7 +1331,7 @@
     <view class="year-month-picker" catchtap="">
       <view class="picker-header">
         <text class="picker-title">选择年月</text>
-        <button class="close-btn" bindtap="hideYearMonthPicker">×</button>
+        <button class="picker-close-btn" bindtap="hideYearMonthPicker">×</button>
       </view>
       <view class="picker-content">
         <view class="picker-columns">
@@ -1338,15 +1377,15 @@
       </view>
       <view class="sheet-options">
         <view class="option-item" data-type="start" bindtap="onPeriodOptionSelect">
-          <text class="option-icon modern-icon">●</text>
+          <image class="option-icon" src="/images/icons/period-record.svg" mode="aspectFit"></image>
           <text class="option-text">经期开始</text>
         </view>
         <view class="option-item" data-type="end" bindtap="onPeriodOptionSelect">
-          <text class="option-icon modern-icon">◎</text>
+          <image class="option-icon" src="/images/icons/cycle-calendar.svg" mode="aspectFit"></image>
           <text class="option-text">经期结束</text>
         </view>
         <view class="option-item" data-type="none" bindtap="onPeriodOptionSelect">
-          <text class="option-icon modern-icon">✖</text>
+          <image class="option-icon" src="/images/icons/contraception-none.svg" mode="aspectFit"></image>
           <text class="option-text">无经期</text>
         </view>
       </view>
@@ -1362,14 +1401,14 @@
       </view>
       <view class="sheet-options">
         <view class="option-item" data-type="none" bindtap="onSexOptionSelect">
-          <text class="option-icon modern-icon">✖</text>
+          <image class="option-icon" src="/images/icons/contraception-none.svg" mode="aspectFit"></image>
           <text class="option-text">无</text>
         </view>
         <view wx:for="{{contraceptionOptions}}" wx:key="id" wx:if="{{item.id > 0}}"
               class="option-item" 
               data-contraception="{{item.id}}" 
               bindtap="onSexOptionSelect">
-          <text class="option-icon modern-icon" style="color: {{item.color}};">{{item.icon}}</text>
+          <image class="option-icon" src="{{item.icon}}" mode="aspectFit"></image>
           <text class="option-text">{{item.name}}</text>
         </view>
       </view>
@@ -1387,7 +1426,7 @@
           bindtap="switchTab"
           data-index="{{index}}"
         >
-          <text class="tab-icon">{{item.icon}}</text>
+          <image class="tab-icon" src="{{item.icon}}" mode="aspectFit"></image>
           <text class="tab-text">{{item.name}}</text>
         </view>
       </view>

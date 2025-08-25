@@ -1,0 +1,1261 @@
+/* 高级投资计算器样式文件 */
+/* 基于React版本设计的专业投资计算工具样式 */
+
+/* ==================== 全局样式 ==================== */
+.page-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #ffffff;
+}
+
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #0052d9;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #64748b;
+  font-size: 28rpx;
+}
+
+.main-content {
+  background: #f8fafc;
+  min-height: 100vh;
+}
+
+/* ==================== 顶部导航 ==================== */
+.top-navigation {
+  background: #ffffff;
+  border-bottom: 1rpx solid #e2e8f0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+}
+
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.title-icon {
+  font-size: 32rpx;
+}
+
+.title-text {
+  font-size: 36rpx;
+  font-weight: bold;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.nav-action-icon {
+  font-size: 32rpx;
+  padding: 12rpx;
+  background: #f1f5f9;
+  border-radius: 16rpx;
+  color: #64748b;
+}
+
+/* 标签页导航 */
+.tab-navigation {
+  display: flex;
+  background: #ffffff;
+  padding: 0 16rpx;
+  overflow-x: auto;
+}
+
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  min-width: 120rpx;
+  transition: all 0.3s ease;
+  border-radius: 16rpx 16rpx 0 0;
+  margin: 0 4rpx;
+}
+
+.tab-item.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  box-shadow: 0 -4rpx 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.tab-icon {
+  font-size: 32rpx;
+  margin-bottom: 8rpx;
+}
+
+.tab-label {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+/* ==================== 内容区域 ==================== */
+.tab-content {
+  height: calc(100vh - 200rpx);
+  padding: 32rpx;
+}
+
+/* ==================== 页面标题 ==================== */
+.page-header {
+  margin-bottom: 32rpx;
+}
+
+.header-content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.page-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.page-subtitle {
+  font-size: 28rpx;
+  color: #64748b;
+  display: block;
+}
+
+.header-right {
+  text-align: right;
+}
+
+.total-label {
+  font-size: 24rpx;
+  color: #64748b;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.total-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1e293b;
+  display: block;
+}
+
+/* ==================== 搜索栏 ==================== */
+.search-section {
+  margin-bottom: 32rpx;
+}
+
+.search-container {
+  display: flex;
+  gap: 16rpx;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  position: relative;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.search-icon {
+  font-size: 32rpx;
+  color: #94a3b8;
+  margin-right: 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  height: 88rpx;
+  font-size: 28rpx;
+  color: #1e293b;
+}
+
+.qr-button {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 24rpx 32rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.qr-icon {
+  font-size: 32rpx;
+}
+
+.qr-text {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* ==================== 卡片样式 ==================== */
+.card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  transform: translateY(-2rpx);
+}
+
+/* ==================== 市场雷达 ==================== */
+.market-radar-section {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.section-action {
+  font-size: 24rpx;
+  color: #3b82f6;
+  font-weight: 500;
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+}
+
+.market-item {
+  background: #f8fafc;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  transition: all 0.3s ease;
+}
+
+.market-item:hover {
+  background: #f1f5f9;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.market-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.market-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #475569;
+}
+
+.market-trend {
+  font-size: 24rpx;
+}
+
+.market-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.market-change {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.market-change.positive {
+  color: #10b981;
+}
+
+.market-change.negative {
+  color: #ef4444;
+}
+
+/* ==================== 投资组合 ==================== */
+.portfolio-section {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+}
+
+.portfolio-icon {
+  font-size: 32rpx;
+  color: #64748b;
+}
+
+.portfolio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.portfolio-item {
+  background: #f8fafc;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.portfolio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.portfolio-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #475569;
+}
+
+.portfolio-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.portfolio-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.portfolio-allocation {
+  font-size: 24rpx;
+  color: #64748b;
+}
+
+/* ==================== 风险等级徽章 ==================== */
+.risk-badge {
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+  font-size: 20rpx;
+  font-weight: bold;
+  text-align: center;
+}
+
+.color-risk-r0 {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.color-risk-r1 {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.color-risk-r2 {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.color-risk-r3 {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.color-risk-r4 {
+  background: #fed7d7;
+  color: #c53030;
+}
+
+.color-risk-r5 {
+  background: #e9d5ff;
+  color: #7c2d12;
+}
+
+/* ==================== 快捷计算 ==================== */
+.quick-calculations-section {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+}
+
+.calculations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+}
+
+.calculation-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 32rpx;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 16rpx;
+  transition: all 0.3s ease;
+}
+
+.calculation-item:hover {
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.2);
+  transform: translateY(-4rpx);
+}
+
+.calculation-icon-wrapper {
+  width: 80rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.calculation-item:hover .calculation-icon-wrapper {
+  transform: scale(1.1);
+}
+
+.calculation-icon {
+  font-size: 32rpx;
+}
+
+.calculation-content {
+  flex: 1;
+}
+
+.calculation-name {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1e293b;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.calculation-description {
+  font-size: 24rpx;
+  color: #64748b;
+  display: block;
+}
+
+/* ==================== Discovery页面样式 ==================== */
+.discovery-filters {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+  margin-bottom: 32rpx;
+}
+
+.filter-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.filter-picker {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.picker-display {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #475569;
+  font-size: 28rpx;
+}
+
+.filter-icon {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.favorites-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 12rpx;
+  background: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.favorites-toggle.active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.favorites-icon {
+  font-size: 24rpx;
+}
+
+/* 分类导航 */
+.categories-section {
+  margin-bottom: 32rpx;
+}
+
+.categories-scroll {
+  white-space: nowrap;
+  margin-top: 16rpx;
+}
+
+.category-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24rpx;
+  margin-right: 16rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  min-width: 120rpx;
+  transition: all 0.3s ease;
+}
+
+.category-item.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  box-shadow: 0 4rpx 16rpx rgba(102, 126, 234, 0.3);
+}
+
+.category-icon {
+  font-size: 36rpx;
+  margin-bottom: 8rpx;
+}
+
+.category-name {
+  font-size: 24rpx;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.category-risk {
+  font-size: 20rpx;
+  opacity: 0.8;
+}
+
+/* 资产列表 */
+.assets-section {
+  background: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  padding: 32rpx;
+}
+
+.assets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+}
+
+.assets-count {
+  font-size: 28rpx;
+  color: #64748b;
+}
+
+.sort-picker {
+  display: flex;
+  align-items: center;
+}
+
+.sort-display {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 16rpx;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  color: #475569;
+}
+
+.sort-icon {
+  font-size: 20rpx;
+  color: #94a3b8;
+}
+
+.assets-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.asset-card {
+  background: #f8fafc;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  transition: all 0.3s ease;
+  border: 1rpx solid #e2e8f0;
+}
+
+.asset-card:hover {
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.12);
+  transform: translateY(-2rpx);
+}
+
+.asset-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.asset-info {
+  flex: 1;
+}
+
+.asset-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.asset-code {
+  font-size: 24rpx;
+  color: #64748b;
+  display: block;
+}
+
+.asset-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.favorite-icon {
+  font-size: 32rpx;
+  color: #94a3b8;
+  transition: all 0.3s ease;
+}
+
+.favorite-icon.active {
+  color: #f59e0b;
+}
+
+.asset-description {
+  font-size: 28rpx;
+  color: #475569;
+  line-height: 1.5;
+  margin-bottom: 16rpx;
+}
+
+.asset-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  margin-bottom: 16rpx;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-label {
+  font-size: 20rpx;
+  color: #64748b;
+  margin-bottom: 4rpx;
+}
+
+.metric-value {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.metric-value.positive {
+  color: #10b981;
+}
+
+.asset-tags {
+  display: flex;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
+}
+
+.asset-region,
+.asset-currency {
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  background: #e2e8f0;
+  color: #475569;
+  border-radius: 6rpx;
+}
+
+.asset-min-investment {
+  margin-bottom: 16rpx;
+}
+
+.min-investment-label {
+  font-size: 20rpx;
+  color: #64748b;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.min-investment-value {
+  font-size: 24rpx;
+  color: #475569;
+  font-weight: 500;
+}
+
+.asset-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.asset-tag {
+  font-size: 20rpx;
+  padding: 6rpx 12rpx;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 8rpx;
+}
+
+.asset-actions-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.action-button {
+  flex: 1;
+  padding: 16rpx 24rpx;
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.action-button.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  box-shadow: 0 4rpx 12rpx rgba(102, 126, 234, 0.3);
+}
+
+.action-button.secondary {
+  border: 1rpx solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+}
+
+.action-button.secondary.active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.action-button.full-width {
+  width: 100%;
+  margin-bottom: 12rpx;
+}
+
+/* 空状态 */
+.empty-state,
+.no-asset-state,
+.no-results-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 32rpx;
+  text-align: center;
+}
+
+.empty-icon,
+.no-asset-icon,
+.no-results-icon {
+  font-size: 96rpx;
+  margin-bottom: 24rpx;
+  opacity: 0.6;
+}
+
+.empty-title,
+.no-asset-title,
+.no-results-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 12rpx;
+}
+
+.empty-subtitle,
+.no-asset-subtitle,
+.no-results-subtitle {
+  font-size: 28rpx;
+  color: #64748b;
+  margin-bottom: 32rpx;
+}
+
+/* ==================== Calculator页面样式 ==================== */
+.calculator-content {
+  padding: 0;
+}
+
+.calculator-header {
+  margin-bottom: 32rpx;
+}
+
+.calculator-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.calculator-subtitle {
+  font-size: 28rpx;
+  color: #64748b;
+  display: block;
+}
+
+.asset-info-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.asset-info-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.asset-info-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.asset-info-code {
+  font-size: 24rpx;
+  color: #64748b;
+}
+
+.asset-info-description {
+  font-size: 28rpx;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.calculator-form {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.form-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 32rpx;
+  display: block;
+}
+
+.form-field {
+  margin-bottom: 32rpx;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
+}
+
+.label-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #374151;
+}
+
+.help-icon {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.field-input {
+  width: 100%;
+  padding: 24rpx;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #1e293b;
+  background: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.field-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 6rpx rgba(59, 130, 246, 0.1);
+}
+
+.field-picker {
+  width: 100%;
+  padding: 24rpx;
+  border: 1rpx solid #e2e8f0;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.picker-display {
+  font-size: 28rpx;
+  color: #1e293b;
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+.button-icon {
+  font-size: 24rpx;
+  margin-right: 8rpx;
+}
+
+.button-text {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* ==================== Results页面样式 ==================== */
+.results-content {
+  padding: 0;
+}
+
+.results-header {
+  margin-bottom: 32rpx;
+}
+
+.results-title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.results-subtitle {
+  font-size: 28rpx;
+  color: #64748b;
+  display: block;
+}
+
+.main-result-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border-radius: 24rpx;
+  padding: 48rpx;
+  text-align: center;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.3);
+}
+
+.main-result-label {
+  font-size: 28rpx;
+  opacity: 0.9;
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.main-result-value {
+  font-size: 64rpx;
+  font-weight: bold;
+  display: block;
+}
+
+.details-section,
+.explanation-section,
+.tips-section {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.detail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f1f5f9;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 28rpx;
+  color: #475569;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1e293b;
+}
+
+.explanation-text {
+  font-size: 28rpx;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.tip-item:last-child {
+  margin-bottom: 0;
+}
+
+.tip-icon {
+  font-size: 24rpx;
+  margin-top: 4rpx;
+}
+
+.tip-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.results-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+/* ==================== Profile页面样式 ==================== */
+.profile-content {
+  padding: 0;
+}
+
+.user-info-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  border-radius: 24rpx;
+  padding: 48rpx;
+  text-align: center;
+  margin-bottom: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.3);
+}
+
+.user-avatar {
+  font-size: 96rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.user-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 8rpx;
+  display: block;
+}
+
+.user-subtitle {
+  font-size: 28rpx;
+  opacity: 0.9;
+  display: block;
+}
+
+.menu-section {
+  background: #ffffff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f1f5f9;
+  transition: background-color 0.3s ease;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:hover {
+  background: #f8fafc;
+}
+
+.menu-icon {
+  font-size: 32rpx;
+  margin-right: 24rpx;
+  width: 48rpx;
+  text-align: center;
+}
+
+.menu-label {
+  flex: 1;
+  font-size: 28rpx;
+  color: #374151;
+  font-weight: 500;
+}
+
+.menu-badge {
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 8rpx;
+  margin-right: 16rpx;
+}
+
+.menu-arrow {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+/* ==================== 响应式设计 ==================== */
+@media screen and (max-width: 750rpx) {
+  .market-grid,
+  .calculations-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .tab-content {
+    padding: 24rpx;
+  }
+  
+  .page-title {
+    font-size: 40rpx;
+  }
+  
+  .main-result-value {
+    font-size: 48rpx;
+  }
+}
+
+/* ==================== 动画效果 ==================== */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ==================== 滚动条样式 ==================== */
+::-webkit-scrollbar {
+  width: 8rpx;
+  height: 8rpx;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4rpx;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4rpx;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

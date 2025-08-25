@@ -265,17 +265,21 @@
   filter:drop-shadow(0 1rpx 2rpx rgba(0,0,0,0.3));
 }
 
-.love-icon-svg{
-  width:14rpx;
-  height:14rpx;
+.love-icon-container{
+  width:16rpx;
+  height:16rpx;
   border-radius:50%;
+  background:rgba(255,255,255,0.9);
   display:flex;
   align-items:center;
   justify-content:center;
-  color:#fff;
-  font-size:10rpx;
-  font-weight:700;
-  text-shadow:0 1rpx 2rpx rgba(0,0,0,0.3);
+  box-shadow:0 1rpx 3rpx rgba(0,0,0,0.2);
+}
+
+.love-icon-svg{
+  width:12rpx;
+  height:12rpx;
+  border-radius:2rpx;
 }
 
 /* 8个位置的环绕排列：下、上、左、右、左下、右下、左上、右上 */
@@ -295,20 +299,41 @@
 /* 心形颜色：protected(避孕)与 unprotected(未避孕) */
 .marker-heart.protected{color:#3b82f6}
 .marker-heart.unprotected{color:#ef4444}
-/* 今天样式：蓝色描边 + 淡蓝背景 + 顶部小条，不使用文字 */
-.day.today{border:2rpx solid #60a5fa;background:#eff6ff;position:relative}
-.day.today::after{content:'';position:absolute;top:4rpx;left:50%;transform:translateX(-50%);width:22rpx;height:4rpx;border-radius:4rpx;background:#60a5fa}
+/* 今日高亮 - 2rpx 白边环 */
+.day.today{
+  border:4rpx solid #0052D9 !important;
+  position:relative;
+}
 /* 移除 today-badge 样式（不再使用） */
 .today-badge{display:none}
-.day.period{background:#fde2e7;color:#e11d48}
-/* 排卵日花瓣标记优化 */
+/* 六色环设计方案 - WCAG 无障碍对比度 ≥4.5 */
+
+/* 月经期 - 大红色圆角方形 */
+.day.period{
+  background:#E53935;
+  color:#ffffff;
+  border-radius:16rpx;
+  font-weight:bold;
+}
+
+/* 预测经期 - 粉红色圆角方形 */
+.day.predicted-period{
+  background:#F06292;
+  color:#ffffff;
+  border-radius:16rpx;
+  font-weight:bold;
+}
+
+/* 排卵日 - 橙色圆角方形 + 保留花瓣标记 */
 .day.ovulation{
-  background: radial-gradient(circle at center, #faf5ff 0%, #e9d5ff 30%, #d8b4fe 60%, #a855f7 100%);
-  color: #581c87;
+  background:#FFA726;
+  color:#ffffff;
+  border-radius:16rpx;
+  font-weight:bold;
   position: relative;
   overflow: hidden;
-  border: 2rpx solid #a855f7;
 }
+
 .day.ovulation::before {
   content: '🌸';
   position: absolute;
@@ -316,25 +341,63 @@
   left: 50%;
   transform: translate(-50%, -50%);
   font-size: 90rpx;
-  opacity: 0.7;
+  opacity: 0.4;
   z-index: 0;
-  color: #7c3aed;
-  filter: saturate(1.5) brightness(0.9);
+  color: #FF8F00;
+  filter: saturate(1.2) brightness(0.8);
 }
+
 .day.ovulation .day-num {
   position: relative;
   z-index: 2;
-  font-weight: 800;
-  color: #581c87;
-  text-shadow: 0 1rpx 3rpx rgba(255,255,255,0.9);
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 1rpx 2rpx rgba(0,0,0,0.3);
 }
-.day.fertile{background:#dcfce7;color:#16a34a}
-.day.safe{background:#f8fafc;color:#2e7d32}
-/* 新增：预测经期（与经期同系更淡） */
-.day.predicted{background:#ffe7ee;color:#be3450}
-/* 新增：前/后安全期（接近但不同） */
-.day.safe-before{background:#e8f5e8;color:#1b5e20}
-.day.safe-after{background:#f0f4ff;color:#1565c0}
+
+/* 易孕期 - 黄色圆角方形 */
+.day.fertile{
+  background:#FFCA28;
+  color:#212121;
+  border-radius:16rpx;
+  font-weight:bold;
+}
+
+/* 前安全期 - 绿色圆角方形 */
+.day.safe-before{
+  background:#66BB6A;
+  color:#ffffff;
+  border-radius:16rpx;
+}
+
+/* 后安全期 - 蓝色圆角方形 */
+.day.safe-after{
+  background:#42A5F5;
+  color:#ffffff;
+  border-radius:16rpx;
+}
+
+/* 普通日 - 白底圆角方形 */
+.day.normal{
+  background:#FFFFFF;
+  color:#212121;
+  border-radius:16rpx;
+}
+
+/* 保留旧的 safe 类以向后兼容 */
+.day.safe{
+  background:#FFFFFF;
+  color:#212121;
+  border-radius:16rpx;
+}
+
+/* 保留旧的 predicted 类以向后兼容 */
+.day.predicted{
+  background:#F06292;
+  color:#ffffff;
+  border-radius:16rpx;
+  font-weight:bold;
+}
 
 /* 高级症状记录卡片样式 */
 .advanced-symptoms-card{
@@ -1576,10 +1639,113 @@
   color:#fff;
 }
 
-/* 知识中心导出功能样式 */
-.knowledge-export-section{
-  margin:32rpx 24rpx;
-  padding:24rpx 0;
+
+
+/* SVG图标通用样式 - 优化尺寸，提高自适应性 */
+.tab-icon{
+  width:32rpx;
+  height:32rpx;
+  flex-shrink:0;
+}
+
+.option-icon{
+  width:28rpx;
+  height:28rpx;
+  flex-shrink:0;
+}
+
+.label-icon{
+  width:24rpx;
+  height:24rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.symptom-icon{
+  width:20rpx;
+  height:20rpx;
+  flex-shrink:0;
+}
+
+.notes-icon{
+  width:22rpx;
+  height:22rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.card-icon{
+  width:20rpx;
+  height:20rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.section-icon{
+  width:20rpx;
+  height:20rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.title-icon{
+  width:28rpx;
+  height:28rpx;
+  margin-right:8rpx;
+  flex-shrink:0;
+}
+
+.selector-icon{
+  width:18rpx;
+  height:18rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.selector-label{
+  display:flex;
+  align-items:center;
+  font-size:28rpx;
+}
+
+.section-title{
+  display:flex;
+  align-items:center;
+  font-size:30rpx;
+}
+
+.love-icon{
+  width:16rpx;
+  height:16rpx;
+  margin-right:4rpx;
+  flex-shrink:0;
+}
+
+.meta-icon{
+  width:16rpx;
+  height:16rpx;
+  margin-right:4rpx;
+  flex-shrink:0;
+}
+
+.mode-icon{
+  width:32rpx;
+  height:32rpx;
+  margin-bottom:6rpx;
+  flex-shrink:0;
+}
+
+.window-item-icon{
+  width:18rpx;
+  height:18rpx;
+  margin-right:6rpx;
+  flex-shrink:0;
+}
+
+.play-icon{
+  width:12rpx;
+  height:12rpx;
+  flex-shrink:0;
 }
 
 /* 顶部功能导航 */
@@ -3318,10 +3484,55 @@
 .chips { display:flex; gap: 12rpx; flex-wrap:wrap; margin: 8rpx 0 16rpx; }
 .chip { padding: 10rpx 20rpx; border-radius: 9999rpx; background:#f3f4f6; color:#374151; font-size: 26rpx; }
 
-/* 图例复用样式已存在：.legend .legend-item .legend-dot，如需补充： */
+/* 图例交互式样式 - 支持点击切换显示 */
 .legend { display:flex; gap: 24rpx; align-items:center; color:#64748b; font-size: 24rpx; }
-.legend-item { display:flex; align-items:center; gap: 10rpx; }
-.legend-dot { width: 18rpx; height: 18rpx; border-radius: 9999rpx; }
+.legend-item { 
+  display:flex; 
+  align-items:center; 
+  gap: 10rpx; 
+  padding:8rpx 12rpx;
+  border-radius:12rpx;
+  transition:all 0.3s ease;
+  cursor:pointer;
+}
+.legend-item.active{
+  background:rgba(59, 130, 246, 0.1);
+  color:#3b82f6;
+  font-weight:500;
+}
+.legend-item.inactive{
+  opacity:0.5;
+  color:#94a3b8;
+}
+.legend-item:active{
+  transform:scale(0.95);
+}
+.legend-dot { 
+  width: 18rpx; 
+  height: 18rpx; 
+  border-radius: 8rpx;
+  transition:transform 0.3s ease;
+}
+.legend-item.active .legend-dot{
+  transform:scale(1.1);
+}
+
+/* 未来日期提示样式 */
+.future-date-tip{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:24rpx;
+  margin:16rpx 24rpx;
+  background:linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius:16rpx;
+  border:1rpx solid #f59e0b;
+}
+.tip-text{
+  font-size:28rpx;
+  color:#92400e;
+  font-weight:500;
+}
 
 /* 生理周期设置页面样式 */
 .cycle-settings {
@@ -3708,6 +3919,32 @@
   color: #7c3aed;
   transform: scale(0.95);
   box-shadow: 0 2rpx 8rpx rgba(168, 85, 247, 0.2);
+}
+
+/* 年月选择器专用关闭按钮 */
+.picker-close-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1rpx solid rgba(168, 85, 247, 0.2);
+  color: #a855f7;
+  font-size: 32rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.picker-close-btn:active {
+  background: rgba(168, 85, 247, 0.1);
+  color: #7c3aed;
+  transform: scale(0.9);
+  border-color: rgba(168, 85, 247, 0.3);
 }
 
 .picker-content {

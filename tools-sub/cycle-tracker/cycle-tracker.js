@@ -32,6 +32,10 @@ Page({
     // 笔记输入框最小高度
     notesMinHeight: 120, // 默认两行高度
     
+    // BMI计算结果
+    calculatedBMI: null,
+    bmiStatus: '未计算',
+    
     // 生育规划模式
     fertilityMode: 'trying', // trying, preventing, tracking
     fertilityWindow: {
@@ -60,16 +64,16 @@ Page({
       { day: 14, result: 'peak' },
       { day: 15, result: 'negative' }
     ],
-    // 避孕措施选项（优化图标）
+    // 避孕措施选项（专业SVG图标）
     contraceptionOptions: [
-      { id: 0, name: '无措施', icon: '✖', color: '#ef4444' },
-      { id: 1, name: '避孕套', icon: '●', color: '#3b82f6' },
-      { id: 2, name: '短效避孕药', icon: '●', color: '#8b5cf6' },
-      { id: 3, name: '长效避孕药', icon: '▲', color: '#06b6d4' },
-      { id: 4, name: '节育环', icon: '○', color: '#10b981' },
-      { id: 5, name: '体外射精', icon: '←', color: '#f59e0b' },
-      { id: 6, name: '安全期', icon: '📅', color: '#84cc16' },
-      { id: 7, name: '其他', icon: '◆', color: '#6b7280' }
+      { id: 0, name: '无措施', icon: '/images/icons/contraception-none.svg', color: '#ef4444' },
+      { id: 1, name: '避孕套', icon: '/images/icons/contraception-condom.svg', color: '#3b82f6' },
+      { id: 2, name: '短效避孕药', icon: '/images/icons/contraception-pill.svg', color: '#8b5cf6' },
+      { id: 3, name: '长效避孕药', icon: '/images/icons/contraception-injection.svg', color: '#06b6d4' },
+      { id: 4, name: '节育环', icon: '/images/icons/contraception-iud.svg', color: '#10b981' },
+      { id: 5, name: '体外射精', icon: '/images/icons/contraception-withdrawal.svg', color: '#f59e0b' },
+      { id: 6, name: '安全期', icon: '/images/icons/contraception-safe-period.svg', color: '#84cc16' },
+      { id: 7, name: '其他', icon: '/images/icons/contraception-other.svg', color: '#6b7280' }
     ],
     record: { flowIndex: 2, pain: 3, moodIndex: 0, bbt: '', weight: '', sleep: '', water: '', opkIndex: 0, note: '' },
     // 提醒设置重构
@@ -178,18 +182,41 @@ Page({
     selectedDate: '',
     // 日历下方快捷操作（含更多字段）
     quick: { periodStart: false, periodEnd: false, sexYes: false, bbt: '', weight: '', moodIndex: 0, note: '', contraceptionId: 0 },
-    // 底部标签栏数据
+    // 底部标签栏数据（动态可配置）
     tabs: [
-      { name: '日历', icon: '◐' },
-      { name: '症状记录', icon: '◈' },
-      { name: '数据分析', icon: '◆' },
-      { name: '备孕模式', icon: '◇' },
-      { name: '个人档案', icon: '●' },
-      { name: '知识中心', icon: '◉' },
-      { name: '设置', icon: '◎' }
+      { id: 'calendar', name: '日历', icon: '/images/icons/cycle-calendar.svg' },
+      { id: 'symptoms', name: '症状记录', icon: '/images/icons/symptom-record.svg' },
+      { id: 'analytics', name: '数据分析', icon: '/images/icons/data-analytics.svg' },
+      { id: 'profile', name: '个人档案', icon: '/images/icons/user-profile.svg' },
+      { id: 'knowledge', name: '知识中心', icon: '/images/icons/knowledge-center.svg' },
+      { id: 'settings', name: '设置', icon: '/images/icons/settings.svg' }
     ],
+    // Tab ID到索引的映射
+    tabIdToIndex: {
+      calendar: 0,
+      symptoms: 1,
+      analytics: 2,
+      profile: 3,
+      knowledge: 4,
+      settings: 5
+    },
+    // 被禁用的tabs
+    disabledTabs: [],
     // 控制避孕措施下拉框显示
     showContraceptionDropdown: false,
+    // 选中的爱爱记录索引（用于编辑）
+    selectedLoveRecordIndex: -1,
+    // 是否是未来日期
+    isFutureDate: false,
+    // 图例显示控制
+    legendVisibility: {
+      period: true,           // 月经期
+      'predicted-period': true, // 预测经期
+      ovulation: true,        // 排卵日
+      fertile: true,          // 易孕期
+      'safe-before': true,    // 前安全期
+      'safe-after': true      // 后安全期
+    },
     // 数据分析统计
     analytics: {
       avgCycleLength: 28,
@@ -219,6 +246,7 @@ Page({
 
     // 隐私设置
     privacySettings: {
+      smartPrediction: true,    // 智能预测开关
       dataEncryption: true,
       dataSync: false,
       analytics: true
@@ -593,6 +621,9 @@ Page({
     this.calculator = new CalculatorDatetime();
     this.intelligentPredictor = new IntelligentPredictionService();
     
+    // 初始化可配置TabBar
+    this.loadTabConfig();
+    
     // 生成年份选项（2020-2030）
     const currentYear = new Date().getFullYear();
     const years = [];
@@ -622,7 +653,15 @@ Page({
       yearOptions: years,
       selectedYear: currentYear,
       selectedMonth: now.getMonth() + 1,
-      'analytics.isMockDataEnabled': analyticsMockData.enableMockData
+      'analytics.isMockDataEnabled': analyticsMockData.enableMockData,
+      // 初始化tab状态（默认日历tab激活）
+      isCalendarActive: true,
+      isSymptomsActive: false,
+      isAnalyticsActive: false,
+      isFertilityActive: false,
+      isProfileActive: true,
+      isKnowledgeActive: false,
+      isSettingsActive: false
     });
     
     await this.ensureConfig();
@@ -655,11 +694,74 @@ Page({
     // 加载个人档案
     this.loadPersonalProfile();
     
+    // 初始化BMI计算
+    this.updateBMI();
+    
     // 初始化智能预测
     this.initIntelligentPrediction();
     
     // 检查是否为首次使用且启用了模拟数据
     this.checkFirstTimeUserWithMockData();
+  },
+
+  // 加载TabBar配置
+  loadTabConfig() {
+    try {
+      // 获取页面配置（从外部JSON文件读取）
+      const pageConfig = this.getPageConfig();
+      const tabBarConfig = pageConfig.tabBarConfig;
+      
+      if (tabBarConfig && tabBarConfig.enabled) {
+        // 根据order排序并构建tabs数组
+        const enabledTabs = tabBarConfig.enabled
+          .sort((a, b) => a.order - b.order)
+          .map(tab => ({
+            id: tab.id,
+            name: tab.name,
+            icon: tab.icon
+          }));
+        
+        // 构建tab ID到索引的映射
+        const tabIdToIndex = {};
+        enabledTabs.forEach((tab, index) => {
+          tabIdToIndex[tab.id] = index;
+        });
+        
+        this.setData({
+          tabs: enabledTabs,
+          tabIdToIndex: tabIdToIndex,
+          disabledTabs: tabBarConfig.disabled || []
+        });
+        
+        console.log('✅ TabBar配置加载成功:', enabledTabs.map(t => t.name));
+      } else {
+        console.warn('⚠️ 未找到TabBar配置，使用默认配置');
+      }
+    } catch (error) {
+      console.error('❌ 加载TabBar配置失败:', error);
+      // 保持默认tabs配置不变
+    }
+  },
+
+  // 获取页面配置（模拟从JSON读取）
+  getPageConfig() {
+    // 实际实现中这里应该读取JSON文件
+    // 由于微信小程序限制，这里直接返回配置对象
+    return {
+      tabBarConfig: {
+        enabled: [
+          { id: "calendar", name: "日历", icon: "/images/icons/cycle-calendar.svg", order: 0 },
+          { id: "symptoms", name: "症状记录", icon: "/images/icons/symptom-record.svg", order: 1 },
+          { id: "analytics", name: "数据分析", icon: "/images/icons/data-analytics.svg", order: 2 },
+          { id: "profile", name: "个人档案", icon: "/images/icons/user-profile.svg", order: 3 },
+          { id: "knowledge", name: "知识中心", icon: "/images/icons/knowledge-center.svg", order: 4 },
+          { id: "settings", name: "设置", icon: "/images/icons/settings.svg", order: 5 }
+        ],
+        disabled: [
+          { id: "fertility", name: "备孕模式", icon: "/images/icons/pregnancy-mode.svg", order: 3, reason: "功能暂未开放" }
+        ]
+      }
+    };
   },
 
   // ----------------- 配置与保存 -----------------
@@ -808,6 +910,9 @@ Page({
       
       // 更新周期可视化数据
       this.generateCycleDots();
+      
+      // 更新爱爱记录数据
+      this.updateCalendarLoveRecords();
     } catch (error) {
       console.error('buildCalendar error:', error);
     }
@@ -900,9 +1005,53 @@ Page({
         lastPeriod = this.formatDate(new Date()); // 使用今天作为默认
       }
       
+      // 检查是否启用智能预测
+      const smartPredictionEnabled = this.data.privacySettings.smartPrediction;
+      
       const lp = new Date(lastPeriod); 
       const ranges = [];
       
+      // 如果关闭智能预测，只返回实际经期记录（手动标记的）
+      if (!smartPredictionEnabled) {
+        // 从存储中获取手动标记的经期记录
+        const dayFlags = wx.getStorageSync('day_flags') || {};
+        const periodRecords = [];
+        
+        Object.keys(dayFlags).forEach(date => {
+          const flag = dayFlags[date];
+          if (flag && flag.isPeriodStart) {
+            periodRecords.push({ date, type: 'start' });
+          }
+          if (flag && flag.isPeriodEnd) {
+            periodRecords.push({ date, type: 'end' });
+          }
+        });
+        
+        // 根据手动标记构建范围
+        const periodStarts = periodRecords.filter(r => r.type === 'start').map(r => r.date).sort();
+        const periodEnds = periodRecords.filter(r => r.type === 'end').map(r => r.date).sort();
+        
+        for (let i = 0; i < periodStarts.length; i++) {
+          const startDate = new Date(periodStarts[i]);
+          const endDate = periodEnds[i] ? new Date(periodEnds[i]) : new Date(startDate.getTime() + (periodDays - 1) * 86400000);
+          
+          // 检查是否在当前月份范围内
+          if (startDate <= lastDay && endDate >= firstDay) {
+            ranges.push({ 
+              periodStart: startDate, 
+              periodEnd: endDate, 
+              ovulation: null, // 手动模式不显示排卵期
+              fertileStart: null, 
+              fertileEnd: null, 
+              isAnchor: true // 手动标记都是实际经期
+            });
+          }
+        }
+        
+        return ranges;
+      }
+      
+      // 智能预测模式：原有逻辑
       let start = new Date(lp); 
       while (start.getTime() + cycleLength*86400000 > firstDay.getTime()) { 
         start.setDate(start.getDate()-cycleLength); 
@@ -932,33 +1081,82 @@ Page({
   },
 
   classifyDate(date, ranges){
+    const visibility = this.data.legendVisibility;
+    
     for (const r of ranges){
-      if (date>=r.periodStart && date<=r.periodEnd) return r.isAnchor ? 'period' : 'predicted';
-      if (this.isSameDay(date, r.ovulation)) return 'ovulation';
-      if (date>=r.fertileStart && date<=r.fertileEnd) return 'fertile';
-      // 按排卵日分割安全期颜色：排卵日前为 safe-before，之后为 safe-after
-      if (date < r.fertileStart && date >= r.periodEnd) return 'safe-before';
-      if (date > r.fertileEnd && date <= new Date(r.periodStart.getTime() + this.data.settings.cycleLength*86400000)) return 'safe-after';
+      // 实际经期 vs 预测经期
+      if (date>=r.periodStart && date<=r.periodEnd) {
+        const type = r.isAnchor ? 'period' : 'predicted-period';
+        return visibility[type] ? type : 'normal';
+      }
+      // 排卵日（最高优先级，覆盖易孕期）
+      if (this.isSameDay(date, r.ovulation)) {
+        return visibility.ovulation ? 'ovulation' : 'normal';
+      }
+      // 易孕期（排卵日前5天+后1天）
+      if (date>=r.fertileStart && date<=r.fertileEnd) {
+        return visibility.fertile ? 'fertile' : 'normal';
+      }
+      // 前安全期（经期结束到易孕期开始）
+      if (date > r.periodEnd && date < r.fertileStart) {
+        return visibility['safe-before'] ? 'safe-before' : 'normal';
+      }
+      // 后安全期（易孕期结束到下次经期开始）
+      if (date > r.fertileEnd && date < r.periodStart) {
+        return visibility['safe-after'] ? 'safe-after' : 'normal';
+      }
     }
-    return 'safe-before';
+    return 'normal'; // 普通日
   },
   isToday(y,m,d){ const t = new Date(); return t.getFullYear()===y && (t.getMonth()+1)===m && t.getDate()===d; },
   isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); },
   formatDate(d){ const m=d.getMonth()+1, day=d.getDate(); return `${d.getFullYear()}-${m<10?'0'+m:m}-${day<10?'0'+day:day}`; },
 
-  prevMonth(){ const { year, month } = this.data.calendar; const date = new Date(year, month-2, 1); this.recomputeAll(date.getFullYear(), date.getMonth()+1); },
-  nextMonth(){ const { year, month } = this.data.calendar; const date = new Date(year, month, 1); this.recomputeAll(date.getFullYear(), date.getMonth()+1); },
+  prevMonth(){ 
+    const { year, month } = this.data.calendar; 
+    const date = new Date(year, month-2, 1); 
+    // 重置选中状态和内联编辑器
+    this.setData({ 
+      selectedDate: '', 
+      isFutureDate: false,
+      'inlineEditor.show': false,
+      dayLoveRecords: []
+    });
+    this.recomputeAll(date.getFullYear(), date.getMonth()+1); 
+  },
+  nextMonth(){ 
+    const { year, month } = this.data.calendar; 
+    const date = new Date(year, month, 1); 
+    // 重置选中状态和内联编辑器
+    this.setData({ 
+      selectedDate: '', 
+      isFutureDate: false,
+      'inlineEditor.show': false,
+      dayLoveRecords: []
+    });
+    this.recomputeAll(date.getFullYear(), date.getMonth()+1); 
+  },
   onDayTap(e){
     const date = e.currentTarget.dataset.date; if(!date) return;
+    
+    // 检查是否是未来日期
+    const selectedDate = new Date(date);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    selectedDate.setHours(0, 0, 0, 0);
+    
+    const isFutureDate = selectedDate > today;
+    
     const map = wx.getStorageSync('day_flags') || {};
     const cur = map[date] || { sexIndex: 0, note: '' };
-    // 更新选中态并展开内联编辑栏
-    this.setData({ selectedDate: date });
+    
+    // 更新选中态
+    this.setData({ selectedDate: date, isFutureDate: isFutureDate });
     const days = (this.data.calendar.days||[]).map(d=> ({ ...d, selected: d.date === date }));
-    this.setData({ 'calendar.days': days, inlineEditor: { show: true, collapsed: false, date, sexIndex: cur.sexIndex||0, note: cur.note||'' } });
+    this.setData({ 'calendar.days': days });
     this.syncQuickState(date);
     
-    // === 新功能：加载该日期的爱爱记录 ===
+    // === 加载该日期的爱爱记录 ===
     this.loadDayLoveRecords(date);
   },
   // 仍保留弹窗关闭方法，兼容旧逻辑
@@ -999,35 +1197,181 @@ Page({
     const { index } = e.currentTarget.dataset;
     const tabIndex = parseInt(index);
     
-    // 根据模块设置决定是否显示某些模块
-    if (tabIndex === 1 && !this.data.contentSettings.symptomRecord.enabled) {
-      // 如果症状记录模块被禁用，则跳转到日历页面
+    // 获取当前tab的ID
+    const currentTab = this.data.tabs[tabIndex];
+    if (!currentTab) {
+      console.warn('⚠️ 无效的tab索引:', tabIndex);
+      return;
+    }
+    
+    // 检查tab是否被禁用
+    const isDisabled = this.data.disabledTabs.some(disabled => disabled.id === currentTab.id);
+    if (isDisabled) {
+      const disabledTab = this.data.disabledTabs.find(disabled => disabled.id === currentTab.id);
+      this.setData({ activeTab: 0 }); // 跳转到第一个tab（通常是日历）
+      wx.showToast({ 
+        title: disabledTab.reason || `${currentTab.name}功能已关闭`, 
+        icon: 'none' 
+      });
+      return;
+    }
+    
+    // 根据模块设置决定是否显示某些模块（向后兼容）
+    if (currentTab.id === 'symptoms' && !this.data.contentSettings.symptomRecord.enabled) {
       this.setData({ activeTab: 0 });
       wx.showToast({ title: '症状记录功能已关闭', icon: 'none' });
       return;
     }
     
-    if (tabIndex === 2 && !this.data.contentSettings.analytics.enabled) {
+    if (currentTab.id === 'analytics' && !this.data.contentSettings.analytics.enabled) {
       this.setData({ activeTab: 0 });
       wx.showToast({ title: '数据分析功能已关闭', icon: 'none' });
       return;
     }
     
-    if (tabIndex === 3 && !this.data.contentSettings.fertilityMode.enabled) {
+    if (currentTab.id === 'fertility' && !this.data.contentSettings.fertilityMode.enabled) {
       this.setData({ activeTab: 0 });
       wx.showToast({ title: '备孕模式功能已关闭', icon: 'none' });
       return;
     }
     
     this.setData({ activeTab: tabIndex });
+    this.updateTabStates(tabIndex);
     
     // 在切换到分析页面时，重新绘制图表
-    if (tabIndex === 2) {
+    if (currentTab.id === 'analytics') {
       setTimeout(() => {
         this.calculateAnalytics();
         this.drawChart();
       }, 100);
     }
+    
+    console.log(`📱 切换到Tab: ${currentTab.name} (${currentTab.id})`);
+  },
+
+  // 辅助函数：检查当前是否在指定tab
+  isActiveTab(tabId) {
+    const currentTab = this.data.tabs[this.data.activeTab];
+    return currentTab && currentTab.id === tabId;
+  },
+
+  // 辅助函数：根据tab ID获取tab索引
+  getTabIndexById(tabId) {
+    return this.data.tabIdToIndex[tabId] || -1;
+  },
+
+  // 动态启用tab
+  enableTab(tabId) {
+    const disabledTabs = this.data.disabledTabs.filter(tab => tab.id !== tabId);
+    const disabledTab = this.data.disabledTabs.find(tab => tab.id === tabId);
+    
+    if (disabledTab) {
+      // 找到要启用的tab，将其添加到启用列表
+      const newTab = {
+        id: disabledTab.id,
+        name: disabledTab.name,
+        icon: disabledTab.icon
+      };
+      
+      const tabs = [...this.data.tabs];
+      const targetIndex = disabledTab.order || tabs.length;
+      tabs.splice(targetIndex, 0, newTab);
+      
+      // 重新构建映射
+      const tabIdToIndex = {};
+      tabs.forEach((tab, index) => {
+        tabIdToIndex[tab.id] = index;
+      });
+      
+      this.setData({
+        tabs: tabs,
+        tabIdToIndex: tabIdToIndex,
+        disabledTabs: disabledTabs
+      });
+      
+      console.log(`✅ Tab已启用: ${disabledTab.name}`);
+      return true;
+    }
+    return false;
+  },
+
+  // 动态禁用tab
+  disableTab(tabId, reason = '功能已关闭') {
+    const tabIndex = this.getTabIndexById(tabId);
+    if (tabIndex >= 0) {
+      const tab = this.data.tabs[tabIndex];
+      const tabs = this.data.tabs.filter((_, index) => index !== tabIndex);
+      
+      // 重新构建映射
+      const tabIdToIndex = {};
+      tabs.forEach((tab, index) => {
+        tabIdToIndex[tab.id] = index;
+      });
+      
+      const disabledTabs = [...this.data.disabledTabs, {
+        id: tab.id,
+        name: tab.name,
+        icon: tab.icon,
+        order: tabIndex,
+        reason: reason
+      }];
+      
+      this.setData({
+        tabs: tabs,
+        tabIdToIndex: tabIdToIndex,
+        disabledTabs: disabledTabs
+      });
+      
+      // 如果当前在被禁用的tab，切换到第一个tab
+      if (this.data.activeTab === tabIndex) {
+        this.setData({ activeTab: 0 });
+        this.updateTabStates(0);
+      }
+      
+      console.log(`❌ Tab已禁用: ${tab.name}`);
+      return true;
+    }
+    return false;
+  },
+
+  // 更新tab状态
+  updateTabStates(activeTabIndex) {
+    const currentTab = this.data.tabs[activeTabIndex];
+    if (!currentTab) return;
+    
+    this.setData({
+      isCalendarActive: currentTab.id === 'calendar',
+      isSymptomsActive: currentTab.id === 'symptoms',
+      isAnalyticsActive: currentTab.id === 'analytics',
+      isFertilityActive: currentTab.id === 'fertility',
+      isProfileActive: currentTab.id === 'profile',
+      isKnowledgeActive: currentTab.id === 'knowledge',
+      isSettingsActive: currentTab.id === 'settings'
+    });
+  },
+
+  // 演示：动态TabBar管理（可在控制台调用）
+  demo_toggleFertilityTab() {
+    const fertilityTabExists = this.data.tabs.some(tab => tab.id === 'fertility');
+    
+    if (fertilityTabExists) {
+      // 如果备孕模式tab存在，则禁用它
+      this.disableTab('fertility', '备孕功能暂未开放');
+      wx.showToast({ title: '备孕模式已关闭', icon: 'success' });
+    } else {
+      // 如果备孕模式tab不存在，则启用它
+      this.enableTab('fertility');
+      wx.showToast({ title: '备孕模式已开启', icon: 'success' });
+    }
+  },
+
+  // 获取当前TabBar配置状态（用于调试）
+  getTabBarStatus() {
+    return {
+      enabledTabs: this.data.tabs.map(tab => ({ id: tab.id, name: tab.name })),
+      disabledTabs: this.data.disabledTabs.map(tab => ({ id: tab.id, name: tab.name, reason: tab.reason })),
+      currentActiveTab: this.data.tabs[this.data.activeTab]
+    };
   },
 
   // ----------------- 记录交互 -----------------
@@ -1046,16 +1390,29 @@ Page({
 
   // 自动调整笔记输入框高度
   adjustNotesHeight(content) {
-    if (!content) {
-      this.setData({ notesMinHeight: 120 }); // 空内容时回到默认两行
-      return;
-    }
+    // 防抖处理，避免频繁调整高度
+    clearTimeout(this.notesHeightTimer);
     
-    // 估算内容行数（每行约25个字符）
-    const lines = Math.max(2, Math.ceil(content.length / 25) + 1);
-    const height = Math.min(400, Math.max(120, lines * 40)); // 每行约40rpx
-    
-    this.setData({ notesMinHeight: height });
+    this.notesHeightTimer = setTimeout(() => {
+      let targetHeight = 120; // 默认两行高度
+      
+      if (content && content.length > 0) {
+        // 计算换行符数量
+        const lineBreaks = (content.match(/\n/g) || []).length;
+        // 估算内容行数（每行约25个字符，加上换行符）
+        const contentLines = Math.ceil(content.length / 25);
+        const totalLines = Math.max(2, contentLines + lineBreaks);
+        
+        // 比输入内容多一到两行，看着不压抑
+        targetHeight = Math.min(400, Math.max(120, (totalLines + 1) * 40));
+      }
+      
+      // 只在高度有显著变化时才更新，避免微小抖动
+      const currentHeight = this.data.notesMinHeight || 120;
+      if (Math.abs(targetHeight - currentHeight) > 20) {
+        this.setData({ notesMinHeight: targetHeight });
+      }
+    }, 100); // 100ms防抖
   },
   saveRecord(){ try{ const all = wx.getStorageSync('cycle_records') || []; const today = this.formatDate(new Date()); const rec = { date: today, ...this.data.record }; const rest = all.filter(r=>r.date!==today); rest.push(rec); wx.setStorageSync('cycle_records', rest); this.updateTodayInfo(); if(this.data.activeTab === 2){ this.calculateAnalytics(); this.drawChart(); } wx.showToast({ title: '已保存', icon: 'success' }); }catch(e){ wx.showToast({ title:'保存失败', icon:'error' }); } },
   exportCSV(){ try{ const all = wx.getStorageSync('cycle_records') || []; const header = ['日期','经血量','疼痛','情绪','体温','体重','睡眠','饮水','OPK','备注']; const rows = all.map(r=>[r.date,this.flowOptions[r.flowIndex],r.pain,this.moodOptions[r.moodIndex],r.bbt,r.weight,r.sleep,r.water,this.opkOptions[r.opkIndex],(r.note||'').replace(/\n/g,' ')].join(',')); const csv = [header.join(','), ...rows].join('\n'); const fs = wx.getFileSystemManager(); const path = `${wx.env.USER_DATA_PATH}/cycle_export.csv`; fs.writeFileSync(path, csv, 'utf8'); wx.showModal({ title:'导出成功', content:`文件已保存至: ${path}`, showCancel:false }); }catch(e){ wx.showToast({ title:'导出失败', icon:'error' }); } },
@@ -1826,7 +2183,10 @@ Page({
 
   // 隐藏性行为选择器
   hideSexPicker() {
-    this.setData({ showSexPicker: false });
+    this.setData({ 
+      showSexPicker: false,
+      selectedLoveRecordIndex: -1 // 重置编辑索引
+    });
   },
 
   // 隐藏年月选择器
@@ -1840,14 +2200,34 @@ Page({
     const date = this.data.selectedDate || this.formatDate(new Date());
     
     if (type === 'start') {
-      this.setData({ 'settings.lastPeriod': date });
-      this.saveSettings();
+      // 智能预测模式：保存到设置
+      if (this.data.privacySettings.smartPrediction) {
+        this.setData({ 'settings.lastPeriod': date });
+        this.saveSettings();
+      } else {
+        // 手动模式：保存到day_flags中标记
+        const dayFlags = wx.getStorageSync('day_flags') || {};
+        if (!dayFlags[date]) dayFlags[date] = {};
+        dayFlags[date].isPeriodStart = true;
+        wx.setStorageSync('day_flags', dayFlags);
+      }
+      
       const { year, month } = this.data.calendar; 
       this.recomputeAll(year, month);
       wx.showToast({ title:'已设为经期开始', icon:'success' });
     } else if (type === 'end') {
-      this.setData({ 'settings.periodEndDate': date });
-      this.saveSettings();
+      // 智能预测模式：保存到设置
+      if (this.data.privacySettings.smartPrediction) {
+        this.setData({ 'settings.periodEndDate': date });
+        this.saveSettings();
+      } else {
+        // 手动模式：保存到day_flags中标记
+        const dayFlags = wx.getStorageSync('day_flags') || {};
+        if (!dayFlags[date]) dayFlags[date] = {};
+        dayFlags[date].isPeriodEnd = true;
+        wx.setStorageSync('day_flags', dayFlags);
+      }
+      
       const { year, month } = this.data.calendar;
       this.recomputeAll(year, month);
       wx.showToast({ title:'已设为经期结束', icon:'success' });
@@ -1857,27 +2237,33 @@ Page({
     this.hidePeriodPicker();
   },
 
-  // 性行为选项选择 - 支持多次记录
+  // 性行为选项选择 - 支持多次记录和编辑
   onSexOptionSelect(e) {
     const contraceptionId = Number(e.currentTarget.dataset.contraception || e.currentTarget.dataset.id);
     const date = this.data.selectedDate || this.formatDate(new Date());
+    const editIndex = this.data.selectedLoveRecordIndex;
     
-    // 如果选择"无"，清空当天所有记录
-    if (contraceptionId === 0) {
-      try {
-        const loveRecordsMap = wx.getStorageSync('love_records') || {};
-        delete loveRecordsMap[date];
-        wx.setStorageSync('love_records', loveRecordsMap);
-        
-        this.setData({ dayLoveRecords: [] });
-        this.updateCalendarLoveRecords();
-        wx.showToast({ title: '已清空当天记录', icon: 'success' });
-      } catch(err) {
-        wx.showToast({ title: '清空失败', icon: 'error' });
-      }
+    // 如果是编辑模式
+    if (editIndex >= 0) {
+      this.updateLoveRecord(date, editIndex, contraceptionId);
     } else {
-      // 添加新的爱爱记录
-      this.addLoveRecord(date, contraceptionId);
+      // 如果选择"无"，清空当天所有记录
+      if (contraceptionId === 0) {
+        try {
+          const loveRecordsMap = wx.getStorageSync('love_records') || {};
+          delete loveRecordsMap[date];
+          wx.setStorageSync('love_records', loveRecordsMap);
+          
+          this.setData({ dayLoveRecords: [] });
+          this.updateCalendarLoveRecords();
+          wx.showToast({ title: '已清空当天记录', icon: 'success' });
+        } catch(err) {
+          wx.showToast({ title: '清空失败', icon: 'error' });
+        }
+      } else {
+        // 添加新的爱爱记录
+        this.addLoveRecord(date, contraceptionId);
+      }
     }
     
     this.hideSexPicker();
@@ -1912,6 +2298,31 @@ Page({
     } catch(err) {
       console.error('添加爱爱记录失败:', err);
       wx.showToast({ title: '添加失败', icon: 'error' });
+    }
+  },
+
+  // 更新爱爱记录
+  updateLoveRecord(date, index, contraceptionId) {
+    try {
+      const loveRecordsMap = wx.getStorageSync('love_records') || {};
+      const dayRecords = loveRecordsMap[date] || [];
+      
+      if (index >= 0 && index < dayRecords.length) {
+        // 更新避孕措施
+        dayRecords[index].contraceptionId = contraceptionId;
+        loveRecordsMap[date] = dayRecords;
+        wx.setStorageSync('love_records', loveRecordsMap);
+        
+        // 更新界面显示
+        this.loadDayLoveRecords(date);
+        this.updateCalendarLoveRecords();
+        
+        const contraceptionName = this.data.contraceptionOptions.find(item => item.id === contraceptionId)?.name || '未选择';
+        wx.showToast({ title: `已更新：${contraceptionName}`, icon: 'success' });
+      }
+    } catch(err) {
+      console.error('更新爱爱记录失败:', err);
+      wx.showToast({ title: '更新失败', icon: 'error' });
     }
   },
 
@@ -1973,6 +2384,28 @@ Page({
     }
   },
 
+  // 编辑爱爱记录
+  editLoveRecord(index) {
+    const date = this.data.selectedDate || this.formatDate(new Date());
+    
+    try {
+      const loveRecordsMap = wx.getStorageSync('love_records') || {};
+      const dayRecords = loveRecordsMap[date] || [];
+      
+      if (index >= 0 && index < dayRecords.length) {
+        const record = dayRecords[index];
+        
+        // 显示避孕措施选择器，预选当前避孕措施
+        this.setData({
+          selectedLoveRecordIndex: index,
+          showSexPicker: true
+        });
+      }
+    } catch(err) {
+      wx.showToast({ title: '编辑失败', icon: 'error' });
+    }
+  },
+
   // 更新日历中的爱爱记录显示
   updateCalendarLoveRecords() {
     try {
@@ -2000,6 +2433,28 @@ Page({
   toggleAdvancedSymptoms() {
     this.setData({
       showAdvancedSymptoms: !this.data.showAdvancedSymptoms
+    });
+  },
+
+  // 图例点击切换显示
+  onLegendTap(e) {
+    const type = e.currentTarget.dataset.type;
+    if (!type) return;
+    
+    // 切换该类型的显示状态
+    const legendVisibility = { ...this.data.legendVisibility };
+    legendVisibility[type] = !legendVisibility[type];
+    
+    this.setData({ legendVisibility });
+    
+    // 重新构建日历以应用新的显示设置
+    const { year, month } = this.data.calendar;
+    this.buildCalendar(year, month);
+    
+    wx.showToast({
+      title: legendVisibility[type] ? '已显示' : '已隐藏',
+      icon: 'success',
+      duration: 1000
     });
   },
 
@@ -2716,6 +3171,11 @@ Page({
     
     this.setData({
       [`personalProfile.${field}`]: value
+    }, () => {
+      // 如果修改的是身高或体重，重新计算BMI
+      if (field === 'height' || field === 'weight') {
+        this.updateBMI();
+      }
     });
   },
   
@@ -2766,6 +3226,17 @@ Page({
     if (bmi < 24) return '正常范围';
     if (bmi < 28) return '超重';
     return '肥胖';
+  },
+
+  // 更新BMI计算结果
+  updateBMI() {
+    const bmi = this.calculateBMI();
+    const status = this.getBMIStatus();
+    
+    this.setData({
+      calculatedBMI: bmi,
+      bmiStatus: status
+    });
   },
   
   // 切换个人档案折叠区域
@@ -3508,6 +3979,7 @@ Page({
       if (settings.privacySettings) {
         this.setData({
           privacySettings: {
+            smartPrediction: settings.privacySettings.smartPrediction !== false,
             dataEncryption: settings.privacySettings.dataEncryption !== false,
             dataSync: settings.privacySettings.dataSync || false,
             analytics: settings.privacySettings.analytics !== false
@@ -3689,6 +4161,218 @@ Page({
       wx.showToast({ title: 'CSV导出失败', icon: 'error' });
     }
   },
+
+  // 导入数据
+  onImportData() {
+    // 直接使用聊天记录选择，微信小程序不支持文件管理器选择
+    wx.showModal({
+      title: '导入CSV数据',
+      content: '请按以下步骤导入您的生理周期数据：\n\n1. 📁 将CSV文件发送到微信聊天中\n2. ✅ 点击"开始选择"按钮\n3. 🔍 在文件列表中选择CSV文件\n\n💡 支持数据类型：症状记录、周期数据、个人设置',
+      confirmText: '开始选择',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          this.chooseFromMessages();
+        }
+      }
+    });
+  },
+
+  // 从聊天记录选择文件
+  chooseFromMessages() {
+    // 检查是否支持 wx.chooseMessageFile
+    if (typeof wx.chooseMessageFile === 'function') {
+      wx.chooseMessageFile({
+        count: 1,
+        type: 'file',
+        extension: ['csv'],
+        success: (res) => {
+          const file = res.tempFiles[0];
+          console.log('💬 从聊天记录选择文件:', file);
+          
+          if (!file.name.toLowerCase().endsWith('.csv')) {
+            wx.showToast({
+              title: '请选择CSV文件',
+              icon: 'none'
+            });
+            return;
+          }
+          
+          this.readAndImportCSV(file.path);
+        },
+        fail: (err) => {
+          // 用户取消不显示错误
+          if (err.errMsg !== 'chooseMessageFile:fail cancel') {
+            console.error('从聊天记录选择失败:', err);
+            this.showImportHelp();
+          }
+        }
+      });
+    } else {
+      wx.showModal({
+        title: '功能不支持',
+        content: '当前微信版本不支持从聊天记录选择文件，请更新微信到最新版本。',
+        showCancel: false
+      });
+    }
+  },
+
+  // 读取并导入CSV文件
+  readAndImportCSV(filePath) {
+    wx.showLoading({ title: '正在导入...' });
+    
+    const fs = wx.getFileSystemManager();
+    fs.readFile({
+      filePath: filePath,
+      encoding: 'utf8',
+      success: (res) => {
+        try {
+          // 处理BOM
+          let content = res.data;
+          if (content.charCodeAt(0) === 0xFEFF) {
+            content = content.slice(1);
+          }
+          
+          // 解析CSV
+          const lines = content.split('\n').filter(line => line.trim());
+          const rows = lines.map(line => line.split(',').map(cell => cell.trim()));
+          
+          // 验证并导入数据
+          this.validateAndImportData(rows);
+          
+        } catch (error) {
+          wx.hideLoading();
+          wx.showModal({
+            title: '导入失败',
+            content: '文件解析失败，请确保文件是有效的CSV格式。',
+            showCancel: false
+          });
+        }
+      },
+      fail: () => {
+        wx.hideLoading();
+        wx.showToast({ title: '文件读取失败', icon: 'error' });
+      }
+    });
+  },
+
+  // 验证并导入数据
+  validateAndImportData(rows) {
+    try {
+      let importCount = 0;
+      let symptomsImported = 0;
+      let periodsImported = 0;
+      
+      // 查找症状记录数据部分
+      const symptomsStartIndex = rows.findIndex(row => row[0] === '症状记录数据');
+      if (symptomsStartIndex >= 0 && symptomsStartIndex < rows.length - 2) {
+        const symptomsHeader = rows[symptomsStartIndex + 1];
+        if (symptomsHeader.includes('日期')) {
+          // 导入症状记录
+          for (let i = symptomsStartIndex + 2; i < rows.length; i++) {
+            const row = rows[i];
+            if (row[0] === '' || row[0] === '周期历史数据' || row[0].includes('数据导出')) break;
+            
+            if (row.length >= 2 && this.isValidDate(row[0])) {
+              const date = row[0];
+              const sexType = row[1] || '';
+              const note = row[2] || '';
+              
+              // 转换性行为类型
+              let sexIndex = 0;
+              if (sexType === '避孕') sexIndex = 1;
+              else if (sexType === '未避孕') sexIndex = 2;
+              
+              // 保存症状记录
+              const dayFlags = wx.getStorageSync('day_flags') || {};
+              dayFlags[date] = { sexIndex, note };
+              wx.setStorageSync('day_flags', dayFlags);
+              
+              symptomsImported++;
+              importCount++;
+            }
+          }
+        }
+      }
+      
+      // 查找周期历史数据部分
+      const cycleStartIndex = rows.findIndex(row => row[0] === '周期历史数据');
+      if (cycleStartIndex >= 0 && cycleStartIndex < rows.length - 2) {
+        const cycleHeader = rows[cycleStartIndex + 1];
+        if (cycleHeader.includes('开始日期')) {
+          // 导入周期数据
+          for (let i = cycleStartIndex + 2; i < rows.length; i++) {
+            const row = rows[i];
+            if (row[0] === '' || row[0] === '症状记录数据') break;
+            
+            if (row.length >= 3 && this.isValidDate(row[1])) {
+              const startDate = row[1];
+              const cycleLength = parseInt(row[2].replace('天', '')) || 0;
+              const periodLength = parseInt(row[3].replace('天', '')) || 0;
+              
+              // 这里可以根据需要处理周期数据
+              // 暂时不直接修改用户的周期设置
+              periodsImported++;
+              importCount++;
+            }
+          }
+        }
+      }
+      
+      wx.hideLoading();
+      
+      wx.showModal({
+        title: '导入完成',
+        content: `成功导入 ${importCount} 条记录！\n\n症状记录：${symptomsImported} 条\n周期数据：${periodsImported} 条\n\n数据已保存到本地存储。`,
+        confirmText: '查看数据',
+        cancelText: '确定',
+        success: (res) => {
+          if (res.confirm) {
+            // 切换到症状记录页面查看导入的数据
+            this.setData({ activeTab: 1 });
+          }
+          
+          // 重新计算数据
+          const { year, month } = this.data.calendar;
+          this.recomputeAll(year, month);
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      wx.showModal({
+        title: '导入失败',
+        content: '数据导入过程中发生错误，请检查文件格式是否正确。',
+        showCancel: false
+      });
+      console.error('导入数据失败:', error);
+    }
+  },
+
+  // 显示导入帮助
+  showImportHelp() {
+    wx.showModal({
+      title: '导入数据帮助',
+      content: '导入CSV文件的方法：\n\n1. 💬 推荐：从聊天记录选择\n   - 将CSV文件发送到微信聊天\n   - 点击导入数据 > 从聊天记录选择\n\n2. 📁 确保文件格式：\n   - 文件必须是.csv格式\n   - 包含症状记录或周期数据\n   - 文件大小小于5MB\n\n支持导入：症状记录、性行为记录、备注信息',
+      showCancel: false
+    });
+  },
+
+  // 手动设置经期
+  showManualPeriodSetting() {
+    wx.showModal({
+      title: '手动设置经期',
+      content: '关闭智能预测后，您可以手动标记经期。\n\n请在日历上：\n1. 点击经期开始日期\n2. 选择"经期记录" > "经期开始"\n3. 点击经期结束日期\n4. 选择"经期记录" > "经期结束"\n\n手动标记的经期将显示为实际经期（红色），不会显示预测经期。',
+      confirmText: '去标记',
+      cancelText: '知道了',
+      success: (res) => {
+        if (res.confirm) {
+          // 切换到日历页面
+          this.setData({ activeTab: 0 });
+        }
+      }
+    });
+  },
   
   // 导出分析报告图片
   exportAnalysisReport() {
@@ -3698,16 +4382,10 @@ Page({
       // 创建临时画布
       const ctx = wx.createCanvasContext('reportCanvas', this);
       
-      // 根据当前页面类型决定导出内容
-      if (this.data.activeTab === 5) {
-        // 知识中心页面 - 导出知识文章长截屏
-        this.generateKnowledgeLongScreenshot(ctx);
-      } else {
-        // 数据分析页面 - 导出分析报告
-        const canvasWidth = 750;
-        const canvasHeight = 1200;
-        this.generateReportCanvas(ctx, canvasWidth, canvasHeight);
-      }
+      // 数据分析页面 - 导出分析报告
+      const canvasWidth = 750;
+      const canvasHeight = 1200;
+      this.generateReportCanvas(ctx, canvasWidth, canvasHeight);
       
     } catch (error) {
       wx.hideLoading();
@@ -3791,135 +4469,6 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: '报告生成失败', icon: 'error' });
       console.error('绘制报告失败:', error);
-    }
-  },
-
-  // 生成知识中心长截屏
-  generateKnowledgeLongScreenshot(ctx) {
-    try {
-      const canvasWidth = 750;
-      const articles = this.data.filteredArticles || [];
-      const articleHeight = 220; // 每篇文章的高度
-      const headerHeight = 160; // 头部高度
-      const padding = 40; // 内边距
-      const canvasHeight = headerHeight + (articles.length * articleHeight) + padding * 2;
-      
-      // 设置白色背景
-      ctx.setFillStyle('#ffffff');
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      
-      // 绘制头部背景
-      const gradient = ctx.createLinearGradient(0, 0, canvasWidth, headerHeight);
-      gradient.addColorStop(0, '#ec4899');
-      gradient.addColorStop(1, '#a855f7');
-      ctx.setFillStyle(gradient);
-      ctx.fillRect(0, 0, canvasWidth, headerHeight);
-      
-      // 绘制标题
-      ctx.setFillStyle('#ffffff');
-      ctx.setFontSize(42);
-      ctx.setTextAlign('center');
-      ctx.fillText('生理周期知识中心', canvasWidth / 2, 70);
-      
-      // 绘制副标题
-      ctx.setFontSize(24);
-      ctx.fillText('专业医学知识，守护女性健康', canvasWidth / 2, 110);
-      
-      // 绘制文章列表
-      let currentY = headerHeight + padding;
-      articles.forEach((article, index) => {
-        this.drawArticleCard(ctx, article, padding, currentY, canvasWidth - padding * 2, articleHeight - 20);
-        currentY += articleHeight;
-      });
-      
-      // 绘制底部信息
-      ctx.setFillStyle('#6b7280');
-      ctx.setFontSize(20);
-      ctx.setTextAlign('center');
-      const footerY = currentY + 20;
-      const timestamp = new Date().toLocaleDateString('zh-CN');
-      ctx.fillText(`生成时间：${timestamp}`, canvasWidth / 2, footerY);
-      ctx.fillText('◉ 仅供参考，如有疑问请咨询专业医生', canvasWidth / 2, footerY + 30);
-      
-      const finalHeight = footerY + 60;
-      
-      // 绘制完成后生成图片
-      ctx.draw(false, () => {
-        setTimeout(() => {
-          wx.canvasToTempFilePath({
-            canvasId: 'reportCanvas',
-            width: canvasWidth,
-            height: finalHeight,
-            destWidth: canvasWidth,
-            destHeight: finalHeight,
-            success: (res) => {
-              this.saveImageToPhotos(res.tempFilePath, 'knowledge_center_articles');
-            },
-            fail: (error) => {
-              wx.hideLoading();
-              wx.showToast({ title: '长截屏生成失败', icon: 'error' });
-              console.error('知识中心长截屏失败:', error);
-            }
-          }, this);
-        }, 200);
-      });
-      
-    } catch (error) {
-      wx.hideLoading();
-      wx.showToast({ title: '长截屏生成失败', icon: 'error' });
-      console.error('生成知识中心长截屏失败:', error);
-    }
-  },
-
-  // 绘制单篇文章卡片
-  drawArticleCard(ctx, article, x, y, width, height) {
-    try {
-      // 绘制卡片背景
-      ctx.setFillStyle('#f8fafc');
-      ctx.fillRect(x, y, width, height);
-      
-      // 绘制卡片边框
-      ctx.setStrokeStyle('#e5e7eb');
-      ctx.setLineWidth(2);
-      ctx.strokeRect(x, y, width, height);
-      
-      // 绘制分类标签
-      ctx.setFillStyle('#ec4899');
-      ctx.fillRect(x + 20, y + 15, 120, 30);
-      ctx.setFillStyle('#ffffff');
-      ctx.setFontSize(18);
-      ctx.setTextAlign('center');
-      ctx.fillText(article.categoryLabel || '健康知识', x + 80, y + 32);
-      
-      // 绘制文章标题
-      ctx.setFillStyle('#1f2937');
-      ctx.setFontSize(28);
-      ctx.setTextAlign('left');
-      const title = article.title.length > 20 ? article.title.substring(0, 20) + '...' : article.title;
-      ctx.fillText(title, x + 20, y + 75);
-      
-      // 绘制文章摘要
-      ctx.setFillStyle('#6b7280');
-      ctx.setFontSize(22);
-      const summary = article.summary.length > 40 ? article.summary.substring(0, 40) + '...' : article.summary;
-      ctx.fillText(summary, x + 20, y + 110);
-      
-      // 绘制元信息
-      ctx.setFillStyle('#9ca3af');
-      ctx.setFontSize(18);
-      ctx.fillText(`◐ ${article.readTime}`, x + 20, y + 145);
-      ctx.fillText(`◆ ${article.rating}`, x + 150, y + 145);
-      
-      // 如果是视频，绘制视频图标
-      if (article.isVideo) {
-        ctx.setFillStyle('#ec4899');
-        ctx.setFontSize(24);
-        ctx.setTextAlign('right');
-        ctx.fillText('▶ 视频', x + width - 20, y + 75);
-      }
-      
-    } catch (error) {
-      console.error('绘制文章卡片失败:', error);
     }
   },
   

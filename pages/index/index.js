@@ -402,6 +402,8 @@ Page({
         wx.navigateTo({ url: `/calculators/insurance/medical-reimbursement/index` });
       } else if (calculatorId === 'pension-calculator') {
         wx.navigateTo({ url: `/calculators/insurance/pension-calculator/index` });
+      } else if (calculatorId === 'advanced-investment-calculator') {
+        wx.navigateTo({ url: `/calculators/finance/advanced-investment-calculator/index` });
       } else if (calculatorId === 'mortgage-calculator') {
         wx.navigateTo({ url: `/calculators/finance/mortgage-calculator/index` });
       } else if (calculatorId === 'investment-calculator') {

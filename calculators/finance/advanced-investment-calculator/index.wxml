@@ -1,0 +1,481 @@
+<!--高级投资计算器主页面-->
+<view class="page-container">
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 主内容 -->
+  <view class="main-content" wx:else>
+    <!-- 顶部导航 -->
+    <view class="top-navigation">
+      <view class="nav-header">
+        <view class="app-title">
+          <text class="title-icon">📈</text>
+          <text class="title-text">InvestPro</text>
+        </view>
+        <view class="nav-actions">
+          <text class="nav-action-icon">🔔</text>
+          <text class="nav-action-icon">⚙️</text>
+        </view>
+      </view>
+      
+      <!-- 标签页导航 -->
+      <view class="tab-navigation">
+        <view class="tab-item {{currentTab === 'dashboard' ? 'active' : ''}}" 
+              data-tab="dashboard" bindtap="onTabChange">
+          <text class="tab-icon">📊</text>
+          <text class="tab-label">控制台</text>
+        </view>
+        <view class="tab-item {{currentTab === 'discovery' ? 'active' : ''}}" 
+              data-tab="discovery" bindtap="onTabChange">
+          <text class="tab-icon">🔍</text>
+          <text class="tab-label">发现</text>
+        </view>
+        <view class="tab-item {{currentTab === 'calculator' ? 'active' : ''}}" 
+              data-tab="calculator" bindtap="onTabChange">
+          <text class="tab-icon">🧮</text>
+          <text class="tab-label">计算</text>
+        </view>
+        <view class="tab-item {{currentTab === 'results' ? 'active' : ''}}" 
+              data-tab="results" bindtap="onTabChange">
+          <text class="tab-icon">📈</text>
+          <text class="tab-label">结果</text>
+        </view>
+        <view class="tab-item {{currentTab === 'profile' ? 'active' : ''}}" 
+              data-tab="profile" bindtap="onTabChange">
+          <text class="tab-icon">👤</text>
+          <text class="tab-label">我的</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Dashboard 页面 -->
+    <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'dashboard'}}">
+      <!-- 页面标题 -->
+      <view class="page-header">
+        <view class="header-content">
+          <view class="header-left">
+            <text class="page-title">控制台</text>
+            <text class="page-subtitle">实时市场数据与投资组合概览</text>
+          </view>
+          <view class="header-right">
+            <text class="total-label">总资产</text>
+            <text class="total-value">¥776,000</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 搜索栏 -->
+      <view class="search-section">
+        <view class="search-container">
+          <view class="search-input-wrapper">
+            <text class="search-icon">🔍</text>
+            <input class="search-input" 
+                   placeholder="搜索资产、基金、股票代码..."
+                   value="{{searchQuery}}"
+                   bindinput="onSearch" />
+          </view>
+          <view class="qr-button">
+            <text class="qr-icon">📷</text>
+            <text class="qr-text">扫码</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 市场雷达 -->
+      <view class="market-radar-section">
+        <view class="section-header">
+          <text class="section-title">今日市场雷达</text>
+          <text class="section-action">查看更多</text>
+        </view>
+        <view class="market-grid">
+          <view class="market-item" wx:for="{{marketData}}" wx:key="name">
+            <view class="market-header">
+              <text class="market-name">{{item.name}}</text>
+              <text class="market-trend {{item.positive ? 'positive' : 'negative'}}">
+                {{item.positive ? '📈' : '📉'}}
+              </text>
+            </view>
+            <text class="market-value">{{item.value}}</text>
+            <text class="market-change {{item.positive ? 'positive' : 'negative'}}">
+              {{item.change}}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 投资组合概览 -->
+      <view class="portfolio-section">
+        <view class="section-header">
+          <text class="section-title">我的持仓</text>
+          <text class="portfolio-icon">👁️</text>
+        </view>
+        <view class="portfolio-list">
+          <view class="portfolio-item" wx:for="{{portfolio}}" wx:key="name">
+            <view class="portfolio-header">
+              <text class="portfolio-name">{{item.name}}</text>
+              <view class="risk-badge {{getRiskColor(item.risk)}}">{{item.risk}}</view>
+            </view>
+            <view class="portfolio-footer">
+              <text class="portfolio-value">{{item.value}}</text>
+              <text class="portfolio-allocation">{{item.allocation}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 快捷计算 -->
+      <view class="quick-calculations-section">
+        <text class="section-title">快捷计算</text>
+        <view class="calculations-grid">
+          <view class="calculation-item" 
+                wx:for="{{quickCalculations}}" 
+                wx:key="id"
+                data-id="{{item.id}}"
+                bindtap="onQuickCalculation">
+            <view class="calculation-icon-wrapper">
+              <text class="calculation-icon">{{item.icon}}</text>
+            </view>
+            <view class="calculation-content">
+              <text class="calculation-name">{{item.name}}</text>
+              <text class="calculation-description">{{item.description}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- Discovery 页面 -->
+    <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'discovery'}}">
+      <!-- 页面标题 -->
+      <view class="page-header">
+        <text class="page-title">资产发现</text>
+        <text class="page-subtitle">探索9大类110+种投资产品，找到适合的投资方案</text>
+      </view>
+
+      <!-- 搜索和筛选 -->
+      <view class="discovery-filters">
+        <view class="search-input-wrapper">
+          <text class="search-icon">🔍</text>
+          <input class="search-input" 
+                 placeholder="搜索资产名称或代码..."
+                 value="{{searchQuery}}"
+                 bindinput="onSearch" />
+        </view>
+        
+        <view class="filter-row">
+          <picker class="filter-picker" 
+                  range="{{categories}}"
+                  range-key="name"
+                  value="{{activeCategory}}"
+                  bindchange="onRiskLevelChange">
+            <view class="picker-display">
+              <text class="filter-icon">🔽</text>
+              <text>风险等级</text>
+            </view>
+          </picker>
+          
+          <view class="favorites-toggle {{favorites.length > 0 ? 'active' : ''}}"
+                bindtap="onToggleFavoritesView">
+            <text class="favorites-icon">⭐</text>
+            <text>收藏夹 ({{favorites.length}})</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 分类导航 -->
+      <view class="categories-section">
+        <text class="section-title">投资分类</text>
+        <scroll-view class="categories-scroll" scroll-x="true">
+          <view class="category-item {{activeCategory === item.id ? 'active' : ''}}"
+                wx:for="{{categories}}" 
+                wx:key="id"
+                data-category="{{item.id}}"
+                bindtap="onCategoryChange">
+            <text class="category-icon">{{item.icon}}</text>
+            <text class="category-name">{{item.name}}</text>
+            <text class="category-risk" wx:if="{{item.riskRange}}">{{item.riskRange}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 资产列表 -->
+      <view class="assets-section">
+        <view class="assets-header">
+          <text class="assets-count">找到 {{filteredAssets.length}} 个投资产品</text>
+          <picker class="sort-picker" range="{{['预期收益', '风险等级', '流动性', '最小投资额']}}"
+                  bindchange="onSortChange">
+            <view class="sort-display">
+              <text>排序</text>
+              <text class="sort-icon">🔽</text>
+            </view>
+          </picker>
+        </view>
+        
+        <view class="assets-grid">
+          <view class="asset-card" 
+                wx:for="{{filteredAssets}}" 
+                wx:key="id"
+                data-asset-id="{{item.id}}"
+                bindtap="selectAssetAndNavigate">
+            <view class="asset-header">
+              <view class="asset-info">
+                <text class="asset-name">{{item.name}}</text>
+                <text class="asset-code">{{item.code}}</text>
+              </view>
+              <view class="asset-actions">
+                <view class="risk-badge {{getRiskColor(item.risk)}}">{{item.risk}}</view>
+                <text class="favorite-icon {{favorites.includes(item.id) ? 'active' : ''}}"
+                      data-asset-id="{{item.id}}"
+                      catchtap="onToggleFavorite">⭐</text>
+              </view>
+            </view>
+            
+            <text class="asset-description">{{item.description}}</text>
+            
+            <view class="asset-metrics">
+              <view class="metric-item">
+                <text class="metric-label">年化收益</text>
+                <text class="metric-value positive">{{item.expectedReturn}}</text>
+              </view>
+              <view class="metric-item">
+                <text class="metric-label">流动性</text>
+                <text class="metric-value">{{item.liquidity}}</text>
+              </view>
+            </view>
+            
+            <view class="asset-tags" wx:if="{{item.region || item.currency}}">
+              <text class="asset-region" wx:if="{{item.region}}">{{item.region}}</text>
+              <text class="asset-currency" wx:if="{{item.currency}}">{{item.currency}}</text>
+            </view>
+            
+            <view class="asset-min-investment" wx:if="{{item.minInvestment}}">
+              <text class="min-investment-label">最小投资额</text>
+              <text class="min-investment-value">{{item.minInvestment}}</text>
+            </view>
+            
+            <view class="asset-tag-list">
+              <text class="asset-tag" wx:for="{{item.tags}}" wx:key="*this">{{item}}</text>
+            </view>
+            
+            <view class="asset-actions-row">
+              <view class="action-button primary">详情</view>
+              <view class="action-button secondary {{favorites.includes(item.id) ? 'active' : ''}}"
+                    data-asset-id="{{item.id}}"
+                    catchtap="onToggleFavorite">
+                {{favorites.includes(item.id) ? '已收藏' : '收藏'}}
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 空状态 -->
+        <view class="empty-state" wx:if="{{filteredAssets.length === 0}}">
+          <text class="empty-icon">🔍</text>
+          <text class="empty-title">未找到匹配的投资产品</text>
+          <text class="empty-subtitle">请尝试调整搜索条件或筛选器</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- Calculator 页面 -->
+    <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'calculator'}}">
+      <view class="calculator-content" wx:if="{{selectedAsset}}">
+        <!-- 计算器标题 -->
+        <view class="calculator-header">
+          <text class="calculator-title">量化计算</text>
+          <text class="calculator-subtitle">{{selectedAsset.name}} - 专业金融模型分析</text>
+        </view>
+
+        <!-- 资产信息卡片 -->
+        <view class="asset-info-card">
+          <view class="asset-info-header">
+            <text class="asset-info-name">{{selectedAsset.name}}</text>
+            <text class="asset-info-code">{{selectedAsset.code}}</text>
+            <view class="risk-badge {{getRiskColor(selectedAsset.risk)}}">{{selectedAsset.risk}}</view>
+          </view>
+          <text class="asset-info-description">{{selectedAsset.description}}</text>
+        </view>
+
+        <!-- 计算表单 -->
+        <view class="calculator-form">
+          <text class="form-title">输入参数</text>
+          
+          <view class="form-field">
+            <view class="field-label">
+              <text class="label-text">投资金额 *</text>
+              <text class="help-icon">❓</text>
+            </view>
+            <input class="field-input" 
+                   type="number"
+                   placeholder="请输入投资金额"
+                   value="{{calculatorForm.investmentAmount}}"
+                   data-field="investmentAmount"
+                   bindinput="onFormFieldChange" />
+          </view>
+          
+          <view class="form-field">
+            <view class="field-label">
+              <text class="label-text">投资期限</text>
+              <text class="help-icon">❓</text>
+            </view>
+            <picker class="field-picker" 
+                    range="{{['1年', '3年', '5年', '10年', '20年']}}"
+                    value="{{calculatorForm.timeHorizon}}"
+                    data-field="timeHorizon"
+                    bindchange="onFormFieldChange">
+              <view class="picker-display">{{calculatorForm.timeHorizon || '选择期限'}}</view>
+            </picker>
+          </view>
+          
+          <!-- 动态字段根据资产类型显示 -->
+          <view class="form-field" wx:if="{{selectedAsset.category === 'equity'}}">
+            <view class="field-label">
+              <text class="label-text">预期收益率 (%)</text>
+              <text class="help-icon">❓</text>
+            </view>
+            <input class="field-input" 
+                   type="number"
+                   placeholder="{{selectedAsset.expectedReturn}}"
+                   value="{{calculatorForm.expectedReturn}}"
+                   data-field="expectedReturn"
+                   bindinput="onFormFieldChange" />
+          </view>
+          
+          <view class="form-field" wx:if="{{selectedAsset.category === 'derivatives'}}">
+            <view class="field-label">
+              <text class="label-text">行权价格</text>
+              <text class="help-icon">❓</text>
+            </view>
+            <input class="field-input" 
+                   type="number"
+                   placeholder="请输入行权价格"
+                   value="{{calculatorForm.strikePrice}}"
+                   data-field="strikePrice"
+                   bindinput="onFormFieldChange" />
+          </view>
+          
+          <view class="form-actions">
+            <view class="action-button primary full-width" bindtap="onCalculate">
+              <text class="button-icon">▶️</text>
+              <text class="button-text">开始计算</text>
+            </view>
+            <view class="action-button secondary full-width" bindtap="onResetForm">
+              重置参数
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 未选择资产状态 -->
+      <view class="no-asset-state" wx:else>
+        <text class="no-asset-icon">🧮</text>
+        <text class="no-asset-title">请先选择投资产品</text>
+        <text class="no-asset-subtitle">从发现页面选择要计算的投资产品</text>
+        <view class="action-button primary" data-tab="discovery" bindtap="onTabChange">
+          去选择产品
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- Results 页面 -->
+    <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'results'}}">
+      <view class="results-content" wx:if="{{calculationResult}}">
+        <!-- 结果标题 -->
+        <view class="results-header">
+          <text class="results-title">计算结果</text>
+          <text class="results-subtitle">{{selectedAsset.name}} 投资分析报告</text>
+        </view>
+
+        <!-- 主要结果 -->
+        <view class="main-result-card">
+          <text class="main-result-label">{{calculationResult.main.label}}</text>
+          <text class="main-result-value">{{calculationResult.main.value}} {{calculationResult.main.unit}}</text>
+        </view>
+
+        <!-- 详细结果 -->
+        <view class="details-section">
+          <text class="section-title">详细分析</text>
+          <view class="detail-item" wx:for="{{calculationResult.details}}" wx:key="label">
+            <text class="detail-label">{{item.label}}</text>
+            <text class="detail-value">{{item.value}} {{item.unit || ''}}</text>
+          </view>
+        </view>
+
+        <!-- 说明和建议 -->
+        <view class="explanation-section">
+          <text class="section-title">分析说明</text>
+          <text class="explanation-text">{{calculationResult.explanation}}</text>
+        </view>
+
+        <view class="tips-section">
+          <text class="section-title">投资建议</text>
+          <view class="tip-item" wx:for="{{calculationResult.tips}}" wx:key="*this">
+            <text class="tip-icon">💡</text>
+            <text class="tip-text">{{item}}</text>
+          </view>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="results-actions">
+          <view class="action-button primary" bindtap="onShareResult">
+            <text class="button-icon">📤</text>
+            <text class="button-text">分享结果</text>
+          </view>
+          <view class="action-button secondary" data-tab="calculator" bindtap="onTabChange">
+            重新计算
+          </view>
+        </view>
+      </view>
+      
+      <!-- 无结果状态 -->
+      <view class="no-results-state" wx:else>
+        <text class="no-results-icon">📊</text>
+        <text class="no-results-title">暂无计算结果</text>
+        <text class="no-results-subtitle">完成投资计算后查看详细分析结果</text>
+        <view class="action-button primary" data-tab="calculator" bindtap="onTabChange">
+          开始计算
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- Profile 页面 -->
+    <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'profile'}}">
+      <view class="profile-content">
+        <!-- 用户信息 -->
+        <view class="user-info-section">
+          <view class="user-avatar">👤</view>
+          <text class="user-name">投资者</text>
+          <text class="user-subtitle">专业投资分析</text>
+        </view>
+
+        <!-- 功能菜单 -->
+        <view class="menu-section">
+          <view class="menu-item">
+            <text class="menu-icon">📊</text>
+            <text class="menu-label">风险测评</text>
+            <text class="menu-arrow">▶️</text>
+          </view>
+          <view class="menu-item">
+            <text class="menu-icon">⭐</text>
+            <text class="menu-label">我的收藏</text>
+            <text class="menu-badge">{{favorites.length}}</text>
+            <text class="menu-arrow">▶️</text>
+          </view>
+          <view class="menu-item">
+            <text class="menu-icon">📝</text>
+            <text class="menu-label">计算历史</text>
+            <text class="menu-arrow">▶️</text>
+          </view>
+          <view class="menu-item">
+            <text class="menu-icon">⚙️</text>
+            <text class="menu-label">设置</text>
+            <text class="menu-arrow">▶️</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>
