@@ -767,6 +767,91 @@ class FinancialAlgorithms {
     };
     return units[key] || '';
   }
+
+  /**
+   * VaR (Value at Risk) 风险价值计算
+   */
+  static var(params) {
+    try {
+      const { portfolioValue, confidenceLevel, volatility, timeRange } = params;
+      
+      // 参数验证
+      if (!portfolioValue || portfolioValue <= 0) {
+        throw new Error('组合价值必须大于0');
+      }
+      if (!volatility || volatility <= 0) {
+        throw new Error('波动率必须大于0');
+      }
+      
+      // 转换参数
+      const portfolio = parseFloat(portfolioValue);
+      const vol = parseFloat(volatility) / 100; // 转换为小数
+      
+      // 获取置信水平对应的Z值
+      const confidenceLevels = {
+        '90%': 1.282,
+        '95%': 1.645,
+        '99%': 2.326
+      };
+      
+      const zScore = confidenceLevels[confidenceLevel] || 1.645;
+      
+      // 获取时间范围（转换为年）
+      const timeRanges = {
+        '1天': 1/365,
+        '5天': 5/365,
+        '10天': 10/365,
+        '30天': 30/365
+      };
+      
+      const timeInYears = timeRanges[timeRange] || 1/365;
+      
+      // VaR计算
+      const dailyVol = vol * Math.sqrt(timeInYears);
+      const var95 = portfolio * zScore * dailyVol;
+      
+      // CVaR (Conditional VaR) 计算
+      const cVar = portfolio * dailyVol * (MathUtils.normalPDF(zScore) / (1 - MathUtils.normalCDF(zScore)));
+      
+      // 风险等级评估
+      const riskRatio = var95 / portfolio;
+      let riskLevel;
+      if (riskRatio < 0.02) {
+        riskLevel = '低风险';
+      } else if (riskRatio < 0.05) {
+        riskLevel = '中等风险';
+      } else if (riskRatio < 0.10) {
+        riskLevel = '高风险';
+      } else {
+        riskLevel = '极高风险';
+      }
+      
+      return {
+        success: true,
+        method: 'VaR风险价值计算',
+        mainValue: `¥${var95.toFixed(2)}`,
+        estimatedValue: `¥${var95.toFixed(2)}`,
+        confidenceInterval: `¥${(var95 * 0.8).toFixed(2)} ~ ¥${(var95 * 1.2).toFixed(2)}`,
+        riskLevel: riskLevel,
+        recommendation: `在${confidenceLevel}置信水平下，${timeRange}内最大可能损失为¥${var95.toFixed(2)}`,
+        details: [
+          { label: 'VaR值', value: `¥${var95.toFixed(2)}` },
+          { label: 'CVaR值', value: `¥${cVar.toFixed(2)}` },
+          { label: '风险比率', value: `${(riskRatio * 100).toFixed(2)}%` },
+          { label: '置信水平', value: confidenceLevel },
+          { label: '时间范围', value: timeRange },
+          { label: '波动率', value: `${volatility}%` }
+        ],
+        timestamp: new Date().toLocaleString()
+      };
+      
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message
+      };
+    }
+  }
 }
 
 module.exports = FinancialAlgorithms;

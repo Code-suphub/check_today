@@ -217,9 +217,7 @@
         <view class="assets-grid">
           <view class="asset-card" 
                 wx:for="{{filteredAssets}}" 
-                wx:key="id"
-                data-asset-id="{{item.id}}"
-                bindtap="selectAssetAndNavigate">
+                wx:key="id">
             <view class="asset-header">
               <view class="asset-info">
                 <text class="asset-name">{{item.name}}</text>
@@ -261,7 +259,9 @@
             </view>
             
             <view class="asset-actions-row">
-              <view class="action-button primary">详情</view>
+              <view class="action-button primary" 
+                    data-asset-id="{{item.id}}"
+                    bindtap="openAssetDetail">详情</view>
               <view class="action-button secondary {{favorites.includes(item.id) ? 'active' : ''}}"
                     data-asset-id="{{item.id}}"
                     catchtap="onToggleFavorite">
@@ -282,88 +282,377 @@
 
     <!-- Calculator 页面 -->
     <scroll-view class="tab-content" scroll-y="true" wx:if="{{currentTab === 'calculator'}}">
-      <view class="calculator-content" wx:if="{{selectedAsset}}">
-        <!-- 计算器标题 -->
-        <view class="calculator-header">
-          <text class="calculator-title">量化计算</text>
-          <text class="calculator-subtitle">{{selectedAsset.name}} - 专业金融模型分析</text>
+      <!-- 页面标题 -->
+      <view class="calculator-page-header">
+        <view class="page-title-section">
+          <text class="calculator-page-title">量化计算</text>
+          <text class="calculator-page-subtitle">使用专业金融模型进行投资分析和风险计算</text>
+        </view>
+      </view>
+
+      <!-- 有选择资产时的三栏布局 -->
+      <view class="calculator-main-content" wx:if="{{selectedAsset}}">
+        <view class="calculator-grid">
+          <!-- 左栏: 模型选择 -->
+          <view class="model-selection-column">
+            <view class="column-card">
+              <text class="column-title">选择计算模型</text>
+              <view class="model-list">
+                <!-- DCF估值模型 -->
+                <view class="model-item {{calculatorType === 'dcf' ? 'active' : ''}}"
+                      data-type="dcf" bindtap="onCalculatorTypeChange">
+                  <view class="model-icon-wrapper">
+                    <text class="model-icon">📊</text>
+                  </view>
+                  <view class="model-info">
+                    <text class="model-name">DCF 估值模型</text>
+                    <text class="model-desc">现金流折现估值，适用于成熟企业</text>
+                  </view>
+                </view>
+                
+                <!-- Black-Scholes期权定价 -->
+                <view class="model-item {{calculatorType === 'black-scholes' ? 'active' : ''}}"
+                      data-type="black-scholes" bindtap="onCalculatorTypeChange">
+                  <view class="model-icon-wrapper">
+                    <text class="model-icon">⚡</text>
+                  </view>
+                  <view class="model-info">
+                    <text class="model-name">Black-Scholes 期权定价</text>
+                    <text class="model-desc">经典期权定价模型</text>
+                  </view>
+                </view>
+                
+                <!-- PEG比率 -->
+                <view class="model-item {{calculatorType === 'peg' ? 'active' : ''}}"
+                      data-type="peg" bindtap="onCalculatorTypeChange">
+                  <view class="model-icon-wrapper">
+                    <text class="model-icon">📈</text>
+                  </view>
+                  <view class="model-info">
+                    <text class="model-name">PEG 比率分析</text>
+                    <text class="model-desc">市盈率增长比率估值</text>
+                  </view>
+                </view>
+                
+                <!-- VaR风险计算 -->
+                <view class="model-item {{calculatorType === 'var' ? 'active' : ''}}"
+                      data-type="var" bindtap="onCalculatorTypeChange">
+                  <view class="model-icon-wrapper">
+                    <text class="model-icon">📊</text>
+                  </view>
+                  <view class="model-info">
+                    <text class="model-name">VaR 风险计算</text>
+                    <text class="model-desc">风险价值计算与回测</text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 中栏: 参数输入 -->
+          <view class="parameter-input-column">
+            <view class="column-card">
+              <view class="column-header">
+                <text class="column-title">输入参数</text>
+                <text class="settings-icon">⚙️</text>
+              </view>
+              
+              <!-- 资产信息 -->
+              <view class="asset-info-mini">
+                <text class="asset-name-mini">{{selectedAsset.name}}</text>
+                <text class="asset-code-mini">{{selectedAsset.code}}</text>
+              </view>
+
+              <!-- 动态参数表单 -->
+              <view class="parameter-form">
+                <!-- DCF模型参数 -->
+                <view wx:if="{{calculatorType === 'dcf'}}">
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>当前价格</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="请输入当前价格"
+                           value="{{calculatorForm.currentPrice}}"
+                           data-field="currentPrice" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>期望收益率</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：8.5"
+                           value="{{calculatorForm.expectedReturn}}"
+                           data-field="expectedReturn" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>增长率</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：3.5"
+                           value="{{calculatorForm.growthRate}}"
+                           data-field="growthRate" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>折现率</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：10"
+                           value="{{calculatorForm.discountRate}}"
+                           data-field="discountRate" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>投资期限（年）</text>
+                      <text class="required">*</text>
+                    </view>
+                    <picker class="param-picker" range="{{['1年', '3年', '5年', '10年', '20年']}}"
+                            value="{{calculatorForm.timeHorizonIndex || 2}}"
+                            data-field="timeHorizon" bindchange="onCalculatorFormChange">
+                      <view class="picker-display">{{calculatorForm.timeHorizon || '5年'}}</view>
+                    </picker>
+                  </view>
+                </view>
+
+                <!-- Black-Scholes模型参数 -->
+                <view wx:if="{{calculatorType === 'black-scholes'}}">
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>标的价格</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="当前标的价格"
+                           value="{{calculatorForm.spotPrice}}"
+                           data-field="spotPrice" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>行权价格</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="期权行权价格"
+                           value="{{calculatorForm.strikePrice}}"
+                           data-field="strikePrice" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>无风险利率 (%)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：5"
+                           value="{{calculatorForm.riskFreeRate}}"
+                           data-field="riskFreeRate" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>波动率 (%)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：20"
+                           value="{{calculatorForm.volatility}}"
+                           data-field="volatility" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>到期时间 (年)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：0.25"
+                           value="{{calculatorForm.timeToMaturity}}"
+                           data-field="timeToMaturity" bindinput="onCalculatorFormChange" />
+                  </view>
+                </view>
+
+                <!-- PEG模型参数 -->
+                <view wx:if="{{calculatorType === 'peg'}}">
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>市盈率 (P/E)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：15"
+                           value="{{calculatorForm.peRatio}}"
+                           data-field="peRatio" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>盈利增长率 (%)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：12"
+                           value="{{calculatorForm.growthRate}}"
+                           data-field="growthRate" bindinput="onCalculatorFormChange" />
+                  </view>
+                </view>
+
+                <!-- VaR风险计算参数 -->
+                <view wx:if="{{calculatorType === 'var'}}">
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>组合价值</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="投资组合总价值"
+                           value="{{calculatorForm.portfolioValue}}"
+                           data-field="portfolioValue" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>置信水平 (%)</text>
+                      <text class="required">*</text>
+                    </view>
+                    <picker class="param-picker" range="{{['90%', '95%', '99%']}}"
+                            value="{{calculatorForm.confidenceLevelIndex || 1}}"
+                            data-field="confidenceLevel" bindchange="onCalculatorFormChange">
+                      <view class="picker-display">{{calculatorForm.confidenceLevel || '95%'}}</view>
+                    </picker>
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>波动率 (%)</text>
+                      <text class="required">*</text>
+                      <text class="help-icon">❓</text>
+                    </view>
+                    <input class="param-input" type="number" step="0.01"
+                           placeholder="例如：15"
+                           value="{{calculatorForm.volatility}}"
+                           data-field="volatility" bindinput="onCalculatorFormChange" />
+                  </view>
+                  
+                  <view class="param-field">
+                    <view class="param-label">
+                      <text>时间范围（天）</text>
+                      <text class="required">*</text>
+                    </view>
+                    <picker class="param-picker" range="{{['1天', '5天', '10天', '30天']}}"
+                            value="{{calculatorForm.timeRangeIndex || 0}}"
+                            data-field="timeRange" bindchange="onCalculatorFormChange">
+                      <view class="picker-display">{{calculatorForm.timeRange || '1天'}}</view>
+                    </picker>
+                  </view>
+                </view>
+              </view>
+
+              <!-- 计算按钮 -->
+              <view class="calculate-actions">
+                <view class="calc-button primary" bindtap="executeCalculation">
+                  <text class="calc-icon">▶️</text>
+                  <text>开始计算</text>
+                </view>
+                <view class="calc-button secondary" bindtap="onResetForm">
+                  重置参数
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 右栏: 实时结果 -->
+          <view class="results-display-column">
+            <view class="column-card">
+              <view class="column-header">
+                <text class="column-title">实时结果</text>
+                <text class="download-icon">📥</text>
+              </view>
+
+              <!-- 图表区域 -->
+              <view class="chart-area">
+                <view class="chart-placeholder" wx:if="{{!calculatorResult}}">
+                  <text class="chart-icon">📊</text>
+                  <text class="chart-text">输入参数后查看计算结果</text>
+                </view>
+                <view class="chart-content" wx:else>
+                  <!-- 这里可以放置图表组件 -->
+                  <text class="chart-result">{{calculatorResult.mainValue}}</text>
+                </view>
+              </view>
+
+              <!-- 快速结果 -->
+              <view class="quick-results">
+                <view class="result-item">
+                  <view class="result-label">估算价值</view>
+                  <view class="result-value">{{calculatorResult ? calculatorResult.estimatedValue : '--'}}</view>
+                </view>
+                <view class="result-item">
+                  <view class="result-label">置信区间</view>
+                  <view class="result-value">{{calculatorResult ? calculatorResult.confidenceInterval : '-- ~ --'}}</view>
+                </view>
+                <view class="result-item">
+                  <view class="result-label">风险等级</view>
+                  <view class="risk-level {{calculatorResult ? 'calculated' : 'pending'}}">
+                    {{calculatorResult ? calculatorResult.riskLevel : '待计算'}}
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
         </view>
 
-        <!-- 资产信息卡片 -->
-        <view class="asset-info-card">
-          <view class="asset-info-header">
-            <text class="asset-info-name">{{selectedAsset.name}}</text>
-            <text class="asset-info-code">{{selectedAsset.code}}</text>
-            <view class="risk-badge {{getRiskColor(selectedAsset.risk)}}">{{selectedAsset.risk}}</view>
-          </view>
-          <text class="asset-info-description">{{selectedAsset.description}}</text>
-        </view>
-
-        <!-- 计算表单 -->
-        <view class="calculator-form">
-          <text class="form-title">输入参数</text>
-          
-          <view class="form-field">
-            <view class="field-label">
-              <text class="label-text">投资金额 *</text>
-              <text class="help-icon">❓</text>
-            </view>
-            <input class="field-input" 
-                   type="number"
-                   placeholder="请输入投资金额"
-                   value="{{calculatorForm.investmentAmount}}"
-                   data-field="investmentAmount"
-                   bindinput="onFormFieldChange" />
-          </view>
-          
-          <view class="form-field">
-            <view class="field-label">
-              <text class="label-text">投资期限</text>
-              <text class="help-icon">❓</text>
-            </view>
-            <picker class="field-picker" 
-                    range="{{['1年', '3年', '5年', '10年', '20年']}}"
-                    value="{{calculatorForm.timeHorizon}}"
-                    data-field="timeHorizon"
-                    bindchange="onFormFieldChange">
-              <view class="picker-display">{{calculatorForm.timeHorizon || '选择期限'}}</view>
-            </picker>
-          </view>
-          
-          <!-- 动态字段根据资产类型显示 -->
-          <view class="form-field" wx:if="{{selectedAsset.category === 'equity'}}">
-            <view class="field-label">
-              <text class="label-text">预期收益率 (%)</text>
-              <text class="help-icon">❓</text>
-            </view>
-            <input class="field-input" 
-                   type="number"
-                   placeholder="{{selectedAsset.expectedReturn}}"
-                   value="{{calculatorForm.expectedReturn}}"
-                   data-field="expectedReturn"
-                   bindinput="onFormFieldChange" />
-          </view>
-          
-          <view class="form-field" wx:if="{{selectedAsset.category === 'derivatives'}}">
-            <view class="field-label">
-              <text class="label-text">行权价格</text>
-              <text class="help-icon">❓</text>
-            </view>
-            <input class="field-input" 
-                   type="number"
-                   placeholder="请输入行权价格"
-                   value="{{calculatorForm.strikePrice}}"
-                   data-field="strikePrice"
-                   bindinput="onFormFieldChange" />
-          </view>
-          
-          <view class="form-actions">
-            <view class="action-button primary full-width" bindtap="onCalculate">
-              <text class="button-icon">▶️</text>
-              <text class="button-text">开始计算</text>
-            </view>
-            <view class="action-button secondary full-width" bindtap="onResetForm">
-              重置参数
+        <!-- 情景分析 -->
+        <view class="scenario-analysis-section">
+          <view class="scenario-card">
+            <text class="scenario-title">情景分析</text>
+            <view class="scenario-table">
+              <view class="table-header">
+                <text class="header-cell">情景</text>
+                <text class="header-cell">熊市</text>
+                <text class="header-cell">基准</text>
+                <text class="header-cell">牛市</text>
+              </view>
+              <view class="table-row">
+                <text class="row-label">低波动</text>
+                <text class="cell-value negative">-8.5%</text>
+                <text class="cell-value neutral">6.2%</text>
+                <text class="cell-value positive">15.3%</text>
+              </view>
+              <view class="table-row">
+                <text class="row-label">基准波动</text>
+                <text class="cell-value negative">-12.1%</text>
+                <text class="cell-value neutral">8.5%</text>
+                <text class="cell-value positive">22.7%</text>
+              </view>
+              <view class="table-row">
+                <text class="row-label">高波动</text>
+                <text class="cell-value negative">-18.9%</text>
+                <text class="cell-value neutral">12.4%</text>
+                <text class="cell-value positive">35.2%</text>
+              </view>
             </view>
           </view>
         </view>
@@ -477,5 +766,112 @@
         </view>
       </view>
     </scroll-view>
+  </view>
+
+  <!-- 产品详情弹窗 -->
+  <view class="detail-modal {{showDetailModal ? 'show' : ''}}" wx:if="{{showDetailModal}}">
+    <view class="modal-mask" bindtap="closeDetailModal"></view>
+    <view class="modal-content">
+      <!-- 弹窗标题 -->
+      <view class="modal-header">
+        <text class="modal-title">产品详情</text>
+        <text class="modal-subtitle">{{selectedAsset.name}}</text>
+        <view class="modal-close" bindtap="closeDetailModal">✕</view>
+      </view>
+
+      <!-- 产品详情内容 -->
+      <scroll-view class="modal-body" scroll-y="true">
+        <!-- 基本信息 -->
+        <view class="detail-section">
+          <text class="section-title">基本信息</text>
+          
+          <view class="info-grid">
+            <view class="info-item">
+              <text class="info-label">产品名称</text>
+              <text class="info-value">{{selectedAsset.name}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">产品代码</text>
+              <text class="info-value">{{selectedAsset.code}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">风险等级</text>
+              <text class="info-value risk-badge {{selectedAsset.risk}}">{{selectedAsset.risk}}</text>
+            </view>
+            <view class="info-item">
+              <text class="info-label">投资类型</text>
+              <text class="info-value">{{selectedAsset.categoryName}}</text>
+            </view>
+          </view>
+          
+          <view class="info-description">
+            <text class="info-label">产品描述</text>
+            <text class="info-text">{{selectedAsset.description}}</text>
+          </view>
+        </view>
+
+        <!-- 关键指标 -->
+        <view class="detail-section">
+          <text class="section-title">关键指标</text>
+          
+          <view class="metrics-grid">
+            <view class="metric-card">
+              <text class="metric-label">年化收益</text>
+              <text class="metric-value positive">{{selectedAsset.expectedReturn}}</text>
+            </view>
+            <view class="metric-card">
+              <text class="metric-label">波动率</text>
+              <text class="metric-value">{{selectedAsset.volatility || 'N/A'}}</text>
+            </view>
+            <view class="metric-card">
+              <text class="metric-label">流动性</text>
+              <text class="metric-value">{{selectedAsset.liquidity}}</text>
+            </view>
+            <view class="metric-card">
+              <text class="metric-label">最小投资</text>
+              <text class="metric-value">{{selectedAsset.minInvestment}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 投资特点 -->
+        <view class="detail-section" wx:if="{{selectedAsset.tags && selectedAsset.tags.length > 0}}">
+          <text class="section-title">投资特点</text>
+          <view class="tags-container">
+            <text class="detail-tag" wx:for="{{selectedAsset.tags}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+
+        <!-- 市场信息 -->
+        <view class="detail-section" wx:if="{{selectedAsset.region || selectedAsset.currency}}">
+          <text class="section-title">市场信息</text>
+          <view class="market-info">
+            <view class="market-item" wx:if="{{selectedAsset.region}}">
+              <text class="market-label">交易地区</text>
+              <text class="market-value">{{selectedAsset.region}}</text>
+            </view>
+            <view class="market-item" wx:if="{{selectedAsset.currency}}">
+              <text class="market-label">计价货币</text>
+              <text class="market-value">{{selectedAsset.currency}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部操作按钮 -->
+      <view class="modal-footer">
+        <view class="detail-actions">
+          <view class="action-btn secondary" bindtap="onToggleFavoriteFromDetail"
+                data-asset-id="{{selectedAsset.id}}">
+            <text class="btn-icon">{{favorites.includes(selectedAsset.id) ? '⭐' : '☆'}}</text>
+            <text class="btn-text">{{favorites.includes(selectedAsset.id) ? '已收藏' : '收藏'}}</text>
+          </view>
+          <view class="action-btn primary" bindtap="goToCalculator">
+            <text class="btn-icon">📊</text>
+            <text class="btn-text">量化分析</text>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </view>

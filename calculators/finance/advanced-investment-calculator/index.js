@@ -48,6 +48,12 @@ Page({
     // Calculator数据
     selectedAsset: null,
     calculatorForm: {},
+    
+    // 详情弹窗
+    showDetailModal: false,
+    
+    // 量化计算
+    calculatorType: 'dcf',
     calculationResult: null,
     
     // 用户设置
@@ -574,5 +580,377 @@ Page({
         });
       }
     });
+  },
+
+  // 打开产品详情弹窗
+  openAssetDetail(e) {
+    const { assetId } = e.currentTarget.dataset;
+    const asset = investmentUniverse.getAssetById(assetId);
+    
+    if (!asset) {
+      wx.showToast({
+        title: '资产不存在',
+        icon: 'error'
+      });
+      return;
+    }
+
+    this.setData({
+      selectedAsset: asset,
+      showDetailModal: true
+    });
+  },
+
+  // 关闭产品详情弹窗
+  closeDetailModal() {
+    this.setData({
+      showDetailModal: false
+    });
+  },
+
+  // 从详情弹窗跳转到计算栏
+  goToCalculator() {
+    this.setData({
+      currentTab: 'calculator',
+      showDetailModal: false,
+      calculatorType: this.getCalculatorTypeByAsset(this.data.selectedAsset),
+      calculatorForm: this.getDefaultCalculatorForm(this.data.selectedAsset)
+    });
+  },
+
+  // 从详情弹窗收藏操作
+  onToggleFavoriteFromDetail(e) {
+    const { assetId } = e.currentTarget.dataset;
+    this.onToggleFavorite(e);
+  },
+
+  // 根据资产类型确定计算器类型
+  getCalculatorTypeByAsset(asset) {
+    const typeMapping = {
+      'equity': 'dcf',           // 股票用DCF
+      'derivatives': 'black-scholes', // 衍生品用Black-Scholes
+      'fixed-income': 'gordon-growth', // 固收用Gordon Growth
+      'crypto': 'jump-diffusion', // 加密货币用Jump Diffusion
+      'funds': 'peg',            // 基金用PEG
+      'real-estate': 'dcf',      // 房产用DCF
+      'insurance': 'dcf',        // 保险用DCF
+      'cash': 'dcf'              // 现金用DCF
+    };
+    return typeMapping[asset.category] || 'dcf';
+  },
+
+  // 获取默认计算表单
+  getDefaultCalculatorForm(asset) {
+    return {
+      // 通用参数
+      investmentAmount: '',
+      timeHorizon: '',
+      
+      // DCF参数
+      cashFlows: ['', '', '', '', ''],
+      discountRate: '',
+      terminalGrowthRate: '',
+      
+      // Black-Scholes参数
+      spotPrice: '',
+      strikePrice: '',
+      riskFreeRate: '',
+      volatility: '',
+      timeToMaturity: '',
+      optionType: 'call',
+      
+      // PEG参数
+      peRatio: '',
+      growthRate: '',
+      
+      // Gordon Growth参数
+      dividend: '',
+      dividendGrowthRate: '',
+      requiredReturn: ''
+    };
+  },
+
+
+
+
+  // 计算器表单字段变化
+  onCalculatorFormChange(e) {
+    const { field } = e.currentTarget.dataset;
+    let { value } = e.detail;
+
+    // 处理picker的特殊情况
+    if (field === 'timeHorizon') {
+      const options = ['1年', '3年', '5年', '10年', '20年'];
+      value = options[e.detail.value];
+      this.setData({
+        [`calculatorForm.${field}`]: value,
+        [`calculatorForm.timeHorizonIndex`]: e.detail.value
+      });
+      return;
+    }
+
+    if (field === 'confidenceLevel') {
+      const options = ['90%', '95%', '99%'];
+      value = options[e.detail.value];
+      this.setData({
+        [`calculatorForm.${field}`]: value,
+        [`calculatorForm.confidenceLevelIndex`]: e.detail.value
+      });
+      return;
+    }
+
+    if (field === 'timeRange') {
+      const options = ['1天', '5天', '10天', '30天'];
+      value = options[e.detail.value];
+      this.setData({
+        [`calculatorForm.${field}`]: value,
+        [`calculatorForm.timeRangeIndex`]: e.detail.value
+      });
+      return;
+    }
+    
+    this.setData({
+      [`calculatorForm.${field}`]: value
+    });
+  },
+
+  // 切换计算器类型
+  onCalculatorTypeChange(e) {
+    const { type } = e.currentTarget.dataset;
+    this.setData({
+      calculatorType: type,
+      calculatorForm: this.getDefaultCalculatorForm(this.data.selectedAsset)
+    });
+  },
+
+  // 执行量化计算
+  executeCalculation() {
+    const { calculatorType, calculatorForm, selectedAsset } = this.data;
+    
+    try {
+      let result = {};
+      
+      switch (calculatorType) {
+        case 'dcf':
+          result = this.calculateDCF(calculatorForm);
+          break;
+        case 'black-scholes':
+          result = this.calculateBlackScholes(calculatorForm);
+          break;
+        case 'peg':
+          result = this.calculatePEG(calculatorForm);
+          break;
+        case 'gordon-growth':
+          result = this.calculateGordonGrowth(calculatorForm);
+          break;
+        case 'binomial':
+          result = this.calculateBinomial(calculatorForm);
+          break;
+        case 'var':
+          result = this.calculateVaR(calculatorForm);
+          break;
+        case 'jump-diffusion':
+          result = this.calculateJumpDiffusion(calculatorForm);
+          break;
+        default:
+          throw new Error('不支持的计算类型');
+      }
+      
+      this.setData({
+        calculatorResult: {
+          ...result,
+          assetName: selectedAsset.name,
+          calculatorType,
+          timestamp: new Date().toLocaleString()
+        }
+      });
+      
+      wx.showToast({
+        title: '计算完成',
+        icon: 'success'
+      });
+      
+    } catch (error) {
+      console.error('计算错误:', error);
+      wx.showToast({
+        title: error.message || '计算失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // DCF计算
+  calculateDCF(form) {
+    const cashFlows = form.cashFlows.map(cf => parseFloat(cf) || 0).filter(cf => cf > 0);
+    const discountRate = parseFloat(form.discountRate) / 100 || 0.1;
+    const terminalGrowthRate = parseFloat(form.terminalGrowthRate) / 100 || 0.02;
+    const investmentAmount = parseFloat(form.investmentAmount) || 0;
+    
+    if (cashFlows.length === 0) {
+      throw new Error('请输入至少一个现金流');
+    }
+    
+    // 计算DCF
+    const npv = financialAlgorithms.dcf.calculateNPV(cashFlows, discountRate, investmentAmount);
+    
+    // 计算终值
+    const finalCashFlow = cashFlows[cashFlows.length - 1];
+    const terminalValue = financialAlgorithms.dcf.calculateTerminalValue(
+      finalCashFlow, discountRate, terminalGrowthRate, cashFlows.length
+    );
+    
+    const totalValue = npv + terminalValue;
+    
+    return {
+      method: 'DCF现金流折现模型',
+      npv: npv.toFixed(2),
+      terminalValue: terminalValue.toFixed(2),
+      totalValue: totalValue.toFixed(2),
+      recommendation: totalValue > 0 ? '建议投资' : '不建议投资',
+      details: [
+        { label: '现金流现值', value: `¥${npv.toFixed(2)}` },
+        { label: '终值现值', value: `¥${terminalValue.toFixed(2)}` },
+        { label: '总价值', value: `¥${totalValue.toFixed(2)}` },
+        { label: '折现率', value: `${(discountRate * 100).toFixed(2)}%` }
+      ]
+    };
+  },
+
+  // Black-Scholes计算
+  calculateBlackScholes(form) {
+    const params = {
+      S: parseFloat(form.spotPrice) || 100,
+      K: parseFloat(form.strikePrice) || 100,
+      T: parseFloat(form.timeToMaturity) || 1,
+      r: parseFloat(form.riskFreeRate) / 100 || 0.05,
+      sigma: parseFloat(form.volatility) / 100 || 0.2,
+      type: form.optionType || 'call'
+    };
+    
+    const price = financialAlgorithms.blackScholes.calculate(params);
+    const greeks = financialAlgorithms.blackScholes.calculateGreeks(params);
+    
+    return {
+      method: 'Black-Scholes期权定价模型',
+      optionPrice: price.toFixed(4),
+      recommendation: `期权理论价格为 $${price.toFixed(4)}`,
+      details: [
+        { label: '期权价格', value: `$${price.toFixed(4)}` },
+        { label: 'Delta', value: greeks.delta.toFixed(4) },
+        { label: 'Gamma', value: greeks.gamma.toFixed(4) },
+        { label: 'Theta', value: greeks.theta.toFixed(4) },
+        { label: 'Vega', value: greeks.vega.toFixed(4) },
+        { label: 'Rho', value: greeks.rho.toFixed(4) }
+      ]
+    };
+  },
+
+  // PEG计算
+  calculatePEG(form) {
+    const peRatio = parseFloat(form.peRatio) || 0;
+    const growthRate = parseFloat(form.growthRate) || 0;
+    
+    const pegRatio = financialAlgorithms.peg.calculate(peRatio, growthRate);
+    const interpretation = financialAlgorithms.peg.interpret(pegRatio);
+    
+    return {
+      method: 'PEG市盈率增长比率',
+      pegRatio: pegRatio ? pegRatio.toFixed(2) : '无法计算',
+      recommendation: interpretation,
+      details: [
+        { label: 'P/E比率', value: peRatio.toFixed(2) },
+        { label: '增长率', value: `${growthRate.toFixed(2)}%` },
+        { label: 'PEG比率', value: pegRatio ? pegRatio.toFixed(2) : 'N/A' },
+        { label: '估值判断', value: interpretation }
+      ]
+    };
+  },
+
+  // Gordon Growth计算
+  calculateGordonGrowth(form) {
+    const dividend = parseFloat(form.dividend) || 0;
+    const growthRate = parseFloat(form.dividendGrowthRate) / 100 || 0.03;
+    const requiredReturn = parseFloat(form.requiredReturn) / 100 || 0.1;
+    
+    const value = financialAlgorithms.gordonGrowth.calculateValue(dividend, growthRate, requiredReturn);
+    
+    return {
+      method: 'Gordon增长模型',
+      intrinsicValue: value.toFixed(2),
+      recommendation: `股票内在价值为 ¥${value.toFixed(2)}`,
+      details: [
+        { label: '当期股利', value: `¥${dividend.toFixed(2)}` },
+        { label: '增长率', value: `${(growthRate * 100).toFixed(2)}%` },
+        { label: '要求回报率', value: `${(requiredReturn * 100).toFixed(2)}%` },
+        { label: '内在价值', value: `¥${value.toFixed(2)}` }
+      ]
+    };
+  },
+
+  // VaR计算
+  calculateVaR(form) {
+    const params = {
+      portfolioValue: parseFloat(form.portfolioValue) || 100000,
+      confidenceLevel: form.confidenceLevel || '95%',
+      volatility: parseFloat(form.volatility) || 15,
+      timeRange: form.timeRange || '1天'
+    };
+    
+    return financialAlgorithms.var(params);
+  },
+
+  // Binomial计算
+  calculateBinomial(form) {
+    const params = {
+      S: parseFloat(form.spotPrice) || 100,
+      K: parseFloat(form.strikePrice) || 100,
+      T: parseFloat(form.timeToMaturity) || 1,
+      r: parseFloat(form.riskFreeRate) / 100 || 0.05,
+      sigma: parseFloat(form.volatility) / 100 || 0.2,
+      type: form.optionType || 'call'
+    };
+    
+    const price = financialAlgorithms.binomial.calculate(params, 100);
+    
+    return {
+      method: '二项式期权定价模型',
+      optionPrice: price.toFixed(4),
+      recommendation: `期权理论价格为 $${price.toFixed(4)}`,
+      details: [
+        { label: '期权价格', value: `$${price.toFixed(4)}` },
+        { label: '标的价格', value: `$${params.S}` },
+        { label: '行权价格', value: `$${params.K}` },
+        { label: '到期时间', value: `${params.T}年` }
+      ]
+    };
+  },
+
+  // Jump Diffusion计算
+  calculateJumpDiffusion(form) {
+    const params = {
+      S: parseFloat(form.spotPrice) || 100,
+      K: parseFloat(form.strikePrice) || 100,
+      T: parseFloat(form.timeToMaturity) || 1,
+      r: parseFloat(form.riskFreeRate) / 100 || 0.05,
+      sigma: parseFloat(form.volatility) / 100 || 0.2,
+      lambda: 0.1, // 跳跃频率
+      muJ: 0, // 跳跃幅度均值
+      sigmaJ: 0.2, // 跳跃幅度标准差
+      type: form.optionType || 'call'
+    };
+    
+    const price = financialAlgorithms.jumpDiffusion.calculate(params);
+    
+    return {
+      method: 'Jump Diffusion跳跃扩散模型',
+      optionPrice: price.toFixed(4),
+      recommendation: `考虑跳跃风险的期权价格为 $${price.toFixed(4)}`,
+      details: [
+        { label: '期权价格', value: `$${price.toFixed(4)}` },
+        { label: '跳跃频率', value: '0.1/年' },
+        { label: '标的价格', value: `$${params.S}` },
+        { label: '波动率', value: `${(params.sigma * 100).toFixed(2)}%` }
+      ]
+    };
   }
 });
