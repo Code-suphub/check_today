@@ -1,24 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.35"/>
-      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-      <filter id="grain" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" result="n"/>
-      <feColorMatrix in="n" type="saturate" values="0" result="mono"/>
-      <feBlend in="SourceGraphic" in2="mono" mode="multiply"/>
-    </filter>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="16" fill="#8B5CF6"/>
-  <rect x="4" y="4" width="56" height="22" rx="16" fill="url(#gloss)"/>
-  <path d="M20 24h24" stroke="#EDE9FE" stroke-width="5" stroke-linecap="round"/>
-  <path d="M36 20l8 4-8 4z" fill="#EDE9FE"/>
-  <path d="M36 20l8 4-8 4z" fill="#000" opacity="0.12" transform="translate(1,2)"/>
-  <path d="M44 40H20" stroke="#DDD6FE" stroke-width="5" stroke-linecap="round"/>
-  <path d="M28 36l-8 4 8 4z" fill="#DDD6FE"/>
-  <path d="M28 36l-8 4 8 4z" fill="#000" opacity="0.12" transform="translate(1,2)"/>
-  <rect width="64" height="64" fill="#fff" opacity="0.08" filter="url(#grain)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 6h18"/>
+      <path d="M7 12h10"/>
+      <path d="M10 18h4"/>
+      <path d="M12 6v12"/>
+    </svg>

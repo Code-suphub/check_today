@@ -1,8 +1,82 @@
-// pages/cycle-tracker/cycle-tracker.js
+// calculators/health/cycle-tracker/index.js
 const CalculatorDatetime = require('../services/calculator-datetime');
-const configManager = require('../../services/config-manager');
 const analyticsMockData = require('./data/analytics-mock-data');
 const IntelligentPredictionService = require('./services/intelligent-prediction-service');
+
+// 内联配置管理器
+const configManager = {
+  cache: new Map(),
+  
+  async getConfig(key) {
+    try {
+      // 检查缓存
+      if (this.cache.has(key)) {
+        return this.cache.get(key);
+      }
+
+      // 根据key返回相应的配置
+      let configData = null;
+      
+      if (key === 'datetime/menstrual_cycle') {
+        configData = {
+          data: {
+            cycleParameters: {
+              normalRange: {
+                min: 21,
+                max: 35,
+                average: 28,
+                description: "正常月经周期范围"
+              },
+              ovulationDay: {
+                default: 14,
+                description: "从下次月经倒推的排卵日"
+              },
+              fertileWindow: {
+                beforeOvulation: 5,
+                afterOvulation: 1,
+                total: 6,
+                description: "排卵前5天到排卵后1天为易孕期"
+              },
+              menstrualPeriod: {
+                duration: {
+                  min: 3,
+                  max: 7,
+                  average: 5
+                },
+                description: "月经持续时间"
+              }
+            }
+          }
+        };
+      } else {
+        // 默认返回空对象
+        configData = { data: {} };
+      }
+
+      // 缓存结果
+      this.cache.set(key, configData);
+      
+      return configData;
+    } catch (error) {
+      console.error(`加载配置失败 [${key}]:`, error);
+      
+      // 返回默认配置
+      const defaultConfig = {
+        data: {
+          cycleParameters: {
+            normalRange: { average: 28 },
+            menstrualPeriod: { duration: { average: 5 } }
+          },
+          ovulationDay: { default: 14 },
+          fertileWindow: { beforeOvulation: 5, afterOvulation: 1 }
+        }
+      };
+      
+      this.cache.set(key, defaultConfig);
+      return defaultConfig;
+    }
+  }
+};
 
 Page({
   data: {
@@ -690,7 +764,7 @@ Page({
       filteredArticles: this.data.knowledgeArticles
     });
     // 生成周期可视化数据
-    this.generateCycleDots();
+    // this.generateCycleDots();
     // 加载个人档案
     this.loadPersonalProfile();
     
@@ -909,7 +983,7 @@ Page({
     this.setData({ calendar: { year, month, days } });
       
       // 更新周期可视化数据
-      this.generateCycleDots();
+      // this.generateCycleDots();
       
       // 更新爱爱记录数据
       this.updateCalendarLoveRecords();
@@ -2057,7 +2131,18 @@ Page({
   onSettingDateChange(e){ const field = e.currentTarget.dataset.field; this.setData({ [`settings.${field}`]: e.detail.value }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
   onSettingInput(e){ const field = e.currentTarget.dataset.field; const v = Number(e.detail.value || 0) || 28; this.setData({ [`settings.${field}`]: v }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
 
-  onRecordPeriod(){ const today = this.formatDate(new Date()); this.setData({ 'settings.lastPeriod': today }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); if(this.data.activeTab === 2){ this.calculateAnalytics(); } this.generateCycleDots(); wx.showToast({ title: '已记录为末次月经', icon: 'success' }); },
+  onRecordPeriod(){ 
+    const today = this.formatDate(new Date()); 
+    this.setData({ 'settings.lastPeriod': today }); 
+    this.saveSettings(); 
+    const { year, month } = this.data.calendar; 
+    this.recomputeAll(year, month); 
+    if(this.data.activeTab === 2){ 
+      this.calculateAnalytics(); 
+    } 
+    // this.generateCycleDots(); 
+    wx.showToast({ title: '已记录为末次月经', icon: 'success' }); 
+  },
 
   // ----------------- 日历下方快捷操作 -----------------
   syncQuickState(date){
@@ -3122,7 +3207,7 @@ Page({
       this.calculateAnalytics();
     }
     
-    this.generateCycleDots();
+    // this.generateCycleDots();
     
     wx.showToast({ 
       title: '已记录为末次月经\n预测准确率已更新', 

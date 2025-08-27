@@ -1,238 +1,284 @@
-// 插件管理页面
-const PluginManager = require('../../services/plugin-manager');
+/**
+ * 使用统一配置管理器的插件管理页面
+ * 简化配置，只需要一个文件管理所有计算器
+ */
+
+const UnifiedConfigManager = require('../../services/unified-config-manager');
 
 Page({
   data: {
-    pluginManager: null,
+    // 统一配置管理器
+    configManager: null,
+    
+    // 分类列表
     categories: [],
-    selectedCategoryId: 'lifestyle',
-    plugins: [],
     
-    // 统计信息
-    totalPlugins: 0,
-    enabledPlugins: 0,
-    disabledPlugins: 0,
-    
-    loading: false
+    // 界面状态
+    isLoading: true,
+    error: null
   },
 
-  onLoad() {
-    console.log('插件管理页面加载');
-    this.pluginManager = new PluginManager();
-    this.loadCategories();
-    this.loadPlugins();
-    this.updateStatistics();
-  },
-
-  // 加载插件分类
-  loadCategories() {
-    const categories = this.pluginManager.getAllPluginCategories();
-    this.setData({
-      categories: categories
-    });
-  },
-
-  // 加载插件列表
-  loadPlugins() {
-    const plugins = this.pluginManager.getPluginsByCategory(this.data.selectedCategoryId);
-    const settings = this.pluginManager.getPluginSettings();
+  async onLoad() {
+    console.log('统一配置插件管理页面加载');
     
-    // 获取计算器名称映射
-    const pluginNames = this.getPluginNames();
+    // 初始化统一配置管理器
+    this.configManager = new UnifiedConfigManager();
     
-    const pluginList = plugins.map(plugin => ({
-      ...plugin,
-      name: pluginNames[plugin.id] || plugin.id
-    }));
-    
-    this.setData({
-      plugins: pluginList
-    });
-  },
-
-  // 获取插件名称映射
-  getPluginNames() {
-    // 从plugin-manager获取配置，优先使用配置中的中文名称
-    const settings = this.pluginManager.getPluginSettings();
-    const names = {};
-    
-    for (const [pluginId, config] of Object.entries(settings)) {
-      names[pluginId] = config.name || pluginId;
-    }
-    
-    return names;
-  },
-
-  // 切换分类
-  onCategoryChange(e) {
-    const categoryId = e.currentTarget.dataset.categoryId;
-    this.setData({
-      selectedCategoryId: categoryId
-    });
-    this.loadPlugins();
-  },
-
-  // 切换插件状态
-  onPluginToggle(e) {
-    const pluginId = e.currentTarget.dataset.pluginId;
-    const success = this.pluginManager.togglePlugin(pluginId);
-    
-    if (success) {
-      this.loadPlugins();
-      this.updateStatistics();
+    try {
+      await this.loadCategories();
       
-      // 触觉反馈
-      wx.vibrateShort();
-      
-      wx.showToast({
-        title: '设置已保存',
-        icon: 'success',
-        duration: 1000
+      this.setData({
+        isLoading: false
       });
-    } else {
-      wx.showToast({
-        title: '设置失败',
-        icon: 'error',
-        duration: 1500
+    } catch (error) {
+      console.error('统一配置插件管理页面加载失败:', error);
+      this.setData({
+        isLoading: false,
+        error: '加载失败，请重试'
       });
     }
   },
 
-  // 更新统计信息
-  updateStatistics() {
-    const settings = this.pluginManager.getPluginSettings();
-    let enabled = 0;
-    let disabled = 0;
-    let total = 0;
+  // 加载分类数据
+  async loadCategories() {
+    try {
+      const config = this.configManager.getConfig();
+      const categories = config.categories.map(category => ({
+        ...category,
+        calculators: category.calculators.map(calculator => ({
+          ...calculator,
+          displayName: calculator.name
+        }))
+      }));
+      
+      this.setData({
+        categories
+      });
+    } catch (error) {
+      console.error('加载分类数据失败:', error);
+    }
+  },
 
-    for (const pluginId in settings) {
-      total++;
-      if (settings[pluginId].enabled) {
-        enabled++;
+  // 切换计算器启用状态
+  async onToggleCalculator(e) {
+    const { calculatorId, enabled } = e.currentTarget.dataset;
+    
+    try {
+      const success = this.configManager.toggleCalculator(calculatorId, !enabled);
+      
+      if (success) {
+        // 重新加载数据
+        await this.loadCategories();
+        
+        wx.showToast({
+          title: !enabled ? '已启用' : '已禁用',
+          icon: 'success'
+        });
       } else {
-        disabled++;
+        wx.showToast({
+          title: '操作失败',
+          icon: 'error'
+        });
       }
+    } catch (error) {
+      console.error('切换计算器状态失败:', error);
+      wx.showToast({
+        title: '操作失败',
+        icon: 'error'
+      });
     }
+  },
 
+  // 切换分类展开状态
+  onToggleCategory(e) {
+    const { categoryId } = e.currentTarget.dataset;
+    const { categories } = this.data;
+    
+    const updatedCategories = categories.map(category => {
+      if (category.id === categoryId) {
+        return {
+          ...category,
+          expanded: !category.expanded
+        };
+      }
+      return category;
+    });
+    
     this.setData({
-      totalPlugins: total,
-      enabledPlugins: enabled,
-      disabledPlugins: disabled
+      categories: updatedCategories
     });
   },
 
-  // 全部启用
-  onEnableAll() {
+  // 重置所有设置
+  onResetSettings() {
     wx.showModal({
-      title: '确认操作',
-      content: '确定要启用所有计算器插件吗？',
-      confirmText: '启用',
-      cancelText: '取消',
+      title: '确认重置',
+      content: '确定要重置所有计算器设置吗？这将恢复默认配置。',
       success: (res) => {
         if (res.confirm) {
-          this.setData({ loading: true });
-          
-          const success = this.pluginManager.enableAllPlugins();
-          
-          setTimeout(() => {
-            this.setData({ loading: false });
+          try {
+            // 重置配置
+            this.configManager.saveConfig(this.configManager.getDefaultConfig());
             
-            if (success) {
-              this.loadPlugins();
-              this.updateStatistics();
-              
-              wx.showToast({
-                title: '已启用所有插件',
-                icon: 'success',
-                duration: 1500
-              });
-            } else {
-              wx.showToast({
-                title: '操作失败',
-                icon: 'error',
-                duration: 1500
-              });
-            }
-          }, 500);
+            // 重新加载数据
+            this.loadCategories();
+            
+            wx.showToast({
+              title: '已重置',
+              icon: 'success'
+            });
+          } catch (error) {
+            console.error('重置设置失败:', error);
+            wx.showToast({
+              title: '重置失败',
+              icon: 'error'
+            });
+          }
         }
       }
     });
   },
 
-  // 全部禁用
-  onDisableAll() {
+  // 导出配置
+  onExportConfig() {
+    try {
+      const config = this.configManager.getConfig();
+      const configStr = JSON.stringify(config, null, 2);
+      
+      // 复制到剪贴板
+      wx.setClipboardData({
+        data: configStr,
+        success: () => {
+          wx.showToast({
+            title: '配置已复制到剪贴板',
+            icon: 'success'
+          });
+        }
+      });
+    } catch (error) {
+      console.error('导出配置失败:', error);
+      wx.showToast({
+        title: '导出失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  // 导入配置
+  onImportConfig() {
     wx.showModal({
-      title: '确认操作',
-      content: '确定要禁用所有计算器插件吗？\n\n警告：这将隐藏所有计算器功能！',
-      confirmText: '禁用',
-      cancelText: '取消',
-      confirmColor: '#ff4757',
+      title: '导入配置',
+      content: '请将配置JSON粘贴到输入框中',
+      editable: true,
+      placeholderText: '请输入配置JSON',
       success: (res) => {
-        if (res.confirm) {
-          this.setData({ loading: true });
-          
-          const success = this.pluginManager.disableAllPlugins();
-          
-          setTimeout(() => {
-            this.setData({ loading: false });
+        if (res.confirm && res.content) {
+          try {
+            const config = JSON.parse(res.content);
             
-            if (success) {
-              this.loadPlugins();
-              this.updateStatistics();
+            // 验证配置格式
+            if (config && config.categories && Array.isArray(config.categories)) {
+              this.configManager.saveConfig(config);
+              this.loadCategories();
               
               wx.showToast({
-                title: '已禁用所有插件',
-                icon: 'success',
-                duration: 1500
+                title: '导入成功',
+                icon: 'success'
               });
             } else {
-              wx.showToast({
-                title: '操作失败',
-                icon: 'error',
-                duration: 1500
-              });
+              throw new Error('配置格式错误');
             }
-          }, 500);
+          } catch (error) {
+            console.error('导入配置失败:', error);
+            wx.showToast({
+              title: '配置格式错误',
+              icon: 'error'
+            });
+          }
         }
       }
     });
   },
 
-  // 重置设置
-  onReset() {
+  // 添加新计算器
+  onAddCalculator() {
     wx.showModal({
-      title: '重置设置',
-      content: '确定要重置为默认设置吗？\n\n这将启用所有计算器插件。',
-      confirmText: '重置',
-      cancelText: '取消',
+      title: '添加计算器',
+      content: '请输入计算器配置JSON',
+      editable: true,
+      placeholderText: '请输入计算器配置',
+      success: (res) => {
+        if (res.confirm && res.content) {
+          try {
+            const calculatorConfig = JSON.parse(res.content);
+            
+            // 验证必要字段
+            if (calculatorConfig.id && calculatorConfig.name && calculatorConfig.categoryId) {
+              const success = this.configManager.addCalculator(
+                calculatorConfig.categoryId,
+                calculatorConfig
+              );
+              
+              if (success) {
+                this.loadCategories();
+                wx.showToast({
+                  title: '添加成功',
+                  icon: 'success'
+                });
+              } else {
+                wx.showToast({
+                  title: '分类不存在',
+                  icon: 'error'
+                });
+              }
+            } else {
+              throw new Error('缺少必要字段');
+            }
+          } catch (error) {
+            console.error('添加计算器失败:', error);
+            wx.showToast({
+              title: '配置格式错误',
+              icon: 'error'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  // 删除计算器
+  onDeleteCalculator(e) {
+    const { calculatorId, calculatorName } = e.currentTarget.dataset;
+    
+    wx.showModal({
+      title: '确认删除',
+      content: `确定要删除计算器"${calculatorName}"吗？`,
       success: (res) => {
         if (res.confirm) {
-          this.setData({ loading: true });
-          
-          const success = this.pluginManager.resetAllSettings();
-          
-          setTimeout(() => {
-            this.setData({ loading: false });
+          try {
+            const success = this.configManager.removeCalculator(calculatorId);
             
             if (success) {
-              this.loadPlugins();
-              this.updateStatistics();
-              
+              this.loadCategories();
               wx.showToast({
-                title: '已重置为默认设置',
-                icon: 'success',
-                duration: 1500
+                title: '删除成功',
+                icon: 'success'
               });
             } else {
               wx.showToast({
-                title: '重置失败',
-                icon: 'error',
-                duration: 1500
+                title: '删除失败',
+                icon: 'error'
               });
             }
-          }, 500);
+          } catch (error) {
+            console.error('删除计算器失败:', error);
+            wx.showToast({
+              title: '删除失败',
+              icon: 'error'
+            });
+          }
         }
       }
     });
   }
-});
+}); 

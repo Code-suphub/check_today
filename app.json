@@ -47,7 +47,8 @@
         "weight-loss-calculator/pages/daily/daily",
         "biorhythm-calculator/index",
         "health-metrics-calculator/index",
-        "drug-dosage-calculator/index"
+        "drug-dosage-calculator/index",
+        "cycle-tracker/index"
       ]
     },
     {
@@ -132,8 +133,7 @@
       "root": "tools-sub", 
       "name": "toolsSub",
       "pages": [
-        "category/category",
-        "cycle-tracker/cycle-tracker"
+        "category/category"
       ]
     }
   ],

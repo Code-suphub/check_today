@@ -1,2 +1,113 @@
-<!--calculators/finance/mortgage-calculator/index.wxml-->
-<text>calculators/finance/mortgage-calculator/index.wxml</text>
+<!--房贷计算器页面-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">房贷计算器</text>
+    <text class="subtitle">专业的房屋贷款计算，支持首套房、二套房政策和公积金贷款</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="content">
+    <!-- 表单区域 -->
+    <view class="form-section">
+      <text class="section-title">贷款信息</text>
+      
+      <!-- 贷款类型 -->
+      <view class="form-item">
+        <text class="label">贷款类型</text>
+        <picker bindchange="onLoanTypeChange" value="{{loanTypeIndex}}" range="{{loanTypeOptions}}" range-key="label">
+          <view class="picker">
+            {{loanTypeOptions[loanTypeIndex].label}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 房屋总价 -->
+      <view class="form-item">
+        <text class="label">房屋总价 (万元)</text>
+        <input 
+          type="digit" 
+          placeholder="请输入房屋总价" 
+          value="{{housePrice}}"
+          bindinput="onHousePriceInput"
+          class="input"
+        />
+      </view>
+
+      <!-- 首付比例 -->
+      <view class="form-item">
+        <text class="label">首付比例</text>
+        <picker bindchange="onDownPaymentChange" value="{{downPaymentIndex}}" range="{{downPaymentOptions}}" range-key="label">
+          <view class="picker">
+            {{downPaymentOptions[downPaymentIndex].label}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 贷款年限 -->
+      <view class="form-item">
+        <text class="label">贷款年限</text>
+        <picker bindchange="onLoanYearsChange" value="{{loanYearsIndex}}" range="{{loanYearsOptions}}" range-key="label">
+          <view class="picker">
+            {{loanYearsOptions[loanYearsIndex].label}}
+          </view>
+        </picker>
+      </view>
+
+      <!-- 还款方式 -->
+      <view class="form-item">
+        <text class="label">还款方式</text>
+        <picker bindchange="onRepaymentTypeChange" value="{{repaymentTypeIndex}}" range="{{repaymentTypeOptions}}" range-key="label">
+          <view class="picker">
+            {{repaymentTypeOptions[repaymentTypeIndex].label}}
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- 计算按钮 -->
+    <view class="button-section">
+      <button bindtap="onCalculate" class="calculate-btn">计算房贷</button>
+    </view>
+
+    <!-- 结果区域 -->
+    <view wx:if="{{result}}" class="result-section">
+      <text class="section-title">计算结果</text>
+      
+      <!-- 主要结果 -->
+      <view class="main-result">
+        <text class="result-label">{{result.main.label}}</text>
+        <text class="result-value">{{result.main.value}}</text>
+        <text class="result-unit">{{result.main.unit}}</text>
+      </view>
+
+      <!-- 详细信息 -->
+      <view class="details-section">
+        <text class="details-title">详细信息</text>
+        <view class="detail-item" wx:for="{{result.details}}" wx:key="label">
+          <text class="detail-label">{{item.label}}</text>
+          <text class="detail-value">{{item.value}}{{item.unit}}</text>
+        </view>
+      </view>
+
+      <!-- 说明 -->
+      <view class="explanation-section">
+        <text class="explanation-title">计算说明</text>
+        <text class="explanation-text">{{result.explanation}}</text>
+      </view>
+
+      <!-- 提示 -->
+      <view class="tips-section">
+        <text class="tips-title">温馨提示</text>
+        <view class="tip-item" wx:for="{{result.tips}}" wx:key="*this">
+          <text class="tip-text">• {{item}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

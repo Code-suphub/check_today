@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-08-27T01:03:34.822Z",
+  "migrationSuccess": true,
+  "backedUpFiles": [
+    "services/plugin-manager.js",
+    "services/config-manager.js",
+    "pages/index/index.js",
+    "pages/plugin-manager/plugin-manager.js"
+  ],
+  "replacedFiles": [
+    "pages/index/index.js",
+    "pages/plugin-manager/plugin-manager.js"
+  ],
+  "backupLocation": "/Users/bilibili/Documents/personalDir/Tools/check_today/backup/old-config-system"
+}

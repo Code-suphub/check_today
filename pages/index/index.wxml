@@ -88,7 +88,7 @@
         <scroll-view scroll-y class="category-list">
           <view 
             wx:for="{{categoryList}}" 
-            wx:key="id" 
+            wx:key="index" 
             class="category-item {{selectedCategoryId === item.id ? 'active' : ''}}"
             data-category-id="{{item.id}}"
             bindtap="onCategorySelect"
@@ -97,8 +97,8 @@
               <view class="category-icon-wrapper">
                 <text class="category-icon">{{item.icon}}</text>
               </view>
-              <view wx:if="!categoryCollapsed && item.count !== undefined" class="category-count">
-                <text class="count-text">{{item.count}}</text>
+              <view wx:if="!categoryCollapsed && item.calculatorCount !== undefined" class="category-count">
+                <text class="count-text">{{item.calculatorCount}}</text>
               </view>
             </view>
             <view wx:if="!categoryCollapsed" class="category-bottom">
