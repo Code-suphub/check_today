@@ -506,6 +506,28 @@ Page({
         wx.navigateTo({ url: `/calculators/health/pregnancy-calculator/index` });
       } else if (calculatorId === 'enhanced-tax-calculator') {
         wx.navigateTo({ url: `/calculators/finance/income-tax-calculator/index` });
+      } else if (calculatorId === 'color-converter') {
+        wx.navigateTo({ url: `/calculators/tools/color-converter/index` });
+      } else if (calculatorId === 'text-tools') {
+        wx.navigateTo({ url: `/calculators/tools/text-tools/index` });
+      } else if (calculatorId === 'network-tools') {
+        wx.navigateTo({ url: `/calculators/tools/network-tools/index` });
+      } else if (calculatorId === 'password-strength') {
+        wx.navigateTo({ url: `/calculators/tools/password-strength/index` });
+      } else if (calculatorId === 'qr-generator') {
+        wx.navigateTo({ url: `/calculators/tools/qr-generator/index` });
+      } else if (calculatorId === 'equation-solver') {
+        wx.navigateTo({ url: `/calculators/math/equation-solver/index` });
+      } else if (calculatorId === 'function-calculator') {
+        wx.navigateTo({ url: `/calculators/math/function-calculator/index` });
+      } else if (calculatorId === 'health-metrics-calculator') {
+        wx.navigateTo({ url: `/calculators/health/health-metrics-calculator/index` });
+      } else if (calculatorId === 'drug-dosage-calculator') {
+        wx.navigateTo({ url: `/calculators/health/drug-dosage-calculator/index` });
+      } else if (calculatorId === 'parking-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/parking-calculator/index` });
+      } else if (calculatorId === 'area-calculator') {
+        wx.navigateTo({ url: `/calculators/lifestyle/area-calculator/index` });
       } else {
         wx.navigateTo({ url: `/pages/calculator/calculator?calculatorId=${calculatorId}` });
       }

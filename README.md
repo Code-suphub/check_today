@@ -324,3 +324,21 @@ if (configManager.needsUpdate('tax-config', '2024.2.0', Date.now())) {
 2. 测试覆盖率必须达到100%
 3. 所有测试必须通过才能合并代码
 4. 遵循项目的代码规范和测试规范
+
+# 配置信息
+主要路径定义：pages/index/index.js 中的 onCalculatorTap 方法
+路径规则：/calculators/{分类}/{计算器ID}/index
+分类映射：
+tax - 税务计算
+insurance - 社保医保
+finance - 金融理财
+lifestyle - 生活实用
+health - 健康医疗
+math - 数学工具
+tools - 实用工具
+
+services/plugin-manager.js配置是否启用和类别
+
+config-manager.js中添加对应的id等参数，才会在主页展示
+
+app.json中也需要配置

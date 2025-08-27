@@ -726,6 +726,22 @@ class ConfigManager {
                 "icon": "⚡",
                 "tags": ["功耗", "电器", "节能", "碳排放"],
                 "popular": true
+              },
+              {
+                "id": "parking-calculator",
+                "name": "停车费计算器",
+                "description": "计算停车费用和时间",
+                "icon": "🅿️",
+                "tags": ["停车", "费用", "时间", "停车场"],
+                "popular": false
+              },
+              {
+                "id": "area-calculator",
+                "name": "面积计算器",
+                "description": "计算各种图形的面积",
+                "icon": "📐",
+                "tags": ["面积", "图形", "几何"],
+                "popular": false
               }
             ]
           },
@@ -818,6 +834,62 @@ class ConfigManager {
             ]
           },
           {
+            "id": "health",
+            "name": "健康医疗",
+            "icon": "🏥",
+            "description": "BMI计算、卡路里计算、健康指标、药物剂量等健康医疗工具",
+            "calculators": [
+              {
+                "id": "bmi-calculator",
+                "name": "BMI计算器",
+                "description": "计算身体质量指数，评估健康状况和体重管理建议",
+                "icon": "💪",
+                "tags": ["BMI", "健康", "体重", "身体质量指数"],
+                "popular": true
+              },
+              {
+                "id": "calorie-calculator",
+                "name": "卡路里计算器",
+                "description": "计算基础代谢率、每日消耗热量、运动消耗等卡路里相关计算",
+                "icon": "🔥",
+                "tags": ["卡路里", "代谢", "运动", "热量", "减重"],
+                "popular": true
+              },
+              {
+                "id": "weight-loss-calculator",
+                "name": "减肥计算器",
+                "description": "科学减肥方案和热量需求计算",
+                "icon": "🏃",
+                "tags": ["减肥", "热量", "运动"],
+                "popular": true
+              },
+              {
+                "id": "medical-insurance-calculator",
+                "name": "医疗保险计算器",
+                "description": "计算医疗保险报销比例和自付费用",
+                "icon": "🏥",
+                "tags": ["医疗保险", "报销", "自付", "医保"],
+                "popular": false
+              },
+              {
+                "id": "health-metrics-calculator",
+                "name": "健康指标计算器",
+                "description": "计算各种健康指标，如血压、心率、血糖等",
+                "icon": "📊",
+                "tags": ["健康指标", "血压", "心率", "血糖", "监测"],
+                "popular": false
+              },
+              {
+                "id": "drug-dosage-calculator",
+                "name": "药物剂量计算器",
+                "description": "根据体重、年龄计算药物剂量",
+                "icon": "💊",
+                "tags": ["药物", "剂量", "体重", "年龄", "用药"],
+                "popular": false
+              }
+            ]
+          },
+          {
             "id": "mathematics",
             "name": "数学工具",
             "icon": "🧮",
@@ -878,6 +950,22 @@ class ConfigManager {
                 "icon": "📈",
                 "tags": ["概率", "统计", "分布", "假设检验", "回归分析", "置信区间"],
                 "popular": false
+              },
+              {
+                "id": "equation-solver",
+                "name": "方程求解器",
+                "description": "一元二次方程、线性方程组、微分方程等方程求解",
+                "icon": "🔍",
+                "tags": ["方程", "求解", "二次方程", "线性方程组", "微分方程"],
+                "popular": false
+              },
+              {
+                "id": "function-calculator",
+                "name": "函数计算器",
+                "description": "函数图像绘制、函数求值、导数计算等函数相关计算",
+                "icon": "📈",
+                "tags": ["函数", "图像", "求值", "导数", "积分"],
+                "popular": false
               }
             ]
           },
@@ -894,6 +982,46 @@ class ConfigManager {
                 "icon": "🎲",
                 "tags": ["随机数", "密码", "抽奖", "UUID", "颜色"],
                 "popular": true
+              },
+              {
+                "id": "color-converter",
+                "name": "颜色转换器",
+                "description": "RGB、HEX、HSL、CMYK等颜色格式转换",
+                "icon": "🎨",
+                "tags": ["颜色", "RGB", "HEX", "HSL", "CMYK"],
+                "popular": false
+              },
+              {
+                "id": "text-tools",
+                "name": "文本工具",
+                "description": "文本处理、编码转换、格式转换等文本工具",
+                "icon": "📝",
+                "tags": ["文本", "编码", "格式", "处理"],
+                "popular": false
+              },
+              {
+                "id": "network-tools",
+                "name": "网络工具",
+                "description": "网络连接测试、端口扫描、DNS查询等网络工具",
+                "icon": "🌐",
+                "tags": ["网络", "连接", "DNS", "端口"],
+                "popular": false
+              },
+              {
+                "id": "password-strength",
+                "name": "密码强度检测",
+                "description": "检测密码强度，提供安全建议",
+                "icon": "🔒",
+                "tags": ["密码", "安全", "强度", "检测"],
+                "popular": false
+              },
+              {
+                "id": "qr-generator",
+                "name": "二维码生成器",
+                "description": "生成各种类型的二维码",
+                "icon": "📱",
+                "tags": ["二维码", "QR", "生成"],
+                "popular": false
               }
             ]
           }

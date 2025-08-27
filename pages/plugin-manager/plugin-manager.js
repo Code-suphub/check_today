@@ -52,49 +52,15 @@ Page({
 
   // 获取插件名称映射
   getPluginNames() {
-    return {
-      'electricity-calculator': '电费计算器',
-      'air-conditioner-calculator': '空调用电计算器',
-      'fuel-consumption-calculator': '油耗计算器',
-      'renovation-calculator': '装修计算器',
-      'health-calculator': '健康计算器',
-      'house-area-calculator': '房屋面积计算器',
-      'education-cost-calculator': '教育费用计算器',
-      'wedding-cost-calculator': '婚庆费用计算器',
-      'childcare-cost-calculator': '育儿费用计算器',
-      'pet-cost-calculator': '宠物费用计算器',
-      'travel-cost-calculator': '旅行费用计算器',
-      'carbon-footprint-calculator': '环保节能计算器',
-      'power-consumption-calculator': '功耗计算器',
-      'mortgage-calculator': '房贷计算器',
-      'investment-return-calculator': '投资收益计算器',
-      'deposit-interest': '存款利息计算器',
-      'loan-calculator': '贷款计算器',
-      'compound-interest': '复利计算器',
-      'social-insurance': '五险一金计算器',
-      'pension-calculator': '退休金计算器',
-      'medical-reimbursement': '医保报销计算器',
-      'personal-income-tax': '个人所得税计算器',
-      'enterprise-income-tax': '企业所得税计算器',
-      'vat-calculator': '增值税计算器',
-      'base-converter': '进制转换器',
-      'unit-converter': '单位转换器',
-      'percentage-calculator': '百分比计算器',
-      'scientific-calculator': '科学计算器',
-      'geometry-calculator': '几何计算器',
-      'sequence-calculator': '数列计算器',
-      'statistics-calculator': '概率统计计算器',
-      'menstrual-cycle-calculator': '生理周期计算器',
-      'workday-calculator': '工作日计算器',
-      'age-calculator': '年龄计算器',
-      'countdown-calculator': '倒计时计算器',
-      'timezone-calculator': '时差计算器',
-      'pregnancy-calculator': '怀孕计算器',
-      'biorhythm-calculator': '生物钟计算器',
-      'holiday-calculator': '节假日计算器',
-      'solar-term-calculator': '二十四节气计算器',
-      'meeting-time-calculator': '会议时间计算器'
-    };
+    // 从plugin-manager获取配置，优先使用配置中的中文名称
+    const settings = this.pluginManager.getPluginSettings();
+    const names = {};
+    
+    for (const [pluginId, config] of Object.entries(settings)) {
+      names[pluginId] = config.name || pluginId;
+    }
+    
+    return names;
   },
 
   // 切换分类

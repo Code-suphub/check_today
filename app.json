@@ -45,7 +45,9 @@
         "weight-loss-calculator/weight-loss-calculator",
         "weight-loss-calculator/pages/profile/profile",
         "weight-loss-calculator/pages/daily/daily",
-        "biorhythm-calculator/index"
+        "biorhythm-calculator/index",
+        "health-metrics-calculator/index",
+        "drug-dosage-calculator/index"
       ]
     },
     {
@@ -69,7 +71,9 @@
         "renovation-calculator/index",
         "carbon-footprint-calculator/index",
         "house-area-calculator/index",
-        "power-consumption-calculator/index"
+        "power-consumption-calculator/index",
+        "parking-calculator/index",
+        "area-calculator/index"
       ]
     },
     {
@@ -81,7 +85,9 @@
         "percentage-calculator/index",
         "base-converter/index",
         "sequence-calculator/index",
-        "statistics-calculator/index"
+        "statistics-calculator/index",
+        "equation-solver/index",
+        "function-calculator/index"
       ]
     },
     {
@@ -90,6 +96,10 @@
       "pages": [
         "random-generator/index",
         "color-converter/index",
+        "text-tools/index",
+        "network-tools/index",
+        "password-strength/index",
+        "qr-generator/index",
         "holiday-calculator/index",
         "unit-converter/index",
         "workday-calculator/index",
