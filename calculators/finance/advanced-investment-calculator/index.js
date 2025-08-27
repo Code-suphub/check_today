@@ -68,6 +68,9 @@ Page({
       await this.initializeData();
       await this.loadUserPreferences();
       
+      // 初始化计算器（独立使用）
+      this.initializeCalculator();
+      
       // 如果有传入的资产ID，直接跳转到计算页面
       if (options.assetId) {
         await this.selectAssetAndNavigate(options.assetId);
@@ -124,6 +127,11 @@ Page({
   onTabChange(e) {
     const { tab } = e.currentTarget.dataset;
     this.setData({ currentTab: tab });
+    
+    // 如果切换到计算页面，初始化计算器
+    if (tab === 'calculator') {
+      this.initializeCalculator();
+    }
   },
 
   /**
@@ -616,6 +624,40 @@ Page({
       calculatorType: this.getCalculatorTypeByAsset(this.data.selectedAsset),
       calculatorForm: this.getDefaultCalculatorForm(this.data.selectedAsset)
     });
+  },
+
+  // 初始化计算页面（独立使用）
+  initializeCalculator() {
+    // 如果没有选择资产，使用默认设置
+    if (!this.data.selectedAsset) {
+      this.setData({
+        calculatorType: 'dcf',
+        calculatorForm: {
+          currentPrice: '',
+          expectedReturn: '8.5',
+          growthRate: '3.5',
+          discountRate: '10',
+          timeHorizon: '5年',
+          timeHorizonIndex: 2,
+          spotPrice: '',
+          strikePrice: '',
+          riskFreeRate: '5',
+          volatility: '20',
+          timeToMaturity: '0.25',
+          optionType: 'call',
+          peRatio: '',
+          growthRate: '',
+          portfolioValue: '',
+          confidenceLevel: '95%',
+          confidenceLevelIndex: 1,
+          timeRange: '1天',
+          timeRangeIndex: 0,
+          dividend: '',
+          dividendGrowthRate: '',
+          requiredReturn: ''
+        }
+      });
+    }
   },
 
   // 从详情弹窗收藏操作

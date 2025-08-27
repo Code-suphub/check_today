@@ -290,8 +290,8 @@
         </view>
       </view>
 
-      <!-- 有选择资产时的三栏布局 -->
-      <view class="calculator-main-content" wx:if="{{selectedAsset}}">
+      <!-- 三栏布局 - 独立计算页面 -->
+      <view class="calculator-main-content">
         <view class="calculator-grid">
           <!-- 左栏: 模型选择 -->
           <view class="model-selection-column">
@@ -357,8 +357,8 @@
                 <text class="settings-icon">⚙️</text>
               </view>
               
-              <!-- 资产信息 -->
-              <view class="asset-info-mini">
+              <!-- 资产信息（可选） -->
+              <view class="asset-info-mini" wx:if="{{selectedAsset}}">
                 <text class="asset-name-mini">{{selectedAsset.name}}</text>
                 <text class="asset-code-mini">{{selectedAsset.code}}</text>
               </view>
@@ -658,15 +658,7 @@
         </view>
       </view>
       
-      <!-- 未选择资产状态 -->
-      <view class="no-asset-state" wx:else>
-        <text class="no-asset-icon">🧮</text>
-        <text class="no-asset-title">请先选择投资产品</text>
-        <text class="no-asset-subtitle">从发现页面选择要计算的投资产品</text>
-        <view class="action-button primary" data-tab="discovery" bindtap="onTabChange">
-          去选择产品
-        </view>
-      </view>
+
     </scroll-view>
 
     <!-- Results 页面 -->
