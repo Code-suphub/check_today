@@ -236,10 +236,11 @@
   color:#1e293b;
   text-align:center;
   letter-spacing:1rpx;
+  white-space:nowrap;
 }
 .weekdays{display:flex;justify-content:space-between;color:#94a3b8;margin-bottom:12rpx;padding:0 12rpx}
 .weekday{width:calc(100% / 7);text-align:center;font-size:26rpx;font-weight:500}
-.days{display:flex;flex-wrap:wrap;justify-content:space-between;padding:0 12rpx}
+.days{display:flex;flex-wrap:wrap;justify-content:flex-start;padding:0 12rpx}
 .day{width:calc(100% / 7 - 4rpx);height:92rpx;display:flex;align-items:center;justify-content:center;margin:2rpx;border-radius:16rpx;box-shadow:0 2rpx 6rpx rgba(2,8,23,.05);position:relative}
 .day .day-num{font-size:26rpx;position:relative;z-index:1;}
 /* 爱爱记录图标环绕显示 */
@@ -3900,25 +3901,42 @@
 }
 
 .close-btn {
-  width: 72rpx;
-  height: 72rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-  border: 2rpx solid rgba(168, 85, 247, 0.2);
-  color: #a855f7;
-  font-size: 36rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 4rpx 16rpx rgba(168, 85, 247, 0.1);
+  width: 72rpx !important;
+  height: 72rpx !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border: 2rpx solid rgba(168, 85, 247, 0.2) !important;
+  color: #a855f7 !important;
+  font-size: 36rpx !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.3s ease !important;
+  box-shadow: 0 4rpx 16rpx rgba(168, 85, 247, 0.1) !important;
+  position: absolute !important;
+  top: 20rpx !important;
+  right: 20rpx !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  min-height: auto !important;
+  max-height: none !important;
 }
 
 .close-btn:active {
-  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
-  color: #7c3aed;
-  transform: scale(0.95);
-  box-shadow: 0 2rpx 8rpx rgba(168, 85, 247, 0.2);
+  background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
+  color: #7c3aed !important;
+  transform: scale(0.95) !important;
+  box-shadow: 0 2rpx 8rpx rgba(168, 85, 247, 0.2) !important;
+}
+
+/* 重置WeChat小程序button的默认样式 */
+button.close-btn {
+  background: none !important;
+  border: none !important;
+  outline: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
 }
 
 /* 年月选择器专用关闭按钮 */
@@ -4078,12 +4096,14 @@
   justify-content: space-between;
   padding: 32rpx 40rpx 24rpx;
   border-bottom: 2rpx solid #f1f5f9;
+  position: relative;
 }
 
 .sheet-title {
   font-size: 36rpx;
   font-weight: 700;
   color: #1f2937;
+  margin-right: 80rpx;
 }
 
 .sheet-options {
@@ -4417,4 +4437,61 @@
 .settings-action-btn.danger .settings-btn-text {
   color: #fff;
   font-weight: 600;
+}
+
+/* ================ 新增样式：日历图标和图案 ================ */
+
+/* 月经期间图标 */
+.period-icon {
+  position: absolute;
+  top: 5rpx;
+  right: 5rpx;
+  z-index: 10;
+}
+
+/* 排卵日花朵图标 */
+.ovulation-flower {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  z-index: 6;
+}
+
+/* 图案标记容器 */
+.pattern-markers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3; /* 在背景色之上，在文字之下 */
+}
+
+.cross-pattern, .dots-pattern {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 预测经期特殊图层 */
+.day.predicted-period .pattern-markers {
+  z-index: 4; /* 预测经期图案在其他图案之上 */
+}
+
+/* 日历天数基础样式调整 */
+.day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80rpx;
+  border-radius: 8rpx;
+  transition: all 0.2s ease;
+}
+
+.day-num {
+  position: relative;
+  z-index: 8;
+  font-weight: 500;
 }

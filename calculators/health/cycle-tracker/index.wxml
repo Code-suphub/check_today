@@ -19,8 +19,31 @@
         <text wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="*this" class="weekday">{{item}}</text>
       </view>
       <view class="days">
-        <view wx:for="{{calendar.days}}" wx:key="date" class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" bindtap="onDayTap" data-date="{{item.date}}">
-          <text class="day-num">{{item.day}}</text>
+        <view wx:for="{{calendar.days}}" wx:key="date" 
+              class="day {{item.type}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}}" 
+              style="background-color: {{item.backgroundColor || 'transparent'}}; color: {{item.textColor || '#333'}};"
+              bindtap="onDayTap" data-date="{{item.date}}">
+          
+          <!-- 月经开始/结束图标 -->
+          <view wx:if="{{item.periodIcon}}" class="period-icon">
+            <text style="color: {{item.periodIcon.color}}; font-size: {{item.periodIcon.size}}rpx;">{{item.periodIcon.symbol}}</text>
+          </view>
+          
+          <text class="day-num" style="color: {{item.textColor || '#333'}};">{{item.day}}</text>
+          
+          <!-- 排卵日花朵图标已完全移除 -->
+          
+          <!-- 图案标记（叉号、点等） -->
+          <view wx:if="{{item.patternElements && item.patternElements.length > 0}}" class="pattern-markers">
+            <view wx:if="{{item.pattern === 'cross'}}" class="cross-pattern">
+              <text wx:for="{{item.patternElements}}" wx:key="index" 
+                    style="position: absolute; left: {{item.x}}rpx; top: {{item.y}}rpx; color: {{item.color}}; font-size: {{item.size}}rpx;">×</text>
+            </view>
+            <view wx:if="{{item.pattern === 'dots' || item.pattern === 'dot'}}" class="dots-pattern">
+              <text wx:for="{{item.patternElements}}" wx:key="index" 
+                    style="position: absolute; left: {{item.x}}rpx; top: {{item.y}}rpx; color: {{item.color}}; font-size: {{item.size}}rpx;">•</text>
+            </view>
+          </view>
           
           <!-- 多个爱爱记录图标环绕显示 -->
           <view wx:if="{{item.loveRecords && item.loveRecords.length > 0}}" class="love-icons-wrapper">
@@ -47,35 +70,34 @@
       <view class="legend">
         <view class="legend-item {{legendVisibility.period ? 'active' : 'inactive'}}" 
               data-type="period" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#E53935;border-radius:8rpx;"></view>
-          <text>月经期</text>
+          <view class="legend-dot" style="background:{{cycleConfig.period.legendDot.color}};border-radius:8rpx;"></view>
+          <text>{{cycleConfig.period.name}}</text>
         </view>
         <view class="legend-item {{legendVisibility['predicted-period'] ? 'active' : 'inactive'}}" 
               data-type="predicted-period" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#F06292;border-radius:8rpx;"></view>
-          <text>预测经期</text>
+          <view class="legend-dot" style="background:{{cycleConfig['predicted-period'].legendDot.color}};border-radius:8rpx;"></view>
+          <text>{{cycleConfig['predicted-period'].name}}</text>
         </view>
         <view class="legend-item {{legendVisibility.fertile ? 'active' : 'inactive'}}" 
               data-type="fertile" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#FFCA28;border-radius:8rpx;"></view>
-          <text>易孕期</text>
+          <view class="legend-dot" style="background:{{cycleConfig.fertile.legendDot.color}};border-radius:8rpx;"></view>
+          <text>{{cycleConfig.fertile.name}}</text>
         </view>
       </view>
       <view class="legend">
         <view class="legend-item {{legendVisibility['safe-before'] ? 'active' : 'inactive'}}" 
               data-type="safe-before" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#66BB6A;border-radius:8rpx;"></view>
-          <text>前安全期</text>
+          <view class="legend-dot" style="background:{{cycleConfig['safe-before'].legendDot.color}};border-radius:8rpx;"></view>
+          <text>{{cycleConfig['safe-before'].name}}</text>
         </view>
         <view class="legend-item {{legendVisibility['safe-after'] ? 'active' : 'inactive'}}" 
               data-type="safe-after" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#42A5F5;border-radius:8rpx;"></view>
-          <text>后安全期</text>
+          <view class="legend-dot" style="background:{{cycleConfig['safe-after'].legendDot.color}};border-radius:8rpx;"></view>
+          <text>{{cycleConfig['safe-after'].name}}</text>
         </view>
         <view class="legend-item {{legendVisibility.ovulation ? 'active' : 'inactive'}}" 
               data-type="ovulation" bindtap="onLegendTap">
-          <view class="legend-dot" style="background:#FFA726;border-radius:8rpx;position:relative;"></view>
-          <text>🌸 排卵日</text>
+          <text>🌸 {{cycleConfig.ovulation.name}}</text>
         </view>
       </view>
     </view>

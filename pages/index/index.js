@@ -236,7 +236,7 @@ Page({
             calc.categoryName = category.name;
             return calc;
           });
-        }
+      }
     }
     
     this.setData({
@@ -268,8 +268,8 @@ Page({
       
       if (path) {
         // 记录最近使用
-        await userModel.addRecentUsed(calculatorId);
-        
+      await userModel.addRecentUsed(calculatorId);
+      
         // 跳转到计算器页面
         wx.navigateTo({ url: path });
       } else {
@@ -486,4 +486,4 @@ Page({
       imageUrl: '/images/share-logo.png'
     };
   }
-}); 
+});

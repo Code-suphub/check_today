@@ -1,7 +1,8 @@
 // calculators/health/cycle-tracker/index.js
-const CalculatorDatetime = require('../services/calculator-datetime');
+const CalculatorDatetime = require('./calculator-datetime');
 const analyticsMockData = require('./data/analytics-mock-data');
 const IntelligentPredictionService = require('./services/intelligent-prediction-service');
+const CycleVisualConfig = require('./config');
 
 // 内联配置管理器
 const configManager = {
@@ -87,6 +88,8 @@ Page({
     cycleDots: [], // 圆形周期可视化数据
     cycleCollapsed: false, // 今日概览折叠状态
     settings: { lastPeriod: '', periodEndDate: '', cycleLength: 28 },
+    // 视觉配置
+    cycleConfig: CycleVisualConfig.cycleTypes,
     // 记录
     flowOptions: ['极少','较少','适中','较多','很多'],
     moodOptions: ['平稳','开心','易怒','焦虑','低落'],
@@ -733,7 +736,7 @@ Page({
       isSymptomsActive: false,
       isAnalyticsActive: false,
       isFertilityActive: false,
-      isProfileActive: true,
+      isProfileActive: false,
       isKnowledgeActive: false,
       isSettingsActive: false
     });
@@ -977,7 +980,26 @@ Page({
       const flg = flagsMap[key] || {};
       const sexIndex = Number(flg.sexIndex||0);
       const sexType = sexIndex===2 ? 'unprotected' : (sexIndex===1 ? 'protected' : '');
-      days.push({ date: key, day: d, type, isToday: this.isToday(year,month,d), selected: key===this.data.selectedDate, markerSex: sexIndex>0, markerNote: !!flg.note, sexType });
+      
+      // 根据配置文件获取样式
+      const dayStyle = this.getDayStyle(type, date, ranges);
+      
+      days.push({ 
+        date: key, 
+        day: d, 
+        type, 
+        isToday: this.isToday(year,month,d), 
+        selected: key===this.data.selectedDate, 
+        markerSex: sexIndex>0, 
+        markerNote: !!flg.note, 
+        sexType,
+        // 新增样式属性
+        backgroundColor: dayStyle.backgroundColor,
+        textColor: dayStyle.textColor,
+        pattern: dayStyle.pattern,
+        patternElements: dayStyle.patternElements,
+        periodIcon: dayStyle.periodIcon
+      });
     }
       
     this.setData({ calendar: { year, month, days } });
@@ -989,6 +1011,165 @@ Page({
       this.updateCalendarLoveRecords();
     } catch (error) {
       console.error('buildCalendar error:', error);
+    }
+  },
+
+  /**
+   * 根据日期类型获取样式配置
+   */
+  getDayStyle(type, date, ranges) {
+    const config = CycleVisualConfig.cycleTypes[type] || {};
+    const result = {
+      backgroundColor: config.backgroundColor || 'transparent',
+      textColor: config.textColor || '#333',
+      pattern: config.pattern || 'solid',
+      patternElements: [],
+      periodIcon: null
+    };
+
+    // 生成图案元素 - 修复安全期图案显示
+    if (config.icon && config.pattern !== 'solid') {
+      const elements = this.generatePatternElements(config.icon);
+      result.patternElements = elements;
+    } else if ((type === 'safe-before' || type === 'safe-after') && config.icon) {
+      // 特殊处理安全期图案
+      const elements = this.generatePatternElements(config.icon);
+      result.patternElements = elements;
+      result.pattern = config.icon.type;
+    }
+
+    // 添加月经开始/结束图标
+    if (type === 'period') {
+      const periodIcon = this.getPeriodIcon(date, ranges);
+      if (periodIcon) {
+        result.periodIcon = periodIcon;
+      }
+    }
+
+    return result;
+  },
+
+  /**
+   * 生成图案元素位置
+   */
+  generatePatternElements(iconConfig) {
+    const elements = [];
+    const { type, size, color, density, count } = iconConfig;
+    
+    if (type === 'cross') {
+      const spacing = density === 'dense' ? 15 : 25;
+      const positions = [
+        { x: 10, y: 10 }, { x: 30, y: 10 }, { x: 50, y: 10 },
+        { x: 10, y: 30 }, { x: 30, y: 30 }, { x: 50, y: 30 }
+      ];
+      
+      positions.slice(0, density === 'dense' ? 6 : 3).forEach(pos => {
+        elements.push({ ...pos, color, size: size || 12 });
+      });
+    } else if (type === 'dot') {
+      const positions = [
+        { x: 15, y: 15 }, { x: 45, y: 15 },
+        { x: 15, y: 45 }, { x: 45, y: 45 }
+      ];
+      
+      positions.slice(0, count || 4).forEach(pos => {
+        elements.push({ ...pos, color, size: size || 8 });
+      });
+    }
+    
+    return elements;
+  },
+
+  /**
+   * 获取月经开始/结束图标
+   */
+  getPeriodIcon(date, ranges) {
+    if (!ranges || ranges.length === 0) return null;
+    
+    const dateStr = this.formatDate(date);
+    
+    // 检查是否是月经开始日或结束日
+    for (const range of ranges) {
+      const startStr = this.formatDate(range.periodStart);
+      const endStr = this.formatDate(range.periodEnd);
+      
+      if (startStr === dateStr) {
+        return {
+          symbol: CycleVisualConfig.specialIcons.periodStart.symbol,
+          size: CycleVisualConfig.specialIcons.periodStart.size,
+          color: CycleVisualConfig.specialIcons.periodStart.color
+        };
+      }
+      if (endStr === dateStr) {
+        return {
+          symbol: CycleVisualConfig.specialIcons.periodEnd.symbol,
+          size: CycleVisualConfig.specialIcons.periodEnd.size,
+          color: CycleVisualConfig.specialIcons.periodEnd.color
+        };
+      }
+    }
+    
+    return null;
+  },
+
+  /**
+   * 显示经期间隔验证对话框
+   */
+  showCycleValidationDialog(daysDiff, date, type) {
+    const isShort = daysDiff < 15;
+    const title = isShort ? '经期间隔过短' : '经期间隔过长';
+    const message = isShort 
+      ? `您的经期间隔为${Math.round(daysDiff)}天，少于正常范围（21-35天）。这可能提示某些健康问题。`
+      : `您的经期间隔为${Math.round(daysDiff)}天，超过正常范围（21-35天）。这可能提示某些健康问题。`;
+    
+    const healthTip = isShort 
+      ? '建议咨询医生，可能的原因包括：压力、体重变化、甲状腺问题等。'
+      : '建议咨询医生，可能的原因包括：多囊卵巢综合征、甲状腺问题、压力等。';
+
+    wx.showModal({
+      title,
+      content: `${message}\n\n${healthTip}\n\n确定要继续记录吗？`,
+      confirmText: '确定记录',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          // 用户确认后继续记录
+          this.proceedWithPeriodRecording(date, type);
+          
+          // 显示健康提醒
+          setTimeout(() => {
+            wx.showModal({
+              title: '健康提醒',
+              content: '建议您：\n1. 记录更多周期数据以便分析\n2. 保持规律作息和健康饮食\n3. 如持续异常，请及时就医',
+              showCancel: false,
+              confirmText: '知道了'
+            });
+          }, 1500);
+        }
+      }
+    });
+  },
+
+  /**
+   * 继续进行经期记录（跳过验证）
+   */
+  proceedWithPeriodRecording(date, type) {
+    if (type === 'start') {
+      // 智能预测模式：保存到设置
+      if (this.data.privacySettings.smartPrediction) {
+        this.setData({ 'settings.lastPeriod': date });
+        this.saveSettings();
+      } else {
+        // 手动模式：保存到day_flags中标记
+        const dayFlags = wx.getStorageSync('day_flags') || {};
+        if (!dayFlags[date]) dayFlags[date] = {};
+        dayFlags[date].isPeriodStart = true;
+        wx.setStorageSync('day_flags', dayFlags);
+      }
+      
+      const { year, month } = this.data.calendar; 
+      this.recomputeAll(year, month);
+      wx.showToast({ title:'已设为经期开始', icon:'success' });
     }
   },
   
@@ -1109,15 +1290,62 @@ Page({
           const startDate = new Date(periodStarts[i]);
           const endDate = periodEnds[i] ? new Date(periodEnds[i]) : new Date(startDate.getTime() + (periodDays - 1) * 86400000);
           
+          // 计算易孕期范围（排卵日前5天+后1天）
+          const nextPeriod = new Date(startDate.getTime() + cycleLength * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
           // 检查是否在当前月份范围内
           if (startDate <= lastDay && endDate >= firstDay) {
+                    ranges.push({ 
+          periodStart: startDate, 
+          periodEnd: endDate, 
+          ovulation: ovulation, // 手动模式也显示排卵期
+          fertileStart: fertileStart, 
+          fertileEnd: fertileEnd, 
+          isAnchor: true // 手动标记都是实际经期
+        });
+        
+        console.log('手动模式生成的范围:', {
+          periodStart: this.formatDate(startDate),
+          periodEnd: this.formatDate(endDate),
+          ovulation: this.formatDate(ovulation),
+          fertileStart: this.formatDate(fertileStart),
+          fertileEnd: this.formatDate(fertileEnd)
+        });
+          }
+        }
+        
+        // 如果智能预测模式下有设置，也添加到范围中
+        if (this.data.privacySettings.smartPrediction && this.data.settings.lastPeriod) {
+          const lpDate = new Date(this.data.settings.lastPeriod);
+          const endDate = this.data.settings.periodEndDate ? 
+            new Date(this.data.settings.periodEndDate) : 
+            new Date(lpDate.getTime() + (periodDays - 1) * 86400000);
+          
+          // 计算易孕期范围
+          const nextPeriod = new Date(lpDate.getTime() + cycleLength * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
+          if (lpDate <= lastDay && endDate >= firstDay) {
             ranges.push({ 
-              periodStart: startDate, 
+              periodStart: lpDate, 
               periodEnd: endDate, 
-              ovulation: null, // 手动模式不显示排卵期
-              fertileStart: null, 
-              fertileEnd: null, 
-              isAnchor: true // 手动标记都是实际经期
+              ovulation: ovulation,
+              fertileStart: fertileStart, 
+              fertileEnd: fertileEnd, 
+              isAnchor: true
+            });
+            
+            console.log('智能预测模式生成的范围:', {
+              periodStart: this.formatDate(lpDate),
+              periodEnd: this.formatDate(endDate),
+              ovulation: this.formatDate(ovulation),
+              fertileStart: this.formatDate(fertileStart),
+              fertileEnd: this.formatDate(fertileEnd)
             });
           }
         }
@@ -1125,13 +1353,16 @@ Page({
         return ranges;
       }
       
-      // 智能预测模式：原有逻辑
+      // 智能预测模式：改进的预测逻辑
+      const today = new Date();
       let start = new Date(lp); 
+      
+      // 向前计算到月份开始前
       while (start.getTime() + cycleLength*86400000 > firstDay.getTime()) { 
         start.setDate(start.getDate()-cycleLength); 
       }
       
-    while (start.getTime() <= lastDay.getTime()+cycleLength*86400000) {
+      while (start.getTime() <= lastDay.getTime()+cycleLength*86400000) {
         const periodStart = new Date(start); 
         const periodEnd = new Date(start); 
         periodEnd.setDate(periodEnd.getDate()+periodDays-1);
@@ -1143,10 +1374,27 @@ Page({
         fertileStart.setDate(fertileStart.getDate()-cfg.fertileWindow.beforeOvulation);
         const fertileEnd = new Date(ovulation); 
         fertileEnd.setDate(fertileEnd.getDate()+cfg.fertileWindow.afterOvulation);
-      const isAnchor = this.isSameDay(start, lp);
-        ranges.push({ periodStart, periodEnd, ovulation, fertileStart, fertileEnd, isAnchor }); 
+        
+        // 改进的锚点判断：只有基准日期才是实际经期
+        const isAnchor = this.isSameDay(start, lp);
+        
+        // 对于未来的预测，检查是否应该保持固定
+        // 如果预测日期在今天之后且距离今天超过7天，则标记为预测经期
+        const daysDiffFromToday = (periodStart - today) / (1000 * 60 * 60 * 24);
+        const isPredicted = !isAnchor && daysDiffFromToday > 1; // 明天之后的都是预测
+        
+        ranges.push({ 
+          periodStart, 
+          periodEnd, 
+          ovulation, 
+          fertileStart, 
+          fertileEnd, 
+          isAnchor,
+          isPredicted // 新增字段标记是否为预测
+        }); 
+        
         start.setDate(start.getDate()+cycleLength);
-    }
+      }
     return ranges;
     } catch (error) {
       console.error('generateRangesAroundMonth error:', error);
@@ -1160,7 +1408,14 @@ Page({
     for (const r of ranges){
       // 实际经期 vs 预测经期
       if (date>=r.periodStart && date<=r.periodEnd) {
-        const type = r.isAnchor ? 'period' : 'predicted-period';
+        let type;
+        if (r.isAnchor) {
+          type = 'period'; // 实际经期
+        } else if (r.isPredicted) {
+          type = 'predicted-period'; // 预测经期
+        } else {
+          type = 'period'; // 默认为实际经期
+        }
         return visibility[type] ? type : 'normal';
       }
       // 排卵日（最高优先级，覆盖易孕期）
@@ -1173,10 +1428,22 @@ Page({
       }
       // 前安全期（经期结束到易孕期开始）
       if (date > r.periodEnd && date < r.fertileStart) {
+        console.log('前安全期判断:', {
+          date: this.formatDate(date),
+          periodEnd: this.formatDate(r.periodEnd),
+          fertileStart: this.formatDate(r.fertileStart),
+          isVisible: visibility['safe-before']
+        });
         return visibility['safe-before'] ? 'safe-before' : 'normal';
       }
       // 后安全期（易孕期结束到下次经期开始）
       if (date > r.fertileEnd && date < r.periodStart) {
+        console.log('后安全期判断:', {
+          date: this.formatDate(date),
+          fertileEnd: this.formatDate(r.fertileEnd),
+          periodStart: this.formatDate(r.periodStart),
+          isVisible: visibility['safe-after']
+        });
         return visibility['safe-after'] ? 'safe-after' : 'normal';
       }
     }
@@ -2285,6 +2552,20 @@ Page({
     const date = this.data.selectedDate || this.formatDate(new Date());
     
     if (type === 'start') {
+      // 检查经期间隔是否异常
+      const lastPeriodDate = this.data.settings.lastPeriod;
+      if (lastPeriodDate) {
+        const lastDate = new Date(lastPeriodDate);
+        const currentDate = new Date(date);
+        const daysDiff = Math.abs((currentDate - lastDate) / (1000 * 60 * 60 * 24));
+        
+        // 检查间隔是否异常（正常周期21-35天）
+        if (daysDiff < 15 || daysDiff > 45) {
+          this.showCycleValidationDialog(daysDiff, date, type);
+          return;
+        }
+      }
+      
       // 智能预测模式：保存到设置
       if (this.data.privacySettings.smartPrediction) {
         this.setData({ 'settings.lastPeriod': date });
