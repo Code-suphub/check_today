@@ -1037,6 +1037,18 @@ Page({
       result.patternElements = elements;
       result.pattern = config.icon.type;
     }
+    
+    // 调试：检查后安全期样式配置
+    if (type === 'safe-after') {
+      console.log('🎨 后安全期样式配置:', {
+        type: type,
+        config: config,
+        backgroundColor: result.backgroundColor,
+        textColor: result.textColor,
+        pattern: result.pattern,
+        patternElements: result.patternElements
+      });
+    }
 
     // 添加月经开始/结束图标
     if (type === 'period') {
@@ -1314,6 +1326,16 @@ Page({
           fertileStart: this.formatDate(fertileStart),
           fertileEnd: this.formatDate(fertileEnd)
         });
+        
+        // 调试：检查后安全期的计算
+        const nextPeriod = new Date(startDate.getTime() + cycleLength * 86400000);
+        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
+        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
+        console.log('手动模式后安全期范围:', {
+          start: this.formatDate(safeAfterStart),
+          end: this.formatDate(safeAfterEnd),
+          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
+        });
           }
         }
         
@@ -1340,13 +1362,22 @@ Page({
               isAnchor: true
             });
             
-            console.log('智能预测模式生成的范围:', {
-              periodStart: this.formatDate(lpDate),
-              periodEnd: this.formatDate(endDate),
-              ovulation: this.formatDate(ovulation),
-              fertileStart: this.formatDate(fertileStart),
-              fertileEnd: this.formatDate(fertileEnd)
-            });
+                    console.log('智能预测模式生成的范围:', {
+          periodStart: this.formatDate(lpDate),
+          periodEnd: this.formatDate(endDate),
+          ovulation: this.formatDate(ovulation),
+          fertileStart: this.formatDate(fertileStart),
+          fertileEnd: this.formatDate(fertileEnd)
+        });
+        
+        // 调试：检查后安全期的计算
+        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
+        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
+        console.log('后安全期范围:', {
+          start: this.formatDate(safeAfterStart),
+          end: this.formatDate(safeAfterEnd),
+          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
+        });
           }
         }
         
@@ -1391,6 +1422,18 @@ Page({
           fertileEnd, 
           isAnchor,
           isPredicted // 新增字段标记是否为预测
+        });
+        
+        // 调试：检查后安全期的计算
+        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
+        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
+        console.log('智能预测循环后安全期范围:', {
+          periodStart: this.formatDate(periodStart),
+          fertileEnd: this.formatDate(fertileEnd),
+          nextPeriod: this.formatDate(nextPeriod),
+          safeAfterStart: this.formatDate(safeAfterStart),
+          safeAfterEnd: this.formatDate(safeAfterEnd),
+          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
         }); 
         
         start.setDate(start.getDate()+cycleLength);
@@ -1404,6 +1447,7 @@ Page({
 
   classifyDate(date, ranges){
     const visibility = this.data.legendVisibility;
+    const cycleLength = this.data.settings.cycleLength || 28; // 获取周期长度
     
     for (const r of ranges){
       // 实际经期 vs 预测经期
@@ -1437,14 +1481,41 @@ Page({
         return visibility['safe-before'] ? 'safe-before' : 'normal';
       }
       // 后安全期（易孕期结束到下次经期开始）
-      if (date > r.fertileEnd && date < r.periodStart) {
+      // 计算下一个周期的经期开始日期
+      const nextPeriodStart = new Date(r.periodStart.getTime() + cycleLength * 86400000);
+      
+      if (date > r.fertileEnd && date < nextPeriodStart) {
         console.log('后安全期判断:', {
           date: this.formatDate(date),
           fertileEnd: this.formatDate(r.fertileEnd),
-          periodStart: this.formatDate(r.periodStart),
-          isVisible: visibility['safe-after']
+          currentPeriodStart: this.formatDate(r.periodStart),
+          nextPeriodStart: this.formatDate(nextPeriodStart),
+          isVisible: visibility['safe-after'],
+          condition1: date > r.fertileEnd,
+          condition2: date < nextPeriodStart
         });
         return visibility['safe-after'] ? 'safe-after' : 'normal';
+      }
+      
+      // 调试：检查为什么后安全期没有被识别
+      if (date > r.fertileEnd) {
+        const nextPeriodStart = new Date(r.periodStart.getTime() + cycleLength * 86400000);
+        console.log('日期在易孕期结束后，但不在后安全期内:', {
+          date: this.formatDate(date),
+          fertileEnd: this.formatDate(r.fertileEnd),
+          currentPeriodStart: this.formatDate(r.periodStart),
+          nextPeriodStart: this.formatDate(nextPeriodStart),
+          reason: date >= nextPeriodStart ? '日期已经到达或超过下次经期开始' : '其他原因'
+        });
+      }
+      
+      // 调试：检查后安全期分类结果
+      if (date > r.fertileEnd && date < nextPeriodStart) {
+        console.log('🎯 后安全期分类成功:', {
+          date: this.formatDate(date),
+          fertileEnd: this.formatDate(r.fertileEnd),
+          nextPeriodStart: this.formatDate(nextPeriodStart)
+        });
       }
     }
     return 'normal'; // 普通日
