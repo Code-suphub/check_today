@@ -1310,81 +1310,69 @@ Page({
           
           // 检查是否在当前月份范围内
           if (startDate <= lastDay && endDate >= firstDay) {
-                    ranges.push({ 
-          periodStart: startDate, 
-          periodEnd: endDate, 
-          ovulation: ovulation, // 手动模式也显示排卵期
-          fertileStart: fertileStart, 
-          fertileEnd: fertileEnd, 
-          isAnchor: true // 手动标记都是实际经期
-        });
-        
-        console.log('手动模式生成的范围:', {
-          periodStart: this.formatDate(startDate),
-          periodEnd: this.formatDate(endDate),
-          ovulation: this.formatDate(ovulation),
-          fertileStart: this.formatDate(fertileStart),
-          fertileEnd: this.formatDate(fertileEnd)
-        });
-        
-        // 调试：检查后安全期的计算
-        const nextPeriod = new Date(startDate.getTime() + cycleLength * 86400000);
-        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
-        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
-        console.log('手动模式后安全期范围:', {
-          start: this.formatDate(safeAfterStart),
-          end: this.formatDate(safeAfterEnd),
-          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
-        });
-          }
-        }
-        
-        // 如果智能预测模式下有设置，也添加到范围中
-        if (this.data.privacySettings.smartPrediction && this.data.settings.lastPeriod) {
-          const lpDate = new Date(this.data.settings.lastPeriod);
-          const endDate = this.data.settings.periodEndDate ? 
-            new Date(this.data.settings.periodEndDate) : 
-            new Date(lpDate.getTime() + (periodDays - 1) * 86400000);
-          
-          // 计算易孕期范围
-          const nextPeriod = new Date(lpDate.getTime() + cycleLength * 86400000);
-          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
-          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
-          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
-          
-          if (lpDate <= lastDay && endDate >= firstDay) {
             ranges.push({ 
-              periodStart: lpDate, 
+              periodStart: startDate, 
               periodEnd: endDate, 
-              ovulation: ovulation,
+              ovulation: ovulation, // 手动模式也显示排卵期
               fertileStart: fertileStart, 
               fertileEnd: fertileEnd, 
-              isAnchor: true
+              isAnchor: true, // 手动标记都是实际经期
+              rangeType: 'user-input' // 新增：标记为用户输入
             });
             
-                    console.log('智能预测模式生成的范围:', {
-          periodStart: this.formatDate(lpDate),
-          periodEnd: this.formatDate(endDate),
-          ovulation: this.formatDate(ovulation),
-          fertileStart: this.formatDate(fertileStart),
-          fertileEnd: this.formatDate(fertileEnd)
-        });
-        
-        // 调试：检查后安全期的计算
-        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
-        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
-        console.log('后安全期范围:', {
-          start: this.formatDate(safeAfterStart),
-          end: this.formatDate(safeAfterEnd),
-          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
-        });
+            console.log('手动模式生成的范围:', {
+              periodStart: this.formatDate(startDate),
+              periodEnd: this.formatDate(endDate),
+              ovulation: this.formatDate(ovulation),
+              fertileStart: this.formatDate(fertileStart),
+              fertileEnd: this.formatDate(fertileEnd)
+            });
           }
         }
         
         return ranges;
       }
       
-      // 智能预测模式：改进的预测逻辑
+      // 智能预测模式：分离用户输入和预测逻辑
+      
+      // 第一步：处理用户输入的实际经期
+      if (this.data.settings.lastPeriod) {
+        const userStartDate = new Date(this.data.settings.lastPeriod);
+        const userEndDate = this.data.settings.periodEndDate ? 
+          new Date(this.data.settings.periodEndDate) : 
+          new Date(userStartDate.getTime() + (periodDays - 1) * 86400000);
+        
+        // 计算基于用户输入的易孕期范围
+        const nextPeriod = new Date(userStartDate.getTime() + cycleLength * 86400000);
+        const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+        const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+        const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+        
+        // 检查是否在当前月份范围内
+        if (userStartDate <= lastDay && userEndDate >= firstDay) {
+          ranges.push({ 
+            periodStart: userStartDate, 
+            periodEnd: userEndDate, // 使用用户实际输入的结束日期
+            ovulation: ovulation,
+            fertileStart: fertileStart, 
+            fertileEnd: fertileEnd, 
+            isAnchor: true,
+            isPredicted: false,
+            rangeType: 'user-input' // 新增：标记为用户输入
+          });
+          
+          console.log('智能预测模式 - 用户输入经期范围:', {
+            periodStart: this.formatDate(userStartDate),
+            periodEnd: this.formatDate(userEndDate),
+            actualDuration: Math.round((userEndDate - userStartDate) / 86400000) + 1,
+            ovulation: this.formatDate(ovulation),
+            fertileStart: this.formatDate(fertileStart),
+            fertileEnd: this.formatDate(fertileEnd)
+          });
+        }
+      }
+      
+      // 第二步：生成预测经期（基于算法预测的未来周期）
       const today = new Date();
       let start = new Date(lp); 
       
@@ -1406,39 +1394,39 @@ Page({
         const fertileEnd = new Date(ovulation); 
         fertileEnd.setDate(fertileEnd.getDate()+cfg.fertileWindow.afterOvulation);
         
-        // 改进的锚点判断：只有基准日期才是实际经期
-        const isAnchor = this.isSameDay(start, lp);
+        // 检查是否与用户输入的经期重复
+        const isUserInputPeriod = this.data.settings.lastPeriod && 
+          this.isSameDay(start, new Date(this.data.settings.lastPeriod));
         
-        // 对于未来的预测，检查是否应该保持固定
-        // 如果预测日期在今天之后且距离今天超过7天，则标记为预测经期
-        const daysDiffFromToday = (periodStart - today) / (1000 * 60 * 60 * 24);
-        const isPredicted = !isAnchor && daysDiffFromToday > 1; // 明天之后的都是预测
-        
-        ranges.push({ 
-          periodStart, 
-          periodEnd, 
-          ovulation, 
-          fertileStart, 
-          fertileEnd, 
-          isAnchor,
-          isPredicted // 新增字段标记是否为预测
-        });
-        
-        // 调试：检查后安全期的计算
-        const safeAfterStart = new Date(fertileEnd.getTime() + 86400000); // 易孕期结束后一天
-        const safeAfterEnd = new Date(nextPeriod.getTime() - 86400000); // 下次经期前一天
-        console.log('智能预测循环后安全期范围:', {
-          periodStart: this.formatDate(periodStart),
-          fertileEnd: this.formatDate(fertileEnd),
-          nextPeriod: this.formatDate(nextPeriod),
-          safeAfterStart: this.formatDate(safeAfterStart),
-          safeAfterEnd: this.formatDate(safeAfterEnd),
-          days: Math.round((safeAfterEnd - safeAfterStart) / 86400000)
-        }); 
+        // 只添加非用户输入的预测经期
+        if (!isUserInputPeriod) {
+          // 判断是否为预测经期
+          const daysDiffFromToday = (periodStart - today) / (1000 * 60 * 60 * 24);
+          const isPredicted = daysDiffFromToday > 1; // 明天之后的都是预测
+          
+          ranges.push({ 
+            periodStart, 
+            periodEnd, 
+            ovulation, 
+            fertileStart, 
+            fertileEnd, 
+            isAnchor: false,
+            isPredicted: isPredicted,
+            rangeType: 'predicted' // 新增：标记为预测
+          });
+          
+          console.log('智能预测模式 - 预测经期范围:', {
+            periodStart: this.formatDate(periodStart),
+            periodEnd: this.formatDate(periodEnd),
+            isPredicted: isPredicted,
+            daysDiffFromToday: Math.round(daysDiffFromToday)
+          });
+        }
         
         start.setDate(start.getDate()+cycleLength);
       }
-    return ranges;
+      
+      return ranges;
     } catch (error) {
       console.error('generateRangesAroundMonth error:', error);
       return []; // 返回空数组避免崩溃
@@ -1449,16 +1437,34 @@ Page({
     const visibility = this.data.legendVisibility;
     const cycleLength = this.data.settings.cycleLength || 28; // 获取周期长度
     
-    for (const r of ranges){
-      // 实际经期 vs 预测经期
+    // 优先级排序：先检查用户输入，再检查预测
+    const userInputRanges = ranges.filter(r => r.rangeType === 'user-input');
+    const predictedRanges = ranges.filter(r => r.rangeType === 'predicted');
+    const orderedRanges = [...userInputRanges, ...predictedRanges];
+    
+    for (const r of orderedRanges){
+      // 经期判断：根据 rangeType 确定类型
       if (date>=r.periodStart && date<=r.periodEnd) {
         let type;
-        if (r.isAnchor) {
-          type = 'period'; // 实际经期
-        } else if (r.isPredicted) {
-          type = 'predicted-period'; // 预测经期
+        if (r.rangeType === 'user-input') {
+          type = 'period'; // 用户输入的实际经期
+          console.log('🩸 用户输入经期匹配:', {
+            date: this.formatDate(date),
+            periodStart: this.formatDate(r.periodStart),
+            periodEnd: this.formatDate(r.periodEnd),
+            rangeType: r.rangeType
+          });
+        } else if (r.rangeType === 'predicted') {
+          type = 'predicted-period'; // 系统预测经期
+          console.log('🔮 预测经期匹配:', {
+            date: this.formatDate(date),
+            periodStart: this.formatDate(r.periodStart),
+            periodEnd: this.formatDate(r.periodEnd),
+            rangeType: r.rangeType
+          });
         } else {
-          type = 'period'; // 默认为实际经期
+          // 向后兼容：如果没有 rangeType，使用原有逻辑
+          type = r.isAnchor ? 'period' : 'predicted-period';
         }
         return visibility[type] ? type : 'normal';
       }
