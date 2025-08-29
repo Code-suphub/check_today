@@ -3071,49 +3071,114 @@ Page({
     console.log('🔄 处理月经日期变更:', { field, oldValue, newValue });
     
     try {
-      // 获取当前设置
+      // 获取当前设置（变更前的完整设置）
       const settings = this.data.settings;
-      const lastPeriod = field === 'lastPeriod' ? newValue : settings.lastPeriod;
-      const periodEndDate = field === 'periodEndDate' ? newValue : settings.periodEndDate;
+      const oldLastPeriod = field === 'lastPeriod' ? oldValue : settings.lastPeriod;
+      const oldPeriodEndDate = field === 'periodEndDate' ? oldValue : settings.periodEndDate;
       
-      // 如果有完整的经期范围，清理这个范围的历史状态
-      if (lastPeriod && periodEndDate) {
-        console.log('🧹 清理经期范围历史状态:', { start: lastPeriod, end: periodEndDate });
-        this.clearHistoricalStatesInRange(lastPeriod, periodEndDate);
-        
-        // 重新保存正确的经期状态
-        this.saveHistoricalStatesInRange(lastPeriod, periodEndDate, 'period');
+      // 清理所有历史月经期状态（更安全的方法）
+      console.log('🧹 清理所有历史月经期状态');
+      this.clearAllHistoricalStatesOfType('period');
+      
+      // 获取新的设置
+      const newLastPeriod = field === 'lastPeriod' ? newValue : settings.lastPeriod;
+      const newPeriodEndDate = field === 'periodEndDate' ? newValue : settings.periodEndDate;
+      
+      // 保存新的经期状态
+      if (newLastPeriod && newPeriodEndDate) {
+        console.log('💾 保存新的完整经期范围:', { start: newLastPeriod, end: newPeriodEndDate });
+        this.saveHistoricalStatesInRange(newLastPeriod, newPeriodEndDate, 'period');
         
         // 重新计算经期后的历史状态
         const cycleLength = settings.cycleLength || 28;
-        const periodLength = Math.ceil((new Date(periodEndDate) - new Date(lastPeriod)) / 86400000) + 1;
+        const periodLength = Math.ceil((new Date(newPeriodEndDate) - new Date(newLastPeriod)) / 86400000) + 1;
         
         this.calculateAndSaveHistoricalStatesAfterPeriod(
-          periodEndDate,
-          lastPeriod,
+          newPeriodEndDate,
+          newLastPeriod,
           cycleLength,
           periodLength
         );
-      } else if (lastPeriod && !periodEndDate) {
-        // 只有开始日期，清理这一天的历史状态
-        console.log('🧹 清理单日历史状态:', lastPeriod);
-        this.clearHistoricalStatesInRange(lastPeriod, lastPeriod);
-        this.saveHistoricalDayState(lastPeriod, 'period');
-      }
-      
-      // 如果是修改了旧值，也要清理旧值的历史状态
-      if (oldValue && oldValue !== newValue) {
-        if (field === 'lastPeriod' && oldValue) {
-          console.log('🧹 清理旧的经期开始日期历史状态:', oldValue);
-          this.clearHistoricalStatesInRange(oldValue, oldValue);
-        } else if (field === 'periodEndDate' && oldValue) {
-          console.log('🧹 清理旧的经期结束日期历史状态:', oldValue);
-          this.clearHistoricalStatesInRange(oldValue, oldValue);
-        }
+      } else if (newLastPeriod && !newPeriodEndDate) {
+        console.log('💾 保存新的经期开始日期:', newLastPeriod);
+        this.saveHistoricalDayState(newLastPeriod, 'period');
       }
       
     } catch (error) {
       console.error('❌ 处理月经日期变更失败:', error);
+    }
+  },
+
+  /**
+   * 清理指定类型的所有历史状态
+   * @param {string} stateType - 要清理的状态类型（如'period'）
+   */
+  clearAllHistoricalStatesOfType(stateType) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      let clearedCount = 0;
+      
+      Object.keys(historicalStates).forEach(date => {
+        const state = historicalStates[date];
+        if (state && state.state === stateType) {
+          delete historicalStates[date];
+          clearedCount++;
+        }
+      });
+      
+      if (clearedCount > 0) {
+        wx.setStorageSync('historical_day_states', historicalStates);
+        console.log('🧹 清理指定类型历史状态:', { stateType, clearedCount });
+      }
+    } catch (error) {
+      console.error('❌ 清理指定类型历史状态失败:', error);
+    }
+  },
+
+  /**
+   * 查找历史状态中的完整月经期范围
+   * @param {string} startDate - 已知的开始日期
+   * @returns {Object|null} 包含start和end的范围对象，如果找不到则返回null
+   */
+  findHistoricalPeriodRange(startDate) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      const start = new Date(startDate);
+      
+      // 从开始日期向后查找连续的月经期状态
+      let endDate = new Date(start);
+      let foundEnd = false;
+      
+      // 最多查找14天（避免无限循环）
+      for (let i = 0; i < 14; i++) {
+        const dateStr = this.formatDate(endDate);
+        const state = historicalStates[dateStr];
+        
+        if (state && state.state === 'period') {
+          // 继续向后查找
+          endDate.setDate(endDate.getDate() + 1);
+        } else {
+          // 找到了月经期的结束
+          endDate.setDate(endDate.getDate() - 1); // 回退到最后一个月经期日期
+          foundEnd = true;
+          break;
+        }
+      }
+      
+      if (foundEnd && endDate >= start) {
+        const range = {
+          start: startDate,
+          end: this.formatDate(endDate)
+        };
+        console.log('🔍 找到历史月经期范围:', range);
+        return range;
+      }
+      
+      console.log('🔍 未找到完整的历史月经期范围:', startDate);
+      return null;
+    } catch (error) {
+      console.error('❌ 查找历史月经期范围失败:', error);
+      return null;
     }
   },
 
@@ -3207,7 +3272,7 @@ Page({
       return 'fertile';
     }
     
-    // 前安全期（经期结束到易孕期开始）
+      // 前安全期（经期结束到易孕期开始）
     if (targetDate > periodEnd && targetDate < fertileStart) {
       return 'safe-before';
     }
@@ -4360,24 +4425,38 @@ Page({
     const date = this.data.selectedDate || this.formatDate(new Date());
     
     if (type === 'start'){
+      const oldValue = this.data.settings.lastPeriod;
       this.setData({ 'settings.lastPeriod': date });
       this.saveSettings();
+      
+      // 触发历史状态刷新
+      this.handlePeriodDateChange('lastPeriod', oldValue, date);
+      
       const { year, month } = this.data.calendar; 
       this.recomputeAll(year, month);
       wx.showToast({ title:'已设为经期开始', icon:'success' });
     } else if (type === 'end') {
+      const oldValue = this.data.settings.periodEndDate;
       this.setData({ 'settings.periodEndDate': date });
       this.saveSettings();
+      
+      // 触发历史状态刷新
+      this.handlePeriodDateChange('periodEndDate', oldValue, date);
+      
       const { year, month } = this.data.calendar;
       this.recomputeAll(year, month);
       wx.showToast({ title:'已设为经期结束', icon:'success' });
     } else {
       // type === 'none' - 清除记录
       if (this.data.settings.lastPeriod === date){
+        const oldValue = this.data.settings.lastPeriod;
         this.setData({ 'settings.lastPeriod': '' });
+        this.handlePeriodDateChange('lastPeriod', oldValue, '');
       }
       if (this.data.settings.periodEndDate === date){
+        const oldValue = this.data.settings.periodEndDate;
         this.setData({ 'settings.periodEndDate': '' });
+        this.handlePeriodDateChange('periodEndDate', oldValue, '');
       }
       this.saveSettings();
       const { year, month } = this.data.calendar;
@@ -4492,8 +4571,12 @@ Page({
       
       // 智能预测模式：保存到设置
       if (this.data.privacySettings.smartPrediction) {
+        const oldValue = this.data.settings.lastPeriod;
         this.setData({ 'settings.lastPeriod': date });
         this.saveSettings();
+        
+        // 触发历史状态刷新
+        this.handlePeriodDateChange('lastPeriod', oldValue, date);
       } else {
         // 手动模式：保存到day_flags中标记
         const dayFlags = wx.getStorageSync('day_flags') || {};
@@ -4508,8 +4591,12 @@ Page({
     } else if (type === 'end') {
       // 智能预测模式：保存到设置
       if (this.data.privacySettings.smartPrediction) {
+        const oldValue = this.data.settings.periodEndDate;
         this.setData({ 'settings.periodEndDate': date });
         this.saveSettings();
+        
+        // 触发历史状态刷新
+        this.handlePeriodDateChange('periodEndDate', oldValue, date);
       } else {
         // 手动模式：保存到day_flags中标记
         const dayFlags = wx.getStorageSync('day_flags') || {};
