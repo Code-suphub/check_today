@@ -88,6 +88,17 @@ Page({
     cycleDots: [], // 圆形周期可视化数据
     cycleCollapsed: false, // 今日概览折叠状态
     settings: { lastPeriod: '', periodEndDate: '', cycleLength: 28 },
+    
+    // 新增：多经期记录管理系统
+    periodRecords: {
+      records: {}, // 存储所有经期记录，键为经期ID
+      activeRecords: [], // 按时间排序的活跃记录ID列表
+      settings: {
+        deviceId: '', // 设备ID，用于生成唯一标识
+        currentYear: new Date().getFullYear(),
+        nextSequence: 1 // 下一个序号
+      }
+    },
     // 视觉配置
     cycleConfig: CycleVisualConfig.cycleTypes,
     // 记录
@@ -698,6 +709,15 @@ Page({
     this.calculator = new CalculatorDatetime();
     this.intelligentPredictor = new IntelligentPredictionService();
     
+    // 初始化多经期记录系统
+    this.initializePeriodRecordsSystem();
+    
+    // 清理所有历史状态（重新开始）
+    this.clearAllHistoricalStates();
+    
+    // 加载预测显示设置
+    this.loadPredictionDisplaySettings();
+    
     // 初始化可配置TabBar
     this.loadTabConfig();
     
@@ -846,13 +866,13 @@ Page({
     try{ 
       const s = wx.getStorageSync('cycle_settings') || {}; 
       return { 
-        lastPeriod: s.lastPeriod || this.formatDate(new Date()), 
+        lastPeriod: s.lastPeriod || '', // 不设置默认值，让用户手动输入
         periodEndDate: s.periodEndDate || '',
         cycleLength: Number(s.cycleLength) || 28 
       }; 
     }catch(e){ 
       return { 
-        lastPeriod: this.formatDate(new Date()), 
+        lastPeriod: '', // 不设置默认值，让用户手动输入
         periodEndDate: '',
         cycleLength: 28 
       }; 
@@ -966,7 +986,7 @@ Page({
       const startWeek = first.getDay(); 
       const daysInMonth = new Date(year, month, 0).getDate();
       
-    const ranges = this.generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg);
+    const ranges = await this.generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg);
       
       const days = []; 
       for (let i=0;i<startWeek;i++) days.push({ date: '', day: '', type: 'empty' });
@@ -998,7 +1018,9 @@ Page({
         textColor: dayStyle.textColor,
         pattern: dayStyle.pattern,
         patternElements: dayStyle.patternElements,
-        periodIcon: dayStyle.periodIcon
+        periodIcon: dayStyle.periodIcon,
+        // 排卵日标志
+        isOvulation: type === 'ovulation'
       });
     }
       
@@ -1261,26 +1283,808 @@ Page({
     });
   },
 
-  generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg){
+  async generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg){
     try {
-      const firstDay = new Date(year, month-1, 1); 
-      const lastDay = new Date(year, month, 0); 
-      
-      // 验证 lastPeriod 格式
-      if (!this.isValidDate(lastPeriod)) {
-        console.warn('无效的末次月经日期，使用默认日期:', lastPeriod);
-        lastPeriod = this.formatDate(new Date()); // 使用今天作为默认
-      }
+      console.log('🔄 生成月份范围 - 使用新的智能预测系统');
       
       // 检查是否启用智能预测
       const smartPredictionEnabled = this.data.privacySettings.smartPrediction;
       
-      const lp = new Date(lastPeriod); 
-      const ranges = [];
-      
-      // 如果关闭智能预测，只返回实际经期记录（手动标记的）
       if (!smartPredictionEnabled) {
-        // 从存储中获取手动标记的经期记录
+        // 手动模式：使用多经期记录系统 + 传统算法
+        return this.generateManualModeRanges(year, month, cfg);
+      } else {
+        // 智能预测模式：使用多经期记录 + 智能预测服务
+        return await this.generateIntelligentRanges(year, month, cfg);
+      }
+      
+    } catch (error) {
+      console.error('❌ generateRangesAroundMonth error:', error);
+      // 发生错误时回退到基础预测
+      return this.generateBasicPredictionRanges(year, month, cfg);
+    }
+  },
+
+  /**
+   * 手动模式的范围生成（使用多经期记录系统）
+   */
+  generateManualModeRanges(year, month, cfg) {
+    console.log('👤 手动模式：使用多经期记录系统生成范围');
+    
+      const firstDay = new Date(year, month-1, 1); 
+      const lastDay = new Date(year, month, 0); 
+    const ranges = [];
+    
+    // 1. 首先处理settings中的lastPeriod设置（用户通过设置界面输入的经期）
+    if (this.data.settings.lastPeriod) {
+      const userStartDate = new Date(this.data.settings.lastPeriod);
+      const userEndDate = this.data.settings.periodEndDate ? 
+        new Date(this.data.settings.periodEndDate) : 
+        new Date(userStartDate.getTime() + (cfg.cycleParameters.menstrualPeriod.duration.average - 1) * 86400000);
+      
+      // 检查是否在当前月份范围内
+      if (userStartDate <= lastDay && userEndDate >= firstDay) {
+        // 计算相关的生理周期信息
+        const cycleLength = this.data.settings.cycleLength || 28;
+        const nextPeriod = new Date(userStartDate.getTime() + cycleLength * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
+                    ranges.push({ 
+          periodStart: userStartDate,
+          periodEnd: userEndDate,
+          ovulation: ovulation,
+          fertileStart: fertileStart, 
+          fertileEnd: fertileEnd, 
+          isAnchor: true,
+          isPredicted: false,
+          rangeType: 'user-input',
+          source: 'settings',
+          confidence: 1.0
+        });
+        
+        console.log('👤 手动模式添加设置中的经期范围:', {
+          source: 'settings',
+          start: this.formatDate(userStartDate),
+          end: this.formatDate(userEndDate),
+          ovulation: this.formatDate(ovulation),
+          fertileStart: this.formatDate(fertileStart),
+          fertileEnd: this.formatDate(fertileEnd),
+          cycleLength: cycleLength
+        });
+          }
+        }
+        
+    // 2. 获取当前月份范围内的所有活跃经期记录
+    const activeRecords = this.getActivePeriodRecords();
+    
+    activeRecords.forEach(record => {
+      if (record.status === 'completed' && record.endDate) {
+        const startDate = new Date(record.startDate);
+        const endDate = new Date(record.endDate);
+        
+        // 检查是否在当前月份范围内
+        if (startDate <= lastDay && endDate >= firstDay) {
+          // 避免与settings中的数据重复
+          const isDuplicate = ranges.some(r => 
+            r.source === 'settings' && 
+            this.isSameDay(startDate, r.periodStart)
+          );
+          
+          if (!isDuplicate) {
+            // 计算相关的生理周期信息
+            const nextPeriod = new Date(startDate.getTime() + (record.cycleLength || 28) * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
+            ranges.push({ 
+              periodStart: startDate,
+              periodEnd: endDate, 
+              ovulation: ovulation,
+              fertileStart: fertileStart, 
+              fertileEnd: fertileEnd, 
+              isAnchor: true,
+              isPredicted: false,
+              rangeType: 'user-input',
+              periodId: record.id,
+              source: 'records',
+              confidence: 1.0
+            });
+            
+            console.log('👤 手动模式添加记录系统经期范围:', {
+              id: record.id,
+              source: 'records',
+              start: this.formatDate(startDate),
+              end: this.formatDate(endDate)
+            });
+          } else {
+            console.log('⚠️ 手动模式跳过重复经期记录:', {
+              id: record.id,
+              start: this.formatDate(startDate),
+              reason: '与settings中的数据重复'
+        });
+          }
+        }
+      }
+    });
+    
+    // 处理进行中的经期（只有开始日期）
+    const currentPeriod = this.getCurrentPeriod();
+    if (currentPeriod) {
+      const startDate = new Date(currentPeriod.startDate);
+      
+      if (startDate <= lastDay && startDate >= firstDay) {
+        // 为进行中的经期估算结束日期（用于显示）
+        const estimatedEndDate = new Date(startDate);
+        estimatedEndDate.setDate(estimatedEndDate.getDate() + 4); // 假设5天经期
+        
+        const nextPeriod = new Date(startDate.getTime() + 28 * 86400000);
+        const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+        const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+        const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+        
+        ranges.push({ 
+          periodStart: startDate,
+          periodEnd: estimatedEndDate,
+          ovulation: ovulation,
+          fertileStart: fertileStart,
+          fertileEnd: fertileEnd,
+          isAnchor: true,
+          isPredicted: false,
+          rangeType: 'user-input',
+          periodId: currentPeriod.id,
+          confidence: 0.8, // 进行中的经期置信度稍低
+          isOngoing: true // 标记为进行中
+        });
+        
+        console.log('👤 手动模式添加进行中经期:', {
+          id: currentPeriod.id,
+          start: this.formatDate(startDate),
+          isOngoing: true
+        });
+      }
+    }
+    
+    // 如果手动模式没有任何范围，为新用户生成基础预测范围
+    if (ranges.length === 0) {
+      console.log('⚠️ 手动模式没有经期记录，生成基础预测范围');
+      return this.generateBasicPredictionRanges(year, month, cfg);
+    }
+    
+    console.log('✅ 手动模式范围生成完成，共', ranges.length, '个范围');
+    return ranges;
+  },
+
+  classifyDate(date, ranges){
+    const visibility = this.data.legendVisibility;
+    const cycleLength = this.data.settings.cycleLength || 28;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const targetDate = new Date(date);
+    targetDate.setHours(0, 0, 0, 0);
+    const isPastDate = targetDate < today;
+    const isToday = targetDate.getTime() === today.getTime();
+    
+    console.log('🔍 开始分类日期:', {
+      date: this.formatDate(date),
+      isPastDate: isPastDate,
+      isToday: isToday,
+      totalRanges: ranges.length
+    });
+    
+    // 第一优先级：检查历史保存的状态（只对过去的日期有效）
+    let hasHistoricalState = false;
+    if (isPastDate) {
+      const historicalState = this.getHistoricalDayState(this.formatDate(date));
+      if (historicalState && historicalState !== 'normal') {
+        console.log('📚 使用历史保存状态:', {
+          date: this.formatDate(date),
+          historicalState: historicalState
+        });
+        return visibility[historicalState] ? historicalState : 'normal';
+      }
+      hasHistoricalState = historicalState !== null;
+    }
+    
+    // 第二优先级：检查用户输入的经期（包括进行中的经期）
+    // 检查当前进行中的经期
+    const currentPeriod = this.getCurrentPeriod();
+    if (currentPeriod) {
+      const periodStart = new Date(currentPeriod.startDate);
+      periodStart.setHours(0, 0, 0, 0);
+      
+      // 如果在进行中的经期范围内
+      if (targetDate >= periodStart) {
+        console.log('🩸 ✅ 匹配到进行中的经期:', {
+          date: this.formatDate(date),
+          periodStart: this.formatDate(periodStart),
+          isOngoing: true
+        });
+        
+        // 保存历史状态（如果是今天或过去）
+        if (targetDate <= today) {
+          this.saveHistoricalDayState(this.formatDate(date), 'period');
+        }
+        
+        return visibility.period ? 'period' : 'normal';
+      }
+    }
+    
+    // 优先级排序：先检查用户输入，再检查预测
+    const userInputRanges = ranges.filter(r => r.rangeType === 'user-input');
+    const predictedRanges = ranges.filter(r => r.rangeType === 'predicted');
+    const orderedRanges = [...userInputRanges, ...predictedRanges];
+    
+    console.log('📊 范围数据统计:', {
+      userInputRanges: userInputRanges.length,
+      predictedRanges: predictedRanges.length,
+      orderedRanges: orderedRanges.length
+    });
+    
+    // 对范围进行排序，确保排卵日优先级最高
+    const sortedRanges = orderedRanges.sort((a, b) => {
+      // 排卵日优先级最高
+      if (a.stateType === 'ovulation' && b.stateType !== 'ovulation') return -1;
+      if (b.stateType === 'ovulation' && a.stateType !== 'ovulation') return 1;
+      
+      // 用户输入优先于预测
+      if (a.rangeType === 'user-input' && b.rangeType === 'predicted') return -1;
+      if (b.rangeType === 'user-input' && a.rangeType === 'predicted') return 1;
+      
+      return 0;
+    });
+    
+    for (let i = 0; i < sortedRanges.length; i++) {
+      const r = sortedRanges[i];
+      
+      // 预测范围不应用于过去的日期（除非没有历史状态）
+      if (r.rangeType === 'predicted' && isPastDate && hasHistoricalState) {
+        console.log(`⏪ 跳过预测范围（过去日期已有历史状态）:`, {
+          date: this.formatDate(date),
+          rangeType: r.rangeType,
+          stateType: r.stateType,
+          reason: '过去日期已有历史状态'
+        });
+        continue;
+      }
+      
+      
+      // 经期判断：根据 rangeType 确定类型
+      // 确保日期比较使用相同的时间基准（去除时间部分）
+      const targetDateOnly = new Date(targetDate);
+      const rangeStartOnly = new Date(r.periodStart);
+      const rangeEndOnly = new Date(r.periodEnd);
+      
+      // 设置为当天的开始时间
+      targetDateOnly.setHours(0, 0, 0, 0);
+      rangeStartOnly.setHours(0, 0, 0, 0);
+      rangeEndOnly.setHours(0, 0, 0, 0);
+      
+      if (targetDateOnly >= rangeStartOnly && targetDateOnly <= rangeEndOnly) {
+        // 直接使用状态类型，简化逻辑
+        const stateType = r.stateType || (r.rangeType === 'user-input' ? 'period' : 'predicted-period');
+        
+        console.log('✅ 匹配到状态范围:', {
+          date: this.formatDate(date),
+          periodStart: this.formatDate(r.periodStart),
+          periodEnd: this.formatDate(r.periodEnd),
+          rangeType: r.rangeType,
+          stateType: stateType,
+          source: r.source
+        });
+        
+        // 保存历史状态（用户输入的经期或过去日期的预测状态）
+        if (targetDate <= today && stateType !== 'normal') {
+          if (r.rangeType === 'user-input' || (r.rangeType === 'predicted' && isPastDate && !hasHistoricalState)) {
+            this.saveHistoricalDayState(this.formatDate(date), stateType);
+            console.log('💾 保存状态为历史状态:', { date: this.formatDate(date), state: stateType, rangeType: r.rangeType });
+          }
+        }
+        
+        return visibility[stateType] ? stateType : 'normal';
+      }
+      
+      // // 调试：显示为什么这个日期没有匹配到任何类型
+      // console.log(`❌ 范围 ${i + 1} 没有匹配:`, {
+      //   date: this.formatDate(date),
+      //   rangeStart: this.formatDate(r.periodStart),
+      //   rangeEnd: this.formatDate(r.periodEnd),
+      //   stateType: r.stateType,
+      //   rangeType: r.rangeType
+      // });
+    }
+    
+    // 如果所有范围都没有匹配，这是一个错误情况
+    console.error('❌ 严重错误：没有匹配到任何范围!', {
+      date: this.formatDate(date),
+      totalRangesChecked: orderedRanges.length,
+      ranges: orderedRanges.map(r => ({
+        type: r.stateType || r.rangeType,
+        start: this.formatDate(r.periodStart),
+        end: this.formatDate(r.periodEnd)
+      }))
+    });
+    
+    // 这种情况不应该发生，如果发生了说明预测算法有问题
+    return 'safe-after';
+  },
+
+
+
+  // ================ 多经期记录管理系统 ================
+  
+  /**
+   * 生成经期唯一ID
+   * 格式：period_{deviceId}_{year}_{sequence}
+   */
+  generatePeriodId() {
+    const settings = this.data.periodRecords.settings;
+    let deviceId = settings.deviceId;
+    
+    // 如果没有设备ID，生成一个
+    if (!deviceId) {
+      deviceId = 'wx' + Math.random().toString(36).substr(2, 6);
+      this.setData({ 'periodRecords.settings.deviceId': deviceId });
+    }
+    
+    const year = settings.currentYear;
+    const sequence = settings.nextSequence;
+    
+    // 更新序号
+    this.setData({ 'periodRecords.settings.nextSequence': sequence + 1 });
+    
+    return `period_${deviceId}_${year}_${sequence.toString().padStart(3, '0')}`;
+  },
+
+  /**
+   * 创建新的经期记录
+   * @param {string} startDate - 开始日期 YYYY-MM-DD
+   * @param {string} endDate - 结束日期 YYYY-MM-DD (可选)
+   * @param {Object} options - 额外选项
+   */
+  createPeriodRecord(startDate, endDate = null, options = {}) {
+    const id = this.generatePeriodId();
+    const now = new Date().toISOString();
+    
+    // 计算周期长度（如果有上一个经期）
+    let cycleLength = null;
+    const lastRecord = this.getLastCompletedPeriod();
+    if (lastRecord) {
+      const lastStart = new Date(lastRecord.startDate);
+      const currentStart = new Date(startDate);
+      cycleLength = Math.round((currentStart - lastStart) / (1000 * 60 * 60 * 24));
+    }
+    
+    // 计算经期长度
+    let periodLength = null;
+    if (endDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      periodLength = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+    }
+    
+    const record = {
+      id: id,
+      startDate: startDate,
+      endDate: endDate,
+      cycleLength: cycleLength,
+      periodLength: periodLength,
+      status: endDate ? 'completed' : 'started',
+      source: 'user-input',
+      symptoms: options.symptoms || [],
+      flow: options.flow || [],
+      notes: options.notes || '',
+      metadata: {
+        createdAt: now,
+        updatedAt: now,
+        version: 1
+      }
+    };
+    
+    // 保存记录
+    const records = { ...this.data.periodRecords.records };
+    records[id] = record;
+    
+    // 更新活跃记录列表（按时间排序）
+    const activeRecords = [...this.data.periodRecords.activeRecords, id];
+    activeRecords.sort((a, b) => {
+      const dateA = new Date(records[a].startDate);
+      const dateB = new Date(records[b].startDate);
+      return dateA - dateB;
+    });
+    
+    this.setData({
+      'periodRecords.records': records,
+      'periodRecords.activeRecords': activeRecords
+    });
+    
+    // 保存到本地存储
+    this.savePeriodRecordsToStorage();
+    
+    console.log('✅ 创建经期记录:', { id, startDate, endDate, status: record.status });
+    return record;
+  },
+
+  /**
+   * 更新经期记录
+   * @param {string} id - 经期ID
+   * @param {Object} updates - 更新的字段
+   */
+  updatePeriodRecord(id, updates) {
+    const records = { ...this.data.periodRecords.records };
+    const record = records[id];
+    
+    if (!record) {
+      console.error('❌ 经期记录不存在:', id);
+      return null;
+    }
+    
+    // 更新字段
+    const updatedRecord = {
+      ...record,
+      ...updates,
+      metadata: {
+        ...record.metadata,
+        updatedAt: new Date().toISOString(),
+        version: record.metadata.version + 1
+      }
+    };
+    
+    // 重新计算经期长度（如果更新了结束日期）
+    if (updates.endDate && updatedRecord.startDate) {
+      const start = new Date(updatedRecord.startDate);
+      const end = new Date(updates.endDate);
+      updatedRecord.periodLength = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      updatedRecord.status = 'completed';
+    }
+    
+    records[id] = updatedRecord;
+    this.setData({ 'periodRecords.records': records });
+    
+    // 保存到本地存储
+    this.savePeriodRecordsToStorage();
+    
+    console.log('✅ 更新经期记录:', { id, updates });
+    return updatedRecord;
+  },
+
+  /**
+   * 删除经期记录（软删除）
+   * @param {string} id - 经期ID
+   */
+  deletePeriodRecord(id) {
+    const records = { ...this.data.periodRecords.records };
+    const record = records[id];
+    
+    if (!record) {
+      console.error('❌ 经期记录不存在:', id);
+      return false;
+    }
+    
+    // 软删除：标记为删除状态
+    records[id] = {
+      ...record,
+      status: 'deleted',
+      metadata: {
+        ...record.metadata,
+        deletedAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        version: record.metadata.version + 1
+      }
+    };
+    
+    // 从活跃记录列表中移除
+    const activeRecords = this.data.periodRecords.activeRecords.filter(recordId => recordId !== id);
+    
+    this.setData({
+      'periodRecords.records': records,
+      'periodRecords.activeRecords': activeRecords
+    });
+    
+    // 保存到本地存储
+    this.savePeriodRecordsToStorage();
+    
+    console.log('✅ 删除经期记录:', id);
+    return true;
+  },
+
+  /**
+   * 获取经期记录
+   * @param {string} id - 经期ID
+   */
+  getPeriodRecord(id) {
+    return this.data.periodRecords.records[id] || null;
+  },
+
+  /**
+   * 获取所有活跃的经期记录
+   */
+  getActivePeriodRecords() {
+    const records = this.data.periodRecords.records;
+    return this.data.periodRecords.activeRecords
+      .map(id => records[id])
+      .filter(record => record && record.status !== 'deleted');
+  },
+
+  /**
+   * 获取最后一个完成的经期记录
+   */
+  getLastCompletedPeriod() {
+    const activeRecords = this.getActivePeriodRecords();
+    const completedRecords = activeRecords.filter(record => record.status === 'completed');
+    return completedRecords.length > 0 ? completedRecords[completedRecords.length - 1] : null;
+  },
+
+  /**
+   * 获取当前进行中的经期记录
+   */
+  getCurrentPeriod() {
+    const activeRecords = this.getActivePeriodRecords();
+    return activeRecords.find(record => record.status === 'started') || null;
+  },
+
+  /**
+   * 保存经期记录到本地存储
+   */
+  savePeriodRecordsToStorage() {
+    try {
+      wx.setStorageSync('period_records', this.data.periodRecords);
+      console.log('💾 经期记录已保存到本地存储');
+    } catch (error) {
+      console.error('❌ 保存经期记录失败:', error);
+    }
+  },
+
+  /**
+   * 从本地存储加载经期记录
+   */
+  loadPeriodRecordsFromStorage() {
+    try {
+      const storedRecords = wx.getStorageSync('period_records');
+      if (storedRecords && Object.keys(storedRecords.records || {}).length > 0) {
+        this.setData({ periodRecords: storedRecords });
+        console.log('📂 从本地存储加载经期记录:', Object.keys(storedRecords.records).length, '条');
+        return true;
+      }
+      return false;
+    } catch (error) {
+      console.error('❌ 加载经期记录失败:', error);
+      return false;
+    }
+  },
+
+  /**
+   * "左右括号"模式的经期管理
+   * 开始经期：创建新记录（左括号）
+   * 结束经期：完成对应记录（右括号）
+   */
+  
+  /**
+   * 开始经期记录（左括号）
+   * @param {string} date - 开始日期 YYYY-MM-DD
+   */
+  startPeriodRecord(date) {
+    // 检查是否已有进行中的经期
+    const currentPeriod = this.getCurrentPeriod();
+    if (currentPeriod) {
+      console.warn('⚠️ 已有进行中的经期，请先结束当前经期');
+      wx.showModal({
+        title: '提示',
+        content: `已有进行中的经期（${currentPeriod.startDate}），是否要结束当前经期并开始新的经期？`,
+        success: (res) => {
+          if (res.confirm) {
+            // 自动结束当前经期（使用前一天作为结束日期）
+            const endDate = new Date(date);
+            endDate.setDate(endDate.getDate() - 1);
+            this.endPeriodRecord(this.formatDate(endDate));
+            
+            // 创建新的经期记录
+            this.createPeriodRecord(date);
+            wx.showToast({ title: '已开始新经期', icon: 'success' });
+          }
+        }
+      });
+      return null;
+    }
+    
+    // 创建新的经期记录
+    const record = this.createPeriodRecord(date);
+    wx.showToast({ title: '已开始经期记录', icon: 'success' });
+    
+    // 刷新日历显示
+    const { year, month } = this.data.calendar;
+    this.buildCalendar(year, month);
+    
+    return record;
+  },
+
+  /**
+   * 结束经期记录（右括号）
+   * @param {string} date - 结束日期 YYYY-MM-DD
+   */
+  endPeriodRecord(date) {
+    // 找到当前进行中的经期
+    const currentPeriod = this.getCurrentPeriod();
+    if (!currentPeriod) {
+      console.warn('⚠️ 没有进行中的经期记录');
+      wx.showModal({
+        title: '提示',
+        content: '没有找到进行中的经期记录，是否要创建一个完整的经期记录？',
+        success: (res) => {
+          if (res.confirm) {
+            // 估算开始日期（假设经期长度为5天）
+            const endDate = new Date(date);
+            const startDate = new Date(endDate);
+            startDate.setDate(startDate.getDate() - 4);
+            
+            this.createPeriodRecord(this.formatDate(startDate), date);
+            wx.showToast({ title: '已创建经期记录', icon: 'success' });
+          }
+        }
+      });
+      return null;
+    }
+    
+    // 验证结束日期不能早于开始日期
+    const startDate = new Date(currentPeriod.startDate);
+    const endDate = new Date(date);
+    
+    if (endDate < startDate) {
+      wx.showModal({
+        title: '日期错误',
+        content: '结束日期不能早于开始日期',
+        showCancel: false
+      });
+      return null;
+    }
+    
+    // 更新经期记录
+    const updatedRecord = this.updatePeriodRecord(currentPeriod.id, {
+      endDate: date
+    });
+    
+    if (updatedRecord) {
+      // 清理这个经期范围内的历史状态，重新计算
+      this.clearHistoricalStatesInRange(updatedRecord.startDate, updatedRecord.endDate);
+      
+      // 计算并保存经期结束后的历史状态
+      const cycleLength = this.data.settings.cycleLength || 28;
+      const periodLength = Math.ceil((new Date(updatedRecord.endDate) - new Date(updatedRecord.startDate)) / 86400000) + 1;
+      
+      console.log('🔄 经期结束，开始计算历史状态:', {
+        startDate: updatedRecord.startDate,
+        endDate: updatedRecord.endDate,
+        cycleLength,
+        periodLength
+      });
+      
+      this.calculateAndSaveHistoricalStatesAfterPeriod(
+        updatedRecord.endDate,
+        updatedRecord.startDate,
+        cycleLength,
+        periodLength
+      );
+      
+      // 重新计算预测（用户完成经期后应该重新预测）
+      this.recalculatePredictions();
+      
+      wx.showToast({ title: '经期记录已完成', icon: 'success' });
+      
+      // 刷新日历显示
+      const { year, month } = this.data.calendar;
+      this.buildCalendar(year, month);
+    }
+    
+    return updatedRecord;
+  },
+
+  /**
+   * 修改经期记录
+   * @param {string} id - 经期ID
+   * @param {string} newStartDate - 新的开始日期
+   * @param {string} newEndDate - 新的结束日期
+   */
+  modifyPeriodRecord(id, newStartDate, newEndDate) {
+    const record = this.getPeriodRecord(id);
+    if (!record) {
+      console.error('❌ 经期记录不存在:', id);
+      return null;
+    }
+    
+    // 验证日期逻辑
+    if (newEndDate && new Date(newEndDate) < new Date(newStartDate)) {
+      wx.showModal({
+        title: '日期错误',
+        content: '结束日期不能早于开始日期',
+        showCancel: false
+      });
+      return null;
+    }
+    
+    // 检查是否与其他经期冲突
+    const conflict = this.checkPeriodConflict(id, newStartDate, newEndDate);
+    if (conflict) {
+      wx.showModal({
+        title: '日期冲突',
+        content: `与已有经期记录冲突（${conflict.startDate} - ${conflict.endDate}）`,
+        showCancel: false
+      });
+      return null;
+    }
+    
+    // 更新记录
+    const updates = {
+      startDate: newStartDate,
+      endDate: newEndDate
+    };
+    
+    const updatedRecord = this.updatePeriodRecord(id, updates);
+    if (updatedRecord) {
+      wx.showToast({ title: '经期记录已更新', icon: 'success' });
+      
+      // 刷新日历显示
+      const { year, month } = this.data.calendar;
+      this.buildCalendar(year, month);
+    }
+    
+    return updatedRecord;
+  },
+
+  /**
+   * 检查经期日期冲突
+   * @param {string} excludeId - 排除的经期ID（用于修改时排除自己）
+   * @param {string} startDate - 开始日期
+   * @param {string} endDate - 结束日期
+   */
+  checkPeriodConflict(excludeId, startDate, endDate) {
+    if (!endDate) return null; // 如果没有结束日期，不检查冲突
+    
+    const activeRecords = this.getActivePeriodRecords();
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    for (const record of activeRecords) {
+      if (record.id === excludeId || !record.endDate) continue;
+      
+      const recordStart = new Date(record.startDate);
+      const recordEnd = new Date(record.endDate);
+      
+      // 检查日期范围是否重叠
+      if ((start <= recordEnd && end >= recordStart)) {
+        return record;
+      }
+    }
+    
+    return null;
+  },
+
+  /**
+   * 数据迁移：将现有数据迁移到新的多经期记录结构
+   */
+  migrateExistingDataToPeriodRecords() {
+    console.log('🔄 开始数据迁移...');
+    
+    // 检查是否已经迁移过
+    if (this.data.periodRecords.activeRecords.length > 0) {
+      console.log('✅ 数据已经迁移过，跳过迁移');
+      return;
+    }
+    
+    let migratedCount = 0;
+    
+    // 1. 迁移智能预测模式的数据（settings中的lastPeriod和periodEndDate）
+    const { lastPeriod, periodEndDate } = this.data.settings;
+    if (lastPeriod) {
+      console.log('📦 迁移智能预测模式数据:', { lastPeriod, periodEndDate });
+      this.createPeriodRecord(lastPeriod, periodEndDate || null, {
+        notes: '从智能预测模式迁移的数据'
+      });
+      migratedCount++;
+    }
+    
+    // 2. 迁移手动模式的数据（day_flags中的isPeriodStart和isPeriodEnd）
         const dayFlags = wx.getStorageSync('day_flags') || {};
         const periodRecords = [];
         
@@ -1294,238 +2098,1214 @@ Page({
           }
         });
         
-        // 根据手动标记构建范围
-        const periodStarts = periodRecords.filter(r => r.type === 'start').map(r => r.date).sort();
-        const periodEnds = periodRecords.filter(r => r.type === 'end').map(r => r.date).sort();
+    if (periodRecords.length > 0) {
+      console.log('📦 迁移手动模式数据:', periodRecords.length, '个标记');
+      
+      // 按日期排序
+      periodRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+      
+      // 配对开始和结束标记
+      const periodStarts = periodRecords.filter(r => r.type === 'start').map(r => r.date);
+      const periodEnds = periodRecords.filter(r => r.type === 'end').map(r => r.date);
         
         for (let i = 0; i < periodStarts.length; i++) {
-          const startDate = new Date(periodStarts[i]);
-          const endDate = periodEnds[i] ? new Date(periodEnds[i]) : new Date(startDate.getTime() + (periodDays - 1) * 86400000);
-          
-          // 计算易孕期范围（排卵日前5天+后1天）
-          const nextPeriod = new Date(startDate.getTime() + cycleLength * 86400000);
-          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
-          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
-          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
-          
-          // 检查是否在当前月份范围内
-          if (startDate <= lastDay && endDate >= firstDay) {
-            ranges.push({ 
-              periodStart: startDate, 
-              periodEnd: endDate, 
-              ovulation: ovulation, // 手动模式也显示排卵期
-              fertileStart: fertileStart, 
-              fertileEnd: fertileEnd, 
-              isAnchor: true, // 手动标记都是实际经期
-              rangeType: 'user-input' // 新增：标记为用户输入
-            });
-            
-            console.log('手动模式生成的范围:', {
-              periodStart: this.formatDate(startDate),
-              periodEnd: this.formatDate(endDate),
-              ovulation: this.formatDate(ovulation),
-              fertileStart: this.formatDate(fertileStart),
-              fertileEnd: this.formatDate(fertileEnd)
-            });
+        const startDate = periodStarts[i];
+        const endDate = periodEnds[i] || null; // 可能没有对应的结束日期
+        
+        // 避免重复创建（如果智能预测模式已经有相同日期的记录）
+        const existingRecords = this.getActivePeriodRecords();
+        const isDuplicate = existingRecords.some(record => record.startDate === startDate);
+        
+        if (!isDuplicate) {
+          console.log('📦 创建手动模式经期记录:', { startDate, endDate });
+          this.createPeriodRecord(startDate, endDate, {
+            notes: '从手动模式迁移的数据'
+          });
+          migratedCount++;
+        } else {
+          console.log('⚠️ 跳过重复记录:', startDate);
+        }
+      }
+    }
+    
+    // 3. 保存迁移结果
+    if (migratedCount > 0) {
+      this.savePeriodRecordsToStorage();
+      console.log('✅ 数据迁移完成，共迁移', migratedCount, '条记录');
+      wx.showToast({ 
+        title: `已迁移${migratedCount}条经期记录`, 
+        icon: 'success',
+        duration: 3000
+      });
+    } else {
+      console.log('ℹ️ 没有需要迁移的数据');
+    }
+    
+    return migratedCount;
+  },
+
+  /**
+   * 初始化多经期记录系统
+   * 在页面加载时调用，处理数据加载和迁移
+   */
+  initializePeriodRecordsSystem() {
+    console.log('🚀 初始化多经期记录系统...');
+    
+    // 1. 尝试从本地存储加载现有的多经期记录
+    const hasExistingRecords = this.loadPeriodRecordsFromStorage();
+    
+    // 2. 如果没有现有记录，尝试迁移旧数据
+    if (!hasExistingRecords) {
+      this.migrateExistingDataToPeriodRecords();
+    }
+    
+    // 3. 确保设备ID已设置
+    if (!this.data.periodRecords.settings.deviceId) {
+      const deviceId = 'wx' + Math.random().toString(36).substr(2, 6);
+      this.setData({ 'periodRecords.settings.deviceId': deviceId });
+      this.savePeriodRecordsToStorage();
+    }
+    
+    console.log('✅ 多经期记录系统初始化完成');
+  },
+
+  /**
+   * 更新现有的经期操作按钮逻辑，使用新的多经期记录系统
+   */
+  onPeriodButtonTap() {
+    const selectedDate = this.data.selectedDate;
+    if (!selectedDate) {
+      wx.showToast({ title: '请先选择日期', icon: 'none' });
+      return;
+    }
+    
+    // 检查当前是否有进行中的经期
+    const currentPeriod = this.getCurrentPeriod();
+    
+    if (currentPeriod) {
+      // 有进行中的经期，询问是否结束
+      wx.showModal({
+        title: '结束经期',
+        content: `是否在 ${selectedDate} 结束当前经期？`,
+        success: (res) => {
+          if (res.confirm) {
+            this.endPeriodRecord(selectedDate);
           }
         }
-        
-        return ranges;
-      }
+      });
+    } else {
+      // 没有进行中的经期，询问是否开始
+      wx.showModal({
+        title: '开始经期',
+        content: `是否在 ${selectedDate} 开始新的经期？`,
+        success: (res) => {
+          if (res.confirm) {
+            this.startPeriodRecord(selectedDate);
+          }
+        }
+      });
+    }
+  },
+
+  // ================ 智能预测服务集成 ================
+  
+  /**
+   * 构建历史周期数据，用于智能预测服务
+   * 将多经期记录转换为智能预测服务需要的格式
+   */
+  buildCycleHistoryFromRecords() {
+    const activeRecords = this.getActivePeriodRecords();
+    const completedRecords = activeRecords.filter(record => 
+      record.status === 'completed' && record.endDate && record.cycleLength
+    );
+    
+    // 按时间排序
+    completedRecords.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+    
+    const cycleHistory = completedRecords.map(record => ({
+      startDate: record.startDate,
+      endDate: record.endDate,
+      cycleLength: record.cycleLength,
+      periodLength: record.periodLength,
+      symptoms: record.symptoms || [],
+      flow: record.flow || [],
+      notes: record.notes || ''
+    }));
+    
+    console.log('📊 构建历史周期数据:', cycleHistory.length, '个周期');
+    return cycleHistory;
+  },
+
+  /**
+   * 构建当前症状数据，用于智能预测服务
+   */
+  getCurrentSymptomsData() {
+    const selectedDate = this.data.selectedDate;
+    const symptoms = {};
+    
+    // 基于当前选中日期或今天的症状数据
+    const dateKey = selectedDate || this.formatDate(new Date());
+    const dayFlags = wx.getStorageSync('day_flags') || {};
+    const dayData = dayFlags[dateKey] || {};
+    
+    // 从记录中提取症状信息
+    if (this.data.selectedSymptoms && this.data.selectedSymptoms.length > 0) {
+      symptoms.currentSymptoms = this.data.selectedSymptoms;
       
-      // 智能预测模式：分离用户输入和预测逻辑
+      // 分析症状类型
+      symptoms.earlyOvulationSigns = symptoms.currentSymptoms.some(s => 
+        ['排卵痛', '白带增多', '基础体温上升'].includes(s)
+      );
+      symptoms.delayedOvulationSigns = symptoms.currentSymptoms.some(s => 
+        ['周期延长', '排卵推迟'].includes(s)
+      );
+      symptoms.highStressLevel = symptoms.currentSymptoms.some(s => 
+        ['焦虑', '失眠', '情绪低落', '压力大'].includes(s)
+      );
+    }
+    
+    // 从个人档案中获取压力和运动信息
+    if (this.data.personalProfile) {
+      symptoms.stressLevel = this.data.personalProfile.stressLevel || 3;
+      symptoms.exerciseFrequency = this.data.personalProfile.exerciseFrequency || 3;
+      symptoms.sleepQuality = this.data.personalProfile.sleepQuality || 3;
+    }
+    
+    console.log('🩺 构建当前症状数据:', symptoms);
+    return symptoms;
+  },
+
+  /**
+   * 使用智能预测服务生成范围
+   * 替代原有的简单算法预测
+   */
+  async generateIntelligentRanges(year, month, cfg) {
+    try {
+      console.log('🧠 使用智能预测服务生成范围...');
       
-      // 第一步：处理用户输入的实际经期
+      const firstDay = new Date(year, month-1, 1);
+      const lastDay = new Date(year, month, 0);
+      const ranges = [];
+      
+      // 1. 首先添加用户输入的实际经期
+      
+      // 1.1 处理settings中的lastPeriod设置（这是用户通过设置界面输入的经期）
       if (this.data.settings.lastPeriod) {
         const userStartDate = new Date(this.data.settings.lastPeriod);
         const userEndDate = this.data.settings.periodEndDate ? 
           new Date(this.data.settings.periodEndDate) : 
-          new Date(userStartDate.getTime() + (periodDays - 1) * 86400000);
-        
-        // 计算基于用户输入的易孕期范围
-        const nextPeriod = new Date(userStartDate.getTime() + cycleLength * 86400000);
-        const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
-        const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
-        const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          new Date(userStartDate.getTime() + (cfg.cycleParameters.menstrualPeriod.duration.average - 1) * 86400000);
         
         // 检查是否在当前月份范围内
         if (userStartDate <= lastDay && userEndDate >= firstDay) {
-          ranges.push({ 
-            periodStart: userStartDate, 
-            periodEnd: userEndDate, // 使用用户实际输入的结束日期
+          // 计算相关的生理周期信息
+          const cycleLength = this.data.settings.cycleLength || 28;
+          const nextPeriod = new Date(userStartDate.getTime() + cycleLength * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
+          ranges.push({
+            periodStart: userStartDate,
+            periodEnd: userEndDate,
             ovulation: ovulation,
-            fertileStart: fertileStart, 
-            fertileEnd: fertileEnd, 
+            fertileStart: fertileStart,
+            fertileEnd: fertileEnd,
             isAnchor: true,
             isPredicted: false,
-            rangeType: 'user-input' // 新增：标记为用户输入
+            rangeType: 'user-input',
+            source: 'settings', // 标记来源为设置
+            confidence: 1.0 // 用户输入的数据置信度为100%
           });
           
-          console.log('智能预测模式 - 用户输入经期范围:', {
-            periodStart: this.formatDate(userStartDate),
-            periodEnd: this.formatDate(userEndDate),
-            actualDuration: Math.round((userEndDate - userStartDate) / 86400000) + 1,
+          console.log('📅 添加设置中的用户输入经期范围:', {
+            source: 'settings',
+            start: this.formatDate(userStartDate),
+            end: this.formatDate(userEndDate),
             ovulation: this.formatDate(ovulation),
             fertileStart: this.formatDate(fertileStart),
-            fertileEnd: this.formatDate(fertileEnd)
+            fertileEnd: this.formatDate(fertileEnd),
+            cycleLength: cycleLength
           });
         }
       }
       
-      // 第二步：生成预测经期（基于算法预测的未来周期）
-      const today = new Date();
-      let start = new Date(lp); 
-      
-      // 向前计算到月份开始前
-      while (start.getTime() + cycleLength*86400000 > firstDay.getTime()) { 
-        start.setDate(start.getDate()-cycleLength); 
-      }
-      
-      while (start.getTime() <= lastDay.getTime()+cycleLength*86400000) {
-        const periodStart = new Date(start); 
-        const periodEnd = new Date(start); 
-        periodEnd.setDate(periodEnd.getDate()+periodDays-1);
-        const nextPeriod = new Date(start); 
-        nextPeriod.setDate(nextPeriod.getDate()+cycleLength);
-        const ovulation = new Date(nextPeriod); 
-        ovulation.setDate(ovulation.getDate()-cfg.ovulationDay.default);
-        const fertileStart = new Date(ovulation); 
-        fertileStart.setDate(fertileStart.getDate()-cfg.fertileWindow.beforeOvulation);
-        const fertileEnd = new Date(ovulation); 
-        fertileEnd.setDate(fertileEnd.getDate()+cfg.fertileWindow.afterOvulation);
-        
-        // 检查是否与用户输入的经期重复
-        const isUserInputPeriod = this.data.settings.lastPeriod && 
-          this.isSameDay(start, new Date(this.data.settings.lastPeriod));
-        
-        // 只添加非用户输入的预测经期
-        if (!isUserInputPeriod) {
-          // 判断是否为预测经期
-          const daysDiffFromToday = (periodStart - today) / (1000 * 60 * 60 * 24);
-          const isPredicted = daysDiffFromToday > 1; // 明天之后的都是预测
+      // 1.2 处理多经期记录系统中的经期记录
+      const activeRecords = this.getActivePeriodRecords();
+      activeRecords.forEach(record => {
+        if (record.status === 'completed' && record.endDate) {
+          const startDate = new Date(record.startDate);
+          const endDate = new Date(record.endDate);
           
-          ranges.push({ 
-            periodStart, 
-            periodEnd, 
-            ovulation, 
-            fertileStart, 
-            fertileEnd, 
-            isAnchor: false,
-            isPredicted: isPredicted,
-            rangeType: 'predicted' // 新增：标记为预测
-          });
-          
-          console.log('智能预测模式 - 预测经期范围:', {
-            periodStart: this.formatDate(periodStart),
-            periodEnd: this.formatDate(periodEnd),
-            isPredicted: isPredicted,
-            daysDiffFromToday: Math.round(daysDiffFromToday)
-          });
+          // 检查是否在当前月份范围内
+          if (startDate <= lastDay && endDate >= firstDay) {
+            // 避免与settings中的数据重复
+            const isDuplicate = ranges.some(r => 
+              r.source === 'settings' && 
+              this.isSameDay(startDate, r.periodStart)
+            );
+            
+            if (!isDuplicate) {
+              // 计算相关的生理周期信息
+              const nextPeriod = new Date(startDate.getTime() + (record.cycleLength || 28) * 86400000);
+              const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+              const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+              const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+              
+                    ranges.push({ 
+          periodStart: startDate, 
+          periodEnd: endDate, 
+                ovulation: ovulation,
+          fertileStart: fertileStart, 
+          fertileEnd: fertileEnd, 
+                isAnchor: true,
+                isPredicted: false,
+                rangeType: 'user-input',
+                periodId: record.id, // 关联到具体的经期记录
+                source: 'records', // 标记来源为记录系统
+                confidence: 1.0 // 用户输入的数据置信度为100%
+              });
+              
+              console.log('📅 添加记录系统中的用户输入经期范围:', {
+                id: record.id,
+                source: 'records',
+                start: this.formatDate(startDate),
+                end: this.formatDate(endDate)
+              });
+            } else {
+              console.log('⚠️ 跳过重复的经期记录:', {
+                id: record.id,
+                start: this.formatDate(startDate),
+                reason: '与settings中的数据重复'
+        });
+          }
         }
-        
-        start.setDate(start.getDate()+cycleLength);
+        }
+      });
+      
+      // 2. 使用智能预测服务生成预测经期
+      const cycleHistory = this.buildCycleHistoryFromRecords();
+      const userData = { personalProfile: this.data.personalProfile };
+      const currentSymptoms = this.getCurrentSymptomsData();
+      
+      if (cycleHistory.length >= 3) { // 智能预测需要至少3个历史周期
+        try {
+          const prediction = await this.intelligentPredictor.predictNextPeriod(
+            userData,
+            cycleHistory,
+            currentSymptoms
+          );
+          
+          console.log('🔮 智能预测结果:', prediction);
+          
+          // 生成多个预测周期（当前月份前后各2个周期）
+          const lastRecord = cycleHistory[cycleHistory.length - 1];
+          const lastPeriodDate = new Date(lastRecord.startDate);
+          
+          for (let i = -2; i <= 4; i++) {
+            const predictedStart = new Date(lastPeriodDate);
+            predictedStart.setDate(predictedStart.getDate() + i * prediction.cycleLength);
+            
+            const predictedEnd = new Date(predictedStart);
+            predictedEnd.setDate(predictedEnd.getDate() + prediction.periodLength - 1);
+            
+            // 检查是否在当前月份范围内，且不与用户输入冲突
+            if (predictedStart <= lastDay && predictedEnd >= firstDay) {
+              const isConflict = ranges.some(r => 
+                r.rangeType === 'user-input' && 
+                this.isSameDay(predictedStart, r.periodStart)
+              );
+              
+              if (!isConflict) {
+                // 计算预测的生理周期信息
+                const nextPeriod = new Date(predictedStart.getTime() + prediction.cycleLength * 86400000);
+          const ovulation = new Date(nextPeriod.getTime() - cfg.ovulationDay.default * 86400000);
+          const fertileStart = new Date(ovulation.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+          const fertileEnd = new Date(ovulation.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+          
+            ranges.push({ 
+                  periodStart: predictedStart,
+                  periodEnd: predictedEnd,
+              ovulation: ovulation,
+              fertileStart: fertileStart, 
+              fertileEnd: fertileEnd, 
+                  isAnchor: false,
+                  isPredicted: true,
+                  rangeType: 'predicted',
+                  confidence: prediction.confidence,
+                  predictionMethod: prediction.predictionMethod,
+                  alternatives: prediction.alternatives
+                });
+                
+                console.log('🔮 添加智能预测经期范围:', {
+                  start: this.formatDate(predictedStart),
+                  end: this.formatDate(predictedEnd),
+                  confidence: prediction.confidence
+                });
+              }
+            }
+          }
+          
+          // 保存预测结果到数据中，供UI显示
+          this.setData({
+            'intelligentPrediction.lastPrediction': prediction,
+            'intelligentPrediction.confidence': prediction.confidence,
+            'intelligentPrediction.alternatives': prediction.alternatives,
+            'intelligentPrediction.recommendations': prediction.recommendations
+          });
+          
+        } catch (error) {
+          console.error('❌ 智能预测失败:', error);
+          // 如果智能预测失败，回退到基础预测
+          return this.generateBasicPredictionRanges(year, month, cfg);
+        }
+      } else {
+        console.log('⚠️ 历史数据不足，使用基础预测');
+        return this.generateBasicPredictionRanges(year, month, cfg);
       }
       
-      return ranges;
+      console.log('✅ 智能预测范围生成完成，共', ranges.length, '个范围');
+        return ranges;
+      
     } catch (error) {
-      console.error('generateRangesAroundMonth error:', error);
-      return []; // 返回空数组避免崩溃
+      console.error('❌ 智能预测范围生成失败:', error);
+      return this.generateBasicPredictionRanges(year, month, cfg);
     }
   },
 
-  classifyDate(date, ranges){
-    const visibility = this.data.legendVisibility;
-    const cycleLength = this.data.settings.cycleLength || 28; // 获取周期长度
+  /**
+   * 为单个经期生成完整的状态范围
+   * @param {Date} periodStart - 经期开始日期
+   * @param {Date} periodEnd - 经期结束日期
+   * @param {number} cycleLength - 周期长度
+   * @param {string} rangeType - 范围类型 ('user-input' 或 'predicted')
+   * @param {Object} cfg - 配置对象
+   * @returns {Array} 完整的状态范围数组
+   */
+  generateCompleteStateRangesForPeriod(periodStart, periodEnd, cycleLength, rangeType, cfg) {
+    const ranges = [];
     
-    // 优先级排序：先检查用户输入，再检查预测
-    const userInputRanges = ranges.filter(r => r.rangeType === 'user-input');
-    const predictedRanges = ranges.filter(r => r.rangeType === 'predicted');
-    const orderedRanges = [...userInputRanges, ...predictedRanges];
+    // 1. 经期范围
+    ranges.push({
+      periodStart: periodStart,
+      periodEnd: periodEnd,
+      ovulation: null,
+      fertileStart: null,
+      fertileEnd: null,
+      rangeType: rangeType,
+      stateType: rangeType === 'user-input' ? 'period' : 'predicted-period',
+      confidence: rangeType === 'predicted' ? 0.6 : 1.0
+    });
     
-    for (const r of orderedRanges){
-      // 经期判断：根据 rangeType 确定类型
-      if (date>=r.periodStart && date<=r.periodEnd) {
-        let type;
-        if (r.rangeType === 'user-input') {
-          type = 'period'; // 用户输入的实际经期
-          console.log('🩸 用户输入经期匹配:', {
-            date: this.formatDate(date),
-            periodStart: this.formatDate(r.periodStart),
-            periodEnd: this.formatDate(r.periodEnd),
-            rangeType: r.rangeType
-          });
-        } else if (r.rangeType === 'predicted') {
-          type = 'predicted-period'; // 系统预测经期
-          console.log('🔮 预测经期匹配:', {
-            date: this.formatDate(date),
-            periodStart: this.formatDate(r.periodStart),
-            periodEnd: this.formatDate(r.periodEnd),
-            rangeType: r.rangeType
-          });
-        } else {
-          // 向后兼容：如果没有 rangeType，使用原有逻辑
-          type = r.isAnchor ? 'period' : 'predicted-period';
-        }
-        return visibility[type] ? type : 'normal';
+    // 2. 计算下一个经期开始时间
+    const nextPeriodStart = new Date(periodStart.getTime() + cycleLength * 86400000);
+    
+    // 3. 计算排卵日（下次经期前14天）
+    const ovulationDate = new Date(nextPeriodStart.getTime() - cfg.ovulationDay.default * 86400000);
+    
+    // 4. 计算易孕期（排卵日前5天到后1天）
+    const fertileStart = new Date(ovulationDate.getTime() - cfg.fertileWindow.beforeOvulation * 86400000);
+    const fertileEnd = new Date(ovulationDate.getTime() + cfg.fertileWindow.afterOvulation * 86400000);
+    
+    // 5. 前安全期范围（经期结束第二天到易孕期开始前一天）
+    const safeBeforeStart = new Date(periodEnd.getTime() + 86400000);
+    const safeBeforeEnd = new Date(fertileStart.getTime() - 86400000);
+    
+    // 确保前安全期范围存在且有效
+    if (safeBeforeStart <= safeBeforeEnd) {
+        ranges.push({ 
+        periodStart: safeBeforeStart,
+        periodEnd: safeBeforeEnd,
+        ovulation: null,
+        fertileStart: null,
+        fertileEnd: null,
+        rangeType: 'predicted',
+        stateType: 'safe-before',
+        confidence: 0.8
+      });
+      console.log('📊 生成前安全期范围:', {
+        start: this.formatDate(safeBeforeStart),
+        end: this.formatDate(safeBeforeEnd),
+        days: Math.ceil((safeBeforeEnd - safeBeforeStart) / 86400000) + 1
+      });
+    } else {
+      console.warn('⚠️ 前安全期范围无效:', {
+        safeBeforeStart: this.formatDate(safeBeforeStart),
+        safeBeforeEnd: this.formatDate(safeBeforeEnd),
+        periodEnd: this.formatDate(periodEnd),
+        fertileStart: this.formatDate(fertileStart)
+      });
+    }
+    
+    // 6. 易孕期范围
+    ranges.push({
+      periodStart: fertileStart,
+      periodEnd: fertileEnd,
+      ovulation: ovulationDate,
+      fertileStart: fertileStart,
+      fertileEnd: fertileEnd,
+      rangeType: 'predicted',
+      stateType: 'fertile',
+      confidence: 0.7
+    });
+    
+    // 7. 排卵日范围（单独的范围，优先级更高）
+    ranges.push({
+      periodStart: ovulationDate,
+      periodEnd: ovulationDate,
+      ovulation: ovulationDate,
+      fertileStart: fertileStart,
+      fertileEnd: fertileEnd,
+      rangeType: 'predicted',
+      stateType: 'ovulation',
+      confidence: 0.7
+    });
+    
+    // 8. 后安全期范围（易孕期结束第二天到下次经期开始前一天）
+    const safeAfterStart = new Date(fertileEnd.getTime() + 86400000);
+    const safeAfterEnd = new Date(nextPeriodStart.getTime() - 86400000);
+    
+    // 确保后安全期范围存在且有效
+    if (safeAfterStart <= safeAfterEnd) {
+      ranges.push({
+        periodStart: safeAfterStart,
+        periodEnd: safeAfterEnd,
+        ovulation: null,
+        fertileStart: null,
+        fertileEnd: null,
+        rangeType: 'predicted',
+        stateType: 'safe-after',
+        confidence: 0.8
+      });
+      console.log('📊 生成后安全期范围:', {
+        start: this.formatDate(safeAfterStart),
+        end: this.formatDate(safeAfterEnd),
+        days: Math.ceil((safeAfterEnd - safeAfterStart) / 86400000) + 1
+      });
+    } else {
+      console.warn('⚠️ 后安全期范围无效:', {
+          safeAfterStart: this.formatDate(safeAfterStart),
+          safeAfterEnd: this.formatDate(safeAfterEnd),
+        fertileEnd: this.formatDate(fertileEnd),
+        nextPeriodStart: this.formatDate(nextPeriodStart)
+      });
+    }
+    
+    // 9. 填补间隙：如果前安全期无效，扩展经期到易孕期开始前
+    if (!(safeBeforeStart <= safeBeforeEnd)) {
+      console.warn('🔧 填补前安全期间隙：扩展经期范围');
+      // 找到经期范围并扩展
+      const periodRange = ranges.find(r => r.stateType === 'period' || r.stateType === 'predicted-period');
+      if (periodRange) {
+        periodRange.periodEnd = new Date(fertileStart.getTime() - 86400000);
+        console.log('🔧 经期范围已扩展到:', this.formatDate(periodRange.periodEnd));
       }
-      // 排卵日（最高优先级，覆盖易孕期）
-      if (this.isSameDay(date, r.ovulation)) {
-        return visibility.ovulation ? 'ovulation' : 'normal';
+    }
+    
+    // 10. 填补间隙：如果后安全期无效，扩展易孕期到下次经期前
+    if (!(safeAfterStart <= safeAfterEnd)) {
+      console.warn('🔧 填补后安全期间隙：扩展易孕期范围');
+      // 找到易孕期范围并扩展
+      const fertileRange = ranges.find(r => r.stateType === 'fertile');
+      if (fertileRange) {
+        fertileRange.periodEnd = new Date(nextPeriodStart.getTime() - 86400000);
+        console.log('🔧 易孕期范围已扩展到:', this.formatDate(fertileRange.periodEnd));
       }
-      // 易孕期（排卵日前5天+后1天）
-      if (date>=r.fertileStart && date<=r.fertileEnd) {
-        return visibility.fertile ? 'fertile' : 'normal';
-      }
-      // 前安全期（经期结束到易孕期开始）
-      if (date > r.periodEnd && date < r.fertileStart) {
-        console.log('前安全期判断:', {
-          date: this.formatDate(date),
-          periodEnd: this.formatDate(r.periodEnd),
-          fertileStart: this.formatDate(r.fertileStart),
-          isVisible: visibility['safe-before']
+    }
+    
+    console.log('📊 生成完整状态范围:', {
+      periodRange: `${this.formatDate(periodStart)} - ${this.formatDate(periodEnd)}`,
+      safeBeforeRange: safeBeforeStart <= safeBeforeEnd ? `${this.formatDate(safeBeforeStart)} - ${this.formatDate(safeBeforeEnd)}` : '已填补',
+      fertileRange: `${this.formatDate(fertileStart)} - ${this.formatDate(fertileEnd)}`,
+      ovulationDate: this.formatDate(ovulationDate),
+      safeAfterRange: safeAfterStart <= safeAfterEnd ? `${this.formatDate(safeAfterStart)} - ${this.formatDate(safeAfterEnd)}` : '已填补',
+      totalRanges: ranges.length
+    });
+    
+    return ranges;
+  },
+
+  /**
+   * 基础预测范围生成（当智能预测不可用时的备选方案）
+   */
+  generateBasicPredictionRanges(year, month, cfg) {
+    console.log('📊 使用基础预测算法...');
+    
+    const firstDay = new Date(year, month-1, 1);
+    const lastDay = new Date(year, month, 0);
+    const ranges = [];
+    
+    // 获取最后一个完成的经期作为基准
+    const lastRecord = this.getLastCompletedPeriod();
+    
+    let basePeriodDate, baseCycleLength, basePeriodLength;
+    
+    if (lastRecord) {
+      // 有历史记录，使用历史数据
+      basePeriodDate = new Date(lastRecord.startDate);
+      baseCycleLength = lastRecord.cycleLength || 28;
+      basePeriodLength = lastRecord.periodLength || 5;
+      console.log('📊 使用历史经期记录作为基准:', {
+        startDate: lastRecord.startDate,
+        cycleLength: baseCycleLength,
+        periodLength: basePeriodLength
+      });
+    } else {
+      // 没有历史记录，使用settings中的数据或默认值
+      const { lastPeriod, cycleLength } = this.data.settings;
+      if (lastPeriod) {
+        basePeriodDate = new Date(lastPeriod);
+        baseCycleLength = cycleLength || 28;
+        basePeriodLength = cfg.cycleParameters.menstrualPeriod.duration.average || 5;
+        console.log('📊 使用设置中的经期数据作为基准:', {
+          lastPeriod: lastPeriod,
+          cycleLength: baseCycleLength,
+          periodLength: basePeriodLength
         });
-        return visibility['safe-before'] ? 'safe-before' : 'normal';
-      }
-      // 后安全期（易孕期结束到下次经期开始）
-      // 计算下一个周期的经期开始日期
-      const nextPeriodStart = new Date(r.periodStart.getTime() + cycleLength * 86400000);
-      
-      if (date > r.fertileEnd && date < nextPeriodStart) {
-        console.log('后安全期判断:', {
-          date: this.formatDate(date),
-          fertileEnd: this.formatDate(r.fertileEnd),
-          currentPeriodStart: this.formatDate(r.periodStart),
-          nextPeriodStart: this.formatDate(nextPeriodStart),
-          isVisible: visibility['safe-after'],
-          condition1: date > r.fertileEnd,
-          condition2: date < nextPeriodStart
-        });
-        return visibility['safe-after'] ? 'safe-after' : 'normal';
-      }
-      
-      // 调试：检查为什么后安全期没有被识别
-      if (date > r.fertileEnd) {
-        const nextPeriodStart = new Date(r.periodStart.getTime() + cycleLength * 86400000);
-        console.log('日期在易孕期结束后，但不在后安全期内:', {
-          date: this.formatDate(date),
-          fertileEnd: this.formatDate(r.fertileEnd),
-          currentPeriodStart: this.formatDate(r.periodStart),
-          nextPeriodStart: this.formatDate(nextPeriodStart),
-          reason: date >= nextPeriodStart ? '日期已经到达或超过下次经期开始' : '其他原因'
-        });
-      }
-      
-      // 调试：检查后安全期分类结果
-      if (date > r.fertileEnd && date < nextPeriodStart) {
-        console.log('🎯 后安全期分类成功:', {
-          date: this.formatDate(date),
-          fertileEnd: this.formatDate(r.fertileEnd),
-          nextPeriodStart: this.formatDate(nextPeriodStart)
+      } else {
+        // 完全没有数据，使用今天作为基准生成示例数据
+        basePeriodDate = new Date();
+        basePeriodDate.setDate(basePeriodDate.getDate() - 15); // 假设15天前有经期
+        baseCycleLength = 28;
+        basePeriodLength = 5;
+        console.log('📊 没有任何经期数据，使用默认基准生成示例:', {
+          basePeriodDate: this.formatDate(basePeriodDate),
+          cycleLength: baseCycleLength,
+          periodLength: basePeriodLength
         });
       }
     }
-    return 'normal'; // 普通日
+    
+    // 首先处理settings中的用户输入（如果有的话）
+    if (this.data.settings.lastPeriod) {
+      const userStartDate = new Date(this.data.settings.lastPeriod);
+      const userEndDate = this.data.settings.periodEndDate ? 
+            new Date(this.data.settings.periodEndDate) : 
+        new Date(userStartDate.getTime() + (basePeriodLength - 1) * 86400000);
+      
+      // 检查是否在当前月份范围内
+      if (userStartDate <= lastDay && userEndDate >= firstDay) {
+        // 使用新的完整状态生成方法
+        const userCompleteRanges = this.generateCompleteStateRangesForPeriod(
+          userStartDate, 
+          userEndDate, 
+          baseCycleLength, 
+          'user-input', 
+          cfg
+        );
+        
+        // 为用户输入的经期添加source标识
+        userCompleteRanges.forEach(range => {
+          range.source = 'settings';
+        });
+        
+        // 将生成的完整状态范围添加到总范围中
+        ranges.push(...userCompleteRanges);
+        
+        console.log('📊 基础预测添加用户输入的完整状态范围:', {
+          source: 'settings',
+          periodStart: this.formatDate(userStartDate),
+          periodEnd: this.formatDate(userEndDate),
+          generatedRanges: userCompleteRanges.length,
+          rangeTypes: userCompleteRanges.map(r => r.stateType)
+        });
+      }
+    }
+    
+    // 生成基础预测（扩展到足够覆盖当前月份的范围）
+    // 计算需要生成多少个周期来覆盖当前月份
+    const monthStart = firstDay.getTime();
+    const monthEnd = lastDay.getTime();
+    const basePeriodTime = basePeriodDate.getTime();
+    
+    // 计算起始范围：从基准日期向前推算到月份开始前
+    const cycleMs = baseCycleLength * 86400000;
+    let startCycles = Math.floor((basePeriodTime - monthStart) / cycleMs) + 2;
+    let endCycles = Math.ceil((monthEnd - basePeriodTime) / cycleMs) + 2;
+    
+    // 确保生成足够的范围覆盖整个月份及前后缓冲
+    // 向前至少3个周期，向后至少6个周期，确保兜底逻辑有足够的数据
+    startCycles = Math.max(startCycles, 3);
+    endCycles = Math.max(endCycles, 6);
+    
+    console.log('📊 基础预测范围计算:', {
+      basePeriodDate: this.formatDate(basePeriodDate),
+      monthStart: this.formatDate(firstDay),
+      monthEnd: this.formatDate(lastDay),
+      startCycles: -startCycles,
+      endCycles: endCycles,
+      totalCycles: startCycles + endCycles + 1
+    });
+    
+        for (let i = -startCycles; i <= endCycles; i++) {
+      const predictedStart = new Date(basePeriodDate);
+      predictedStart.setDate(predictedStart.getDate() + i * baseCycleLength);
+      
+      const predictedEnd = new Date(predictedStart);
+      predictedEnd.setDate(predictedEnd.getDate() + basePeriodLength - 1);
+      
+      // 检查整个周期是否与显示月份有交集
+      // 计算完整周期范围（从经期开始到下一个经期开始前）
+      const cycleStart = predictedStart;
+      const cycleEnd = new Date(predictedStart.getTime() + (baseCycleLength - 1) * 86400000);
+      
+      console.log(`🔍 检查周期 ${i} 交集:`, {
+        cycleRange: `${this.formatDate(cycleStart)} - ${this.formatDate(cycleEnd)}`,
+        monthRange: `${this.formatDate(firstDay)} - ${this.formatDate(lastDay)}`,
+        hasIntersection: cycleStart <= lastDay && cycleEnd >= firstDay
+      });
+      
+      if (cycleStart <= lastDay && cycleEnd >= firstDay) {
+        // 避免与用户输入重复
+        const isDuplicate = ranges.some(r => 
+          r.rangeType === 'user-input' && 
+          this.isSameDay(predictedStart, r.periodStart)
+        );
+        
+        if (!isDuplicate) {
+          // 使用新的完整状态生成方法
+          const completeRanges = this.generateCompleteStateRangesForPeriod(
+            predictedStart, 
+            predictedEnd, 
+            baseCycleLength, 
+            'predicted', 
+            cfg
+          );
+          
+          // 将生成的完整状态范围添加到总范围中
+          ranges.push(...completeRanges);
+          
+          console.log('📊 基础预测添加完整状态范围:', {
+            periodStart: this.formatDate(predictedStart),
+            periodEnd: this.formatDate(predictedEnd),
+            generatedRanges: completeRanges.length,
+            rangeTypes: completeRanges.map(r => r.stateType)
+          });
+        }
+      }
+    }
+        
+        return ranges;
   },
+
+  // ================ 预测置信度和备选方案显示 ================
+  
+  /**
+   * 获取预测信息摘要，用于UI显示
+   */
+  getPredictionSummary() {
+    const prediction = this.data.intelligentPrediction.lastPrediction;
+    if (!prediction) {
+      return {
+        hasPrediction: false,
+        message: '暂无预测数据'
+      };
+    }
+    
+    const confidence = Math.round(prediction.confidence * 100);
+    const confidenceLevel = this.getConfidenceLevel(prediction.confidence);
+    
+    return {
+      hasPrediction: true,
+      nextPeriodDate: prediction.nextPeriodDate,
+      confidence: confidence,
+      confidenceLevel: confidenceLevel,
+      confidenceColor: this.getConfidenceColor(prediction.confidence),
+      method: this.getPredictionMethodName(prediction.predictionMethod),
+      alternatives: prediction.alternatives || [],
+      recommendations: prediction.recommendations || []
+    };
+  },
+
+  /**
+   * 获取置信度等级描述
+   */
+  getConfidenceLevel(confidence) {
+    if (confidence >= 0.8) return '高';
+    if (confidence >= 0.6) return '中';
+    if (confidence >= 0.4) return '较低';
+    return '低';
+  },
+
+  /**
+   * 获取置信度对应的颜色
+   */
+  getConfidenceColor(confidence) {
+    if (confidence >= 0.8) return '#10b981'; // 绿色
+    if (confidence >= 0.6) return '#f59e0b'; // 橙色
+    if (confidence >= 0.4) return '#ef4444'; // 红色
+    return '#6b7280'; // 灰色
+  },
+
+  /**
+   * 获取预测方法的友好名称
+   */
+  getPredictionMethodName(method) {
+    const methodNames = {
+      'intelligent_fusion': '智能融合算法',
+      'random_forest': '随机森林算法',
+      'statistical': '统计模型',
+      'pattern_based': '模式识别',
+      'basic_cycle_average': '基础周期平均'
+    };
+    return methodNames[method] || '未知算法';
+  },
+
+  /**
+   * 格式化备选预测方案
+   */
+  formatAlternatives(alternatives) {
+    if (!alternatives || alternatives.length === 0) {
+      return [];
+    }
+    
+    return alternatives.map(alt => ({
+      date: alt.date,
+      probability: Math.round(alt.probability * 100),
+      reason: alt.reason,
+      daysDiff: this.calculateDaysDiff(alt.date, new Date())
+    })).sort((a, b) => b.probability - a.probability);
+  },
+
+  /**
+   * 计算日期差异
+   */
+  calculateDaysDiff(date1, date2) {
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return Math.round((d1 - d2) / (1000 * 60 * 60 * 24));
+  },
+
+  /**
+   * 显示预测详情弹窗
+   */
+  showPredictionDetails() {
+    const summary = this.getPredictionSummary();
+    if (!summary.hasPrediction) {
+      wx.showToast({ title: '暂无预测数据', icon: 'none' });
+      return;
+    }
+    
+    const alternatives = this.formatAlternatives(summary.alternatives);
+    let content = `预测方法：${summary.method}\n`;
+    content += `置信度：${summary.confidence}% (${summary.confidenceLevel})\n`;
+    content += `预测日期：${summary.nextPeriodDate}\n`;
+    
+    if (alternatives.length > 0) {
+      content += `\n备选方案：\n`;
+      alternatives.slice(0, 3).forEach(alt => {
+        content += `• ${alt.date} (${alt.probability}%) - ${alt.reason}\n`;
+      });
+    }
+    
+    if (summary.recommendations.length > 0) {
+      content += `\n建议：\n`;
+      summary.recommendations.slice(0, 2).forEach(rec => {
+        content += `• ${rec}\n`;
+      });
+    }
+    
+    wx.showModal({
+      title: '智能预测详情',
+      content: content,
+      showCancel: false,
+      confirmText: '知道了'
+    });
+  },
+
+  /**
+   * 切换预测信息显示设置
+   */
+  togglePredictionDisplay(type) {
+    if (type === 'confidence') {
+      this.setData({
+        'intelligentPrediction.showConfidence': !this.data.intelligentPrediction.showConfidence
+      });
+    } else if (type === 'alternatives') {
+      this.setData({
+        'intelligentPrediction.showAlternatives': !this.data.intelligentPrediction.showAlternatives
+      });
+    }
+    
+    // 保存设置到本地存储
+    wx.setStorageSync('prediction_display_settings', {
+      showConfidence: this.data.intelligentPrediction.showConfidence,
+      showAlternatives: this.data.intelligentPrediction.showAlternatives
+    });
+  },
+
+  /**
+   * 加载预测显示设置
+   */
+  loadPredictionDisplaySettings() {
+    try {
+      const settings = wx.getStorageSync('prediction_display_settings');
+      if (settings) {
+        this.setData({
+          'intelligentPrediction.showConfidence': settings.showConfidence !== false,
+          'intelligentPrediction.showAlternatives': settings.showAlternatives !== false
+        });
+      }
+    } catch (error) {
+      console.error('❌ 加载预测显示设置失败:', error);
+    }
+  },
+  
+  /**
+   * 清理所有历史状态（重置）
+   */
+  clearAllHistoricalStates() {
+    try {
+      wx.removeStorageSync('historical_day_states');
+      console.log('🧹 清理所有历史状态');
+    } catch (error) {
+      console.error('❌ 清理历史状态失败:', error);
+    }
+  },
+  
+  /**
+   * 重新计算预测（当用户结束经期时调用）
+   */
+  recalculatePredictions() {
+    console.log('🔄 重新计算预测...');
+    
+    // 清除预测缓存
+    this.setData({
+      'intelligentPrediction.lastPrediction': null,
+      'intelligentPrediction.confidence': 0,
+      'intelligentPrediction.alternatives': [],
+      'intelligentPrediction.recommendations': []
+    });
+    
+    // 刷新当前日历视图，这会触发新的预测计算
+    const { year, month } = this.data.calendar;
+    this.buildCalendar(year, month);
+    
+    console.log('✅ 预测重新计算完成');
+  },
+
+  // ================ 历史状态保存系统 ================
+  
+  /**
+   * 保存某日期的历史状态
+   * @param {string} date - 日期字符串 YYYY-MM-DD
+   * @param {string} state - 状态：period, ovulation, fertile, safe-before, safe-after
+   */
+  saveHistoricalDayState(date, state) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      
+      // 只保存非normal状态
+      if (state && state !== 'normal') {
+        historicalStates[date] = {
+          state: state,
+          savedAt: new Date().toISOString()
+        };
+        
+        wx.setStorageSync('historical_day_states', historicalStates);
+        console.log('💾 保存历史状态:', { date, state });
+      }
+    } catch (error) {
+      console.error('❌ 保存历史状态失败:', error);
+    }
+  },
+  
+  /**
+   * 获取某日期的历史状态
+   * @param {string} date - 日期字符串 YYYY-MM-DD
+   * @returns {string|null} 状态或null
+   */
+  getHistoricalDayState(date) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      const stateData = historicalStates[date];
+      
+      if (stateData && stateData.state) {
+        console.log('📚 读取历史状态:', { date, state: stateData.state });
+        return stateData.state;
+      }
+      
+      return null;
+    } catch (error) {
+      console.error('❌ 读取历史状态失败:', error);
+      return null;
+    }
+  },
+  
+  /**
+   * 清理历史状态（当用户结束经期时，重新计算相关日期的状态）
+   * @param {string} fromDate - 开始日期
+   * @param {string} toDate - 结束日期  
+   */
+  clearHistoricalStatesInRange(fromDate, toDate) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      const start = new Date(fromDate);
+      const end = new Date(toDate);
+      
+      let clearedCount = 0;
+      Object.keys(historicalStates).forEach(date => {
+        const dateObj = new Date(date);
+        if (dateObj >= start && dateObj <= end) {
+          delete historicalStates[date];
+          clearedCount++;
+        }
+      });
+      
+      if (clearedCount > 0) {
+        wx.setStorageSync('historical_day_states', historicalStates);
+        console.log('🧹 清理历史状态:', { fromDate, toDate, clearedCount });
+      }
+    } catch (error) {
+      console.error('❌ 清理历史状态失败:', error);
+    }
+  },
+
+  /**
+   * 处理月经日期变更
+   * @param {string} field - 变更的字段名
+   * @param {string} oldValue - 旧值
+   * @param {string} newValue - 新值
+   */
+  handlePeriodDateChange(field, oldValue, newValue) {
+    console.log('🔄 处理月经日期变更:', { field, oldValue, newValue });
+    
+    try {
+      // 获取当前设置
+      const settings = this.data.settings;
+      const lastPeriod = field === 'lastPeriod' ? newValue : settings.lastPeriod;
+      const periodEndDate = field === 'periodEndDate' ? newValue : settings.periodEndDate;
+      
+      // 如果有完整的经期范围，清理这个范围的历史状态
+      if (lastPeriod && periodEndDate) {
+        console.log('🧹 清理经期范围历史状态:', { start: lastPeriod, end: periodEndDate });
+        this.clearHistoricalStatesInRange(lastPeriod, periodEndDate);
+        
+        // 重新保存正确的经期状态
+        this.saveHistoricalStatesInRange(lastPeriod, periodEndDate, 'period');
+        
+        // 重新计算经期后的历史状态
+        const cycleLength = settings.cycleLength || 28;
+        const periodLength = Math.ceil((new Date(periodEndDate) - new Date(lastPeriod)) / 86400000) + 1;
+        
+        this.calculateAndSaveHistoricalStatesAfterPeriod(
+          periodEndDate,
+          lastPeriod,
+          cycleLength,
+          periodLength
+        );
+      } else if (lastPeriod && !periodEndDate) {
+        // 只有开始日期，清理这一天的历史状态
+        console.log('🧹 清理单日历史状态:', lastPeriod);
+        this.clearHistoricalStatesInRange(lastPeriod, lastPeriod);
+        this.saveHistoricalDayState(lastPeriod, 'period');
+      }
+      
+      // 如果是修改了旧值，也要清理旧值的历史状态
+      if (oldValue && oldValue !== newValue) {
+        if (field === 'lastPeriod' && oldValue) {
+          console.log('🧹 清理旧的经期开始日期历史状态:', oldValue);
+          this.clearHistoricalStatesInRange(oldValue, oldValue);
+        } else if (field === 'periodEndDate' && oldValue) {
+          console.log('🧹 清理旧的经期结束日期历史状态:', oldValue);
+          this.clearHistoricalStatesInRange(oldValue, oldValue);
+        }
+      }
+      
+    } catch (error) {
+      console.error('❌ 处理月经日期变更失败:', error);
+    }
+  },
+
+  /**
+   * 保存指定日期范围的历史状态
+   * @param {string} fromDate - 开始日期
+   * @param {string} toDate - 结束日期
+   * @param {string} state - 状态类型
+   */
+  saveHistoricalStatesInRange(fromDate, toDate, state) {
+    try {
+      const start = new Date(fromDate);
+      const end = new Date(toDate);
+      const stateMap = {};
+      
+      const current = new Date(start);
+      while (current <= end) {
+        const dateStr = this.formatDate(current);
+        stateMap[dateStr] = state;
+        current.setDate(current.getDate() + 1);
+      }
+      
+      this.saveHistoricalStatesInBatch(stateMap);
+      console.log('💾 保存日期范围历史状态:', { fromDate, toDate, state, count: Object.keys(stateMap).length });
+    } catch (error) {
+      console.error('❌ 保存日期范围历史状态失败:', error);
+    }
+  },
+
+  /**
+   * 批量保存历史状态
+   * @param {Object} stateMap - 日期到状态的映射 {date: state}
+   */
+  saveHistoricalStatesInBatch(stateMap) {
+    try {
+      const historicalStates = wx.getStorageSync('historical_day_states') || {};
+      let savedCount = 0;
+      
+      for (const [date, state] of Object.entries(stateMap)) {
+        if (state && state !== 'normal') {
+          historicalStates[date] = {
+            state: state,
+            savedAt: new Date().toISOString()
+          };
+          savedCount++;
+        }
+      }
+      
+      wx.setStorageSync('historical_day_states', historicalStates);
+      console.log('💾 批量保存历史状态完成:', { savedCount, dates: Object.keys(stateMap) });
+    } catch (error) {
+      console.error('❌ 批量保存历史状态失败:', error);
+    }
+  },
+
+  /**
+   * 根据预测范围计算单日状态
+   * @param {Date} date - 日期对象
+   * @param {Object} range - 预测范围对象
+   * @param {number} cycleLength - 周期长度
+   * @returns {string} 状态：period, ovulation, fertile, safe-before, safe-after, normal
+   */
+  calculateDayStateFromRange(date, range, cycleLength = 28) {
+    const targetDate = new Date(date);
+    targetDate.setHours(0, 0, 0, 0);
+    
+    const periodStart = new Date(range.periodStart);
+    const periodEnd = new Date(range.periodEnd);
+    const ovulation = new Date(range.ovulation);
+    const fertileStart = new Date(range.fertileStart);
+    const fertileEnd = new Date(range.fertileEnd);
+    
+    periodStart.setHours(0, 0, 0, 0);
+    periodEnd.setHours(0, 0, 0, 0);
+    ovulation.setHours(0, 0, 0, 0);
+    fertileStart.setHours(0, 0, 0, 0);
+    fertileEnd.setHours(0, 0, 0, 0);
+    
+    // 经期
+    if (targetDate >= periodStart && targetDate <= periodEnd) {
+      return range.rangeType === 'user-input' ? 'period' : 'predicted-period';
+    }
+    
+    // 排卵日
+    if (targetDate.getTime() === ovulation.getTime()) {
+      return 'ovulation';
+    }
+    
+    // 易孕期
+    if (targetDate >= fertileStart && targetDate <= fertileEnd) {
+      return 'fertile';
+    }
+    
+    // 前安全期（经期结束到易孕期开始）
+    if (targetDate > periodEnd && targetDate < fertileStart) {
+      return 'safe-before';
+    }
+    
+      // 后安全期（易孕期结束到下次经期开始）
+    const nextPeriodStart = new Date(periodStart.getTime() + cycleLength * 86400000);
+    nextPeriodStart.setHours(0, 0, 0, 0);
+    
+    if (targetDate > fertileEnd && targetDate < nextPeriodStart) {
+      return 'safe-after';
+    }
+    
+    return 'normal';
+  },
+
+  /**
+   * 经期结束后计算并保存历史状态
+   * @param {string} periodEndDate - 经期结束日期 YYYY-MM-DD
+   * @param {string} basePeriodStart - 基准经期开始日期 YYYY-MM-DD
+   * @param {number} cycleLength - 周期长度，默认28天
+   * @param {number} periodLength - 经期长度，默认5天
+   */
+  calculateAndSaveHistoricalStatesAfterPeriod(periodEndDate, basePeriodStart, cycleLength = 28, periodLength = 5) {
+    try {
+      console.log('🔄 开始计算经期结束后的历史状态:', {
+        periodEndDate,
+        basePeriodStart,
+        cycleLength,
+        periodLength
+      });
+      
+      const periodEnd = new Date(periodEndDate);
+      const periodStart = new Date(basePeriodStart);
+      
+      // 构建预测范围对象
+      const range = {
+        periodStart: periodStart,
+        periodEnd: periodEnd,
+        rangeType: 'user-input'
+      };
+      
+      // 计算下一个预测经期开始日期
+      const nextPeriodStart = new Date(periodStart.getTime() + cycleLength * 86400000);
+      
+      // 计算排卵日（下次经期前14天）
+      const ovulation = new Date(nextPeriodStart.getTime() - 14 * 86400000);
+      
+      // 计算易孕期（排卵日前5天到后1天）
+      const fertileStart = new Date(ovulation.getTime() - 5 * 86400000);
+      const fertileEnd = new Date(ovulation.getTime() + 1 * 86400000);
+      
+      range.ovulation = ovulation;
+      range.fertileStart = fertileStart;
+      range.fertileEnd = fertileEnd;
+      
+      console.log('📊 预测范围计算完成:', {
+          nextPeriodStart: this.formatDate(nextPeriodStart),
+        ovulation: this.formatDate(ovulation),
+        fertileStart: this.formatDate(fertileStart),
+        fertileEnd: this.formatDate(fertileEnd)
+      });
+      
+      // 计算需要保存状态的日期范围（经期结束日的下一天到下次经期前一天）
+      const startDate = new Date(periodEnd.getTime() + 86400000); // 经期结束的下一天
+      const endDate = new Date(nextPeriodStart.getTime() - 86400000); // 下次经期前一天
+      
+      const stateMap = {};
+      const currentDate = new Date(startDate);
+      
+      // 逐日计算状态
+      while (currentDate <= endDate) {
+        const dateStr = this.formatDate(currentDate);
+        const state = this.calculateDayStateFromRange(currentDate, range, cycleLength);
+        
+        if (state !== 'normal') {
+          stateMap[dateStr] = state;
+        }
+        
+        // 移到下一天
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      
+      console.log('📅 计算的历史状态:', {
+        dateRange: `${this.formatDate(startDate)} 到 ${this.formatDate(endDate)}`,
+        statesCount: Object.keys(stateMap).length,
+        states: stateMap
+      });
+      
+      // 批量保存历史状态
+      this.saveHistoricalStatesInBatch(stateMap);
+      
+      console.log('✅ 经期结束后历史状态计算完成');
+      
+    } catch (error) {
+      console.error('❌ 计算经期结束后历史状态失败:', error);
+    }
+  },
+
   isToday(y,m,d){ const t = new Date(); return t.getFullYear()===y && (t.getMonth()+1)===m && t.getDate()===d; },
   isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); },
   formatDate(d){ const m=d.getMonth()+1, day=d.getDate(); return `${d.getFullYear()}-${m<10?'0'+m:m}-${day<10?'0'+day:day}`; },
@@ -1554,8 +3334,10 @@ Page({
     });
     this.recomputeAll(date.getFullYear(), date.getMonth()+1); 
   },
-  onDayTap(e){
+  async onDayTap(e){
     const date = e.currentTarget.dataset.date; if(!date) return;
+    
+    console.log('👆 用户点击日期:', date);
     
     // 检查是否是未来日期
     const selectedDate = new Date(date);
@@ -1574,8 +3356,55 @@ Page({
     this.setData({ 'calendar.days': days });
     this.syncQuickState(date);
     
+    // === 添加日期分类调试信息 ===
+    try {
+      console.log('🔍 === 开始分析点击的日期 ===');
+      const cfg = this.data._mcConfig;
+      const { lastPeriod, cycleLength } = this.data.settings;
+      const periodDays = cfg.cycleParameters.menstrualPeriod.duration.average;
+      const { year, month } = this.data.calendar;
+      
+      // 重新生成ranges来分析这个日期
+      const ranges = await this.generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg);
+      
+      // 分类这个特定日期
+      const classification = this.classifyDate(selectedDate, ranges);
+      
+      console.log('🎯 点击日期的最终分类结果:', {
+        date: date,
+        classification: classification,
+        chineseName: this.getClassificationChineseName(classification)
+      });
+      
+      // 显示给用户的提示
+      wx.showToast({
+        title: `${date}: ${this.getClassificationChineseName(classification)}`,
+        icon: 'none',
+        duration: 2000
+      });
+      
+    } catch (error) {
+      console.error('❌ 分析点击日期时出错:', error);
+    }
+    
     // === 加载该日期的爱爱记录 ===
     this.loadDayLoveRecords(date);
+  },
+  
+  /**
+   * 获取分类的中文名称
+   */
+  getClassificationChineseName(classification) {
+    const names = {
+      'period': '月经期',
+      'predicted-period': '预测经期',
+      'ovulation': '排卵日',
+      'fertile': '易孕期',
+      'safe-before': '前安全期',
+      'safe-after': '后安全期',
+      'normal': '普通日'
+    };
+    return names[classification] || '未知';
   },
   // 仍保留弹窗关闭方法，兼容旧逻辑
   closeDayEditor(){ this.setData({ 'dayEditor.show': false }); },
@@ -2472,7 +4301,25 @@ Page({
       console.error('加载提醒设置失败:', e);
     }
   },
-  onSettingDateChange(e){ const field = e.currentTarget.dataset.field; this.setData({ [`settings.${field}`]: e.detail.value }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
+  onSettingDateChange(e) {
+    const field = e.currentTarget.dataset.field;
+    const newValue = e.detail.value;
+    const oldValue = this.data.settings[field];
+    
+    console.log('📝 设置日期变更:', { field, oldValue, newValue });
+    
+    // 更新设置
+    this.setData({ [`settings.${field}`]: newValue });
+    this.saveSettings();
+    
+    // 如果是月经相关日期变更，需要清理相关历史状态
+    if (field === 'lastPeriod' || field === 'periodEndDate') {
+      this.handlePeriodDateChange(field, oldValue, newValue);
+    }
+    
+    const { year, month } = this.data.calendar;
+    this.recomputeAll(year, month);
+  },
   onSettingInput(e){ const field = e.currentTarget.dataset.field; const v = Number(e.detail.value || 0) || 28; this.setData({ [`settings.${field}`]: v }); this.saveSettings(); const { year, month } = this.data.calendar; this.recomputeAll(year, month); },
 
   onRecordPeriod(){ 

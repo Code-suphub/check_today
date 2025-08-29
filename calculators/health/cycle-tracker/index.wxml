@@ -31,8 +31,6 @@
           
           <text class="day-num" style="color: {{item.textColor || '#333'}};">{{item.day}}</text>
           
-          <!-- 排卵日花朵图标已完全移除 -->
-          
           <!-- 图案标记（叉号、点等） -->
           <view wx:if="{{item.patternElements && item.patternElements.length > 0}}" class="pattern-markers">
             <view wx:if="{{item.pattern === 'cross'}}" class="cross-pattern">
