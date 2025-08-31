@@ -166,71 +166,220 @@ class CyclePhase {
       console.log(`calculatePhaseRanges - 使用默认周期长度计算下次经期: ${nextPeriodStart}`);
     }
     
-    // 计算排卵期（优先使用手动设置的排卵日，否则从下次月经倒推）
-    let ovulationDate;
-    if (periodRecord.ovulationDate && periodRecord.isOvulationManual) {
-      // 使用手动设置的排卵日
-      ovulationDate = periodRecord.ovulationDate;
-    } else {
-      // 从下次月经倒推计算
-      ovulationDate = DateUtils.addDays(nextPeriodStart, -ovulationDay);
+    // 使用新的自适应阶段分配策略
+    const adaptiveRanges = CyclePhase.calculateAdaptivePhaseRanges(
+      periodRecord, 
+      nextPeriodStart, 
+      ranges[phaseType].end
+    );
+    
+    // 合并自适应计算的阶段范围
+    Object.assign(ranges, adaptiveRanges);
+
+    return ranges;
+  }
+
+  /**
+   * 计算自适应阶段分配
+   * @param {Object} periodRecord 经期记录
+   * @param {string} nextPeriodStart 下次经期开始日期
+   * @param {string} menstrualEnd 当前经期结束日期
+   * @returns {Object} 计算的阶段范围
+   */
+  static calculateAdaptivePhaseRanges(periodRecord, nextPeriodStart, menstrualEnd) {
+    const DateUtils = require('../utils/date-utils');
+    const cycleConfig = require('../config/cycle-config');
+    const adaptiveConfig = cycleConfig.parameters.adaptivePhaseAllocation;
+    
+    const ranges = {};
+    
+    console.log(`=== 自适应阶段分配开始 ===`);
+    console.log(`经期结束: ${menstrualEnd}, 下次经期开始: ${nextPeriodStart}`);
+    
+    // 计算总周期长度和经期后剩余时间
+    const totalCycleDays = DateUtils.daysBetween(periodRecord.startDate, nextPeriodStart);
+    const menstrualDuration = DateUtils.daysBetween(periodRecord.startDate, menstrualEnd) + 1;
+    const postMenstrualDays = totalCycleDays - menstrualDuration;
+    
+    console.log(`总周期长度: ${totalCycleDays}天, 经期持续: ${menstrualDuration}天, 经期后剩余: ${postMenstrualDays}天`);
+    
+    // 易孕期固定6天
+    const fertileFixedDays = cycleConfig.parameters.fertileWindow.fixedDuration;
+    const availableSafeDays = postMenstrualDays - fertileFixedDays;
+    
+    console.log(`易孕期固定: ${fertileFixedDays}天, 可分配安全期: ${availableSafeDays}天`);
+    
+    if (availableSafeDays <= 0) {
+      console.log(`警告: 可分配安全期天数不足，周期过短`);
+      return ranges;
     }
     
-    // 只有当排卵日不在经期内时才设置排卵期
-    const menstrualEnd = ranges[phaseType].end;
-    console.log(`calculatePhaseRanges - 排卵日: ${ovulationDate}, 经期结束: ${menstrualEnd}`);
-    console.log(`calculatePhaseRanges - 排卵日是否在经期后: ${new Date(ovulationDate) > new Date(menstrualEnd)}`);
+    // 分配前后安全期天数
+    const safeAllocation = CyclePhase.allocateSafePhaseDays(availableSafeDays, adaptiveConfig.safePhaseAllocation);
+    console.log(`安全期分配结果:`, safeAllocation);
     
-    if (new Date(ovulationDate) > new Date(menstrualEnd)) {
-      ranges[CyclePhase.PHASES.OVULATION] = {
-        start: ovulationDate,
-        end: ovulationDate
+    // 计算各阶段的具体日期范围
+    const menstrualEndNext = DateUtils.addDays(menstrualEnd, 1);
+    
+    // 前安全期
+    if (safeAllocation.safeBefore > 0) {
+      const safeBeforeStart = menstrualEndNext;
+      const safeBeforeEnd = DateUtils.addDays(safeBeforeStart, safeAllocation.safeBefore - 1);
+      
+      ranges[CyclePhase.PHASES.SAFE_BEFORE] = {
+        start: safeBeforeStart,
+        end: safeBeforeEnd
       };
-      console.log(`calculatePhaseRanges - 设置排卵期范围: ${ovulationDate}`);
+      console.log(`前安全期: ${safeBeforeStart} 到 ${safeBeforeEnd}`);
+    }
+    
+    // 易孕期（包含排卵期）
+    const fertileStart = safeAllocation.safeBefore > 0 ? 
+      DateUtils.addDays(ranges[CyclePhase.PHASES.SAFE_BEFORE].end, 1) : 
+      menstrualEndNext;
+    const fertileEnd = DateUtils.addDays(fertileStart, fertileFixedDays - 1);
+    
+    // 计算排卵日（易孕期中间位置）
+    const ovulationOffset = cycleConfig.parameters.fertileWindow.beforeOvulation;
+    const ovulationDate = DateUtils.addDays(fertileStart, ovulationOffset);
+    
+    ranges[CyclePhase.PHASES.OVULATION] = {
+      start: ovulationDate,
+      end: ovulationDate
+    };
+    
+    ranges[CyclePhase.PHASES.FERTILE] = {
+      start: fertileStart,
+      end: fertileEnd
+    };
+    
+    console.log(`易孕期: ${fertileStart} 到 ${fertileEnd}`);
+    console.log(`排卵日: ${ovulationDate}`);
+    
+    // 后安全期
+    if (safeAllocation.safeAfter > 0) {
+      const safeAfterStart = DateUtils.addDays(fertileEnd, 1);
+      const safeAfterEnd = DateUtils.addDays(nextPeriodStart, -1);
+      
+      ranges[CyclePhase.PHASES.SAFE_AFTER] = {
+        start: safeAfterStart,
+        end: safeAfterEnd
+      };
+      console.log(`后安全期: ${safeAfterStart} 到 ${safeAfterEnd}`);
+    }
+    
+    console.log(`=== 自适应阶段分配完成 ===`);
+    return ranges;
+  }
 
-      // 计算易孕期（使用配置参数）
-      const cycleConfig = require('../config/cycle-config');
-      const beforeDays = cycleConfig.parameters.fertileWindow.beforeOvulation;
-      const afterDays = cycleConfig.parameters.fertileWindow.afterOvulation;
+  /**
+   * 分配安全期天数
+   * @param {number} totalSafeDays 总的安全期天数
+   * @param {Object} allocationConfig 分配配置
+   * @returns {Object} 分配结果 {safeBefore, safeAfter}
+   */
+  static allocateSafePhaseDays(totalSafeDays, allocationConfig) {
+    const ratio = allocationConfig.safeBeforeRatio;
+    const roundingRules = allocationConfig.roundingRules;
+    
+    // 按比例计算
+    const safeBeforeFloat = totalSafeDays * ratio;
+    const safeAfterFloat = totalSafeDays * (1 - ratio);
+    
+    console.log(`按比例计算: 前安全期=${safeBeforeFloat.toFixed(2)}, 后安全期=${safeAfterFloat.toFixed(2)}`);
+    
+    let safeBefore, safeAfter;
+    
+    if (roundingRules.useSmartAllocation) {
+      // 智能分配：基于小数部分大小
+      const allocation = CyclePhase.smartRoundAllocation(safeBeforeFloat, safeAfterFloat, totalSafeDays);
+      safeBefore = allocation.safeBefore;
+      safeAfter = allocation.safeAfter;
+    } else {
+      // 传统分配：按配置的取整规则
+      safeBefore = CyclePhase.applyRoundingMethod(safeBeforeFloat, roundingRules.method);
+      safeAfter = totalSafeDays - safeBefore;
       
-      const fertileStart = DateUtils.addDays(ovulationDate, -beforeDays);
-      const fertileEnd = DateUtils.addDays(ovulationDate, afterDays);
-      
-      // 确保易孕期不与经期重叠
-      const adjustedFertileStart = new Date(fertileStart) > new Date(menstrualEnd) ? 
-        fertileStart : DateUtils.addDays(menstrualEnd, 1);
-      
-      if (new Date(adjustedFertileStart) <= new Date(fertileEnd)) {
-        ranges[CyclePhase.PHASES.FERTILE] = {
-          start: adjustedFertileStart,
-          end: fertileEnd
-        };
-
-        // 计算前安全期（月经结束后到易孕期开始前）
-        const safeBeforeStart = DateUtils.addDays(menstrualEnd, 1);
-        const safeBeforeEnd = DateUtils.addDays(adjustedFertileStart, -1);
-        
-        if (new Date(safeBeforeStart) <= new Date(safeBeforeEnd)) {
-          ranges[CyclePhase.PHASES.SAFE_BEFORE] = {
-            start: safeBeforeStart,
-            end: safeBeforeEnd
-          };
+      // 处理多余或缺少的天数
+      const diff = totalSafeDays - (safeBefore + safeAfter);
+      if (diff > 0) {
+        // 多出天数
+        if (roundingRules.extraDayPreference === 'safe_before') {
+          safeBefore += diff;
+        } else {
+          safeAfter += diff;
         }
-
-        // 计算后安全期（易孕期结束后到下次月经开始前）
-        const safeAfterStart = DateUtils.addDays(fertileEnd, 1);
-        const safeAfterEnd = DateUtils.addDays(nextPeriodStart, -1);
-        
-        if (new Date(safeAfterStart) <= new Date(safeAfterEnd)) {
-          ranges[CyclePhase.PHASES.SAFE_AFTER] = {
-            start: safeAfterStart,
-            end: safeAfterEnd
-          };
+      } else if (diff < 0) {
+        // 缺少天数
+        if (roundingRules.missingDayFrom === 'safe_before') {
+          safeBefore += diff; // diff是负数
+        } else {
+          safeAfter += diff;
         }
       }
     }
+    
+    // 确保非负数
+    safeBefore = Math.max(0, safeBefore);
+    safeAfter = Math.max(0, safeAfter);
+    
+    console.log(`最终分配: 前安全期=${safeBefore}天, 后安全期=${safeAfter}天`);
+    
+    return { safeBefore, safeAfter };
+  }
 
-    return ranges;
+  /**
+   * 智能取整分配
+   * @param {number} safeBeforeFloat 前安全期浮点数
+   * @param {number} safeAfterFloat 后安全期浮点数
+   * @param {number} totalDays 总天数
+   * @returns {Object} 分配结果
+   */
+  static smartRoundAllocation(safeBeforeFloat, safeAfterFloat, totalDays) {
+    const safeBeforeBase = Math.floor(safeBeforeFloat);
+    const safeAfterBase = Math.floor(safeAfterFloat);
+    const baseTotal = safeBeforeBase + safeAfterBase;
+    const extraDays = totalDays - baseTotal;
+    
+    const safeBeforeFraction = safeBeforeFloat - safeBeforeBase;
+    const safeAfterFraction = safeAfterFloat - safeAfterBase;
+    
+    console.log(`智能分配: 前安全期小数=${safeBeforeFraction.toFixed(3)}, 后安全期小数=${safeAfterFraction.toFixed(3)}, 多余天数=${extraDays}`);
+    
+    let safeBefore = safeBeforeBase;
+    let safeAfter = safeAfterBase;
+    
+    // 按小数部分大小分配多余天数
+    if (extraDays === 1) {
+      if (safeBeforeFraction > safeAfterFraction) {
+        safeBefore += 1;
+      } else {
+        safeAfter += 1;
+      }
+    } else if (extraDays === 2) {
+      safeBefore += 1;
+      safeAfter += 1;
+    }
+    
+    return { safeBefore, safeAfter };
+  }
+
+  /**
+   * 应用取整方法
+   * @param {number} value 浮点数值
+   * @param {string} method 取整方法
+   * @returns {number} 取整后的值
+   */
+  static applyRoundingMethod(value, method) {
+    switch (method) {
+      case 'floor':
+        return Math.floor(value);
+      case 'ceil':
+        return Math.ceil(value);
+      case 'round':
+      default:
+        return Math.round(value);
+    }
   }
 
   /**

@@ -11,7 +11,7 @@ const CyclePhase = require('../models/cycle-phase');
 class CalendarCalculator {
   
   constructor() {
-    this.weekStartsOn = 1; // 周一开始
+    this.weekStartsOn = 0; // 周日开始
   }
 
   /**

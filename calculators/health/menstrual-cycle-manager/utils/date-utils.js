@@ -222,7 +222,7 @@ class DateUtils {
    * @param {number} weekStartsOn 一周开始于周几（0=周日，1=周一）
    * @returns {Object[]} 日历网格数据
    */
-  static generateCalendarGrid(year, month, weekStartsOn = 1) {
+  static generateCalendarGrid(year, month, weekStartsOn = 0) {
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
     const daysInMonth = lastDay.getDate();
@@ -232,8 +232,10 @@ class DateUtils {
     
     // 调整周开始日
     if (weekStartsOn === 1) {
+      // 周一开始：周日=6, 周一=0, 周二=1, ..., 周六=5
       firstDayOfWeek = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
     }
+    // 如果weekStartsOn === 0（周日开始），firstDayOfWeek保持原值
     
     const calendarDays = [];
     

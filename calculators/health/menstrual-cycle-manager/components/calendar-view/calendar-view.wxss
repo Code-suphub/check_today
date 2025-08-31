@@ -53,13 +53,13 @@
 
 /* 星期标题 */
 .weekdays {
-  display: flex;
-  margin-bottom: 20rpx;
-  padding: 0 10rpx;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4rpx;
+  margin: 0 -2rpx 20rpx -2rpx; /* 与日历网格对齐 */
 }
 
 .weekday {
-  flex: 1;
   text-align: center;
   font-size: 26rpx;
   color: #999;
@@ -69,12 +69,13 @@
 
 /* 日历网格 */
 .calendar-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4rpx;
+  margin: 0 -2rpx; /* 抵消grid gap的视觉效果 */
 }
 
 .day-cell {
-  width: calc(100% / 7);
   height: 100rpx;
   display: flex;
   flex-direction: column;
@@ -83,9 +84,9 @@
   position: relative;
   border: 2rpx solid transparent;
   border-radius: 12rpx;
-  margin: 2rpx;
   transition: all 0.2s ease;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .day-cell:active {

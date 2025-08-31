@@ -126,11 +126,12 @@ module.exports = {
       }
     },
 
-    // 易孕期
+    // 易孕期配置
     fertileWindow: {
-      beforeOvulation: 3, // 排卵前3天
-      afterOvulation: 2,  // 排卵后2天
-      total: 6
+      beforeOvulation: 3,    // 排卵前3天
+      afterOvulation: 2,     // 排卵后2天
+      fixedDuration: 6,      // 固定6天总长度
+      total: 6               // 兼容性保留
     },
 
     // 预测置信度阈值
@@ -154,6 +155,29 @@ module.exports = {
       allowEdit: false,              // 是否允许编辑排卵日
       showInLegend: true,           // 是否在图例中显示排卵期
       showSetButton: false           // 是否显示"设为排卵日"按钮
+    },
+
+    // 自适应阶段分配配置
+    adaptivePhaseAllocation: {
+      // 安全期分配策略
+      safePhaseAllocation: {
+        method: 'proportional',  // 'proportional' | 'fixed_before' | 'fixed_after'
+        
+        // 比例分配（前安全期占剩余安全期时间的比例）
+        safeBeforeRatio: 0.4,   // 前安全期占40%
+        // 后安全期自动 = 1 - safeBeforeRatio = 60%
+        
+        // 取整规则
+        roundingRules: {
+          method: 'round',                    // 'round' | 'floor' | 'ceil'
+          extraDayPreference: 'safe_after',   // 多1天给谁：'safe_before' | 'safe_after'
+          missingDayFrom: 'safe_before',      // 少1天从谁减：'safe_before' | 'safe_after'
+          
+          // 智能分配：基于小数部分大小
+          useSmartAllocation: true,           // 是否启用智能分配
+          // 如果true，忽略上面的preference，按小数部分大小分配多余天数
+        }
+      }
     }
   },
 

@@ -346,6 +346,16 @@ Page({
   async onPeriodStart(event) {
     const { date } = event.currentTarget.dataset;
     
+    // 检查是否为未来日期
+    const DateUtils = require('./utils/date-utils');
+    if (DateUtils.isFuture(date)) {
+      wx.showToast({
+        title: '不能设置未来日期的经期',
+        icon: 'error'
+      });
+      return;
+    }
+    
     try {
       await this.periodDataService.startPeriod(date);
       wx.showToast({
@@ -376,6 +386,16 @@ Page({
    */
   async onPeriodEnd(event) {
     const { date } = event.currentTarget.dataset;
+    
+    // 检查是否为未来日期
+    const DateUtils = require('./utils/date-utils');
+    if (DateUtils.isFuture(date)) {
+      wx.showToast({
+        title: '不能设置未来日期的经期',
+        icon: 'error'
+      });
+      return;
+    }
     
     try {
       await this.periodDataService.endPeriod(date);
@@ -478,16 +498,24 @@ Page({
         }
       }
       
+      // 检查是否为未来日期
+      const DateUtils = require('./utils/date-utils');
+      const isFutureDate = DateUtils.isFuture(selectedDate);
+      
+      // 检查经期结束按钮的可用性
+      const canEndPeriod = this.checkCanEndPeriod(selectedDate, ongoingPeriod);
+      
       // 扩展dateInfo
       const extendedDateInfo = {
         ...dateInfo,
         isPeriodStart: isPeriodStart,
-        isPeriodEnd: isPeriodEnd
+        isPeriodEnd: isPeriodEnd,
+        canEndPeriod: canEndPeriod,
+        isFutureDate: isFutureDate
       };
       
       this.setData({
-        selectedDateInfo: extendedDateInfo,
-        canEndPeriod: !!ongoingPeriod
+        selectedDateInfo: extendedDateInfo
       });
       console.log('更新选中日期信息 - 选中日期信息:', extendedDateInfo);
       
@@ -549,6 +577,37 @@ Page({
     } catch (error) {
       console.error('更新选中日期信息失败:', error);
     }
+  },
+
+  /**
+   * 检查是否可以设置经期结束
+   * @param {string} selectedDate 选中日期
+   * @param {Object} ongoingPeriod 正在进行的经期记录
+   * @returns {boolean} 是否可以结束经期
+   */
+  checkCanEndPeriod(selectedDate, ongoingPeriod) {
+    if (!ongoingPeriod) {
+      return false; // 没有正在进行的经期
+    }
+    
+    const cycleConfig = require('./config/cycle-config');
+    const maxDuration = cycleConfig.parameters.menstrualDuration.max;
+    
+    // 计算从经期开始到选中日期的天数
+    const startDate = new Date(ongoingPeriod.startDate);
+    const checkDate = new Date(selectedDate);
+    const daysDiff = Math.floor((checkDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+    
+    console.log(`检查经期结束按钮可用性:`, {
+      经期开始: ongoingPeriod.startDate,
+      选中日期: selectedDate,
+      已持续天数: daysDiff,
+      最大允许天数: maxDuration,
+      是否可结束: daysDiff <= maxDuration && daysDiff >= 1
+    });
+    
+    // 经期结束日期必须在开始日期之后，且不超过最大持续天数
+    return daysDiff >= 1 && daysDiff <= maxDuration;
   },
 
   /**
