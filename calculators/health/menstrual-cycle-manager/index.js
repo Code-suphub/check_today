@@ -93,7 +93,11 @@ Page({
       this.initYearMonthPickerData();
       
       // 创建示例数据用于测试
-      await this.createSampleData();
+      // await this.createSampleData();
+      
+      // 强制重建日期索引（确保跨月份周期计算正确）
+      console.log('页面初始化 - 重建日期索引');
+      await this.periodDataService.rebuildDateIndex();
       
       // 更新今日信息
       await this.updateTodayInfo();
@@ -139,19 +143,36 @@ Page({
       // 确保数据服务已初始化
       await this.periodDataService.ensureInitialized();
       
-      // 获取当月的经期数据
+      // 获取扩展日期范围的经期数据（包含前后各2个月，确保周期阶段计算完整）
+      const startDate = new Date(currentYear, currentMonth - 3, 1); // 前推2个月
+      const endDate = new Date(currentYear, currentMonth + 1, 0);   // 后推1个月
+      
+      const extendedStart = startDate.toISOString().split('T')[0];
+      const extendedEnd = endDate.toISOString().split('T')[0];
+      
+      console.log(`加载日历数据 - 扩展日期范围: ${extendedStart} 到 ${extendedEnd}`);
+      
+      const allRelevantRecords = await this.periodDataService.getPeriodRecordsInRange(extendedStart, extendedEnd);
+      
+      // 但是只显示当月的记录信息用于调试
       const monthStart = `${currentYear}-${String(currentMonth).padStart(2, '0')}-01`;
       const monthEnd = `${currentYear}-${String(currentMonth).padStart(2, '0')}-31`;
-      const periodRecords = await this.periodDataService.getPeriodRecordsInRange(monthStart, monthEnd);
+      const monthRecords = allRelevantRecords.filter(record => {
+        return (record.startDate >= monthStart && record.startDate <= monthEnd) ||
+               (record.endDate >= monthStart && record.endDate <= monthEnd) ||
+               (record.startDate < monthStart && record.endDate > monthEnd);
+      });
     
-      console.log('加载日历数据 - 经期记录数量:', periodRecords.length);
-      console.log('加载日历数据 - 经期记录:', periodRecords);
+      console.log('加载日历数据 - 当月相关记录数量:', monthRecords.length);
+      console.log('加载日历数据 - 当月相关记录:', monthRecords);
+      console.log('加载日历数据 - 扩展范围总记录数量:', allRelevantRecords.length);
+      console.log('加载日历数据 - 扩展范围总记录:', allRelevantRecords);
       
-      // 生成日历数据
+      // 生成日历数据（使用所有相关记录，确保周期阶段计算完整）
       const calendarDays = this.calendarCalculator.generateMonthCalendar(
         currentYear, 
         currentMonth, 
-        periodRecords,
+        allRelevantRecords,  // 使用扩展范围的记录
         this.periodDataService.dateIndex,
         legendVisibility
       );
@@ -469,6 +490,61 @@ Page({
         canEndPeriod: !!ongoingPeriod
       });
       console.log('更新选中日期信息 - 选中日期信息:', extendedDateInfo);
+      
+      // 调试：如果日期信息为空，检查原因
+      if (!dateInfo) {
+        console.log('调试 - 日期信息为空，检查原因:', selectedDate);
+        
+        // 检查所有经期记录
+        const allRecords = this.periodDataService.getAllRecords();
+        console.log('调试 - 所有经期记录数量:', allRecords.length);
+        
+        // 显示每个记录的详细信息
+        allRecords.forEach((record, index) => {
+          console.log(`调试 - 记录 ${index + 1}:`, {
+            id: record.id,
+            startDate: record.startDate,
+            endDate: record.endDate,
+            duration: record.duration,
+            isManualInput: record.isManualInput,
+            ovulationDate: record.ovulationDate
+          });
+          
+          // 检查这个日期是否应该在这个经期内
+          if (record.startDate && record.endDate) {
+            const startDate = new Date(record.startDate);
+            const endDate = new Date(record.endDate);
+            const checkDate = new Date(selectedDate);
+            
+            if (checkDate >= startDate && checkDate <= endDate) {
+              console.log(`调试 - 日期 ${selectedDate} 应该在经期记录 ${record.id} 内 (${record.startDate} 到 ${record.endDate})`);
+              
+              // 检查日期索引中是否存在
+              const indexInfo = this.periodDataService.dateIndex.getDateInfo(selectedDate);
+              console.log(`调试 - 日期索引中的信息:`, indexInfo);
+            }
+          }
+        });
+        
+        // 检查日期索引的完整性
+        console.log('调试 - 检查日期索引完整性');
+        const dateIndex = this.periodDataService.dateIndex;
+        console.log('调试 - 日期索引总条目数:', dateIndex.index.size);
+        
+        // 检查附近日期是否存在
+        const checkDates = [
+          '2025-07-06',
+          '2025-07-07', 
+          '2025-07-08',
+          '2025-07-09',
+          '2025-07-10'
+        ];
+        
+        checkDates.forEach(date => {
+          const info = dateIndex.getDateInfo(date);
+          console.log(`调试 - 日期 ${date} 的索引信息:`, info);
+        });
+      }
       
     } catch (error) {
       console.error('更新选中日期信息失败:', error);

@@ -150,10 +150,10 @@ module.exports = {
     // 排卵日功能配置
     ovulationFeatures: {
       enabled: true,                // 是否启用排卵日功能
-      allowManualInput: true,       // 是否允许手动输入排卵日
-      allowEdit: true,              // 是否允许编辑排卵日
+      allowManualInput: false,       // 是否允许手动输入排卵日
+      allowEdit: false,              // 是否允许编辑排卵日
       showInLegend: true,           // 是否在图例中显示排卵期
-      showSetButton: true           // 是否显示"设为排卵日"按钮
+      showSetButton: false           // 是否显示"设为排卵日"按钮
     }
   },
 

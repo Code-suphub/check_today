@@ -73,58 +73,56 @@
 
 /* 经期输入面板 */
 .period-input-section {
-  margin: 20rpx;
-  padding: 20rpx;
+  margin: 16rpx;
+  padding: 16rpx;
   background: #ffffff;
   border-radius: 12rpx;
-  border: 2rpx solid #e9ecef;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  border: 1rpx solid #e9ecef;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
 }
 
 .input-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20rpx;
-  padding-bottom: 15rpx;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
   border-bottom: 1rpx solid #dee2e6;
 }
 
 .selected-date {
-  font-size: 28rpx;
+  font-size: 26rpx;
   font-weight: 600;
   color: #495057;
 }
 
 .date-phase {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #6c757d;
 }
 
-.input-actions {
+/* 统一操作面板 */
+.unified-action-panel {
   display: flex;
-  flex-direction: column;
-  gap: 15rpx;
-}
-
-.action-group {
-  display: flex;
-  gap: 15rpx;
+  gap: 8rpx;
   flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
-.edit-group {
-  border-top: 1rpx solid #dee2e6;
-  padding-top: 15rpx;
-  margin-top: 5rpx;
-  flex-direction: column;
-}
-
-.edit-title {
-  font-size: 24rpx;
-  color: #6c757d;
-  margin-bottom: 10rpx;
+/* 按钮基础样式 */
+.unified-action-panel .action-btn {
+  flex: 1 1 auto;
+  min-width: 140rpx;  /* 最小宽度确保文字不被挤压 */
+  max-width: calc(50% - 4rpx);  /* 最大宽度确保至少2列布局 */
+  height: 56rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
   font-weight: 500;
+  border: none;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .small-btn {
@@ -143,6 +141,8 @@
   border: none;
   transition: all 0.2s ease;
 }
+
+
 
 .period-start-btn {
   background: #dc3545;
@@ -181,13 +181,44 @@
   color: #adb5bd;
 }
 
-.edit-btn {
-  background: #17a2b8;
+/* 编辑按钮特殊样式 */
+.unified-action-panel .edit-btn {
+  background: #6c757d;
   color: white;
+  border: 1rpx solid #495057;
+  font-size: 20rpx;
 }
 
-.edit-btn:active {
-  background: #138496;
+.unified-action-panel .edit-btn:active {
+  background: #5a6268;
+  transform: scale(0.98);
+}
+
+.edit-start-btn {
+  background: #fd7e14 !important;
+  border-color: #e55a00 !important;
+}
+
+.edit-start-btn:active {
+  background: #e55a00 !important;
+}
+
+.edit-end-btn {
+  background: #dc3545 !important;
+  border-color: #bd2130 !important;
+}
+
+.edit-end-btn:active {
+  background: #bd2130 !important;
+}
+
+.edit-ovulation-btn {
+  background: #20c997 !important;
+  border-color: #1aa179 !important;
+}
+
+.edit-ovulation-btn:active {
+  background: #1aa179 !important;
 }
 
 .delete-btn {

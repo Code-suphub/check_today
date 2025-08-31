@@ -51,77 +51,71 @@
       <text class="date-phase">当前阶段：{{selectedDateInfo.phase ? cycleConfig[selectedDateInfo.phase].name : '无'}}</text>
     </view>
     
-    <view class="input-actions">
-      <!-- 经期相关操作 -->
-      <view class="action-group">
-        <button 
-          class="action-btn period-start-btn {{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period' ? 'disabled' : ''}}" 
-          bindtap="onPeriodStart"
-          data-date="{{selectedDate}}"
-          disabled="{{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period'}}"
-        >
-          经期开始
-        </button>
-        
-        <button 
-          class="action-btn period-end-btn {{!canEndPeriod ? 'disabled' : ''}}" 
-          bindtap="onPeriodEnd"
-          data-date="{{selectedDate}}"
-          disabled="{{!canEndPeriod}}"
-        >
-          经期结束
-        </button>
-      </view>
+    <!-- 统一操作按钮区域 -->
+    <view class="unified-action-panel">
+      <!-- 经期开始操作 -->
+      <button 
+        class="action-btn period-start-btn {{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period' ? 'disabled' : ''}}" 
+        bindtap="onPeriodStart"
+        data-date="{{selectedDate}}"
+        disabled="{{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period'}}"
+      >
+        经期开始
+      </button>
       
-      <!-- 排卵日操作 -->
-      <view wx:if="{{cycleConfig.parameters.ovulationFeatures.showSetButton}}" class="action-group">
-        <button 
-          class="action-btn ovulation-btn {{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period' ? 'disabled' : ''}}" 
-          bindtap="onSetOvulation"
-          data-date="{{selectedDate}}"
-          disabled="{{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period'}}"
-        >
-          设为排卵日
-        </button>
-      </view>
+      <!-- 经期结束操作 -->
+      <button 
+        class="action-btn period-end-btn {{!canEndPeriod ? 'disabled' : ''}}" 
+        bindtap="onPeriodEnd"
+        data-date="{{selectedDate}}"
+        disabled="{{!canEndPeriod}}"
+      >
+        经期结束
+      </button>
       
-      <!-- 精细编辑操作 -->
-      <view wx:if="{{selectedDateInfo.periodId}}" class="action-group edit-group">
-        <text class="edit-title">精细编辑：</text>
-        
-        <!-- 经期开始编辑（只在经期第一天显示） -->
-        <button 
-          wx:if="{{selectedDateInfo.isPeriodStart}}"
-          class="action-btn small-btn edit-start-btn" 
-          bindtap="onEditPeriodStart"
-          data-period-id="{{selectedDateInfo.periodId}}"
-          data-date="{{selectedDate}}"
-        >
-          修改经期开始
-        </button>
-        
-        <!-- 经期结束编辑（只在经期最后一天显示） -->
-        <button 
-          wx:if="{{selectedDateInfo.isPeriodEnd}}"
-          class="action-btn small-btn edit-end-btn" 
-          bindtap="onEditPeriodEnd"
-          data-period-id="{{selectedDateInfo.periodId}}"
-          data-date="{{selectedDate}}"
-        >
-          修改经期结束
-        </button>
-        
-        <!-- 排卵日编辑（只在排卵日显示，且功能开启时） -->
-        <button 
-          wx:if="{{selectedDateInfo.phase === 'ovulation' && cycleConfig.parameters.ovulationFeatures.allowEdit}}"
-          class="action-btn small-btn edit-ovulation-btn" 
-          bindtap="onEditOvulation"
-          data-period-id="{{selectedDateInfo.periodId}}"
-          data-date="{{selectedDate}}"
-        >
-          修改排卵日
-        </button>
-      </view>
+      <!-- 排卵日设置（如果功能开启） -->
+      <button 
+        wx:if="{{cycleConfig.parameters.ovulationFeatures.showSetButton}}"
+        class="action-btn ovulation-btn {{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period' ? 'disabled' : ''}}" 
+        bindtap="onSetOvulation"
+        data-date="{{selectedDate}}"
+        disabled="{{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period'}}"
+      >
+        设为排卵日
+      </button>
+      
+      <!-- 修改经期开始（只在经期第一天显示） -->
+      <button 
+        wx:if="{{selectedDateInfo.isPeriodStart}}"
+        class="action-btn edit-btn edit-start-btn" 
+        bindtap="onEditPeriodStart"
+        data-period-id="{{selectedDateInfo.periodId}}"
+        data-date="{{selectedDate}}"
+      >
+        修改经期开始
+      </button>
+      
+      <!-- 修改经期结束（只在经期最后一天显示） -->
+      <button 
+        wx:if="{{selectedDateInfo.isPeriodEnd}}"
+        class="action-btn edit-btn edit-end-btn" 
+        bindtap="onEditPeriodEnd"
+        data-period-id="{{selectedDateInfo.periodId}}"
+        data-date="{{selectedDate}}"
+      >
+        修改经期结束
+      </button>
+      
+      <!-- 修改排卵日（只在排卵日显示，且功能开启时） -->
+      <button 
+        wx:if="{{selectedDateInfo.phase === 'ovulation' && cycleConfig.parameters.ovulationFeatures.allowEdit}}"
+        class="action-btn edit-btn edit-ovulation-btn" 
+        bindtap="onEditOvulation"
+        data-period-id="{{selectedDateInfo.periodId}}"
+        data-date="{{selectedDate}}"
+      >
+        修改排卵日
+      </button>
     </view>
   </view>
 

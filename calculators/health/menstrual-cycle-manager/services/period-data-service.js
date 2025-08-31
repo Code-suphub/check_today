@@ -323,10 +323,13 @@ class PeriodDataService {
     // 先删除该记录的旧索引
     this.dateIndex.removeByPeriodId(record.id);
     
-    // 计算阶段范围
-    const phaseRanges = CyclePhase.calculatePhaseRanges(record);
+    // 获取所有记录用于阶段计算
+    const allRecords = this.getAllRecords();
     
-    console.log('更新日期索引 - 记录:', record.toString());
+    // 计算阶段范围
+    const phaseRanges = CyclePhase.calculatePhaseRanges(record, allRecords);
+    
+    console.log(`更新日期索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
     console.log('阶段范围:', phaseRanges);
     
     // 先处理除排卵期外的其他阶段
@@ -339,7 +342,8 @@ class PeriodDataService {
       if (range && range.start && range.end) {
         const dates = DateUtils.getDateRange(range.start, range.end);
         
-        console.log(`阶段 ${phase} 日期范围:`, dates);
+        console.log(`记录 ${record.id} - 阶段 ${phase} 日期范围:`, dates);
+        console.log(`记录 ${record.id} - 阶段 ${phase} 范围: ${range.start} 到 ${range.end}`);
         
         dates.forEach(date => {
           // 如果是排卵日，跳过，稍后单独处理
@@ -349,6 +353,8 @@ class PeriodDataService {
           }
           
           const dayOfCycle = CyclePhase.calculateDayOfCycle(date, record.startDate);
+          
+          console.log(`记录 ${record.id} - 设置日期 ${date} 为阶段 ${phase}`);
           
           this.dateIndex.addDateEntry(date, {
             periodId: record.id,
@@ -393,13 +399,87 @@ class PeriodDataService {
    * 重建日期索引
    */
   async rebuildDateIndex() {
+    console.log('重建日期索引 - 开始');
     this.dateIndex.clear();
     
-    for (const record of this.periodRecords.values()) {
-      await this.updateDateIndexForRecord(record);
+    // 获取所有记录
+    const allRecords = this.getAllRecords();
+    console.log(`重建日期索引 - 处理 ${allRecords.length} 个记录`);
+    
+    // 为每个记录计算阶段范围并更新索引
+    for (const record of allRecords) {
+      // 删除该记录的旧索引（虽然已经clear了，但保持一致性）
+      this.dateIndex.removeByPeriodId(record.id);
+      
+      // 计算阶段范围（传入所有记录）
+      const phaseRanges = CyclePhase.calculatePhaseRanges(record, allRecords);
+      
+      console.log(`重建索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
+      console.log('阶段范围:', phaseRanges);
+      
+      // 处理阶段范围（复用现有逻辑）
+      await this.processPhaseRangesForRecord(record, phaseRanges);
     }
     
-    console.log('日期索引重建完成');
+    console.log('重建日期索引 - 完成，总条目数:', this.dateIndex.index.size);
+  }
+
+  /**
+   * 处理记录的阶段范围
+   */
+  async processPhaseRangesForRecord(record, phaseRanges) {
+    // 先处理除排卵期外的其他阶段
+    const phaseEntries = Object.entries(phaseRanges);
+    const nonOvulationPhases = phaseEntries.filter(([phase]) => phase !== CyclePhase.PHASES.OVULATION);
+    const ovulationPhase = phaseEntries.find(([phase]) => phase === CyclePhase.PHASES.OVULATION);
+    
+    // 处理非排卵期阶段
+    for (const [phase, range] of nonOvulationPhases) {
+      if (range && range.start && range.end) {
+        const dates = DateUtils.getDateRange(range.start, range.end);
+        
+        console.log(`处理阶段 - 记录 ${record.id} - 阶段 ${phase}: ${range.start} 到 ${range.end}`);
+        
+        dates.forEach(date => {
+          // 如果是排卵日，跳过，稍后单独处理
+          if (record.ovulationDate && date === record.ovulationDate) {
+            return;
+          }
+          
+          const dayOfCycle = CyclePhase.calculateDayOfCycle(date, record.startDate);
+          
+          this.dateIndex.addDateEntry(date, {
+            periodId: record.id,
+            phase: phase,
+            dayOfCycle: dayOfCycle,
+            isManual: record.isManualInput,
+            confidence: record.confidence
+          });
+        });
+      }
+    }
+    
+    // 最后处理排卵期，确保优先级最高
+    if (ovulationPhase) {
+      const [phase, range] = ovulationPhase;
+      if (range && range.start && range.end) {
+        const dates = DateUtils.getDateRange(range.start, range.end);
+        
+        console.log(`处理排卵期 - 记录 ${record.id} - 阶段 ${phase}: ${range.start} 到 ${range.end}`);
+        
+        dates.forEach(date => {
+          const dayOfCycle = CyclePhase.calculateDayOfCycle(date, record.startDate);
+          
+          this.dateIndex.addDateEntry(date, {
+            periodId: record.id,
+            phase: phase,
+            dayOfCycle: dayOfCycle,
+            isManual: record.isManualInput,
+            confidence: record.confidence
+          });
+        });
+      }
+    }
   }
 
   /**

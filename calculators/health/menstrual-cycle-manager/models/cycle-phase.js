@@ -118,9 +118,10 @@ class CyclePhase {
   /**
    * 计算周期各阶段的日期范围
    * @param {Object} periodRecord 经期记录
+   * @param {Array} allRecords 所有经期记录，用于查找实际的下一个经期
    * @returns {Object} 各阶段的日期范围
    */
-  static calculatePhaseRanges(periodRecord) {
+  static calculatePhaseRanges(periodRecord, allRecords = []) {
     if (!periodRecord || !periodRecord.startDate) {
       return {};
     }
@@ -148,8 +149,22 @@ class CyclePhase {
       };
     }
 
-    // 计算下次经期开始时间（用于后安全期计算）
-    const nextPeriodStart = DateUtils.addDays(periodRecord.startDate, cycleLength);
+    // 计算下次经期开始时间（优先使用实际的下一个经期记录）
+    let nextPeriodStart;
+    
+    // 查找实际的下一个经期记录
+    const nextRecord = allRecords
+      .filter(record => record.id !== periodRecord.id && record.startDate > periodRecord.startDate)
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+    
+    if (nextRecord) {
+      nextPeriodStart = nextRecord.startDate;
+      console.log(`calculatePhaseRanges - 找到实际下次经期: ${nextPeriodStart}`);
+    } else {
+      // 如果没有下一个经期记录，使用默认周期长度
+      nextPeriodStart = DateUtils.addDays(periodRecord.startDate, cycleLength);
+      console.log(`calculatePhaseRanges - 使用默认周期长度计算下次经期: ${nextPeriodStart}`);
+    }
     
     // 计算排卵期（优先使用手动设置的排卵日，否则从下次月经倒推）
     let ovulationDate;
