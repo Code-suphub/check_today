@@ -436,6 +436,18 @@ class UnifiedConfigManager {
               appJsonPath: 'weight-loss-calculator/index'
             },
             {
+              id: 'menstrual-cycle-manager',
+              name: '经期管理器',
+              description: '智能经期追踪和预测管理',
+              icon: '🌸',
+              svg: '/images/icons/menstrual-cycle-manager.svg',
+              tags: ['经期', '月经', '周期', '排卵', '预测'],
+              popular: true,
+              enabled: true,
+              path: '/calculators/health/menstrual-cycle-manager/index',
+              appJsonPath: 'menstrual-cycle-manager/index'
+            },
+            {
               id: 'medical-insurance-calculator',
               name: '医疗保险计算器',
               description: '计算医保报销',

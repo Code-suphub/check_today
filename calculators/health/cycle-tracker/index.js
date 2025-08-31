@@ -3,6 +3,7 @@ const CalculatorDatetime = require('./calculator-datetime');
 const analyticsMockData = require('./data/analytics-mock-data');
 const IntelligentPredictionService = require('./services/intelligent-prediction-service');
 const CycleVisualConfig = require('./config');
+const periodAdjustmentService = require('./services/period-adjustment-service');
 
 // 内联配置管理器
 const configManager = {
@@ -712,6 +713,29 @@ Page({
     // 初始化多经期记录系统
     this.initializePeriodRecordsSystem();
     
+    // =========== 新增：初始化周期调整服务 ===========
+    periodAdjustmentService.init(this.data.settings);
+    // 进行中的经期自动扩散到今天
+    periodAdjustmentService.autoExpandOngoing(this.formatDate(new Date()));
+    
+    // 清理可能存在的错误历史状态（临时修复措施）
+    const today = new Date();
+    for (let i = -30; i <= 30; i++) {
+      const checkDate = new Date(today);
+      checkDate.setDate(checkDate.getDate() + i);
+      const dateStr = this.formatDate(checkDate);
+      // 清理错误的预测经期状态，让系统重新计算
+      periodAdjustmentService.clearIncorrectHistoricalState(dateStr, 'predicted-period');
+    }
+    
+    // 清空 settings 中的经期数据，改为使用 KimiModel
+    this.setData({
+      'settings.lastPeriod': '',
+      'settings.periodEndDate': ''
+    });
+    this.saveSettings();
+    // =============================================
+
     // 清理所有历史状态（重新开始）
     this.clearAllHistoricalStates();
     
@@ -1191,7 +1215,7 @@ Page({
     if (type === 'start') {
       // 智能预测模式：保存到设置
       if (this.data.privacySettings.smartPrediction) {
-        this.setData({ 'settings.lastPeriod': date });
+        this.setData({ 'settings.lastPeriod': date, 'settings.periodEndDate': '' });
         this.saveSettings();
       } else {
         // 手动模式：保存到day_flags中标记
@@ -2235,7 +2259,6 @@ Page({
     console.log('📊 构建历史周期数据:', cycleHistory.length, '个周期');
     return cycleHistory;
   },
-
   /**
    * 构建当前症状数据，用于智能预测服务
    */
@@ -3031,7 +3054,6 @@ Page({
       return null;
     }
   },
-  
   /**
    * 清理历史状态（当用户结束经期时，重新计算相关日期的状态）
    * @param {string} fromDate - 开始日期
@@ -3779,7 +3801,6 @@ Page({
     this.setData({ chartTip:{ show:true, left: x+10, top: 80, lines:[`日期: ${rec.date||''}`, `体温: ${rec.bbt||'-'}`, `OPK: ${this.opkOptions[rec.opkIndex||0]||'-'}`] } });
   },
   hideChartTooltip(){ this.setData({ 'chartTip.show': false }); },
-
   // 改进的CSV导出功能
   exportCSV(){
     try{
@@ -4389,7 +4410,7 @@ Page({
 
   onRecordPeriod(){ 
     const today = this.formatDate(new Date()); 
-    this.setData({ 'settings.lastPeriod': today }); 
+    this.setData({ 'settings.lastPeriod': today, 'settings.periodEndDate': '' }); 
     this.saveSettings(); 
     const { year, month } = this.data.calendar; 
     this.recomputeAll(year, month); 
@@ -4426,9 +4447,20 @@ Page({
     
     if (type === 'start'){
       const oldValue = this.data.settings.lastPeriod;
-      this.setData({ 'settings.lastPeriod': date });
+      this.setData({ 'settings.lastPeriod': date, 'settings.periodEndDate': '' });
       this.saveSettings();
       
+      // 通过 periodAdjustmentService 插入新记录
+      const result = periodAdjustmentService.insertManualStart(date);
+      if (!result.success) {
+        wx.showModal({
+          title: '提示',
+          content: result.message,
+          showCancel: false
+        });
+        return;
+      }
+
       // 触发历史状态刷新
       this.handlePeriodDateChange('lastPeriod', oldValue, date);
       
@@ -4440,6 +4472,17 @@ Page({
       this.setData({ 'settings.periodEndDate': date });
       this.saveSettings();
       
+      // 通过 periodAdjustmentService 结束记录
+      const result = periodAdjustmentService.insertManualEnd(date);
+      if (!result.success) {
+        wx.showModal({
+          title: '提示',
+          content: result.message,
+          showCancel: false
+        });
+        return;
+      }
+
       // 触发历史状态刷新
       this.handlePeriodDateChange('periodEndDate', oldValue, date);
       
@@ -4548,7 +4591,6 @@ Page({
   hideYearMonthPicker() {
     this.setData({ showYearMonthPicker: false });
   },
-
   // 经期选项选择
   onPeriodOptionSelect(e) {
     const type = e.currentTarget.dataset.type;
@@ -4572,7 +4614,7 @@ Page({
       // 智能预测模式：保存到设置
       if (this.data.privacySettings.smartPrediction) {
         const oldValue = this.data.settings.lastPeriod;
-        this.setData({ 'settings.lastPeriod': date });
+        this.setData({ 'settings.lastPeriod': date, 'settings.periodEndDate': '' });
         this.saveSettings();
         
         // 触发历史状态刷新
@@ -5348,7 +5390,6 @@ Page({
       console.error('记录实际经期开始失败:', error);
     }
   },
-
   /**
    * 更新预测准确率数据
    */
@@ -5490,7 +5531,7 @@ Page({
     this.recordActualPeriodStart(today);
     
     // 执行原有的记录逻辑
-    this.setData({ 'settings.lastPeriod': today });
+    this.setData({ 'settings.lastPeriod': today, 'settings.periodEndDate': '' });
     this.saveSettings();
     const { year, month } = this.data.calendar;
     this.recomputeAll(year, month);
@@ -6147,7 +6188,6 @@ Page({
       duration: 1500
     });
   },
-
   // 切换提醒设置
   toggleReminderSetting(e) {
     const key = e.currentTarget.dataset.key;

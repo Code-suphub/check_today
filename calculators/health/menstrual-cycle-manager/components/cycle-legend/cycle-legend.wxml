@@ -1,0 +1,24 @@
+<!--calculators/health/menstrual-cycle-manager/components/cycle-legend/cycle-legend.wxml-->
+<view class="cycle-legend">
+  
+  <view class="legend-title">
+    <text>周期阶段</text>
+  </view>
+  
+  <view class="legend-grid">
+    <view wx:for="{{legendItems}}" wx:key="key"
+          class="legend-item {{legendVisibility[item.key] ? 'active' : 'inactive'}}"
+          data-type="{{item.key}}"
+          bindtap="onLegendItemTap">
+      
+      <!-- 颜色点 -->
+      <view class="legend-dot" 
+            style="background-color: {{cycleConfig[item.key] ? cycleConfig[item.key].legendDot.color : '#ddd'}};"></view>
+      
+      <!-- 文本标签 -->
+      <text class="legend-text">{{cycleConfig[item.key] ? cycleConfig[item.key].name : item.key}}</text>
+      
+    </view>
+  </view>
+  
+</view>

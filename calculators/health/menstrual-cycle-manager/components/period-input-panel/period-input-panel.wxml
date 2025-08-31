@@ -1,0 +1,45 @@
+<!--calculators/health/menstrual-cycle-manager/components/period-input-panel/period-input-panel.wxml-->
+<view wx:if="{{visible}}" class="period-input-panel">
+  
+  <!-- 遮罩层 -->
+  <view class="panel-mask" bindtap="onMaskTap"></view>
+  
+  <!-- 面板内容 -->
+  <view class="panel-content" bindtap="stopPropagation">
+    
+    <!-- 头部信息 -->
+    <view class="panel-header">
+      <text class="selected-date">{{selectedDate}}</text>
+      <text wx:if="{{selectedDateInfo}}" class="current-phase">
+        当前状态：{{selectedDateInfo.phase || '无记录'}}
+      </text>
+    </view>
+    
+    <!-- 操作按钮区域 -->
+    <view class="actions-area">
+      <text class="actions-title">可执行操作</text>
+      
+      <view wx:if="{{availableActions.length === 0}}" class="no-actions">
+        <text class="no-actions-text">该日期暂无可执行操作</text>
+      </view>
+      
+      <view wx:else class="actions-grid">
+        <button wx:for="{{availableActions}}" wx:key="type"
+                class="action-btn"
+                style="background-color: {{item.color}};"
+                data-type="{{item.type}}"
+                bindtap="onActionTap">
+          <text class="action-icon">{{item.icon}}</text>
+          <text class="action-text">{{item.text}}</text>
+        </button>
+      </view>
+    </view>
+    
+    <!-- 底部提示 -->
+    <view class="panel-footer">
+      <text class="footer-tip">点击操作按钮记录经期信息</text>
+    </view>
+    
+  </view>
+  
+</view>

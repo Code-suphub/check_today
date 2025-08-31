@@ -265,8 +265,8 @@ Page({
     try {
       // 使用统一配置管理器获取路径
       const path = this.configManager.getCalculatorPath(calculatorId);
-      
       if (path) {
+        console.log('path', path);
         // 记录最近使用
       await userModel.addRecentUsed(calculatorId);
       

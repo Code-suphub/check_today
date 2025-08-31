@@ -1,0 +1,83 @@
+<!--calculators/health/menstrual-cycle-manager/index.wxml-->
+<view class="menstrual-manager-page">
+  
+  <!-- 加载遮罩 -->
+  <view wx:if="{{loading}}" class="loading-overlay">
+    <view class="loading-spinner">
+      <text>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 页面头部 -->
+  <view class="page-header">
+    <text class="page-title">经期管理器</text>
+    <view class="today-info">
+      <text class="today-date">{{selectedDate}}</text>
+      <text class="today-phase">{{selectedDateInfo.phase ? cycleConfig[selectedDateInfo.phase].name : '无'}}</text>
+    </view>
+  </view>
+
+  <!-- 日历组件 -->
+  <calendar-view 
+    calendar="{{calendar}}"
+    legend-visibility="{{legendVisibility}}"
+    cycle-config="{{cycleConfig}}"
+    bind:daytap="onDayTap"
+    bind:prevmonth="prevMonth"
+    bind:nextmonth="nextMonth"
+    bind:yearmonthpicker="showYearMonthPicker">
+  </calendar-view>
+
+  <!-- 周期图例 -->
+  <cycle-legend 
+    legend-visibility="{{legendVisibility}}"
+    cycle-config="{{cycleConfig}}"
+    bind:legendtap="onLegendTap">
+  </cycle-legend>
+
+  <!-- 年月选择器弹窗 -->
+  <year-month-picker 
+    wx:if="{{showYearMonthPicker}}"
+    visible="{{showYearMonthPicker}}"
+    picker-data="{{yearMonthPickerData}}"
+    bind:confirm="confirmYearMonth"
+    bind:cancel="hideYearMonthPicker">
+  </year-month-picker>
+
+  <!-- 经期输入面板（下拉框形式） -->
+  <view wx:if="{{selectedDate}}" class="period-input-section">
+    <view class="input-header">
+      <text class="selected-date">选中日期：{{selectedDate}}</text>
+      <text class="date-phase">当前阶段：{{selectedDateInfo.phase ? cycleConfig[selectedDateInfo.phase].name : '无'}}</text>
+    </view>
+    
+    <view class="input-actions">
+      <button 
+        class="action-btn period-start-btn" 
+        bindtap="onPeriodStart"
+        data-date="{{selectedDate}}"
+      >
+        经期开始
+      </button>
+      
+      <button 
+        class="action-btn period-end-btn {{!canEndPeriod ? 'disabled' : ''}}" 
+        bindtap="onPeriodEnd"
+        data-date="{{selectedDate}}"
+        disabled="{{!canEndPeriod}}"
+      >
+        经期结束
+      </button>
+      
+      <button 
+        class="action-btn ovulation-btn {{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period' ? 'disabled' : ''}}" 
+        bindtap="onSetOvulation"
+        data-date="{{selectedDate}}"
+        disabled="{{selectedDateInfo.phase === 'menstrual' || selectedDateInfo.phase === 'predicted-period'}}"
+      >
+        设为排卵日
+      </button>
+    </view>
+  </view>
+
+</view>

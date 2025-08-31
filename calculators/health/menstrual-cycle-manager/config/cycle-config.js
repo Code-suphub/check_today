@@ -1,0 +1,180 @@
+// calculators/health/menstrual-cycle-manager/config/cycle-config.js
+// 经期周期配置
+
+module.exports = {
+  // 实际经期（用户输入）
+  menstrual: {
+    name: '实际经期',
+    color: '#ff4757',
+    backgroundColor: '#ff4757',
+    textColor: '#ffffff',
+    borderColor: '#ff4757',
+    opacity: 1.0,
+    legendDot: {
+      color: '#ff4757'
+    },
+    priority: 10 // 最高优先级
+  },
+
+  // 预测经期
+  'predicted-period': {
+    name: '预测经期',
+    color: '#ff6b9d',
+    backgroundColor: '#ffe0e6',
+    textColor: '#ff4757',
+    borderColor: '#ff6b9d',
+    opacity: 0.7,
+    legendDot: {
+      color: '#ff6b9d'
+    },
+    priority: 5
+  },
+
+  // 排卵期
+  ovulation: {
+    name: '排卵期',
+    color: '#2ed573',
+    backgroundColor: '#2ed573',
+    textColor: '#ffffff',
+    borderColor: '#2ed573',
+    opacity: 1.0,
+    legendDot: {
+      color: '#2ed573'
+    },
+    priority: 8
+  },
+
+  // 易孕期（排卵前5天+排卵后1天）
+  fertile: {
+    name: '易孕期',
+    color: '#ffa502',
+    backgroundColor: '#fff5e6',
+    textColor: '#ff6348',
+    borderColor: '#ffa502',
+    opacity: 0.8,
+    legendDot: {
+      color: '#ffa502'
+    },
+    priority: 7
+  },
+
+  // 前安全期
+  'safe-before': {
+    name: '前安全期',
+    color: '#70a1ff',
+    backgroundColor: '#e6f2ff',
+    textColor: '#5352ed',
+    borderColor: '#70a1ff',
+    opacity: 0.6,
+    legendDot: {
+      color: '#70a1ff'
+    },
+    priority: 3
+  },
+
+  // 后安全期
+  'safe-after': {
+    name: '后安全期',
+    color: '#7bed9f',
+    backgroundColor: '#e6fff2',
+    textColor: '#2ed573',
+    borderColor: '#7bed9f',
+    opacity: 0.6,
+    legendDot: {
+      color: '#7bed9f'
+    },
+    priority: 4
+  },
+
+  // 未知阶段
+  unknown: {
+    name: '未知',
+    color: '#ddd',
+    backgroundColor: '#f5f5f5',
+    textColor: '#999',
+    borderColor: '#ddd',
+    opacity: 0.5,
+    legendDot: {
+      color: '#ddd'
+    },
+    priority: 1
+  },
+
+  // 周期参数配置
+  parameters: {
+    // 正常月经周期范围
+    normalCycleRange: {
+      min: 21,
+      max: 35,
+      average: 28
+    },
+
+    // 月经持续时间
+    menstrualDuration: {
+      min: 3,
+      max: 7,
+      average: 5
+    },
+
+    // 排卵日（从下次月经倒推）
+    ovulationDay: {
+      default: 14,
+      range: {
+        min: 12,
+        max: 16
+      }
+    },
+
+    // 易孕期
+    fertileWindow: {
+      beforeOvulation: 5, // 排卵前5天
+      afterOvulation: 1,  // 排卵后1天
+      total: 6
+    },
+
+    // 预测置信度阈值
+    confidenceThreshold: {
+      high: 0.8,
+      medium: 0.6,
+      low: 0.4
+    },
+
+    // 扩散机制参数
+    expansionRules: {
+      maxDays: 10,        // 最大扩散天数
+      defaultDuration: 5,  // 默认经期持续天数
+      minGapDays: 10      // 两个经期之间的最小间隔
+    }
+  },
+
+  // 颜色主题
+  themes: {
+    default: {
+      primary: '#ff6b9d',
+      secondary: '#70a1ff',
+      success: '#2ed573',
+      warning: '#ffa502',
+      danger: '#ff4757',
+      info: '#7bed9f'
+    },
+    
+    // 暗黑模式
+    dark: {
+      primary: '#ff8fab',
+      secondary: '#8bb4ff',
+      success: '#5de88a',
+      warning: '#ffb733',
+      danger: '#ff6b7a',
+      info: '#9df5b8'
+    }
+  },
+
+  // 图标配置
+  icons: {
+    menstrual: '🩸',
+    ovulation: '🌸',
+    fertile: '💕',
+    safe: '💚',
+    unknown: '❓'
+  }
+};

@@ -1,0 +1,14 @@
+{
+  "navigationBarTitleText": "经期管理器",
+  "navigationBarBackgroundColor": "#f8f9fa",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f8f9fa",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 50,
+  "usingComponents": {
+    "calendar-view": "./components/calendar-view/calendar-view",
+    "year-month-picker": "./components/year-month-picker/year-month-picker",
+    "period-input-panel": "./components/period-input-panel/period-input-panel",
+    "cycle-legend": "./components/cycle-legend/cycle-legend"
+  }
+}

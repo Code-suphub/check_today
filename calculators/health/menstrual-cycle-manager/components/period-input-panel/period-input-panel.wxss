@@ -1,0 +1,163 @@
+/* calculators/health/menstrual-cycle-manager/components/period-input-panel/period-input-panel.wxss */
+
+.period-input-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* 遮罩层 */
+.panel-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 面板内容 */
+.panel-content {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 30rpx 30rpx 0 0;
+  position: relative;
+  z-index: 1001;
+  animation: slideUp 0.3s ease-out;
+  max-height: 60vh;
+  overflow: hidden;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 头部信息 */
+.panel-header {
+  padding: 40rpx 40rpx 20rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  text-align: center;
+}
+
+.selected-date {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.current-phase {
+  font-size: 26rpx;
+  color: #666;
+  display: block;
+}
+
+/* 操作区域 */
+.actions-area {
+  padding: 30rpx 40rpx;
+}
+
+.actions-title {
+  font-size: 28rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 30rpx;
+  font-weight: 500;
+}
+
+.no-actions {
+  text-align: center;
+  padding: 60rpx 0;
+}
+
+.no-actions-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-radius: 20rpx;
+  border: none;
+  color: white;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 1rpx 5rpx rgba(0, 0, 0, 0.1);
+}
+
+.action-icon {
+  font-size: 32rpx;
+  margin-right: 20rpx;
+}
+
+.action-text {
+  font-size: 30rpx;
+  flex: 1;
+  text-align: left;
+}
+
+/* 底部提示 */
+.panel-footer {
+  padding: 20rpx 40rpx 40rpx 40rpx;
+  text-align: center;
+}
+
+.footer-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 暗黑模式支持 */
+@media (prefers-color-scheme: dark) {
+  .panel-content {
+    background-color: #2a2a2a;
+  }
+  
+  .panel-header {
+    border-bottom-color: #444;
+  }
+  
+  .selected-date {
+    color: #fff;
+  }
+  
+  .current-phase {
+    color: #aaa;
+  }
+  
+  .actions-title {
+    color: #aaa;
+  }
+  
+  .no-actions-text {
+    color: #666;
+  }
+  
+  .footer-tip {
+    color: #666;
+  }
+}

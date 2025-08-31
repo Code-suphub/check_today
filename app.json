@@ -48,7 +48,8 @@
         "biorhythm-calculator/index",
         "health-metrics-calculator/index",
         "drug-dosage-calculator/index",
-        "cycle-tracker/index"
+        "cycle-tracker/index",
+        "menstrual-cycle-manager/index"
       ]
     },
     {
@@ -156,12 +157,6 @@
         "text": "计算器",
         "iconPath": "/images/icons/png/tab-calculators.png",
         "selectedIconPath": "/images/icons/png/tab-calculators-selected.png"
-      },
-      {
-        "pagePath": "pages/history/history",
-        "text": "历史记录",
-        "iconPath": "/images/icons/png/tab-history.png",
-        "selectedIconPath": "/images/icons/png/tab-history-selected.png"
       },
       {
         "pagePath": "pages/settings/settings",

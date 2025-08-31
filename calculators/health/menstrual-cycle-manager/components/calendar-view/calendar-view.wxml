@@ -1,0 +1,43 @@
+<!--calculators/health/menstrual-cycle-manager/components/calendar-view/calendar-view.wxml-->
+<view class="calendar-view">
+  
+  <!-- 日历头部：年月导航 -->
+  <view class="calendar-header">
+    <button class="nav-btn prev-btn" bindtap="onPrevMonth">‹</button>
+    <button class="month-title" bindtap="onYearMonthTap">
+      {{calendar.year}}年{{calendar.month}}月
+    </button>
+    <button class="nav-btn next-btn" bindtap="onNextMonth">›</button>
+  </view>
+
+  <!-- 星期标题 -->
+  <view class="weekdays">
+    <text wx:for="{{weekDays}}" wx:key="*this" class="weekday">{{item}}</text>
+  </view>
+
+  <!-- 日历网格 -->
+  <view class="calendar-grid">
+    <view wx:for="{{calendar.days}}" wx:key="date" 
+          class="day-cell {{item.isCurrentMonth ? 'current-month' : 'other-month'}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}} {{item.phase || 'unknown'}}"
+          style="background-color: {{item.backgroundColor || 'transparent'}}; color: {{item.textColor || (item.isCurrentMonth ? '#333' : '#999')}}; border: 2rpx solid {{item.borderColor || 'transparent'}};"
+          bindtap="onDayTap" 
+          data-date="{{item.date}}">
+      
+      <!-- 日期数字 -->
+      <text class="day-number" style="color: {{item.textColor || (item.isCurrentMonth ? '#333' : '#999')}};">{{item.day}}</text>
+      
+      <!-- 周期阶段图标 -->
+      <view wx:if="{{item.phaseIcon && item.hasPhaseMarker}}" class="phase-marker">
+        <text class="phase-icon">{{item.phaseIcon}}</text>
+      </view>
+      
+      <!-- 今日标记 -->
+      <view wx:if="{{item.isToday}}" class="today-marker"></view>
+      
+      <!-- 选中标记 -->
+      <view wx:if="{{item.selected}}" class="selected-marker"></view>
+      
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,244 @@
+/* calculators/health/menstrual-cycle-manager/components/calendar-view/calendar-view.wxss */
+
+.calendar-view {
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  margin: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+/* 日历头部 */
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding: 0 20rpx;
+}
+
+.nav-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: #666;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:active {
+  background-color: #e9ecef;
+  transform: scale(0.95);
+}
+
+.month-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  background-color: transparent;
+  border: none;
+  padding: 20rpx 40rpx;
+  border-radius: 30rpx;
+  transition: background-color 0.2s ease;
+}
+
+.month-title:active {
+  background-color: #f8f9fa;
+}
+
+/* 星期标题 */
+.weekdays {
+  display: flex;
+  margin-bottom: 20rpx;
+  padding: 0 10rpx;
+}
+
+.weekday {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  color: #999;
+  font-weight: 500;
+  padding: 15rpx 0;
+}
+
+/* 日历网格 */
+.calendar-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.day-cell {
+  width: calc(100% / 7);
+  height: 100rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  border: 2rpx solid transparent;
+  border-radius: 12rpx;
+  margin: 2rpx;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.day-cell:active {
+  transform: scale(0.95);
+}
+
+.day-cell.other-month {
+  opacity: 0.3;
+}
+
+.day-cell.today {
+  font-weight: bold;
+}
+
+.day-number {
+  font-size: 28rpx;
+  z-index: 2;
+  position: relative;
+}
+
+/* 周期阶段标记 */
+.phase-marker {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  z-index: 3;
+}
+
+.phase-icon {
+  font-size: 20rpx;
+}
+
+/* 今日标记 */
+.today-marker {
+  position: absolute;
+  bottom: 8rpx;
+  width: 6rpx;
+  height: 6rpx;
+  background-color: #ff6b9d;
+  border-radius: 50%;
+  z-index: 3;
+}
+
+/* 选中标记 */
+.selected-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 3rpx solid #ff6b9d;
+  border-radius: 12rpx;
+  z-index: 1;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* 阶段样式类 */
+.day-cell.menstrual {
+  background-color: #ff4757 !important;
+  color: #ffffff !important;
+}
+
+.day-cell.predicted-period {
+  background-color: #ffe0e6 !important;
+  color: #ff4757 !important;
+}
+
+.day-cell.ovulation {
+  background-color: #2ed573 !important;
+  color: #ffffff !important;
+}
+
+.day-cell.fertile {
+  background-color: #fff5e6 !important;
+  color: #ff6348 !important;
+}
+
+.day-cell.safe-before {
+  background-color: #e6f2ff !important;
+  color: #5352ed !important;
+}
+
+.day-cell.safe-after {
+  background-color: #e6fff2 !important;
+  color: #2ed573 !important;
+}
+
+.day-cell.selected {
+  transform: scale(1.05);
+  z-index: 10;
+}
+
+/* 响应式设计 */
+@media (max-width: 320px) {
+  .calendar-view {
+    margin: 15rpx;
+    padding: 20rpx;
+  }
+  
+  .day-cell {
+    height: 80rpx;
+  }
+  
+  .day-number {
+    font-size: 24rpx;
+  }
+  
+  .month-title {
+    font-size: 32rpx;
+  }
+}
+
+/* 暗黑模式支持 */
+@media (prefers-color-scheme: dark) {
+  .calendar-view {
+    background-color: #2a2a2a;
+  }
+  
+  .nav-btn {
+    background-color: #3a3a3a;
+    color: #ccc;
+  }
+  
+  .nav-btn:active {
+    background-color: #4a4a4a;
+  }
+  
+  .month-title {
+    color: #fff;
+  }
+  
+  .month-title:active {
+    background-color: #3a3a3a;
+  }
+  
+  .weekday {
+    color: #aaa;
+  }
+  
+  .day-number {
+    color: #fff;
+  }
+  
+  .day-cell.other-month .day-number {
+    color: #666;
+  }
+}

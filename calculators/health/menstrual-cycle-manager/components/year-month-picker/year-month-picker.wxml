@@ -1,0 +1,50 @@
+<!--calculators/health/menstrual-cycle-manager/components/year-month-picker/year-month-picker.wxml-->
+<view wx:if="{{visible}}" class="year-month-picker">
+  
+  <!-- 遮罩层 -->
+  <view class="picker-mask" bindtap="onMaskTap"></view>
+  
+  <!-- 选择器内容 -->
+  <view class="picker-content" bindtap="stopPropagation">
+    
+    <!-- 头部 -->
+    <view class="picker-header">
+      <button class="cancel-btn" bindtap="onCancel">取消</button>
+      <text class="picker-title">选择年月</text>
+      <button class="confirm-btn" bindtap="onConfirm">确定</button>
+    </view>
+    
+    <!-- 选择器 -->
+    <view class="picker-body">
+      <view class="picker-columns">
+        
+        <!-- 年份选择器 -->
+        <view class="picker-column">
+          <text class="column-title">年</text>
+          <picker-view class="picker-view" value="{{[yearIndex]}}" bindchange="onYearChange">
+            <picker-view-column>
+              <view wx:for="{{pickerData.years}}" wx:key="*this" class="picker-item">
+                <text class="picker-text">{{item}}年</text>
+              </view>
+            </picker-view-column>
+          </picker-view>
+        </view>
+        
+        <!-- 月份选择器 -->
+        <view class="picker-column">
+          <text class="column-title">月</text>
+          <picker-view class="picker-view" value="{{[monthIndex]}}" bindchange="onMonthChange">
+            <picker-view-column>
+              <view wx:for="{{pickerData.months}}" wx:key="*this" class="picker-item">
+                <text class="picker-text">{{item}}月</text>
+              </view>
+            </picker-view-column>
+          </picker-view>
+        </view>
+        
+      </view>
+    </view>
+    
+  </view>
+  
+</view>

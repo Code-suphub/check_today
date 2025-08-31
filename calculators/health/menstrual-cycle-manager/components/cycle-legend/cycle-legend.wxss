@@ -1,0 +1,114 @@
+/* calculators/health/menstrual-cycle-manager/components/cycle-legend/cycle-legend.wxss */
+
+.cycle-legend {
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  margin: 20rpx;
+  padding: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.legend-title {
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.legend-title text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.legend-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 20rpx;
+  border-radius: 20rpx;
+  background-color: #f8f9fa;
+  transition: all 0.2s ease;
+  flex: 1;
+  min-width: calc(50% - 7.5rpx);
+  cursor: pointer;
+}
+
+.legend-item:active {
+  transform: scale(0.98);
+}
+
+.legend-item.active {
+  background-color: #fff;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+}
+
+.legend-item.inactive {
+  opacity: 0.6;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.legend-text {
+  font-size: 24rpx;
+  color: #333;
+  font-weight: 400;
+  flex: 1;
+}
+
+.legend-item.inactive .legend-text {
+  color: #999;
+}
+
+/* 响应式设计 */
+@media (max-width: 320px) {
+  .cycle-legend {
+    margin: 15rpx;
+    padding: 20rpx;
+  }
+  
+  .legend-item {
+    min-width: 100%;
+    padding: 12rpx 16rpx;
+  }
+  
+  .legend-text {
+    font-size: 22rpx;
+  }
+}
+
+/* 暗黑模式支持 */
+@media (prefers-color-scheme: dark) {
+  .cycle-legend {
+    background-color: #2a2a2a;
+  }
+  
+  .legend-title text {
+    color: #fff;
+  }
+  
+  .legend-item {
+    background-color: #3a3a3a;
+  }
+  
+  .legend-item.active {
+    background-color: #4a4a4a;
+  }
+  
+  .legend-text {
+    color: #fff;
+  }
+  
+  .legend-item.inactive .legend-text {
+    color: #666;
+  }
+}
