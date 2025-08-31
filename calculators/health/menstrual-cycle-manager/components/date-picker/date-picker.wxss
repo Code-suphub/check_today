@@ -1,0 +1,211 @@
+/* calculators/health/menstrual-cycle-manager/components/date-picker/date-picker.wxss */
+/* 日期选择器样式 */
+
+.date-picker-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.date-picker {
+  position: relative;
+  width: 90%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 12rpx;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+}
+
+/* 头部样式 */
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 40rpx;
+  background: #ff6b9d;
+  color: #fff;
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.header-close {
+  font-size: 40rpx;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 年月导航 */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 40rpx;
+  background: #f8f9fa;
+  border-bottom: 1rpx solid #eee;
+}
+
+.nav-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #666;
+  font-size: 32rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+}
+
+.nav-btn:active {
+  background: #f0f0f0;
+}
+
+.month-display {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 星期标题 */
+.weekdays {
+  display: flex;
+  background: #f8f9fa;
+  border-bottom: 1rpx solid #eee;
+}
+
+.weekday {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  font-size: 28rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+/* 日历网格 */
+.calendar-grid {
+  background: #fff;
+}
+
+.calendar-week {
+  display: flex;
+}
+
+.calendar-day {
+  flex: 1;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  position: relative;
+  cursor: pointer;
+}
+
+.calendar-day.current-month {
+  color: #333;
+  background: #fff;
+}
+
+.calendar-day.other-month {
+  color: #ccc;
+  background: #f8f9fa;
+}
+
+.calendar-day.selected {
+  background: #ff6b9d !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8rpx;
+}
+
+.calendar-day.disabled {
+  color: #ddd !important;
+  background: #f5f5f5 !important;
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 可选的当前月份日期 */
+.calendar-day.current-month:not(.disabled):not(.selected) {
+  background: #fff;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 可选日期的悬停效果 */
+.calendar-day.current-month:not(.disabled):not(.selected):hover {
+  background: #f0f8ff;
+  color: #ff6b9d;
+}
+
+.calendar-day:not(.disabled):active {
+  background: #e0e0e0;
+}
+
+.calendar-day.selected:active {
+  background: #ff5a8a;
+}
+
+/* 底部按钮 */
+.picker-footer {
+  display: flex;
+  border-top: 1rpx solid #eee;
+}
+
+.cancel-btn,
+.confirm-btn {
+  flex: 1;
+  height: 88rpx;
+  border: none;
+  font-size: 32rpx;
+  border-radius: 0;
+}
+
+.cancel-btn {
+  background: #f8f9fa;
+  color: #666;
+}
+
+.cancel-btn:active {
+  background: #e9ecef;
+}
+
+.confirm-btn {
+  background: #ff6b9d;
+  color: #fff;
+}
+
+.confirm-btn:active {
+  background: #ff5a8a;
+}
+
+.confirm-btn::after,
+.cancel-btn::after {
+  border: none;
+}

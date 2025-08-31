@@ -103,8 +103,34 @@
 
 .input-actions {
   display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.action-group {
+  display: flex;
   gap: 15rpx;
   flex-wrap: wrap;
+}
+
+.edit-group {
+  border-top: 1rpx solid #dee2e6;
+  padding-top: 15rpx;
+  margin-top: 5rpx;
+  flex-direction: column;
+}
+
+.edit-title {
+  font-size: 24rpx;
+  color: #6c757d;
+  margin-bottom: 10rpx;
+  font-weight: 500;
+}
+
+.small-btn {
+  min-width: 120rpx;
+  height: 60rpx;
+  font-size: 22rpx;
 }
 
 .action-btn {
@@ -153,6 +179,51 @@
 .ovulation-btn.disabled {
   background: #6c757d;
   color: #adb5bd;
+}
+
+.edit-btn {
+  background: #17a2b8;
+  color: white;
+}
+
+.edit-btn:active {
+  background: #138496;
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:active {
+  background: #c82333;
+}
+
+.edit-start-btn {
+  background: #28a745;
+  color: white;
+}
+
+.edit-start-btn:active {
+  background: #218838;
+}
+
+.edit-end-btn {
+  background: #fd7e14;
+  color: white;
+}
+
+.edit-end-btn:active {
+  background: #e55a00;
+}
+
+.edit-ovulation-btn {
+  background: #20c997;
+  color: white;
+}
+
+.edit-ovulation-btn:active {
+  background: #1ba085;
 }
 
 /* 响应式设计 */

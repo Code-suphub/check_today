@@ -111,9 +111,10 @@ module.exports = {
 
     // 月经持续时间
     menstrualDuration: {
-      min: 3,
-      max: 7,
-      average: 5
+      min: 1,      // 最短2天
+      max: 10,     // 最长10天（可根据需要调整）
+      average: 5,  // 平均5天
+      default: 5   // 默认5天
     },
 
     // 排卵日（从下次月经倒推）
@@ -127,8 +128,8 @@ module.exports = {
 
     // 易孕期
     fertileWindow: {
-      beforeOvulation: 5, // 排卵前5天
-      afterOvulation: 1,  // 排卵后1天
+      beforeOvulation: 3, // 排卵前3天
+      afterOvulation: 2,  // 排卵后2天
       total: 6
     },
 
@@ -144,6 +145,15 @@ module.exports = {
       maxDays: 10,        // 最大扩散天数
       defaultDuration: 5,  // 默认经期持续天数
       minGapDays: 10      // 两个经期之间的最小间隔
+    },
+
+    // 排卵日功能配置
+    ovulationFeatures: {
+      enabled: true,                // 是否启用排卵日功能
+      allowManualInput: true,       // 是否允许手动输入排卵日
+      allowEdit: true,              // 是否允许编辑排卵日
+      showInLegend: true,           // 是否在图例中显示排卵期
+      showSetButton: true           // 是否显示"设为排卵日"按钮
     }
   },
 

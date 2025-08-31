@@ -218,7 +218,23 @@ class PeriodDataService {
       // 检查该日期是否已有经期记录
       const existingInfo = await this.getDateCycleInfo(date);
       if (existingInfo && existingInfo.periodId) {
-        throw new Error('该日期已有经期记录');
+        const existingRecord = this.periodRecords.get(existingInfo.periodId);
+        
+        // 如果是预测经期，允许转换为手动经期
+        if (existingRecord && !existingRecord.isManualInput) {
+          existingRecord.isManualInput = true;
+          existingRecord.isPredicted = false;
+          existingRecord.confidence = 1.0;
+          existingRecord.calculateDerivedProperties();
+          
+          await this.savePeriodRecords();
+          await this.updateDateIndexForRecord(existingRecord);
+          
+          console.log('预测经期转换为手动经期:', date, existingRecord.id);
+          return existingRecord;
+        }
+        
+        throw new Error('该日期已有手动经期记录，请先删除或修改');
       }
       
       // 创建新的经期记录
@@ -489,6 +505,127 @@ class PeriodDataService {
     await this.updateDateIndexForRecord(targetRecord);
     
     console.log('排卵日设置成功:', date, '记录ID:', targetRecord.id);
+  }
+
+  /**
+   * 修改经期开始日期
+   * @param {string} periodId 经期ID
+   * @param {string} newStartDate 新开始日期
+   * @returns {Promise<void>}
+   */
+  async editPeriodStart(periodId, newStartDate) {
+    await this.ensureInitialized();
+    
+    const record = this.periodRecords.get(periodId);
+    if (!record) {
+      throw new Error('经期记录不存在');
+    }
+    
+    const oldStartDate = record.startDate;
+    
+    // 更新开始日期
+    record.startDate = newStartDate;
+    record.calculateDerivedProperties();
+    
+    console.log(`修改经期开始: ${oldStartDate} -> ${newStartDate}`);
+    
+    // 重新计算和保存
+    await this.savePeriodRecords();
+    await this.updateDateIndexForRecord(record);
+    
+    // 重新计算影响的周期范围，包括前一个周期的后安全期
+    await this.recalculateAdjacentPeriods(record);
+  }
+
+  /**
+   * 修改经期结束日期
+   * @param {string} periodId 经期ID
+   * @param {string} newEndDate 新结束日期
+   * @returns {Promise<void>}
+   */
+  async editPeriodEnd(periodId, newEndDate) {
+    await this.ensureInitialized();
+    
+    const record = this.periodRecords.get(periodId);
+    if (!record) {
+      throw new Error('经期记录不存在');
+    }
+    
+    const oldEndDate = record.endDate;
+    
+    // 更新结束日期
+    record.endDate = newEndDate;
+    record.calculateDerivedProperties();
+    
+    console.log(`修改经期结束: ${oldEndDate} -> ${newEndDate}`);
+    
+    // 重新计算和保存
+    await this.savePeriodRecords();
+    await this.updateDateIndexForRecord(record);
+    
+    // 重新计算影响的周期范围
+    await this.recalculateAdjacentPeriods(record);
+  }
+
+  /**
+   * 修改排卵日
+   * @param {string} periodId 经期ID
+   * @param {string} newOvulationDate 新排卵日期
+   * @returns {Promise<void>}
+   */
+  async editOvulationDate(periodId, newOvulationDate) {
+    await this.ensureInitialized();
+    
+    const record = this.periodRecords.get(periodId);
+    if (!record) {
+      throw new Error('经期记录不存在');
+    }
+    
+    const oldOvulationDate = record.ovulationDate;
+    
+    // 检查新排卵日是否在经期内
+    if (newOvulationDate >= record.startDate && newOvulationDate <= record.endDate) {
+      throw new Error('排卵日不能在经期内');
+    }
+    
+    // 更新排卵日
+    record.ovulationDate = newOvulationDate;
+    record.isOvulationManual = true;
+    record.calculateDerivedProperties();
+    
+    console.log(`修改排卵日: ${oldOvulationDate} -> ${newOvulationDate}`);
+    
+    // 重新计算和保存
+    await this.savePeriodRecords();
+    await this.updateDateIndexForRecord(record);
+  }
+
+  /**
+   * 重新计算相邻周期的影响
+   * @param {PeriodRecord} changedRecord 变更的记录
+   * @returns {Promise<void>}
+   */
+  async recalculateAdjacentPeriods(changedRecord) {
+    // 获取所有记录并按日期排序
+    const allRecords = Array.from(this.periodRecords.values())
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+    
+    // 找到变更记录的位置
+    const changedIndex = allRecords.findIndex(r => r.id === changedRecord.id);
+    
+    // 重新计算前一个记录（如果存在）
+    if (changedIndex > 0) {
+      const previousRecord = allRecords[changedIndex - 1];
+      console.log('重新计算前一个周期:', previousRecord.id);
+      await this.updateDateIndexForRecord(previousRecord);
+    }
+    
+    // 重新计算后一个记录（如果存在）
+    if (changedIndex < allRecords.length - 1) {
+      const nextRecord = allRecords[changedIndex + 1];
+      console.log('重新计算后一个周期:', nextRecord.id);
+      await this.updateDateIndexForRecord(nextRecord);
+    }
   }
 
   /**

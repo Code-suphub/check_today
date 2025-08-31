@@ -173,9 +173,13 @@ class CyclePhase {
       };
       console.log(`calculatePhaseRanges - 设置排卵期范围: ${ovulationDate}`);
 
-      // 计算易孕期（排卵前5天到排卵后1天）
-      const fertileStart = DateUtils.addDays(ovulationDate, -5);
-      const fertileEnd = DateUtils.addDays(ovulationDate, 1);
+      // 计算易孕期（使用配置参数）
+      const cycleConfig = require('../config/cycle-config');
+      const beforeDays = cycleConfig.parameters.fertileWindow.beforeOvulation;
+      const afterDays = cycleConfig.parameters.fertileWindow.afterOvulation;
+      
+      const fertileStart = DateUtils.addDays(ovulationDate, -beforeDays);
+      const fertileEnd = DateUtils.addDays(ovulationDate, afterDays);
       
       // 确保易孕期不与经期重叠
       const adjustedFertileStart = new Date(fertileStart) > new Date(menstrualEnd) ? 

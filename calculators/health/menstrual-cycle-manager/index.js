@@ -33,6 +33,15 @@ Page({
     showPeriodInputPanel: false,
     selectedDate: '',
     selectedDateInfo: null,
+    canEndPeriod: false,
+    
+    // 日期选择器状态
+    showDatePicker: false,
+    datePickerTitle: '',
+    datePickerType: '', // 'period-start', 'period-end', 'ovulation'
+    currentEditPeriodId: '',
+    datePickerMinDate: '',
+    datePickerMaxDate: '',
     
     // 周期图例显示控制
     legendVisibility: {
@@ -379,6 +388,16 @@ Page({
     const { date } = event.currentTarget.dataset;
     
     try {
+      // 检查排卵日功能是否开启
+      const { cycleConfig } = this.data;
+      if (!cycleConfig.parameters.ovulationFeatures.enabled || !cycleConfig.parameters.ovulationFeatures.allowManualInput) {
+        wx.showToast({
+          title: '排卵日功能已关闭',
+          icon: 'none'
+        });
+        return;
+      }
+      
       // 检查该日期是否在经期内
       const dateInfo = await this.periodDataService.getDateCycleInfo(date);
       if (dateInfo && (dateInfo.phase === 'menstrual' || dateInfo.phase === 'predicted-period')) {
@@ -426,15 +445,204 @@ Page({
       const dateInfo = await this.periodDataService.getDateCycleInfo(selectedDate);
       const ongoingPeriod = this.periodDataService.findOngoingPeriod(selectedDate);
       
+      // 判断是否为经期开始/结束
+      let isPeriodStart = false;
+      let isPeriodEnd = false;
+      
+      if (dateInfo && dateInfo.periodId) {
+        const record = this.periodDataService.periodRecords.get(dateInfo.periodId);
+        if (record) {
+          isPeriodStart = (selectedDate === record.startDate);
+          isPeriodEnd = (selectedDate === record.endDate);
+        }
+      }
+      
+      // 扩展dateInfo
+      const extendedDateInfo = {
+        ...dateInfo,
+        isPeriodStart: isPeriodStart,
+        isPeriodEnd: isPeriodEnd
+      };
+      
       this.setData({
-        selectedDateInfo: dateInfo,
+        selectedDateInfo: extendedDateInfo,
         canEndPeriod: !!ongoingPeriod
       });
-      console.log('更新选中日期信息 - 选中日期信息:', dateInfo);
+      console.log('更新选中日期信息 - 选中日期信息:', extendedDateInfo);
       
     } catch (error) {
       console.error('更新选中日期信息失败:', error);
     }
+  },
+
+  /**
+   * 修改经期开始按钮点击
+   */
+  onEditPeriodStart(event) {
+    const { periodId } = event.currentTarget.dataset;
+    
+    const record = this.periodDataService.periodRecords.get(periodId);
+    if (!record) {
+      wx.showToast({
+        title: '经期记录不存在',
+        icon: 'error'
+      });
+      return;
+    }
+    
+    // 计算日期范围限制
+    const maxDaysBeforeEnd = cycleConfig.parameters.menstrualDuration.max;
+    const minDate = record.endDate ? 
+      this.addDays(record.endDate, -maxDaysBeforeEnd + 1) : // 从结束日期往前推最大天数
+      this.addDays(record.startDate, -30); // 如果没有结束日期，允许前后30天调整
+    const maxDate = record.endDate || this.addDays(record.startDate, 30);
+    
+    this.setData({
+      showDatePicker: true,
+      datePickerTitle: '修改经期开始日期',
+      datePickerType: 'period-start',
+      currentEditPeriodId: periodId,
+      selectedDate: record.startDate,
+      datePickerMinDate: minDate,
+      datePickerMaxDate: maxDate
+    });
+  },
+
+  /**
+   * 修改经期结束按钮点击
+   */
+  onEditPeriodEnd(event) {
+    const { periodId } = event.currentTarget.dataset;
+    
+    const record = this.periodDataService.periodRecords.get(periodId);
+    if (!record) {
+      wx.showToast({
+        title: '经期记录不存在',
+        icon: 'error'
+      });
+      return;
+    }
+    
+    // 计算日期范围限制：经期结束必须在开始日期之后，且不超过最大经期长度
+    const minDuration = cycleConfig.parameters.menstrualDuration.min;
+    const maxDuration = cycleConfig.parameters.menstrualDuration.max;
+    const minDate = this.addDays(record.startDate, minDuration - 1); // 最短经期长度
+    const maxDate = this.addDays(record.startDate, maxDuration - 1);  // 最长经期长度
+    
+
+    this.setData({
+      showDatePicker: true,
+      datePickerTitle: '修改经期结束日期',
+      datePickerType: 'period-end',
+      currentEditPeriodId: periodId,
+      selectedDate: record.endDate || record.startDate,
+      datePickerMinDate: minDate,
+      datePickerMaxDate: maxDate
+    });
+  },
+
+  /**
+   * 修改排卵日按钮点击
+   */
+  onEditOvulation(event) {
+    const { periodId } = event.currentTarget.dataset;
+    
+    const record = this.periodDataService.periodRecords.get(periodId);
+    if (!record) {
+      wx.showToast({
+        title: '经期记录不存在',
+        icon: 'error'
+      });
+      return;
+    }
+    
+    // 排卵日不能在经期内，应该在经期结束后到下次经期开始前
+    const minDate = this.addDays(record.endDate || record.startDate, 1); // 经期结束后第一天
+    const maxDate = this.addDays(record.startDate, 35); // 下个周期开始前（35天周期）
+    
+    this.setData({
+      showDatePicker: true,
+      datePickerTitle: '修改排卵日',
+      datePickerType: 'ovulation',
+      currentEditPeriodId: periodId,
+      selectedDate: record.ovulationDate || record.startDate,
+      datePickerMinDate: minDate,
+      datePickerMaxDate: maxDate
+    });
+  },
+
+  /**
+   * 日期选择器确认
+   */
+  async onDatePickerConfirm(event) {
+    const { date } = event.detail;
+    const { datePickerType, currentEditPeriodId } = this.data;
+    
+    try {
+      switch (datePickerType) {
+        case 'period-start':
+          await this.periodDataService.editPeriodStart(currentEditPeriodId, date);
+          wx.showToast({
+            title: '经期开始已修改',
+            icon: 'success'
+          });
+          break;
+          
+        case 'period-end':
+          await this.periodDataService.editPeriodEnd(currentEditPeriodId, date);
+          wx.showToast({
+            title: '经期结束已修改',
+            icon: 'success'
+          });
+          break;
+          
+        case 'ovulation':
+          await this.periodDataService.editOvulationDate(currentEditPeriodId, date);
+          wx.showToast({
+            title: '排卵日已修改',
+            icon: 'success'
+          });
+          break;
+          
+        default:
+          console.warn('未知的日期选择器类型:', datePickerType);
+          return;
+      }
+      
+      // 重新加载数据
+      await this.updateTodayInfo();
+      await this.loadCalendarData();
+      await this.updateSelectedDateInfo();
+      
+    } catch (error) {
+      console.error('修改日期失败:', error);
+      wx.showToast({
+        title: error.message || '修改失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  /**
+   * 日期选择器取消
+   */
+  onDatePickerCancel() {
+    this.setData({
+      showDatePicker: false,
+      datePickerType: '',
+      currentEditPeriodId: '',
+      datePickerMinDate: '',
+      datePickerMaxDate: ''
+    });
+  },
+
+  /**
+   * 辅助函数：日期加减天数
+   */
+  addDays(dateStr, days) {
+    const date = new Date(dateStr);
+    date.setDate(date.getDate() + days);
+    return date.toISOString().split('T')[0];
   },
 
   /**

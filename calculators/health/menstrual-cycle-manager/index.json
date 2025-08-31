@@ -9,6 +9,7 @@
     "calendar-view": "./components/calendar-view/calendar-view",
     "year-month-picker": "./components/year-month-picker/year-month-picker",
     "period-input-panel": "./components/period-input-panel/period-input-panel",
-    "cycle-legend": "./components/cycle-legend/cycle-legend"
+    "cycle-legend": "./components/cycle-legend/cycle-legend",
+    "date-picker": "./components/date-picker/date-picker"
   }
 }
