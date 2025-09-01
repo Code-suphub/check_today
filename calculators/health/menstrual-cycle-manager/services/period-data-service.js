@@ -240,6 +240,9 @@ class PeriodDataService {
       // 创建新的经期记录
       const record = await this.createPeriodRecord(date, null, true);
       
+      // 触发智能预测
+      await this.triggerPrediction('period_start', { newRecord: record });
+      
       console.log('开始经期记录成功:', record.toString());
       return record;
       
@@ -273,6 +276,9 @@ class PeriodDataService {
       const updatedRecord = await this.updatePeriodRecord(ongoingRecord.id, {
         endDate: date
       });
+      
+      // 触发智能预测
+      await this.triggerPrediction('period_end', { updatedRecord });
       
       console.log('结束经期记录成功:', updatedRecord.toString());
       return updatedRecord;
@@ -615,6 +621,9 @@ class PeriodDataService {
     
     // 重新计算影响的周期范围，包括前一个周期的后安全期
     await this.recalculateAdjacentPeriods(record);
+    
+    // 触发智能预测
+    await this.triggerPrediction('period_start_edit', { updatedRecord: record, oldStartDate });
   }
 
   /**
@@ -645,6 +654,9 @@ class PeriodDataService {
     
     // 重新计算影响的周期范围
     await this.recalculateAdjacentPeriods(record);
+    
+    // 触发智能预测
+    await this.triggerPrediction('period_end_edit', { updatedRecord: record, oldEndDate });
   }
 
   /**
@@ -678,6 +690,9 @@ class PeriodDataService {
     // 重新计算和保存
     await this.savePeriodRecords();
     await this.updateDateIndexForRecord(record);
+    
+    // 触发智能预测（排卵日的修改也可能影响未来预测）
+    await this.triggerPrediction('ovulation_edit', { updatedRecord: record, oldOvulationDate });
   }
 
   /**
@@ -738,6 +753,217 @@ class PeriodDataService {
       errors,
       warnings
     };
+  }
+
+  /**
+   * 保存所有数据
+   */
+  async saveAll() {
+    await this.ensureInitialized();
+    
+    try {
+      await Promise.all([
+        this.savePeriodRecords(),
+        this.saveDateIndex()
+      ]);
+      console.log('所有数据保存成功');
+    } catch (error) {
+      console.error('保存数据失败:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * 触发智能预测
+   * @param {string} triggerType 触发类型 ('period_start', 'period_end')
+   * @param {Object} context 上下文信息
+   */
+  async triggerPrediction(triggerType, context = {}) {
+    await this.ensureInitialized();
+    
+    try {
+      console.log(`🔮 触发智能预测 - 类型: ${triggerType}`);
+      
+      // 根据触发类型显示更详细的信息
+      if (triggerType.includes('edit')) {
+        console.log(`📝 经期修改操作触发预测更新`);
+      }
+      
+      // 获取所有历史经期记录（包括只有1条的情况）
+      const allRecords = Array.from(this.periodRecords.values())
+        .filter(record => record.isManualInput)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+      
+      if (allRecords.length === 0) {
+        console.log('无历史记录，跳过预测');
+        return;
+      }
+      
+      // 使用简单预测服务
+      const SimplePredictionService = require('./simple-prediction-service');
+      const predictionService = new SimplePredictionService();
+      
+      // 预测核心参数
+      const coreParams = predictionService.predictCoreParameters(allRecords);
+      
+      // 获取最后一次经期（优先已结束的，否则用最新的）
+      const completedRecords = allRecords.filter(record => record.endDate);
+      const lastCompletedPeriod = completedRecords.length > 0 ? 
+        completedRecords[completedRecords.length - 1] : 
+        allRecords[allRecords.length - 1];
+      
+      if (!lastCompletedPeriod || !lastCompletedPeriod.endDate) {
+        console.log('没有已完成的经期记录，无法预测未来周期');
+        return;
+      }
+      
+      // 生成未来周期
+      const futureCycles = predictionService.generateFutureCycles(lastCompletedPeriod, coreParams, 6);
+      
+      // 保存预测参数和数据
+      await this.savePredictionData({
+        coreParams,
+        futureCycles,
+        lastPeriodId: lastCompletedPeriod.id,
+        generatedAt: new Date().toISOString()
+      });
+      
+      console.log(`✅ 简单预测完成 - 周期长度: ${coreParams.cycleLength}天, 持续时间: ${coreParams.periodDuration}天, 置信度: ${Math.round(coreParams.confidence * 100)}%`);
+      console.log(`📅 生成 ${futureCycles.length} 个未来周期预测`);
+      
+    } catch (error) {
+      console.error('智能预测触发失败:', error);
+    }
+  }
+
+  /**
+   * 清除旧的预测记录
+   */
+  async clearOldPredictions() {
+    const predictedRecords = Array.from(this.periodRecords.values())
+      .filter(record => record.isPredicted);
+    
+    for (const record of predictedRecords) {
+      this.periodRecords.delete(record.id);
+      
+      // 从日期索引中移除
+      if (record.id) {
+        this.dateIndex.removeByPeriodId(record.id);
+      }
+    }
+    
+    console.log(`清除了 ${predictedRecords.length} 条旧预测记录`);
+    
+    // 保存更改
+    await this.savePeriodRecords();
+    await this.saveDateIndex();
+  }
+
+  /**
+   * 保存预测数据
+   * @param {Object} predictionData 预测数据
+   */
+  async savePredictionData(predictionData) {
+    await this.ensureInitialized();
+    
+    try {
+      // 保存预测参数到微信存储
+      wx.setStorageSync('menstrual_prediction_params', predictionData.coreParams);
+      wx.setStorageSync('menstrual_prediction_cycles', predictionData.futureCycles);
+      wx.setStorageSync('menstrual_prediction_meta', {
+        lastPeriodId: predictionData.lastPeriodId,
+        generatedAt: predictionData.generatedAt,
+        version: '1.0'
+      });
+      
+      console.log('💾 预测数据保存成功');
+    } catch (error) {
+      console.error('💾 预测数据保存失败:', error);
+    }
+  }
+
+  /**
+   * 获取当前月份的预测数据
+   * @param {string} yearMonth 年月字符串 YYYY-MM
+   * @returns {Object} 预测数据
+   */
+  async getMonthPredictionData(yearMonth) {
+    await this.ensureInitialized();
+    
+    try {
+      const futureCycles = wx.getStorageSync('menstrual_prediction_cycles') || [];
+      const predictionMeta = wx.getStorageSync('menstrual_prediction_meta') || {};
+      
+      if (futureCycles.length === 0) {
+        return { predictions: [], phaseData: new Map() };
+      }
+      
+      const SimplePredictionService = require('./simple-prediction-service');
+      const predictionService = new SimplePredictionService();
+      
+      return predictionService.getMonthPredictionData(yearMonth, futureCycles);
+    } catch (error) {
+      console.error('获取月份预测数据失败:', error);
+      return { predictions: [], phaseData: new Map() };
+    }
+  }
+
+  /**
+   * 清除预测数据
+   */
+  async clearPredictionData() {
+    try {
+      wx.removeStorageSync('menstrual_prediction_params');
+      wx.removeStorageSync('menstrual_prediction_cycles');
+      wx.removeStorageSync('menstrual_prediction_meta');
+      console.log('🗑️ 预测数据清除成功');
+    } catch (error) {
+      console.error('清除预测数据失败:', error);
+    }
+  }
+
+  /**
+   * 创建预测记录
+   * @param {Array} predictions 预测结果数组
+   */
+  async createPredictionRecords(predictions) {
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    
+    for (const prediction of predictions) {
+      // 只创建未来的预测记录
+      if (new Date(prediction.startDate) > today) {
+        const predictionRecord = await this.createPeriodRecord(
+          prediction.startDate,
+          prediction.endDate,
+          false // 非手动输入，即预测记录
+        );
+        
+        // 设置预测特有的属性
+        predictionRecord.isPredicted = true;
+        predictionRecord.confidence = prediction.confidence || 0.5;
+        
+        // 如果预测结果中有排卵日期，使用它；否则计算默认排卵日期
+        if (prediction.ovulationDate) {
+          predictionRecord.ovulationDate = prediction.ovulationDate;
+        } else {
+          // 基于周期长度计算排卵日期（经期开始后14天，或周期长度-14天）
+          const cycleLength = prediction.cycleLength || 28;
+          const ovulationDayOffset = Math.max(10, cycleLength - 14); // 排卵期一般在周期后半段
+          const ovulationDate = new Date(new Date(prediction.startDate).getTime() + ovulationDayOffset * 24 * 60 * 60 * 1000);
+          predictionRecord.ovulationDate = ovulationDate.toISOString().split('T')[0];
+        }
+        
+        // 重新计算衍生属性
+        predictionRecord.calculateDerivedProperties();
+        
+        console.log(`创建预测记录: ${predictionRecord.id} (${prediction.startDate} - ${prediction.endDate})`);
+      }
+    }
+    
+    // 保存所有更改
+    await this.savePeriodRecords();
+    await this.saveDateIndex();
   }
 }
 

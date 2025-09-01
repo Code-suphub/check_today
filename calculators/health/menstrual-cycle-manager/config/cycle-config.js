@@ -19,15 +19,18 @@ module.exports = {
   // 预测经期
   'predicted-period': {
     name: '预测经期',
-    color: '#ff6b9d',
-    backgroundColor: '#ffe0e6',
-    textColor: '#ff4757',
-    borderColor: '#ff6b9d',
-    opacity: 0.7,
+    color: '#ff9ff3',
+    backgroundColor: '#fff0fe',
+    textColor: '#d63384',
+    borderColor: '#ff9ff3',
+    borderStyle: 'dashed', // 使用虚线边框区分预测经期
+    opacity: 0.8,
     legendDot: {
-      color: '#ff6b9d'
+      color: '#ff9ff3',
+      style: 'dashed' // 图例也使用虚线样式
     },
-    priority: 5
+    priority: 5,
+    isPredicted: true // 标记为预测类型
   },
 
   // 排卵期

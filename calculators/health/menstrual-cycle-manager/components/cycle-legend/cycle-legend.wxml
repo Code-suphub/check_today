@@ -12,8 +12,8 @@
           bindtap="onLegendItemTap">
       
       <!-- 颜色点 -->
-      <view class="legend-dot" 
-            style="background-color: {{cycleConfig[item.key] ? cycleConfig[item.key].legendDot.color : '#ddd'}};"></view>
+      <view class="legend-dot {{item.key === 'predicted-period' ? 'dashed-dot' : ''}}" 
+            style="background-color: {{cycleConfig[item.key] ? cycleConfig[item.key].legendDot.color : '#ddd'}}; {{item.key === 'predicted-period' ? 'border: 2rpx dashed ' + (cycleConfig[item.key] ? cycleConfig[item.key].legendDot.color : '#ddd') + '; background-color: transparent;' : ''}}"></view>
       
       <!-- 文本标签 -->
       <text class="legend-text">{{cycleConfig[item.key] ? cycleConfig[item.key].name : item.key}}</text>

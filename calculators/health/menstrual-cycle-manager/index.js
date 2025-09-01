@@ -74,7 +74,16 @@ Page({
     // 选中的日期
     selectedDate: '',
     selectedDateInfo: null,
-    canEndPeriod: false
+    canEndPeriod: false,
+    
+    // 扩散机制相关状态
+    expansionState: {
+      isActive: false,
+      currentExpansion: null,
+      showIndicator: false,
+      showControl: false,
+      activeExpansions: []
+    }
   },
 
   /**
@@ -88,6 +97,7 @@ Page({
       this.periodDataService = new PeriodDataService();
       this.predictionEngine = new PredictionEngine();
       this.calendarCalculator = new CalendarCalculator();
+  
       
       // 初始化年份选择器数据
       this.initYearMonthPickerData();
@@ -154,6 +164,10 @@ Page({
       
       const allRelevantRecords = await this.periodDataService.getPeriodRecordsInRange(extendedStart, extendedEnd);
       
+      // 获取当前月份的预测数据
+      const yearMonth = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
+      const predictionData = await this.periodDataService.getMonthPredictionData(yearMonth);
+      
       // 但是只显示当月的记录信息用于调试
       const monthStart = `${currentYear}-${String(currentMonth).padStart(2, '0')}-01`;
       const monthEnd = `${currentYear}-${String(currentMonth).padStart(2, '0')}-31`;
@@ -167,14 +181,16 @@ Page({
       console.log('加载日历数据 - 当月相关记录:', monthRecords);
       console.log('加载日历数据 - 扩展范围总记录数量:', allRelevantRecords.length);
       console.log('加载日历数据 - 扩展范围总记录:', allRelevantRecords);
+      console.log('📅 当月预测数据:', predictionData.predictions.length, '个预测周期');
       
-      // 生成日历数据（使用所有相关记录，确保周期阶段计算完整）
+      // 生成日历数据（使用所有相关记录和预测数据，确保周期阶段计算完整）
       const calendarDays = this.calendarCalculator.generateMonthCalendar(
         currentYear, 
         currentMonth, 
         allRelevantRecords,  // 使用扩展范围的记录
         this.periodDataService.dateIndex,
-        legendVisibility
+        legendVisibility,
+        predictionData  // 传入预测数据
       );
       
       // 添加选中状态
@@ -357,11 +373,16 @@ Page({
     }
     
     try {
-      await this.periodDataService.startPeriod(date);
+      const record = await this.periodDataService.startPeriod(date);
       wx.showToast({
         title: '经期开始记录成功',
         icon: 'success'
       });
+      
+      // 启动扩散管理（如果启用）
+      if (record && !record.endDate) {
+        await this.startExpansionManagement(record.id);
+      }
       
       // 更新今日信息
       await this.updateTodayInfo();
@@ -398,11 +419,16 @@ Page({
     }
     
     try {
-      await this.periodDataService.endPeriod(date);
+      const result = await this.periodDataService.endPeriod(date);
       wx.showToast({
         title: '经期结束记录成功',
         icon: 'success'
       });
+      
+      // 停止相关的扩散管理
+      if (result && result.periodId) {
+        await this.stopExpansionManagement(result.periodId, 'period_ended');
+      }
       
       // 更新今日信息
       await this.updateTodayInfo();
@@ -884,5 +910,181 @@ Page({
     // 如果今天日期发生变化，更新今日信息
     await this.updateTodayInfo();
     console.log('页面显示 - 今日信息更新完成');
+    
+    // 检查和更新扩散状态
+    await this.checkExpansionStatus();
+  },
+
+  // ================ 扩散管理相关方法 ================
+
+  /**
+   * 检查扩散状态
+   */
+  async checkExpansionStatus() {
+    try {
+      // 获取所有活跃的扩散状态
+      const activeExpansions = [];
+      const allRecords = this.periodDataService.getAllRecords();
+      
+      for (const record of allRecords) {
+        if (!record.endDate && record.isManualInput) {
+          // 这是一个未结束的手动输入经期，检查是否需要扩散
+          // 暂时不处理扩展功能
+        }
+      }
+      
+      // 更新扩散状态
+      this.setData({
+        'expansionState.activeExpansions': activeExpansions,
+        'expansionState.isActive': activeExpansions.length > 0,
+        'expansionState.showIndicator': activeExpansions.length > 0
+      });
+      
+      console.log('扩散状态检查完成，活跃扩散数:', activeExpansions.length);
+      
+    } catch (error) {
+      console.error('检查扩散状态失败:', error);
+    }
+  },
+
+  /**
+   * 开始扩散管理
+   */
+  async startExpansionManagement(periodId) {
+    try {
+      const record = this.periodDataService.periodRecords.get(periodId);
+      if (!record) {
+        console.error('找不到经期记录:', periodId);
+        return;
+      }
+      
+      const historicalData = Array.from(this.periodDataService.periodRecords.values())
+        .filter(r => r.id !== periodId && r.endDate); // 排除当前记录和未结束的记录
+      
+      // 暂时不处理扩展功能
+      console.log('扩散管理功能暂未实现');
+      
+      // 更新UI状态
+      this.setData({
+        'expansionState.currentExpansion': {
+          periodId: periodId,
+          strategy: { name: 'default' },
+          plan: null,
+          riskAssessment: null
+        },
+        'expansionState.showIndicator': true
+      });
+      
+      // 刷新日历数据
+      await this.loadCalendarData();
+      
+    } catch (error) {
+      console.error('开始扩散管理出错:', error);
+      wx.showToast({
+        title: '扩散管理出错',
+        icon: 'error'
+      });
+    }
+  },
+
+  /**
+   * 停止扩散管理
+   */
+  async stopExpansionManagement(periodId, reason = 'user_requested') {
+    try {
+      // 暂时不处理扩展功能
+      const result = { success: true, stopReport: 'stopped' };
+      
+      if (result.success) {
+        console.log('扩散管理已停止:', result.stopReport);
+        
+        // 更新UI状态
+        const currentExpansions = this.data.expansionState.activeExpansions.filter(
+          exp => exp.periodId !== periodId
+        );
+        
+        this.setData({
+          'expansionState.activeExpansions': currentExpansions,
+          'expansionState.isActive': currentExpansions.length > 0,
+          'expansionState.showIndicator': currentExpansions.length > 0,
+          'expansionState.currentExpansion': null
+        });
+        
+        // 刷新日历数据
+        await this.loadCalendarData();
+        
+        wx.showToast({
+          title: '扩散管理已停止',
+          icon: 'success'
+        });
+        
+      } else {
+        console.error('停止扩散管理失败:', result.error);
+        wx.showToast({
+          title: '停止扩散失败',
+          icon: 'error'
+        });
+      }
+      
+    } catch (error) {
+      console.error('停止扩散管理出错:', error);
+      wx.showToast({
+        title: '停止扩散出错',
+        icon: 'error'
+      });
+    }
+  },
+
+  /**
+   * 切换扩散控制面板显示
+   */
+  toggleExpansionControl() {
+    this.setData({
+      'expansionState.showControl': !this.data.expansionState.showControl
+    });
+  },
+
+  /**
+   * 处理扩散指示器点击
+   */
+  onExpansionIndicatorTap(e) {
+    const { action } = e.detail;
+    
+    switch (action) {
+      case 'show_control':
+        this.toggleExpansionControl();
+        break;
+      case 'quick_stop':
+        if (this.data.expansionState.currentExpansion) {
+          this.stopExpansionManagement(this.data.expansionState.currentExpansion.periodId, 'quick_stop');
+        }
+        break;
+      default:
+        console.log('未知的扩散指示器操作:', action);
+    }
+  },
+
+  /**
+   * 处理扩散控制面板操作
+   */
+  onExpansionControlAction(e) {
+    const { action, periodId, options } = e.detail;
+    
+    switch (action) {
+      case 'stop_expansion':
+        this.stopExpansionManagement(periodId, 'control_panel');
+        break;
+      case 'adjust_parameters':
+        // 这里可以实现参数调整逻辑
+        console.log('调整扩散参数:', options);
+        break;
+      case 'close_control':
+        this.setData({
+          'expansionState.showControl': false
+        });
+        break;
+      default:
+        console.log('未知的扩散控制操作:', action);
+    }
   }
 });

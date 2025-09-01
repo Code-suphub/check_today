@@ -21,17 +21,26 @@ class CalendarCalculator {
    * @param {PeriodRecord[]} periodRecords 经期记录数组
    * @param {DateIndex} dateIndex 日期索引
    * @param {Object} legendVisibility 图例显示控制
+   * @param {Object} predictionData 预测数据
    * @returns {Object[]} 日历天数数组
    */
-  generateMonthCalendar(year, month, periodRecords = [], dateIndex = null, legendVisibility = {}) {
+  generateMonthCalendar(year, month, periodRecords = [], dateIndex = null, legendVisibility = {}, predictionData = null) {
     try {
       // 使用DateUtils生成基础日历网格
       const calendarDays = DateUtils.generateCalendarGrid(year, month, this.weekStartsOn);
       
       // 为每个日期添加周期信息
       return calendarDays.map(day => {
+        // 首先尝试从实际记录中获取信息
         const dateInfo = dateIndex ? dateIndex.getDateInfo(day.date) : null;
-        const phase = dateInfo ? dateInfo.phase : CyclePhase.PHASES.UNKNOWN;
+        
+        // 然后尝试从预测数据中获取信息
+        const predictionInfo = predictionData && predictionData.phaseData ? 
+          predictionData.phaseData.get(day.date) : null;
+        
+        // 优先使用实际记录，没有实际记录时使用预测数据
+        const finalInfo = dateInfo || predictionInfo;
+        const phase = finalInfo ? finalInfo.phase : CyclePhase.PHASES.UNKNOWN;
         
         // 检查图例是否显示该阶段
         const isPhaseVisible = legendVisibility[phase] !== false;
@@ -39,13 +48,19 @@ class CalendarCalculator {
         // 获取阶段颜色配置
         const colors = CyclePhase.getPhaseColors(phase);
         
+        // 获取对应的经期记录以判断是否为预测
+        const record = finalInfo && finalInfo.periodId ? 
+          periodRecords.find(r => r.id === finalInfo.periodId) : null;
+        const isPredicted = finalInfo ? (finalInfo.isPredicted || false) : false;
+
         return {
           ...day,
           phase: phase,
-          periodId: dateInfo ? dateInfo.periodId : null,
-          dayOfCycle: dateInfo ? dateInfo.dayOfCycle : 0,
-          isManual: dateInfo ? dateInfo.isManual : false,
-          confidence: dateInfo ? dateInfo.confidence : 0,
+          periodId: finalInfo ? finalInfo.periodId : null,
+          dayOfCycle: finalInfo ? finalInfo.dayOfCycle : 0,
+          isManual: finalInfo ? finalInfo.isManual : false,
+          isPredicted: isPredicted, // 添加预测标记
+          confidence: finalInfo ? finalInfo.confidence : 0,
           
           // 视觉样式（根据图例显示状态调整）
           backgroundColor: isPhaseVisible ? colors.background : 'transparent',
@@ -54,7 +69,10 @@ class CalendarCalculator {
           
           // 额外的视觉标记
           hasPhaseMarker: isPhaseVisible && phase !== CyclePhase.PHASES.UNKNOWN,
-          phaseIcon: this.getPhaseIcon(phase),
+          phaseIcon: this.getPhaseIcon(phase, isPredicted),
+          
+          // 预测相关样式
+          borderStyle: isPredicted ? 'dashed' : 'solid',
           
           // 交互状态
           clickable: !DateUtils.isFuture(day.date),
@@ -102,12 +120,13 @@ class CalendarCalculator {
   /**
    * 获取阶段图标
    * @param {string} phase 阶段
+   * @param {boolean} isPredicted 是否为预测
    * @returns {string} 图标
    */
-  getPhaseIcon(phase) {
+  getPhaseIcon(phase, isPredicted = false) {
     const icons = {
       [CyclePhase.PHASES.MENSTRUAL]: '🩸',
-      [CyclePhase.PHASES.PREDICTED_PERIOD]: '📅',
+      [CyclePhase.PHASES.PREDICTED_PERIOD]: isPredicted ? '🔮' : '📅', // 预测经期使用水晶球图标
       [CyclePhase.PHASES.OVULATION]: '🌸',
       [CyclePhase.PHASES.FERTILE]: '💕',
       [CyclePhase.PHASES.SAFE_BEFORE]: '💚',

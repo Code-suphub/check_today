@@ -363,8 +363,12 @@ class AdvancedPredictionEngine {
     
     // 检查记录格式
     for (const record of records) {
-      if (!record.startDate || !record.duration) {
-        return { isValid: false, message: '记录必须包含开始日期和持续时间' };
+      if (!record.startDate) {
+        return { isValid: false, message: '记录必须包含开始日期' };
+      }
+      // 正在进行的经期可能没有持续时间，只有已结束的经期才需要持续时间进行预测
+      if (record.endDate && !record.duration) {
+        return { isValid: false, message: '已结束的记录必须包含持续时间' };
       }
     }
     
