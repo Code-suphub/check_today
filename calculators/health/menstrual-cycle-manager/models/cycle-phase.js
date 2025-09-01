@@ -80,9 +80,10 @@ class CyclePhase {
   /**
    * 获取阶段的显示名称
    * @param {string} phase 阶段名称
+   * @param {boolean} isPredicted 是否为预测数据
    * @returns {string} 显示名称
    */
-  static getDisplayName(phase) {
+  static getDisplayName(phase, isPredicted = false) {
     const names = {
       [CyclePhase.PHASES.MENSTRUAL]: '实际经期',
       [CyclePhase.PHASES.PREDICTED_PERIOD]: '预测经期',
@@ -93,7 +94,14 @@ class CyclePhase {
       [CyclePhase.PHASES.UNKNOWN]: '未知'
     };
     
-    return names[phase] || '未知';
+    const baseName = names[phase] || '未知';
+    
+    // 如果是预测数据且不是已经带"预测"前缀的，添加预测前缀
+    if (isPredicted && !baseName.startsWith('预测')) {
+      return `预测${baseName}`;
+    }
+    
+    return baseName;
   }
 
   /**

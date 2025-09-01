@@ -166,7 +166,7 @@ class CalendarCalculator {
       totalDays: cycleLength,
       progress: progress,
       phase: currentPhase,
-      phaseDisplayName: CyclePhase.getDisplayName(currentPhase),
+              phaseDisplayName: CyclePhase.getDisplayName(currentPhase, finalInfo.isPredicted),
       phaseDescription: CyclePhase.getDescription(currentPhase)
     };
   }

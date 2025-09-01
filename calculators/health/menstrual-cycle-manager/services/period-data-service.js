@@ -172,7 +172,23 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      return this.dateIndex.getDateInfo(date);
+      // 首先尝试从实际记录中获取
+      const actualInfo = this.dateIndex.getDateInfo(date);
+      if (actualInfo) {
+        return actualInfo;
+      }
+      
+      // 如果没有实际记录，尝试从预测数据中获取
+      const yearMonth = date.substring(0, 7); // 获取YYYY-MM格式
+      const predictionData = await this.getMonthPredictionData(yearMonth);
+      const predictionInfo = predictionData.phaseData.get(date);
+      
+      if (predictionInfo) {
+        console.log(`📊 从预测数据获取日期信息: ${date}`, predictionInfo);
+        return predictionInfo;
+      }
+      
+      return null;
     } catch (error) {
       console.error('获取日期周期信息失败:', error);
       return null;
@@ -215,27 +231,19 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      // 检查该日期是否已有经期记录
+      // 检查该日期是否已有手动经期记录（实际记录）
       const existingInfo = await this.getDateCycleInfo(date);
       if (existingInfo && existingInfo.periodId) {
         const existingRecord = this.periodRecords.get(existingInfo.periodId);
         
-        // 如果是预测经期，允许转换为手动经期
-        if (existingRecord && !existingRecord.isManualInput) {
-          existingRecord.isManualInput = true;
-          existingRecord.isPredicted = false;
-          existingRecord.confidence = 1.0;
-          existingRecord.calculateDerivedProperties();
-          
-          await this.savePeriodRecords();
-          await this.updateDateIndexForRecord(existingRecord);
-          
-          console.log('预测经期转换为手动经期:', date, existingRecord.id);
-          return existingRecord;
+        // 如果存在实际的手动记录，不允许重复创建
+        if (existingRecord && existingRecord.isManualInput) {
+          throw new Error('该日期已有手动经期记录，请先删除或修改');
         }
-        
-        throw new Error('该日期已有手动经期记录，请先删除或修改');
       }
+      
+      // 如果该日期有预测数据，清除相关的预测记录（因为要用实际记录替代）
+      await this.clearPredictionDataForDate(date);
       
       // 创建新的经期记录
       const record = await this.createPeriodRecord(date, null, true);
@@ -857,6 +865,18 @@ class PeriodDataService {
     // 保存更改
     await this.savePeriodRecords();
     await this.saveDateIndex();
+  }
+
+  /**
+   * 清除指定日期的预测数据（用于实际记录覆盖预测）
+   * @param {string} date 日期
+   */
+  async clearPredictionDataForDate(date) {
+    // 这里简单处理，实际上预测数据不在periodRecords中
+    // 预测数据通过预测服务管理，当有新的实际记录时会自动重新生成预测
+    console.log('📅 清除日期预测数据:', date);
+    
+    // 预测数据会在下次触发预测时自动更新，无需手动清除
   }
 
   /**

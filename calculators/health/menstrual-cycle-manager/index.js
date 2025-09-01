@@ -231,7 +231,7 @@ Page({
     
       
       const phase = dateInfo ? dateInfo.phase : 'unknown';
-      const phaseDisplayName = CyclePhase.getDisplayName(phase);
+      const phaseDisplayName = CyclePhase.getDisplayName(phase, dateInfo ? dateInfo.isPredicted : false);
     
       
       const newTodayInfo = {
