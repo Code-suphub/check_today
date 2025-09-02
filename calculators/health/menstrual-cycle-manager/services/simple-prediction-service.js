@@ -29,7 +29,6 @@ class SimplePredictionService {
     let prediction = {
       cycleLength: this.defaultValues.cycleLength,
       periodDuration: this.defaultValues.periodDuration,
-      ovulationOffset: this.defaultValues.ovulationOffset,
       confidence: 0.3, // 默认置信度
       source: 'default'
     };
@@ -96,7 +95,6 @@ class SimplePredictionService {
     console.log('📈 多记录预测结果:', {
       cycleLength: prediction.cycleLength,
       periodDuration: prediction.periodDuration,
-      ovulationOffset: prediction.ovulationOffset,
       confidence: prediction.confidence,
       cyclesAnalyzed: cycles.length,
       durationsAnalyzed: durations.length
@@ -131,15 +129,10 @@ class SimplePredictionService {
       const nextEndDate = new Date(nextStartDate);
       nextEndDate.setDate(nextEndDate.getDate() + prediction.periodDuration - 1);
       
-      // 排卵日计算：从经期开始日期算起的第ovulationOffset天
-      const ovulationDate = new Date(nextStartDate);
-      ovulationDate.setDate(ovulationDate.getDate() + prediction.ovulationOffset - 1);
-      
       const cycle = {
         id: `predicted_cycle_${i}_${Date.now()}`,
-        startDate: this.formatDate(nextStartDate),
-        endDate: this.formatDate(nextEndDate),
-        ovulationDate: this.formatDate(ovulationDate),
+        periodStart: this.formatDate(nextStartDate),
+        periodEnd: this.formatDate(nextEndDate),
         cycleLength: prediction.cycleLength,
         duration: prediction.periodDuration,
         isPredicted: true,
@@ -160,9 +153,9 @@ class SimplePredictionService {
     
     console.log(`📅 生成了 ${futureCycles.length} 个预测周期`);
     console.log('🔍 预测周期详情:', futureCycles.map(c => ({
-      start: c.startDate,
-      end: c.endDate,
-      ovulation: c.ovulationDate
+      start: c.periodStart,
+      end: c.periodEnd,
+      cycleLength: c.cycleLength
     })));
     return futureCycles;
   }
@@ -190,9 +183,6 @@ class SimplePredictionService {
     
     // 找到该月涉及的预测周期 (包括跨月的周期)
     futureCycles.forEach((cycle, index) => {
-      const cycleStart = new Date(cycle.startDate);
-      const cycleEnd = new Date(cycle.endDate);
-      const ovulationDate = new Date(cycle.ovulationDate);
       
       // 计算这个周期的完整阶段范围
       const phaseRanges = this.calculatePhaseRanges(cycle);
@@ -232,9 +222,7 @@ class SimplePredictionService {
    * @param {Map} phaseData 阶段数据映射
    */
   generateCyclePhases(cycle, monthStart, monthEnd, phaseData) {
-    const cycleStart = new Date(cycle.startDate);
-    const cycleEnd = new Date(cycle.endDate);
-    const ovulationDate = new Date(cycle.ovulationDate);
+    const cycleStart = new Date(cycle.periodStart);
     
     // 计算各阶段的日期范围
     const phases = this.calculatePhaseRanges(cycle);
@@ -272,62 +260,81 @@ class SimplePredictionService {
    * @returns {Object} 各阶段的日期范围
    */
   calculatePhaseRanges(cycle) {
-    const startDate = new Date(cycle.startDate);
-    const endDate = new Date(cycle.endDate);
-    const ovulationDate = new Date(cycle.ovulationDate);
+    const periodStart = new Date(cycle.periodStart);
+    const periodEnd = new Date(cycle.periodEnd);
     
     console.log('🔄 计算预测周期阶段:', {
-      periodStart: this.formatDate(startDate),
-      periodEnd: this.formatDate(endDate),
-      ovulation: this.formatDate(ovulationDate),
+      periodStart: cycle.periodStart,
+      periodEnd: cycle.periodEnd,
       cycleLength: cycle.cycleLength
     });
     
-    // 经期
-    const menstrualPhase = {
-      start: this.formatDate(startDate),
-      end: this.formatDate(endDate)
+    // 1. 经期阶段（预测经期）
+    const predictedPeriod = {
+      start: cycle.periodStart,
+      end: cycle.periodEnd
     };
     
-    // 计算下一个周期的开始日期（用于计算安全期结束）
-    const nextCycleStart = new Date(startDate);
-    nextCycleStart.setDate(nextCycleStart.getDate() + cycle.cycleLength);
+    // 2. 计算剩余天数分配
+    const periodDuration = cycle.duration;
+    const cycleLength = cycle.cycleLength;
+    const remainingDays = cycleLength - periodDuration; // 经期后剩余天数
     
-    // 经期后安全期（经期结束后到易孕期前）
-    const safeBeforeStart = new Date(endDate);
-    safeBeforeStart.setDate(safeBeforeStart.getDate() + 1);
-    const safeBeforeEnd = new Date(ovulationDate);
-    safeBeforeEnd.setDate(safeBeforeEnd.getDate() - 3); // 易孕期前3天
+    console.log(`📊 周期分配计算: 总长度${cycleLength}天, 经期${periodDuration}天, 剩余${remainingDays}天`);
     
-    // 易孕期（排卵期前3天到后2天，共6天）
-    const fertileStart = new Date(ovulationDate);
-    fertileStart.setDate(fertileStart.getDate() - 3);
-    const fertileEnd = new Date(ovulationDate);
-    fertileEnd.setDate(fertileEnd.getDate() + 2);
+    // 3. 易孕期固定6天
+    const fertileWindowDays = 6;
+    const safeWindowDays = remainingDays - fertileWindowDays; // 安全期总天数
     
-    // 易孕期后安全期（易孕期结束到下个周期开始前）
-    const safeAfterStart = new Date(fertileEnd);
-    safeAfterStart.setDate(safeAfterStart.getDate() + 1);
-    const safeAfterEnd = new Date(nextCycleStart);
-    safeAfterEnd.setDate(safeAfterEnd.getDate() - 1);
+    // 4. 安全期按比例分配 (默认40%前安全期，60%后安全期)
+    const safeBeforeRatio = 0.4;
+    const safeBeforeDays = Math.round(safeWindowDays * safeBeforeRatio);
+    const safeAfterDays = safeWindowDays - safeBeforeDays;
+    
+    console.log(`📊 阶段分配: 前安全期${safeBeforeDays}天, 易孕期${fertileWindowDays}天, 后安全期${safeAfterDays}天`);
+    
+    // 5. 计算各阶段日期范围
+    // 经期结束后的第一天开始前安全期
+    const safeBeforeStartDate = new Date(periodEnd);
+    safeBeforeStartDate.setDate(safeBeforeStartDate.getDate() + 1);
+    
+    // 前安全期
+    const safeBeforeEndDate = new Date(safeBeforeStartDate);
+    safeBeforeEndDate.setDate(safeBeforeEndDate.getDate() + safeBeforeDays - 1);
+    
+    // 易孕期（前安全期结束后开始）
+    const fertileStartDate = new Date(safeBeforeEndDate);
+    fertileStartDate.setDate(fertileStartDate.getDate() + 1);
+    const fertileEndDate = new Date(fertileStartDate);
+    fertileEndDate.setDate(fertileEndDate.getDate() + fertileWindowDays - 1);
+    
+    // 排卵日（易孕期中间第3天）
+    const ovulationDate = new Date(fertileStartDate);
+    ovulationDate.setDate(ovulationDate.getDate() + 2); // 易孕期第3天
+    
+    // 后安全期（易孕期结束后开始）
+    const safeAfterStartDate = new Date(fertileEndDate);
+    safeAfterStartDate.setDate(safeAfterStartDate.getDate() + 1);
+    const safeAfterEndDate = new Date(safeAfterStartDate);
+    safeAfterEndDate.setDate(safeAfterEndDate.getDate() + safeAfterDays - 1);
     
     const phases = {
-      'predicted-period': menstrualPhase,
+      'predicted-period': predictedPeriod,
       'safe-before': {
-        start: this.formatDate(safeBeforeStart),
-        end: this.formatDate(safeBeforeEnd)
+        start: this.formatDate(safeBeforeStartDate),
+        end: this.formatDate(safeBeforeEndDate)
       },
       'fertile': {
-        start: this.formatDate(fertileStart),
-        end: this.formatDate(fertileEnd)
+        start: this.formatDate(fertileStartDate),
+        end: this.formatDate(fertileEndDate)
       },
       'ovulation': {
         start: this.formatDate(ovulationDate),
         end: this.formatDate(ovulationDate)
       },
       'safe-after': {
-        start: this.formatDate(safeAfterStart),
-        end: this.formatDate(safeAfterEnd)
+        start: this.formatDate(safeAfterStartDate),
+        end: this.formatDate(safeAfterEndDate)
       }
     };
     

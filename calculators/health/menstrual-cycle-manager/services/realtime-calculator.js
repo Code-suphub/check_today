@@ -1,0 +1,307 @@
+/**
+ * 实时计算服务
+ * 基于最后实际经期实时计算所有周期信息，不依赖预测数据存储
+ */
+class RealtimeCalculator {
+  constructor() {
+    // 默认配置（从config获取）
+    this.config = {
+      cycleLength: 28,        // 默认周期长度
+      periodDuration: 5,      // 默认经期持续时间
+      fertileWindow: 6,       // 易孕期固定6天
+      safeBeforeRatio: 0.4    // 前安全期占安全期总数的比例
+    };
+  }
+
+  /**
+   * 基于最后实际经期计算指定日期的周期信息
+   * @param {string} targetDate 目标日期 YYYY-MM-DD
+   * @param {Array} actualRecords 实际经期记录列表
+   * @returns {Object|null} 周期信息或null
+   */
+  calculateDateInfo(targetDate, actualRecords) {
+    const target = new Date(targetDate);
+    
+    // 1. 检查是否在实际经期范围内
+    const actualInfo = this.getActualPeriodInfo(targetDate, actualRecords);
+    if (actualInfo) {
+      return actualInfo;
+    }
+    
+    // 2. 获取最后一次实际经期
+    const lastPeriod = this.getLastCompletedPeriod(actualRecords);
+    if (!lastPeriod) {
+      return null; // 没有历史数据
+    }
+    
+    // 3. 预测核心参数
+    const prediction = this.predictParameters(actualRecords);
+    
+    // 4. 计算目标日期所在的预测周期
+    const cycleInfo = this.findTargetCycle(targetDate, lastPeriod, prediction);
+    if (!cycleInfo) {
+      return null;
+    }
+    
+    // 5. 计算目标日期在预测周期中的阶段
+    return this.calculatePhaseAtDate(targetDate, cycleInfo, prediction);
+  }
+
+  /**
+   * 检查指定日期是否在实际经期记录中
+   */
+  getActualPeriodInfo(targetDate, actualRecords) {
+    for (const record of actualRecords) {
+      if (record.isManualInput && record.startDate && record.endDate) {
+        const startDate = new Date(record.startDate);
+        const endDate = new Date(record.endDate);
+        const target = new Date(targetDate);
+        
+        if (target >= startDate && target <= endDate) {
+          const dayOfCycle = Math.floor((target - startDate) / (1000 * 60 * 60 * 24)) + 1;
+          return {
+            periodId: record.id,
+            phase: 'menstrual',
+            dayOfCycle: dayOfCycle,
+            isManual: true,
+            isPredicted: false,
+            confidence: 1.0,
+            updatedAt: record.updatedAt
+          };
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 获取最后一次完整的经期记录
+   */
+  getLastCompletedPeriod(actualRecords) {
+    const completedRecords = actualRecords
+      .filter(record => record.isManualInput && record.startDate && record.endDate)
+      .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+    
+    return completedRecords.length > 0 ? completedRecords[0] : null;
+  }
+
+  /**
+   * 预测核心参数
+   */
+  predictParameters(actualRecords) {
+    const completedRecords = actualRecords
+      .filter(record => record.isManualInput && record.startDate && record.endDate)
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+    let prediction = {
+      cycleLength: this.config.cycleLength,
+      periodDuration: this.config.periodDuration,
+      confidence: 0.3
+    };
+
+    if (completedRecords.length === 0) {
+      return prediction;
+    }
+
+    if (completedRecords.length === 1) {
+      prediction.periodDuration = completedRecords[0].duration || this.config.periodDuration;
+      prediction.confidence = 0.5;
+      return prediction;
+    }
+
+    // 多条记录计算平均值
+    const cycles = [];
+    const durations = [];
+
+    // 计算周期长度
+    for (let i = 1; i < completedRecords.length; i++) {
+      const prevStart = new Date(completedRecords[i - 1].startDate);
+      const currentStart = new Date(completedRecords[i].startDate);
+      const cycleLength = Math.round((currentStart - prevStart) / (1000 * 60 * 60 * 24));
+      
+      if (cycleLength > 20 && cycleLength < 40) {
+        cycles.push(cycleLength);
+      }
+    }
+
+    // 计算经期持续时间
+    completedRecords.forEach(record => {
+      if (record.duration && record.duration > 2 && record.duration < 10) {
+        durations.push(record.duration);
+      }
+    });
+
+    if (cycles.length > 0) {
+      prediction.cycleLength = Math.round(cycles.reduce((sum, val) => sum + val, 0) / cycles.length);
+    }
+
+    if (durations.length > 0) {
+      prediction.periodDuration = Math.round(durations.reduce((sum, val) => sum + val, 0) / durations.length);
+    }
+
+    prediction.confidence = Math.min(0.9, 0.4 + ((cycles.length + durations.length) * 0.1));
+    return prediction;
+  }
+
+  /**
+   * 找到目标日期所在的预测周期
+   */
+  findTargetCycle(targetDate, lastPeriod, prediction) {
+    const target = new Date(targetDate);
+    const lastStart = new Date(lastPeriod.startDate);
+    
+    // 计算目标日期距离最后经期的天数
+    const daysSinceLastPeriod = Math.floor((target - lastStart) / (1000 * 60 * 60 * 24));
+    
+    if (daysSinceLastPeriod < 0) {
+      return null; // 目标日期在最后经期之前
+    }
+    
+    // 计算目标日期在第几个周期
+    const cycleIndex = Math.floor(daysSinceLastPeriod / prediction.cycleLength);
+    const dayInCycle = daysSinceLastPeriod % prediction.cycleLength;
+    
+    // 计算这个周期的开始和结束日期
+    const cycleStart = new Date(lastStart);
+    cycleStart.setDate(cycleStart.getDate() + (cycleIndex * prediction.cycleLength));
+    
+    const periodStart = new Date(cycleStart);
+    const periodEnd = new Date(cycleStart);
+    periodEnd.setDate(periodEnd.getDate() + prediction.periodDuration - 1);
+    
+    return {
+      cycleIndex: cycleIndex + 1, // 从1开始
+      cycleStart: this.formatDate(cycleStart),
+      periodStart: this.formatDate(periodStart),
+      periodEnd: this.formatDate(periodEnd),
+      dayInCycle: dayInCycle + 1, // 从1开始
+      cycleLength: prediction.cycleLength,
+      periodDuration: prediction.periodDuration
+    };
+  }
+
+  /**
+   * 计算目标日期在预测周期中的阶段
+   */
+  calculatePhaseAtDate(targetDate, cycleInfo, prediction) {
+    const target = new Date(targetDate);
+    const periodStart = new Date(cycleInfo.periodStart);
+    const periodEnd = new Date(cycleInfo.periodEnd);
+    
+    // 1. 检查是否在预测经期内
+    if (target >= periodStart && target <= periodEnd) {
+      const dayOfPeriod = Math.floor((target - periodStart) / (1000 * 60 * 60 * 24)) + 1;
+      return {
+        periodId: `predicted_cycle_${cycleInfo.cycleIndex}`,
+        phase: 'predicted-period',
+        dayOfCycle: cycleInfo.dayInCycle,
+        isManual: false,
+        isPredicted: true,
+        confidence: prediction.confidence,
+        updatedAt: new Date().toISOString()
+      };
+    }
+    
+    // 2. 计算其他阶段
+    const phases = this.calculateCyclePhases(cycleInfo, prediction);
+    
+    for (const [phaseName, range] of Object.entries(phases)) {
+      if (range && range.start && range.end) {
+        const phaseStart = new Date(range.start);
+        const phaseEnd = new Date(range.end);
+        
+        if (target >= phaseStart && target <= phaseEnd) {
+          return {
+            periodId: `predicted_cycle_${cycleInfo.cycleIndex}`,
+            phase: phaseName,
+            dayOfCycle: cycleInfo.dayInCycle,
+            isManual: false,
+            isPredicted: true,
+            confidence: prediction.confidence,
+            updatedAt: new Date().toISOString()
+          };
+        }
+      }
+    }
+    
+    return null; // 不在任何阶段内
+  }
+
+  /**
+   * 计算预测周期的各个阶段范围
+   */
+  calculateCyclePhases(cycleInfo, prediction) {
+    const periodStart = new Date(cycleInfo.periodStart);
+    const periodEnd = new Date(cycleInfo.periodEnd);
+    
+    // 计算剩余天数分配
+    const remainingDays = prediction.cycleLength - prediction.periodDuration;
+    const fertileWindowDays = this.config.fertileWindow;
+    const safeWindowDays = remainingDays - fertileWindowDays;
+    
+    // 安全期按比例分配
+    const safeBeforeDays = Math.round(safeWindowDays * this.config.safeBeforeRatio);
+    const safeAfterDays = safeWindowDays - safeBeforeDays;
+    
+    // 前安全期（经期结束后）
+    const safeBeforeStart = new Date(periodEnd);
+    safeBeforeStart.setDate(safeBeforeStart.getDate() + 1);
+    const safeBeforeEnd = new Date(safeBeforeStart);
+    safeBeforeEnd.setDate(safeBeforeEnd.getDate() + safeBeforeDays - 1);
+    
+    // 易孕期
+    const fertileStart = new Date(safeBeforeEnd);
+    fertileStart.setDate(fertileStart.getDate() + 1);
+    const fertileEnd = new Date(fertileStart);
+    fertileEnd.setDate(fertileEnd.getDate() + fertileWindowDays - 1);
+    
+    // 排卵日（易孕期第3天）
+    const ovulationDate = new Date(fertileStart);
+    ovulationDate.setDate(ovulationDate.getDate() + 2);
+    
+    // 后安全期
+    const safeAfterStart = new Date(fertileEnd);
+    safeAfterStart.setDate(safeAfterStart.getDate() + 1);
+    const safeAfterEnd = new Date(safeAfterStart);
+    safeAfterEnd.setDate(safeAfterEnd.getDate() + safeAfterDays - 1);
+    
+    return {
+      'safe-before': {
+        start: this.formatDate(safeBeforeStart),
+        end: this.formatDate(safeBeforeEnd)
+      },
+      'fertile': {
+        start: this.formatDate(fertileStart),
+        end: this.formatDate(fertileEnd)
+      },
+      'ovulation': {
+        start: this.formatDate(ovulationDate),
+        end: this.formatDate(ovulationDate)
+      },
+      'safe-after': {
+        start: this.formatDate(safeAfterStart),
+        end: this.formatDate(safeAfterEnd)
+      }
+    };
+  }
+
+  /**
+   * 检查日期是否在今天之后（用于确定是否显示虚线）
+   */
+  isAfterToday(dateStr) {
+    const date = new Date(dateStr);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+    return date > today;
+  }
+
+  /**
+   * 格式化日期为 YYYY-MM-DD
+   */
+  formatDate(date) {
+    return date.toISOString().split('T')[0];
+  }
+}
+
+module.exports = RealtimeCalculator;

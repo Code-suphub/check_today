@@ -7,6 +7,7 @@ const DateIndex = require('../models/date-index');
 const CyclePhase = require('../models/cycle-phase');
 const DateUtils = require('../utils/date-utils');
 const ValidationUtils = require('../utils/validation-utils');
+const RealtimeCalculator = require('./realtime-calculator');
 
 /**
  * 经期数据服务类
@@ -18,6 +19,7 @@ class PeriodDataService {
     this.storageService = new StorageService();
     this.dateIndex = new DateIndex();
     this.periodRecords = new Map();
+    this.realtimeCalculator = new RealtimeCalculator();
     this.initialized = false;
   }
 
@@ -172,20 +174,18 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      // 首先尝试从实际记录中获取
-      const actualInfo = this.dateIndex.getDateInfo(date);
-      if (actualInfo) {
-        return actualInfo;
-      }
+      // 使用实时计算器获取日期信息
+      const actualRecords = Array.from(this.periodRecords.values());
+      const dateInfo = this.realtimeCalculator.calculateDateInfo(date, actualRecords);
       
-      // 如果没有实际记录，尝试从预测数据中获取
-      const yearMonth = date.substring(0, 7); // 获取YYYY-MM格式
-      const predictionData = await this.getMonthPredictionData(yearMonth);
-      const predictionInfo = predictionData.phaseData.get(date);
-      
-      if (predictionInfo) {
-        console.log(`📊 从预测数据获取日期信息: ${date}`, predictionInfo);
-        return predictionInfo;
+      if (dateInfo) {
+        // 为预测数据添加样式信息（基于时间判断虚实线）
+        if (dateInfo.isPredicted) {
+          dateInfo.isDashed = this.realtimeCalculator.isAfterToday(date);
+        }
+        
+        console.log(`📊 实时计算日期信息: ${date}`, dateInfo);
+        return dateInfo;
       }
       
       return null;
@@ -231,14 +231,17 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      // 检查该日期是否已有手动经期记录（实际记录）
-      const existingInfo = await this.getDateCycleInfo(date);
-      if (existingInfo && existingInfo.periodId) {
-        const existingRecord = this.periodRecords.get(existingInfo.periodId);
-        
-        // 如果存在实际的手动记录，不允许重复创建
-        if (existingRecord && existingRecord.isManualInput) {
-          throw new Error('该日期已有手动经期记录，请先删除或修改');
+      // 只检查是否在实际经期阶段内（实际menstrual阶段不能创建新经期）
+      const actualRecords = Array.from(this.periodRecords.values());
+      for (const record of actualRecords) {
+        if (record.isManualInput && record.startDate && record.endDate) {
+          const startDate = new Date(record.startDate);
+          const endDate = new Date(record.endDate);
+          const targetDate = new Date(date);
+          
+          if (targetDate >= startDate && targetDate <= endDate) {
+            throw new Error('不能在现有经期内开始新的经期');
+          }
         }
       }
       
@@ -248,8 +251,8 @@ class PeriodDataService {
       // 创建新的经期记录
       const record = await this.createPeriodRecord(date, null, true);
       
-      // 触发智能预测
-      await this.triggerPrediction('period_start', { newRecord: record });
+      // 重新计算相邻周期（新经期的创建可能影响之前经期的阶段计算）
+      await this.recalculateAdjacentPeriods(record);
       
       console.log('开始经期记录成功:', record.toString());
       return record;
@@ -276,8 +279,30 @@ class PeriodDataService {
       }
       
       // 验证结束日期
-      if (new Date(date) < new Date(ongoingRecord.startDate)) {
+      const endDate = new Date(date);
+      const startDate = new Date(ongoingRecord.startDate);
+      
+      if (endDate < startDate) {
         throw new Error('结束日期不能早于开始日期');
+      }
+      
+      // 检查结束日期是否与其他已存在的经期冲突
+      const allRecords = Array.from(this.periodRecords.values());
+      for (const record of allRecords) {
+        if (record.id === ongoingRecord.id) continue; // 跳过当前正在结束的记录
+        
+        if (record.isManualInput && record.startDate && record.endDate) {
+          const otherStart = new Date(record.startDate);
+          const otherEnd = new Date(record.endDate);
+          
+          // 如果结束日期会与其他经期重叠，不允许
+          if (endDate >= otherStart && endDate <= otherEnd) {
+            throw new Error('结束日期不能与其他经期重叠');
+          }
+          
+          // 如果结束日期在其他经期结束后，需要确保还能开始新经期
+          // 这里不做限制，允许用户在任何时候结束当前经期
+        }
       }
       
       // 更新记录
@@ -285,8 +310,8 @@ class PeriodDataService {
         endDate: date
       });
       
-      // 触发智能预测
-      await this.triggerPrediction('period_end', { updatedRecord });
+      // 重新计算相邻周期（经期结束可能影响相邻周期的阶段计算）
+      await this.recalculateAdjacentPeriods(updatedRecord);
       
       console.log('结束经期记录成功:', updatedRecord.toString());
       return updatedRecord;
@@ -631,7 +656,7 @@ class PeriodDataService {
     await this.recalculateAdjacentPeriods(record);
     
     // 触发智能预测
-    await this.triggerPrediction('period_start_edit', { updatedRecord: record, oldStartDate });
+          // 实时计算，无需触发预测
   }
 
   /**
@@ -664,7 +689,7 @@ class PeriodDataService {
     await this.recalculateAdjacentPeriods(record);
     
     // 触发智能预测
-    await this.triggerPrediction('period_end_edit', { updatedRecord: record, oldEndDate });
+          // 实时计算，无需触发预测
   }
 
   /**
@@ -700,7 +725,7 @@ class PeriodDataService {
     await this.updateDateIndexForRecord(record);
     
     // 触发智能预测（排卵日的修改也可能影响未来预测）
-    await this.triggerPrediction('ovulation_edit', { updatedRecord: record, oldOvulationDate });
+          // 实时计算，无需触发预测
   }
 
   /**
@@ -911,17 +936,36 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      const futureCycles = wx.getStorageSync('menstrual_prediction_cycles') || [];
-      const predictionMeta = wx.getStorageSync('menstrual_prediction_meta') || {};
+      // 使用实时计算器生成月度预测数据
+      const actualRecords = Array.from(this.periodRecords.values());
+      const phaseData = new Map();
       
-      if (futureCycles.length === 0) {
-        return { predictions: [], phaseData: new Map() };
+      // 生成该月每一天的数据
+      const [year, month] = yearMonth.split('-');
+      const monthStart = new Date(`${year}-${month.padStart(2, '0')}-01`);
+      const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+      const monthEnd = new Date(`${year}-${month.padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`);
+      
+      console.log(`🔍 生成 ${yearMonth} 月份实时预测数据, 月份范围: ${monthStart.toISOString().split('T')[0]} 到 ${monthEnd.toISOString().split('T')[0]}`);
+      
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateInfo = this.realtimeCalculator.calculateDateInfo(dateStr, actualRecords);
+        
+        if (dateInfo && dateInfo.isPredicted) {
+          // 添加样式信息
+          dateInfo.isDashed = this.realtimeCalculator.isAfterToday(dateStr);
+          phaseData.set(dateStr, dateInfo);
+        }
       }
       
-      const SimplePredictionService = require('./simple-prediction-service');
-      const predictionService = new SimplePredictionService();
+      console.log(`📊 ${yearMonth} 实时预测结果: ${phaseData.size}个预测日期`);
       
-      return predictionService.getMonthPredictionData(yearMonth, futureCycles);
+      return {
+        yearMonth,
+        predictions: [], // 不再需要预测周期列表
+        phaseData: phaseData
+      };
     } catch (error) {
       console.error('获取月份预测数据失败:', error);
       return { predictions: [], phaseData: new Map() };

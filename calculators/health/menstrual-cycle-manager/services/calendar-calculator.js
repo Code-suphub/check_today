@@ -71,8 +71,8 @@ class CalendarCalculator {
           hasPhaseMarker: isPhaseVisible && phase !== CyclePhase.PHASES.UNKNOWN,
           phaseIcon: this.getPhaseIcon(phase, isPredicted),
           
-          // 预测相关样式
-          borderStyle: isPredicted ? 'dashed' : 'solid',
+          // 时间相关样式（今天之后显示虚线）
+          isDashed: finalInfo ? finalInfo.isDashed : false,
           
           // 交互状态
           clickable: !DateUtils.isFuture(day.date),

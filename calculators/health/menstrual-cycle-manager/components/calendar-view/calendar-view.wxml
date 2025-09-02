@@ -19,7 +19,7 @@
   <view class="calendar-grid">
     <view wx:for="{{calendar.days}}" wx:key="date" 
           class="day-cell {{item.isCurrentMonth ? 'current-month' : 'other-month'}} {{item.isToday ? 'today' : ''}} {{item.selected ? 'selected' : ''}} {{item.phase || 'unknown'}}"
-          style="background-color: {{item.backgroundColor || 'transparent'}}; color: {{item.textColor || (item.isCurrentMonth ? '#333' : '#999')}}; border: 2rpx {{item.isPredicted ? 'dashed' : 'solid'}} {{item.borderColor || 'transparent'}};"
+          style="background-color: {{item.backgroundColor || 'transparent'}}; color: {{item.textColor || (item.isCurrentMonth ? '#333' : '#999')}}; border: 2rpx {{item.isDashed ? 'dashed' : 'solid'}} {{item.borderColor || 'transparent'}};"
           bindtap="onDayTap" 
           data-date="{{item.date}}">
       
