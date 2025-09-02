@@ -136,7 +136,32 @@ class CyclePhase {
 
     const DateUtils = require('../utils/date-utils');
     const ranges = {};
-    const cycleLength = periodRecord.cycleLength || 28;
+    
+    // 智能计算周期长度
+    let cycleLength = periodRecord.cycleLength || 28;
+    
+    // 如果是进行中的经期，尝试基于历史记录计算实际周期长度
+    if (periodRecord.startDate && !periodRecord.endDate && allRecords.length > 1) {
+      const completedRecords = allRecords
+        .filter(record => record.isManualInput && record.startDate && record.endDate && record.id !== periodRecord.id)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+      
+      if (completedRecords.length > 0) {
+        // 查找当前进行中经期之前的最后一个完整记录
+        const lastCompleted = completedRecords
+          .filter(record => new Date(record.startDate) < new Date(periodRecord.startDate))
+          .sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0];
+        
+        if (lastCompleted) {
+          const actualCycleLength = Math.round((new Date(periodRecord.startDate) - new Date(lastCompleted.startDate)) / (1000 * 60 * 60 * 24));
+          if (actualCycleLength > 15 && actualCycleLength < 45) {
+            cycleLength = actualCycleLength;
+            console.log(`🔄 进行中经期使用实际周期长度: ${actualCycleLength}天 (${lastCompleted.startDate} -> ${periodRecord.startDate})`);
+          }
+        }
+      }
+    }
+    
     const periodLength = periodRecord.duration || 5;
     const ovulationDay = 14; // 从下次月经倒推14天
 

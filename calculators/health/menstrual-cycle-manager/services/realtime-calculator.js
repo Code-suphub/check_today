@@ -28,8 +28,8 @@ class RealtimeCalculator {
       return actualInfo;
     }
     
-    // 2. 获取最后一次实际经期
-    const lastPeriod = this.getLastCompletedPeriod(actualRecords);
+    // 2. 获取预测基准经期（优先进行中的，其次完整的）
+    const lastPeriod = this.getLastPeriodForPrediction(actualRecords);
     if (!lastPeriod) {
       return null; // 没有历史数据
     }
@@ -75,7 +75,7 @@ class RealtimeCalculator {
   }
 
   /**
-   * 获取最后一次完整的经期记录
+   * 获取最后一次完整的经期记录（用于预测基准）
    */
   getLastCompletedPeriod(actualRecords) {
     const completedRecords = actualRecords
@@ -86,11 +86,43 @@ class RealtimeCalculator {
   }
 
   /**
+   * 获取用于预测的基准经期（优先进行中的，其次完整的）
+   */
+  getLastPeriodForPrediction(actualRecords) {
+    const allRecords = actualRecords
+      .filter(record => record.isManualInput && record.startDate)
+      .sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+    
+    if (allRecords.length === 0) {
+      return null;
+    }
+    
+    // 检查是否有进行中的经期（选择最新的）
+    const ongoingPeriods = allRecords.filter(record => record.startDate && !record.endDate);
+    if (ongoingPeriods.length > 0) {
+      const latestOngoing = ongoingPeriods.sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0];
+      console.log(`🔮 使用最新进行中的经期作为预测基准: ${latestOngoing.startDate}`);
+      return latestOngoing;
+    }
+    
+    // 没有进行中的经期，使用最后完整的
+    const lastCompleted = this.getLastCompletedPeriod(actualRecords);
+    if (lastCompleted) {
+      console.log(`🔮 使用完整经期作为预测基准: ${lastCompleted.startDate} 到 ${lastCompleted.endDate}`);
+    }
+    return lastCompleted;
+  }
+
+  /**
    * 预测核心参数
    */
   predictParameters(actualRecords) {
     const completedRecords = actualRecords
       .filter(record => record.isManualInput && record.startDate && record.endDate)
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+      
+    const allRecords = actualRecords
+      .filter(record => record.isManualInput && record.startDate)
       .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
 
     let prediction = {
@@ -99,13 +131,46 @@ class RealtimeCalculator {
       confidence: 0.3
     };
 
+    if (allRecords.length === 0) {
+      return prediction;
+    }
+
+    // 检查是否有进行中的经期，并尝试基于它计算实际周期长度
+    // 选择最新的进行中经期
+    const ongoingPeriods = allRecords.filter(record => record.startDate && !record.endDate);
+    const ongoingPeriod = ongoingPeriods.length > 0 ? 
+      ongoingPeriods.sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0] : null;
+    
+    // 用于标记是否已基于进行中经期计算了周期长度
+    let hasOngoingCycleLength = false;
+    
+    if (ongoingPeriod && completedRecords.length > 0) {
+      // 找到进行中经期之前的最后一个完整记录
+      const lastCompleted = completedRecords
+        .filter(record => new Date(record.startDate) < new Date(ongoingPeriod.startDate))
+        .sort((a, b) => new Date(b.startDate) - new Date(a.startDate))[0];
+      
+      if (lastCompleted) {
+        const prevStart = new Date(lastCompleted.startDate);
+        const currentStart = new Date(ongoingPeriod.startDate);
+        const actualCycleLength = Math.round((currentStart - prevStart) / (1000 * 60 * 60 * 24));
+        
+        if (actualCycleLength > 15 && actualCycleLength < 45) { // 合理范围
+          prediction.cycleLength = actualCycleLength;
+          prediction.confidence = 0.8;
+          hasOngoingCycleLength = true;
+          console.log(`🔍 基于进行中经期计算周期长度: ${actualCycleLength}天 (${lastCompleted.startDate} -> ${ongoingPeriod.startDate})`);
+        }
+      }
+    }
+
     if (completedRecords.length === 0) {
       return prediction;
     }
 
     if (completedRecords.length === 1) {
       prediction.periodDuration = completedRecords[0].duration || this.config.periodDuration;
-      prediction.confidence = 0.5;
+      if (prediction.confidence < 0.5) prediction.confidence = 0.5;
       return prediction;
     }
 
@@ -131,8 +196,9 @@ class RealtimeCalculator {
       }
     });
 
-    if (cycles.length > 0) {
+    if (cycles.length > 0 && !hasOngoingCycleLength) {
       prediction.cycleLength = Math.round(cycles.reduce((sum, val) => sum + val, 0) / cycles.length);
+      console.log(`🔍 基于完整记录平均值计算周期长度: ${prediction.cycleLength}天`);
     }
 
     if (durations.length > 0) {
@@ -150,19 +216,34 @@ class RealtimeCalculator {
     const target = new Date(targetDate);
     const lastStart = new Date(lastPeriod.startDate);
     
-    // 计算目标日期距离最后经期的天数
-    const daysSinceLastPeriod = Math.floor((target - lastStart) / (1000 * 60 * 60 * 24));
+    // 如果是进行中的经期，需要计算下一个周期的开始时间
+    const isOngoingPeriod = lastPeriod.startDate && !lastPeriod.endDate;
+    let firstFutureCycleStart;
     
-    if (daysSinceLastPeriod < 0) {
-      return null; // 目标日期在最后经期之前
+    if (isOngoingPeriod) {
+      // 进行中的经期：下个周期 = 当前开始 + 周期长度
+      firstFutureCycleStart = new Date(lastStart);
+      firstFutureCycleStart.setDate(firstFutureCycleStart.getDate() + prediction.cycleLength);
+      console.log(`📅 进行中经期预测基准: ${lastPeriod.startDate} + ${prediction.cycleLength}天 = ${this.formatDate(firstFutureCycleStart)}`);
+    } else {
+      // 完整经期：下个周期 = 开始日期 + 周期长度
+      firstFutureCycleStart = new Date(lastStart);
+      firstFutureCycleStart.setDate(firstFutureCycleStart.getDate() + prediction.cycleLength);
     }
     
-    // 计算目标日期在第几个周期
-    const cycleIndex = Math.floor(daysSinceLastPeriod / prediction.cycleLength);
-    const dayInCycle = daysSinceLastPeriod % prediction.cycleLength;
+    // 计算目标日期距离第一个未来周期的天数
+    const daysSinceFirstFuture = Math.floor((target - firstFutureCycleStart) / (1000 * 60 * 60 * 24));
+    
+    if (daysSinceFirstFuture < 0) {
+      return null; // 目标日期在第一个未来周期之前（可能在当前进行中的周期内）
+    }
+    
+    // 计算目标日期在第几个未来周期
+    const cycleIndex = Math.floor(daysSinceFirstFuture / prediction.cycleLength);
+    const dayInCycle = daysSinceFirstFuture % prediction.cycleLength;
     
     // 计算这个周期的开始和结束日期
-    const cycleStart = new Date(lastStart);
+    const cycleStart = new Date(firstFutureCycleStart);
     cycleStart.setDate(cycleStart.getDate() + (cycleIndex * prediction.cycleLength));
     
     const periodStart = new Date(cycleStart);
@@ -170,7 +251,7 @@ class RealtimeCalculator {
     periodEnd.setDate(periodEnd.getDate() + prediction.periodDuration - 1);
     
     return {
-      cycleIndex: cycleIndex + 1, // 从1开始
+      cycleIndex: cycleIndex + 1, // 从1开始（未来周期）
       cycleStart: this.formatDate(cycleStart),
       periodStart: this.formatDate(periodStart),
       periodEnd: this.formatDate(periodEnd),
@@ -205,7 +286,28 @@ class RealtimeCalculator {
     // 2. 计算其他阶段
     const phases = this.calculateCyclePhases(cycleInfo, prediction);
     
+    // 优先检查排卵日（避免被易孕期覆盖）
+    if (phases.ovulation && phases.ovulation.start && phases.ovulation.end) {
+      const ovulationStart = new Date(phases.ovulation.start);
+      const ovulationEnd = new Date(phases.ovulation.end);
+      
+      if (target >= ovulationStart && target <= ovulationEnd) {
+        return {
+          periodId: `predicted_cycle_${cycleInfo.cycleIndex}`,
+          phase: 'ovulation',
+          dayOfCycle: cycleInfo.dayInCycle,
+          isManual: false,
+          isPredicted: true,
+          confidence: prediction.confidence,
+          updatedAt: new Date().toISOString()
+        };
+      }
+    }
+    
+    // 检查其他阶段（除了已检查的排卵日）
     for (const [phaseName, range] of Object.entries(phases)) {
+      if (phaseName === 'ovulation') continue; // 已检查过
+      
       if (range && range.start && range.end) {
         const phaseStart = new Date(range.start);
         const phaseEnd = new Date(range.end);

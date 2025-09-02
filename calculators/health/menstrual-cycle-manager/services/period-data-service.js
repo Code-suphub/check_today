@@ -174,7 +174,14 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      // 使用实时计算器获取日期信息
+      // 首先尝试从实际记录的日期索引中获取
+      const actualInfo = this.dateIndex.getDateInfo(date);
+      if (actualInfo) {
+        console.log(`📊 从日期索引获取实际数据: ${date}`, actualInfo);
+        return actualInfo;
+      }
+      
+      // 如果没有实际记录，使用实时计算器获取预测信息
       const actualRecords = Array.from(this.periodRecords.values());
       const dateInfo = this.realtimeCalculator.calculateDateInfo(date, actualRecords);
       
@@ -184,7 +191,7 @@ class PeriodDataService {
           dateInfo.isDashed = this.realtimeCalculator.isAfterToday(date);
         }
         
-        console.log(`📊 实时计算日期信息: ${date}`, dateInfo);
+        console.log(`📊 实时计算预测数据: ${date}`, dateInfo);
         return dateInfo;
       }
       
@@ -272,8 +279,8 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      // 查找正在进行的经期记录
-      const ongoingRecord = this.findOngoingPeriod();
+      // 根据结束日期查找对应的正在进行的经期记录
+      const ongoingRecord = this.findOngoingPeriod(date);
       if (!ongoingRecord) {
         throw new Error('没有找到正在进行的经期记录');
       }
@@ -326,10 +333,23 @@ class PeriodDataService {
    * 查找正在进行的经期记录
    * @returns {PeriodRecord|null} 正在进行的记录
    */
-  findOngoingPeriod() {
+  findOngoingPeriod(selectedDate = null) {
     for (const record of this.periodRecords.values()) {
       if (record.isOngoing() && record.isManualInput) {
-        return record;
+        // 如果提供了选中日期，检查日期是否在该经期的预期范围内
+        if (selectedDate) {
+          const recordStart = new Date(record.startDate);
+          const selectedDateObj = new Date(selectedDate);
+          
+          // 检查选中日期是否在该经期的合理范围内（开始日期到最多15天后）
+          const daysDiff = Math.floor((selectedDateObj - recordStart) / (1000 * 60 * 60 * 24));
+          if (daysDiff >= 0 && daysDiff <= 15) {
+            return record;
+          }
+        } else {
+          // 如果没有提供日期，返回任何进行中的经期
+          return record;
+        }
       }
     }
     return null;
