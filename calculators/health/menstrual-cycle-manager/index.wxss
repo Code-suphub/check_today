@@ -554,11 +554,19 @@
 /* 趋势分析摘要 */
 .viz-trend-summary,
 .viz-accuracy-summary {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20rpx;
   padding: 30rpx 40rpx;
   background: #f8f9ff;
+}
+
+.viz-summary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.viz-summary-row:last-of-type {
+  margin-bottom: 0;
 }
 
 .viz-summary-item {
@@ -581,6 +589,17 @@
   font-size: 32rpx;
   font-weight: 700;
   color: #667eea;
+}
+
+.viz-summary-footer {
+  padding: 20rpx 0;
+  text-align: center;
+}
+
+.viz-summary-total {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 600;
 }
 
 /* 预测卡片组 */

@@ -332,7 +332,8 @@ class PeriodRecord {
   setPredictionData(predictedCycleLength, predictionDate = null) {
     this.predictedCycleLength = predictedCycleLength;
     this.predictionDate = predictionDate || new Date().toISOString().split('T')[0];
-    this.updateTimestamp();
+    // 更新时间戳
+    this.lastUpdated = new Date().toISOString();
   }
 
   /**
@@ -346,14 +347,16 @@ class PeriodRecord {
     }
 
     this.actualCycleLength = actualCycleLength;
-    this.predictionDifference = Math.abs(actualCycleLength - this.predictedCycleLength);
+    this.predictionDifference = this.predictedCycleLength - actualCycleLength; // 预测值-实际值（正数表示预测偏高，负数表示预测偏低）
     
-    // 计算准确性百分比（差值越小准确性越高）
+    // 计算准确性百分比（使用绝对差值）
+    const absDifference = Math.abs(this.predictionDifference);
     const maxDifference = 7; // 最大可接受差值
-    const accuracyScore = Math.max(0, 100 - (this.predictionDifference / maxDifference) * 100);
+    const accuracyScore = Math.max(0, 100 - (absDifference / maxDifference) * 100);
     this.predictionAccuracy = Math.round(accuracyScore);
 
-    this.updateTimestamp();
+    // 更新时间戳
+    this.lastUpdated = new Date().toISOString();
 
     console.log(`📊 预测准确性计算: 预测${this.predictedCycleLength}天, 实际${actualCycleLength}天, 差值${this.predictionDifference}天, 准确性${this.predictionAccuracy}%`);
 

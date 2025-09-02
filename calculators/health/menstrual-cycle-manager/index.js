@@ -14,18 +14,17 @@ Page({
     
     // 可视化数据
     visualizationData: {
-      activeTab: 0, // 0: 周期趋势, 1: 预测准确性, 2: 智能预测, 3: 统计总览
+      activeTab: 0, // 0: 周期趋势, 1: 预测准确性, 2: 智能预测
       tabList: [
         { id: 0, name: '周期趋势', icon: '📈' },
         { id: 1, name: '预测准确性', icon: '🎯' },
-        { id: 2, name: '智能预测', icon: '🔮' },
-        { id: 3, name: '统计总览', icon: '📊' }
+        { id: 2, name: '智能预测', icon: '🔮' }
       ],
       timeRange: {
-        startYear: new Date().getFullYear(),
-        startMonth: new Date().getMonth() - 5 + 1,
-        endYear: new Date().getFullYear(),
-        endMonth: new Date().getMonth() + 1
+        startYear: new Date().getFullYear() - 1, // 从去年开始
+        startMonth: 1,  // 1月开始
+        endYear: new Date().getFullYear() + 1,   // 到明年结束
+        endMonth: 12    // 12月结束
       },
       cycleTrendData: {
         dataPoints: []
@@ -1144,10 +1143,26 @@ Page({
       currentTab: tab
     });
 
-    // 如果切换到可视化页面，延迟初始化数据
+    // 如果切换到可视化页面，延迟初始化数据并绘制当前激活的图表
     if (tab === 'visualization') {
       setTimeout(() => {
-        this.initializeVisualizationData();
+        this.initializeVisualizationData().then(() => {
+          // 初始化完成后，绘制当前激活的子tab对应的图表
+          const activeTab = this.data.visualizationData.activeTab;
+          if (activeTab === 0) {
+            // 周期趋势
+            const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+            if (dataPoints && dataPoints.length > 0) {
+              setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
+            }
+          } else if (activeTab === 1) {
+            // 预测准确性
+            const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+            if (dataPoints && dataPoints.length > 0) {
+              setTimeout(() => this.drawPredictionAccuracyChart(dataPoints), 200);
+            }
+          }
+        });
       }, 100);
     }
   },
@@ -1223,27 +1238,304 @@ Page({
 
       // 计算统计数据
       let minCycle = 0, maxCycle = 0, variance = 0;
+      let minPeriod = 0, maxPeriod = 0;
+      
       if (dataPoints.length > 0) {
         const cycleLengths = dataPoints.map(point => point.cycleLength);
+        const periodLengths = dataPoints.map(point => point.periodLength);
+        
         minCycle = Math.min(...cycleLengths);
         maxCycle = Math.max(...cycleLengths);
         variance = maxCycle - minCycle;
+        
+        minPeriod = Math.min(...periodLengths);
+        maxPeriod = Math.max(...periodLengths);
+        
+        console.log(`📊 周期统计: 最短${minCycle}天, 最长${maxCycle}天, 波动${variance}天`);
+        console.log(`📊 经期统计: 最短${minPeriod}天, 最长${maxPeriod}天`);
       } else {
         // 如果没有足够数据点，设置默认值
         minCycle = maxCycle = variance = 0;
+        minPeriod = maxPeriod = 0;
       }
 
       this.setData({
         'visualizationData.cycleTrendData.dataPoints': dataPoints,
         'visualizationData.cycleTrendData.minCycle': minCycle,
         'visualizationData.cycleTrendData.maxCycle': maxCycle,
-        'visualizationData.cycleTrendData.variance': variance
+        'visualizationData.cycleTrendData.variance': variance,
+        'visualizationData.cycleTrendData.minPeriod': minPeriod,
+        'visualizationData.cycleTrendData.maxPeriod': maxPeriod
       });
 
       console.log(`📈 周期趋势数据加载完成: ${dataPoints.length}个数据点, 最短${minCycle}天, 最长${maxCycle}天, 波动${variance}天`);
       
+      // 不在数据加载时绘制图表，而是在用户切换到对应tab时绘制
+      
     } catch (error) {
       console.error('❌ 加载周期趋势数据失败:', error);
+    }
+  },
+
+  /**
+   * 绘制周期趋势图表
+   */
+  drawCycleTrendChart(dataPoints) {
+    try {
+      console.log('📊 开始绘制周期趋势图表...');
+      
+      // 使用旧版小程序canvas API
+      const ctx = wx.createCanvasContext('cycleTrendChart', this);
+      
+      // 获取canvas尺寸信息
+      const query = wx.createSelectorQuery();
+      query.select('.viz-trend-chart').boundingClientRect().exec((res) => {
+        if (!res[0]) {
+          console.error('❌ 找不到canvas元素');
+          return;
+        }
+        
+        const canvasWidth = res[0].width;
+        const canvasHeight = res[0].height;
+        
+        // 清空画布
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        
+        // 设置绘制区域
+        const padding = 40;
+        const chartWidth = canvasWidth - padding * 2;
+        const chartHeight = canvasHeight - padding * 2;
+        
+        // 计算数据范围
+        const cycleLengths = dataPoints.map(p => p.cycleLength);
+        const minCycle = Math.min(...cycleLengths);
+        const maxCycle = Math.max(...cycleLengths);
+        const range = maxCycle - minCycle || 10; // 避免除零
+        
+        // 绘制背景
+        ctx.setFillStyle('#f8f9fa');
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // 绘制网格线
+        ctx.setStrokeStyle('#e9ecef');
+        ctx.setLineWidth(1);
+        
+        // 垂直网格线
+        for (let i = 0; i <= dataPoints.length; i++) {
+          const x = padding + (i / (dataPoints.length - 1 || 1)) * chartWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, padding);
+          ctx.lineTo(x, padding + chartHeight);
+          ctx.stroke();
+        }
+        
+        // 水平网格线
+        for (let i = 0; i <= 5; i++) {
+          const y = padding + (i / 5) * chartHeight;
+          ctx.beginPath();
+          ctx.moveTo(padding, y);
+          ctx.lineTo(padding + chartWidth, y);
+          ctx.stroke();
+        }
+        
+        // 绘制数据线
+        if (dataPoints.length > 1) {
+          ctx.setStrokeStyle('#667eea');
+          ctx.setLineWidth(3);
+          ctx.beginPath();
+          
+          dataPoints.forEach((point, index) => {
+            const x = padding + (index / (dataPoints.length - 1)) * chartWidth;
+            const y = padding + chartHeight - ((point.cycleLength - minCycle) / range) * chartHeight;
+            
+            if (index === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          });
+          
+          ctx.stroke();
+        }
+        
+        // 绘制数据点（不显示数值标签）
+        ctx.setFillStyle('#667eea');
+        dataPoints.forEach((point, index) => {
+          const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+          const y = padding + chartHeight - ((point.cycleLength - minCycle) / range) * chartHeight;
+          
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI); // 增大点击区域
+          ctx.fill();
+        });
+        
+        // 绘制Y轴标签
+        ctx.setFillStyle('#6c757d');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('right');
+        
+        for (let i = 0; i <= 5; i++) {
+          const value = minCycle + (range * i / 5);
+          const y = padding + chartHeight - (i / 5) * chartHeight;
+          ctx.fillText(Math.round(value) + '天', padding - 5, y + 3);
+        }
+        
+        // 绘制X轴标签（只显示年月，左右两端）
+        ctx.setTextAlign('center');
+        if (dataPoints.length > 0) {
+          // 左端
+          const firstDate = new Date(dataPoints[0].date);
+          const firstLabel = `${firstDate.getFullYear()}年${firstDate.getMonth() + 1}月`;
+          ctx.fillText(firstLabel, padding, padding + chartHeight + 15);
+          
+          // 右端（如果有多个数据点）
+          if (dataPoints.length > 1) {
+            const lastDate = new Date(dataPoints[dataPoints.length - 1].date);
+            const lastLabel = `${lastDate.getFullYear()}年${lastDate.getMonth() + 1}月`;
+            ctx.fillText(lastLabel, padding + chartWidth, padding + chartHeight + 15);
+          }
+        }
+        
+        // 执行绘制
+        ctx.draw();
+        
+        console.log('✅ 周期趋势图表绘制完成');
+      });
+      
+    } catch (error) {
+      console.error('❌ 绘制周期趋势图表失败:', error);
+    }
+  },
+
+  /**
+   * 绘制预测准确度图表
+   */
+  drawPredictionAccuracyChart(dataPoints) {
+    try {
+      console.log('📊 开始绘制预测准确度图表...');
+      
+      const ctx = wx.createCanvasContext('predictionAccuracyChart', this);
+      
+      const query = wx.createSelectorQuery().in(this);
+      query.select('.viz-accuracy-chart').boundingClientRect().exec((res) => {
+        if (!res || !res[0]) {
+          console.error('❌ 找不到预测准确度canvas元素，可能tab未激活');
+          return;
+        }
+        
+        const canvasWidth = res[0].width;
+        const canvasHeight = res[0].height;
+        
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        
+        const padding = 40;
+        const chartWidth = canvasWidth - padding * 2;
+        const chartHeight = canvasHeight - padding * 2;
+        
+        // 计算数据范围（使用差值）
+        const differences = dataPoints.map(p => p.difference || 0);
+        const minDifference = Math.min(...differences, -5); // 至少显示-5到5的范围
+        const maxDifference = Math.max(...differences, 5);
+        const range = maxDifference - minDifference || 10;
+        
+        // 绘制背景
+        ctx.setFillStyle('#f8f9fa');
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // 绘制网格线
+        ctx.setStrokeStyle('#e9ecef');
+        ctx.setLineWidth(1);
+        
+        // 垂直网格线
+        for (let i = 0; i <= dataPoints.length; i++) {
+          const x = padding + (i / (dataPoints.length - 1 || 1)) * chartWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, padding);
+          ctx.lineTo(x, padding + chartHeight);
+          ctx.stroke();
+        }
+        
+        // 水平网格线
+        for (let i = 0; i <= 5; i++) {
+          const y = padding + (i / 5) * chartHeight;
+          ctx.beginPath();
+          ctx.moveTo(padding, y);
+          ctx.lineTo(padding + chartWidth, y);
+          ctx.stroke();
+        }
+        
+        // 绘制零线（差值为0的基准线）
+        const zeroY = padding + chartHeight - ((0 - minDifference) / range) * chartHeight;
+        ctx.setStrokeStyle('#dc3545');
+        ctx.setLineWidth(1);
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padding, zeroY);
+        ctx.lineTo(padding + chartWidth, zeroY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // 绘制数据线
+        if (dataPoints.length > 1) {
+          ctx.setStrokeStyle('#17a2b8');
+          ctx.setLineWidth(3);
+          ctx.beginPath();
+          
+          dataPoints.forEach((point, index) => {
+            const x = padding + (index / (dataPoints.length - 1)) * chartWidth;
+            const y = padding + chartHeight - ((point.difference - minDifference) / range) * chartHeight;
+            
+            if (index === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          });
+          
+          ctx.stroke();
+        }
+        
+        // 绘制数据点
+        dataPoints.forEach((point, index) => {
+          const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+          const y = padding + chartHeight - ((point.difference - minDifference) / range) * chartHeight;
+          
+          // 根据差值正负使用不同颜色
+          const color = point.difference >= 0 ? '#28a745' : '#dc3545';
+          ctx.setFillStyle(color);
+          
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI);
+          ctx.fill();
+        });
+        
+        // 绘制Y轴标签（差值天数）
+        ctx.setFillStyle('#6c757d');
+        ctx.setFontSize(10);
+        ctx.setTextAlign('right');
+        
+        for (let i = 0; i <= 5; i++) {
+          const value = minDifference + (range * i / 5);
+          const y = padding + chartHeight - (i / 5) * chartHeight;
+          const label = value > 0 ? `+${Math.round(value)}天` : `${Math.round(value)}天`;
+          ctx.fillText(label, padding - 5, y + 3);
+        }
+        
+        // 绘制X轴标签（年月）
+        ctx.setTextAlign('center');
+        dataPoints.forEach((point, index) => {
+          const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+          const date = new Date(point.date);
+          const label = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+          ctx.fillText(label, x, padding + chartHeight + 15);
+        });
+        
+        ctx.draw();
+        console.log('✅ 预测准确度图表绘制完成');
+      });
+      
+    } catch (error) {
+      console.error('❌ 绘制预测准确度图表失败:', error);
     }
   },
 
@@ -1280,10 +1572,10 @@ Page({
       // 计算准确性统计
       let exactCount = 0, averageError = 0, maxError = 0;
       if (dataPoints.length > 0) {
-        exactCount = dataPoints.filter(point => point.difference <= 1).length;
+        exactCount = dataPoints.filter(point => Math.abs(point.difference) <= 1).length; // 使用绝对值判断精确度
         const differences = dataPoints.map(point => point.difference);
-        averageError = Math.round(differences.reduce((sum, diff) => sum + diff, 0) / differences.length * 10) / 10;
-        maxError = Math.max(...differences);
+        averageError = Math.round(differences.reduce((sum, diff) => sum + diff, 0) / differences.length * 10) / 10; // 平均差值（可能为负）
+        maxError = Math.max(...differences.map(d => Math.abs(d))); // 最大绝对差值
       }
 
       this.setData({
@@ -1294,6 +1586,8 @@ Page({
       });
 
       console.log(`🎯 预测准确性数据加载完成: ${dataPoints.length}个数据点`);
+      
+      // 不在数据加载时绘制图表，而是在用户切换到对应tab时绘制
       
     } catch (error) {
       console.error('❌ 加载预测准确性数据失败:', error);
@@ -1455,26 +1749,35 @@ Page({
         }
       }
       
-      const averageCycle = cycleLengthCount > 0 ? Math.round(totalCycleLength / cycleLengthCount) : 28; // 默认28天
+      const averageCycle = cycleLengthCount > 0 ? (totalCycleLength / cycleLengthCount) : 28; // 保留小数
       
       // 计算平均经期长度
       let totalPeriodLength = 0;
+      let periodLengthCount = 0;
+      
+      console.log('📊 开始计算经期长度...');
+      
+      // 计算已完成记录的经期长度
       for (const record of completedRecords) {
         const periodLength = Math.round((new Date(record.endDate) - new Date(record.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+        console.log(`📊 完整经期: ${record.startDate} -> ${record.endDate} = ${periodLength}天`);
         totalPeriodLength += periodLength;
+        periodLengthCount++;
       }
       
-      // 如果有进行中的记录，估算其长度
+      // 如果有进行中的记录，估算其长度（但不影响完整记录的计算）
       const ongoingRecord = allRecordsIncludingOngoing.find(record => !record.endDate);
       if (ongoingRecord) {
         const ongoingDays = Math.round((new Date() - new Date(ongoingRecord.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+        console.log(`📊 进行中经期: ${ongoingRecord.startDate} -> 现在 = ${ongoingDays}天（估算）`);
         if (ongoingDays > 0 && ongoingDays <= 10) { // 合理的进行中天数
           totalPeriodLength += ongoingDays;
-          completedRecords.push(ongoingRecord); // 临时加入计算
+          periodLengthCount++; // 单独计数，不修改completedRecords数组
         }
       }
       
-      const averagePeriodLength = completedRecords.length > 0 ? Math.round(totalPeriodLength / completedRecords.length) : 5; // 默认5天
+      const averagePeriodLength = periodLengthCount > 0 ? (totalPeriodLength / periodLengthCount) : 5; // 保留小数
+      console.log(`📊 经期长度计算结果: 总天数${totalPeriodLength}，记录数${periodLengthCount}，平均${averagePeriodLength}天`);
       
       // 计算预测准确率 - 暂时设置为模拟值
       let predictionAccuracy = 85; // 模拟预测准确率
@@ -1489,8 +1792,8 @@ Page({
       const recordDays = firstRecord ? Math.round((new Date() - new Date(firstRecord.startDate)) / (1000 * 60 * 60 * 24)) : 0;
 
       this.setData({
-        'visualizationData.statisticsData.averageCycle': averageCycle,
-        'visualizationData.statisticsData.cycleLength': averagePeriodLength,
+        'visualizationData.statisticsData.averageCycle': Math.round(averageCycle * 10) / 10, // 保留一位小数
+        'visualizationData.statisticsData.cycleLength': Math.round(averagePeriodLength * 10) / 10, // 保留一位小数
         'visualizationData.statisticsData.predictionAccuracy': predictionAccuracy,
         'visualizationData.statisticsData.recordDays': recordDays
       });
@@ -1510,6 +1813,151 @@ Page({
     const tabId = e.currentTarget.dataset.tab;
     this.setData({
       'visualizationData.activeTab': tabId
+    });
+    
+    // 切换到不同tab时重新绘制对应图表
+    setTimeout(() => {
+      if (tabId === 0) {
+        // 周期趋势
+        const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+        if (dataPoints && dataPoints.length > 0) {
+          this.drawCycleTrendChart(dataPoints);
+        }
+      } else if (tabId === 1) {
+        // 预测准确性
+        const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+        if (dataPoints && dataPoints.length > 0) {
+          this.drawPredictionAccuracyChart(dataPoints);
+        }
+      }
+    }, 100);
+  },
+
+  /**
+   * 周期趋势图表点击事件
+   */
+  onCycleTrendChartTap(e) {
+    const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+    if (!dataPoints || dataPoints.length === 0) return;
+    
+    console.log('🖱️ 周期趋势图表点击事件:', e);
+    
+    // 获取canvas的实际尺寸
+    const query = wx.createSelectorQuery().in(this);
+    query.select('.viz-trend-chart').boundingClientRect().exec((res) => {
+      if (!res || !res[0]) {
+        console.error('❌ 无法获取canvas尺寸');
+        return;
+      }
+      
+      const canvasRect = res[0];
+      const canvasWidth = canvasRect.width;
+      const canvasHeight = canvasRect.height;
+      const padding = 40;
+      const chartWidth = canvasWidth - padding * 2;
+      
+      // 计算相对于canvas的点击位置
+      const touchX = e.detail.x;
+      const touchY = e.detail.y;
+      
+      console.log(`📍 点击位置: (${touchX}, ${touchY}), Canvas尺寸: ${canvasWidth}x${canvasHeight}`);
+      
+      // 找到最接近的数据点
+      let closestPoint = null;
+      let closestDistance = Infinity;
+      
+      dataPoints.forEach((point, index) => {
+        const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+        const distance = Math.abs(touchX - x);
+        
+        console.log(`📊 数据点${index}: x=${x}, 距离=${distance}`);
+        
+        if (distance < closestDistance && distance < 50) { // 增大容错范围
+          closestDistance = distance;
+          closestPoint = point;
+        }
+      });
+      
+      if (closestPoint) {
+        const date = new Date(closestPoint.date);
+        const dateStr = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+        
+        console.log('✅ 找到最接近的数据点:', closestPoint);
+        
+        wx.showModal({
+          title: '周期详情',
+          content: `日期: ${dateStr}\n周期长度: ${closestPoint.cycleLength}天\n经期长度: ${closestPoint.periodLength}天`,
+          showCancel: false,
+          confirmText: '确定'
+        });
+      } else {
+        console.log('❌ 未找到附近的数据点');
+      }
+    });
+  },
+
+  /**
+   * 预测准确性图表点击事件
+   */
+  onPredictionAccuracyChartTap(e) {
+    const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+    if (!dataPoints || dataPoints.length === 0) return;
+    
+    console.log('🖱️ 预测准确性图表点击事件:', e);
+    
+    // 获取canvas的实际尺寸
+    const query = wx.createSelectorQuery().in(this);
+    query.select('.viz-accuracy-chart').boundingClientRect().exec((res) => {
+      if (!res || !res[0]) {
+        console.error('❌ 无法获取canvas尺寸');
+        return;
+      }
+      
+      const canvasRect = res[0];
+      const canvasWidth = canvasRect.width;
+      const canvasHeight = canvasRect.height;
+      const padding = 40;
+      const chartWidth = canvasWidth - padding * 2;
+      
+      // 计算相对于canvas的点击位置
+      const touchX = e.detail.x;
+      const touchY = e.detail.y;
+      
+      console.log(`📍 点击位置: (${touchX}, ${touchY}), Canvas尺寸: ${canvasWidth}x${canvasHeight}`);
+      
+      // 找到最接近的数据点
+      let closestPoint = null;
+      let closestDistance = Infinity;
+      
+      dataPoints.forEach((point, index) => {
+        const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+        const distance = Math.abs(touchX - x);
+        
+        console.log(`📊 数据点${index}: x=${x}, 距离=${distance}`);
+        
+        if (distance < closestDistance && distance < 50) { // 增大容错范围
+          closestDistance = distance;
+          closestPoint = point;
+        }
+      });
+      
+      if (closestPoint) {
+        const date = new Date(closestPoint.date);
+        const dateStr = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+        const diffStr = closestPoint.difference > 0 ? `+${closestPoint.difference}天` : `${closestPoint.difference}天`;
+        const trend = closestPoint.difference > 0 ? '预测偏高' : closestPoint.difference < 0 ? '预测偏低' : '预测准确';
+        
+        console.log('✅ 找到最接近的数据点:', closestPoint);
+        
+        wx.showModal({
+          title: '预测准确性详情',
+          content: `日期: ${dateStr}\n预测差值: ${diffStr}\n趋势: ${trend}\n预测长度: ${closestPoint.predictedLength}天\n实际长度: ${closestPoint.actualLength}天`,
+          showCancel: false,
+          confirmText: '确定'
+        });
+      } else {
+        console.log('❌ 未找到附近的数据点');
+      }
     });
   },
 

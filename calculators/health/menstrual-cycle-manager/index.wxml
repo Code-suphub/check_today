@@ -219,7 +219,8 @@
         <view class="viz-chart-container">
           <!-- 图表画布区域 -->
           <canvas class="viz-trend-chart" canvas-id="cycleTrendChart" 
-                  style="width: 600rpx; height: 300rpx;">
+                  style="width: 600rpx; height: 300rpx;"
+                  bindtap="onCycleTrendChartTap">
           </canvas>
           
           <!-- 数据展示 -->
@@ -232,21 +233,41 @@
         
         <!-- 趋势分析摘要 -->
         <view wx:if="{{visualizationData.cycleTrendData.dataPoints.length > 0}}" class="viz-trend-summary">
-          <view class="viz-summary-item">
-            <text class="viz-summary-label">平均周期</text>
-            <text class="viz-summary-value">{{visualizationData.statisticsData.averageCycle}}天</text>
+          <!-- 周期数据行 -->
+          <view class="viz-summary-row">
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">平均周期</text>
+              <text class="viz-summary-value">{{visualizationData.statisticsData.averageCycle}}天</text>
+            </view>
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">最短周期</text>
+              <text class="viz-summary-value">{{visualizationData.cycleTrendData.minCycle || '--'}}天</text>
+            </view>
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">最长周期</text>
+              <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxCycle || '--'}}天</text>
+            </view>
           </view>
-          <view class="viz-summary-item">
-            <text class="viz-summary-label">最短周期</text>
-            <text class="viz-summary-value">{{visualizationData.cycleTrendData.minCycle || '--'}}天</text>
+          
+          <!-- 经期数据行 -->
+          <view class="viz-summary-row">
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">平均经期</text>
+              <text class="viz-summary-value">{{visualizationData.statisticsData.cycleLength}}天</text>
+            </view>
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">最短经期</text>
+              <text class="viz-summary-value">{{visualizationData.cycleTrendData.minPeriod || '--'}}天</text>
+            </view>
+            <view class="viz-summary-item">
+              <text class="viz-summary-label">最长经期</text>
+              <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxPeriod || '--'}}天</text>
+            </view>
           </view>
-          <view class="viz-summary-item">
-            <text class="viz-summary-label">最长周期</text>
-            <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxCycle || '--'}}天</text>
-          </view>
-          <view class="viz-summary-item">
-            <text class="viz-summary-label">波动范围</text>
-            <text class="viz-summary-value">{{visualizationData.cycleTrendData.variance || '--'}}天</text>
+          
+          <!-- 记录天数 -->
+          <view class="viz-summary-footer">
+            <text class="viz-summary-total">记录总天数: {{visualizationData.statisticsData.recordDays}}天</text>
           </view>
         </view>
       </view>
@@ -261,7 +282,8 @@
         <view class="viz-chart-container">
           <!-- 预测准确性图表 -->
           <canvas class="viz-accuracy-chart" canvas-id="predictionAccuracyChart"
-                  style="width: 600rpx; height: 300rpx;">
+                  style="width: 600rpx; height: 300rpx;"
+                  bindtap="onPredictionAccuracyChartTap">
           </canvas>
           
           <!-- 空状态 -->
@@ -366,42 +388,7 @@
         </view>
       </view>
 
-      <!-- 4. 统计总览面板 -->
-      <view wx:if="{{visualizationData.activeTab === 3}}" class="viz-panel statistics-panel">
-        <view class="viz-panel-header">
-          <text class="viz-panel-title">📊 统计总览</text>
-          <text class="viz-panel-subtitle">全面的健康数据分析</text>
-        </view>
-        
-        <!-- 核心统计指标 -->
-        <view class="viz-core-stats">
-          <view class="viz-stat-row">
-            <view class="viz-stat-card primary">
-              <text class="viz-stat-value">{{visualizationData.statisticsData.averageCycle}}</text>
-              <text class="viz-stat-label">平均周期 (天)</text>
-              <text class="viz-stat-desc">基于历史数据计算</text>
-            </view>
-            <view class="viz-stat-card secondary">
-              <text class="viz-stat-value">{{visualizationData.statisticsData.cycleLength}}</text>
-              <text class="viz-stat-label">经期长度 (天)</text>
-              <text class="viz-stat-desc">平均经期持续时间</text>
-            </view>
-          </view>
-          
-          <view class="viz-stat-row">
-            <view class="viz-stat-card accent">
-              <text class="viz-stat-value">{{visualizationData.statisticsData.predictionAccuracy}}%</text>
-              <text class="viz-stat-label">预测准确率</text>
-              <text class="viz-stat-desc">AI算法预测精度</text>
-            </view>
-            <view class="viz-stat-card info">
-              <text class="viz-stat-value">{{visualizationData.statisticsData.recordDays}}</text>
-              <text class="viz-stat-label">记录天数</text>
-              <text class="viz-stat-desc">数据记录总时长</text>
-            </view>
-          </view>
-        </view>
-      </view>
+
 
     </scroll-view>
 
