@@ -132,9 +132,9 @@ module.exports = {
     // 易孕期配置
     fertileWindow: {
       beforeOvulation: 3,    // 排卵前3天
-      afterOvulation: 2,     // 排卵后2天
-      fixedDuration: 6,      // 固定6天总长度
-      total: 6               // 兼容性保留
+      afterOvulation: 3,     // 排卵后3天（更新为3天以匹配实际预测）
+      fixedDuration: 7,      // 固定7天总长度
+      total: 7               // 兼容性保留
     },
 
     // 预测置信度阈值

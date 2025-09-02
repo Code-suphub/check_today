@@ -1,5 +1,22 @@
 <!--calculators/health/menstrual-cycle-manager/index.wxml-->
 <view class="menstrual-manager-page">
+
+  <!-- TabBar 导航 -->
+  <view class="main-tab-bar">
+    <view class="tab-item {{currentTab === 'calendar' ? 'active' : ''}}" 
+          bindtap="switchTab" data-tab="calendar">
+      <text class="tab-icon">📅</text>
+      <text class="tab-label">日历管理</text>
+    </view>
+    <view class="tab-item {{currentTab === 'visualization' ? 'active' : ''}}" 
+          bindtap="switchTab" data-tab="visualization">
+      <text class="tab-icon">📊</text>
+      <text class="tab-label">数据分析</text>
+    </view>
+  </view>
+
+  <!-- 日历管理页面 -->
+  <view wx:if="{{currentTab === 'calendar'}}" class="calendar-page">
   
   <!-- 加载遮罩 -->
   <view wx:if="{{loading}}" class="loading-overlay">
@@ -129,5 +146,265 @@
     bind:confirm="onDatePickerConfirm"
     bind:cancel="onDatePickerCancel"
   />
+
+  <!-- 扩散状态指示器 -->
+  <expansion-indicator
+    wx:if="{{expansionState.showIndicator}}"
+    status="{{expansionState.currentExpansion.strategy.name || 'active'}}"
+    message="{{expansionState.currentExpansion.plan.description || '经期扩散管理中'}}"
+    progress="{{expansionState.currentExpansion.progress || 0}}"
+    recommendations="{{expansionState.currentExpansion.riskAssessment.recommendations || []}}"
+    showConfirmButton="{{true}}"
+    bind:action="onExpansionIndicatorTap"
+  />
+
+  <!-- 扩散控制面板 -->
+  <expansion-control
+    wx:if="{{expansionState.showControl}}"
+    show="{{expansionState.showControl}}"
+    currentPeriodId="{{expansionState.currentExpansion.periodId}}"
+    expansionState="{{expansionState.currentExpansion}}"
+    historicalData="{{[]}}"
+    bind:action="onExpansionControlAction"
+  />
+
+  </view> <!-- 结束 calendar-page -->
+
+  <!-- 数据可视化页面 -->
+  <view wx:if="{{currentTab === 'visualization'}}" class="visualization-page">
+    
+    <!-- 顶部导航栏 -->
+    <view class="viz-header">
+      <view class="viz-title-section">
+        <text class="viz-main-title">📊 数据可视化</text>
+        <text class="viz-sub-title">经期健康分析报告</text>
+      </view>
+      <view class="viz-action-section">
+        <view class="viz-time-range-selector">
+          <button class="viz-time-button" bindtap="onVisualizationTimeRangeChange" data-type="start">
+            {{visualizationData.timeRange.startYear}}年{{visualizationData.timeRange.startMonth}}月
+          </button>
+          <text class="viz-range-separator">至</text>
+          <button class="viz-time-button" bindtap="onVisualizationTimeRangeChange" data-type="end">
+            {{visualizationData.timeRange.endYear}}年{{visualizationData.timeRange.endMonth}}月
+          </button>
+        </view>
+        <button class="viz-export-button" bindtap="onVisualizationExport">
+          <text class="viz-export-icon">📤</text>
+          <text>导出</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- TabBar导航 -->
+    <view class="viz-tab-bar">
+      <view wx:for="{{visualizationData.tabList}}" wx:key="id" 
+            class="viz-tab-item {{visualizationData.activeTab === item.id ? 'active' : ''}}"
+            bindtap="onVisualizationTabChange" data-tab="{{item.id}}">
+        <text class="viz-tab-icon">{{item.icon}}</text>
+        <text class="viz-tab-name">{{item.name}}</text>
+      </view>
+    </view>
+
+    <!-- 主内容区域 -->
+    <scroll-view class="viz-content-area" scroll-y>
+      
+      <!-- 1. 周期趋势面板 -->
+      <view wx:if="{{visualizationData.activeTab === 0}}" class="viz-panel cycle-trend-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">📈 经期长度趋势</text>
+          <text class="viz-panel-subtitle">周期长度变化曲线分析</text>
+        </view>
+        
+        <view class="viz-chart-container">
+          <!-- 图表画布区域 -->
+          <canvas class="viz-trend-chart" canvas-id="cycleTrendChart" 
+                  style="width: 600rpx; height: 300rpx;">
+          </canvas>
+          
+          <!-- 数据展示 -->
+          <view wx:if="{{visualizationData.cycleTrendData.dataPoints.length === 0}}" class="viz-empty-state">
+            <text class="viz-empty-icon">📊</text>
+            <text class="viz-empty-text">暂无足够的周期数据</text>
+            <text class="viz-empty-desc">请先记录至少2个完整的经期周期</text>
+          </view>
+        </view>
+        
+        <!-- 趋势分析摘要 -->
+        <view wx:if="{{visualizationData.cycleTrendData.dataPoints.length > 0}}" class="viz-trend-summary">
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">平均周期</text>
+            <text class="viz-summary-value">{{visualizationData.statisticsData.averageCycle}}天</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">最短周期</text>
+            <text class="viz-summary-value">{{visualizationData.cycleTrendData.minCycle || '--'}}天</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">最长周期</text>
+            <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxCycle || '--'}}天</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">波动范围</text>
+            <text class="viz-summary-value">{{visualizationData.cycleTrendData.variance || '--'}}天</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 2. 预测准确性面板 -->
+      <view wx:if="{{visualizationData.activeTab === 1}}" class="viz-panel prediction-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">🎯 预测准确性分析</text>
+          <text class="viz-panel-subtitle">实际与预测差值变化</text>
+        </view>
+        
+        <view class="viz-chart-container">
+          <!-- 预测准确性图表 -->
+          <canvas class="viz-accuracy-chart" canvas-id="predictionAccuracyChart"
+                  style="width: 600rpx; height: 300rpx;">
+          </canvas>
+          
+          <!-- 空状态 -->
+          <view wx:if="{{visualizationData.predictionAccuracyData.dataPoints.length === 0}}" class="viz-empty-state">
+            <text class="viz-empty-icon">🎯</text>
+            <text class="viz-empty-text">暂无预测数据</text>
+            <text class="viz-empty-desc">需要有预测记录才能分析准确性</text>
+          </view>
+        </view>
+        
+        <!-- 准确性分析摘要 -->
+        <view wx:if="{{visualizationData.predictionAccuracyData.dataPoints.length > 0}}" class="viz-accuracy-summary">
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">整体准确率</text>
+            <text class="viz-summary-value">{{visualizationData.statisticsData.predictionAccuracy}}%</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">精确预测</text>
+            <text class="viz-summary-value">{{visualizationData.predictionAccuracyData.exactCount || 0}}次</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">平均误差</text>
+            <text class="viz-summary-value">{{visualizationData.predictionAccuracyData.averageError || '--'}}天</text>
+          </view>
+          <view class="viz-summary-item">
+            <text class="viz-summary-label">最大误差</text>
+            <text class="viz-summary-value">{{visualizationData.predictionAccuracyData.maxError || '--'}}天</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 3. 智能预测面板 -->
+      <view wx:if="{{visualizationData.activeTab === 2}}" class="viz-panel prediction-data-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">🔮 智能预测数据</text>
+          <text class="viz-panel-subtitle">基于AI算法的未来预测</text>
+        </view>
+        
+        <!-- 预测卡片组 -->
+        <view class="viz-prediction-cards">
+          
+          <!-- 下次经期预测 -->
+          <view class="viz-prediction-card period-card">
+            <view class="viz-card-header">
+              <text class="viz-card-icon">🩸</text>
+              <text class="viz-card-title">下次经期</text>
+            </view>
+            <view class="viz-card-content">
+              <view class="viz-prediction-date">
+                <text class="viz-date-value">{{visualizationData.predictionData.nextPeriod || '计算中...'}}</text>
+                <text class="viz-days-countdown" wx:if="{{visualizationData.predictionData.timeToNext.period}}">
+                  {{visualizationData.predictionData.timeToNext.period > 0 ? visualizationData.predictionData.timeToNext.period + '天后' : '已开始'}}
+                </text>
+              </view>
+              <view class="viz-prediction-details">
+                <view class="viz-detail-item">
+                  <text class="viz-detail-label">预计持续</text>
+                  <text class="viz-detail-value">{{visualizationData.statisticsData.cycleLength}}天</text>
+                </view>
+                <view class="viz-detail-item">
+                  <text class="viz-detail-label">置信度</text>
+                  <text class="viz-detail-value">{{visualizationData.statisticsData.predictionAccuracy}}%</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 排卵期预测 -->
+          <view class="viz-prediction-card ovulation-card">
+            <view class="viz-card-header">
+              <text class="viz-card-icon">🥚</text>
+              <text class="viz-card-title">排卵期</text>
+            </view>
+            <view class="viz-card-content">
+              <view class="viz-prediction-date">
+                <text class="viz-date-value">{{visualizationData.predictionData.nextOvulation || '计算中...'}}</text>
+                <text class="viz-days-countdown" wx:if="{{visualizationData.predictionData.timeToNext.ovulation}}">
+                  {{visualizationData.predictionData.timeToNext.ovulation > 0 ? visualizationData.predictionData.timeToNext.ovulation + '天后' : '进行中'}}
+                </text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 易孕窗口预测 -->
+          <view class="viz-prediction-card fertile-card">
+            <view class="viz-card-header">
+              <text class="viz-card-icon">💝</text>
+              <text class="viz-card-title">易孕窗口</text>
+            </view>
+            <view class="viz-card-content">
+              <view class="viz-prediction-date">
+                <text class="viz-date-value" wx:if="{{visualizationData.predictionData.fertileWindow}}">
+                  {{visualizationData.predictionData.fertileWindow.start}} ~ {{visualizationData.predictionData.fertileWindow.end}}
+                </text>
+                <text class="viz-date-value" wx:else>计算中...</text>
+                <text class="viz-days-countdown" wx:if="{{visualizationData.predictionData.timeToNext.fertile}}">
+                  {{visualizationData.predictionData.timeToNext.fertile > 0 ? visualizationData.predictionData.timeToNext.fertile + '天后' : '进行中'}}
+                </text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 4. 统计总览面板 -->
+      <view wx:if="{{visualizationData.activeTab === 3}}" class="viz-panel statistics-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">📊 统计总览</text>
+          <text class="viz-panel-subtitle">全面的健康数据分析</text>
+        </view>
+        
+        <!-- 核心统计指标 -->
+        <view class="viz-core-stats">
+          <view class="viz-stat-row">
+            <view class="viz-stat-card primary">
+              <text class="viz-stat-value">{{visualizationData.statisticsData.averageCycle}}</text>
+              <text class="viz-stat-label">平均周期 (天)</text>
+              <text class="viz-stat-desc">基于历史数据计算</text>
+            </view>
+            <view class="viz-stat-card secondary">
+              <text class="viz-stat-value">{{visualizationData.statisticsData.cycleLength}}</text>
+              <text class="viz-stat-label">经期长度 (天)</text>
+              <text class="viz-stat-desc">平均经期持续时间</text>
+            </view>
+          </view>
+          
+          <view class="viz-stat-row">
+            <view class="viz-stat-card accent">
+              <text class="viz-stat-value">{{visualizationData.statisticsData.predictionAccuracy}}%</text>
+              <text class="viz-stat-label">预测准确率</text>
+              <text class="viz-stat-desc">AI算法预测精度</text>
+            </view>
+            <view class="viz-stat-card info">
+              <text class="viz-stat-value">{{visualizationData.statisticsData.recordDays}}</text>
+              <text class="viz-stat-label">记录天数</text>
+              <text class="viz-stat-desc">数据记录总时长</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+    </scroll-view>
+
+  </view>
 
 </view>

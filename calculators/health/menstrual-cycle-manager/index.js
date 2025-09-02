@@ -9,6 +9,44 @@ const uiConfig = require('./config/ui-config');
 
 Page({
   data: {
+    // TabBar 状态
+    currentTab: 'calendar', // 'calendar' | 'visualization'
+    
+    // 可视化数据
+    visualizationData: {
+      activeTab: 0, // 0: 周期趋势, 1: 预测准确性, 2: 智能预测, 3: 统计总览
+      tabList: [
+        { id: 0, name: '周期趋势', icon: '📈' },
+        { id: 1, name: '预测准确性', icon: '🎯' },
+        { id: 2, name: '智能预测', icon: '🔮' },
+        { id: 3, name: '统计总览', icon: '📊' }
+      ],
+      timeRange: {
+        startYear: new Date().getFullYear(),
+        startMonth: new Date().getMonth() - 5 + 1,
+        endYear: new Date().getFullYear(),
+        endMonth: new Date().getMonth() + 1
+      },
+      cycleTrendData: {
+        dataPoints: []
+      },
+      predictionAccuracyData: {
+        dataPoints: []
+      },
+      predictionData: {
+        nextPeriod: null,
+        nextOvulation: null,
+        fertileWindow: null,
+        timeToNext: {}
+      },
+      statisticsData: {
+        averageCycle: 0,
+        cycleLength: 0,
+        predictionAccuracy: 0,
+        recordDays: 0
+      }
+    },
+    
     // 当前显示的年月
     currentYear: new Date().getFullYear(),
     currentMonth: new Date().getMonth() + 1,
@@ -1086,5 +1124,421 @@ Page({
       default:
         console.log('未知的扩散控制操作:', action);
     }
+  },
+
+  // ==================== TabBar 切换 ====================
+
+  /**
+   * 切换TabBar
+   */
+  switchTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    
+    if (tab === this.data.currentTab) {
+      return; // 已经是当前tab，无需切换
+    }
+
+    console.log(`🔄 切换Tab: ${this.data.currentTab} -> ${tab}`);
+
+    this.setData({
+      currentTab: tab
+    });
+
+    // 如果切换到可视化页面，延迟初始化数据
+    if (tab === 'visualization') {
+      setTimeout(() => {
+        this.initializeVisualizationData();
+      }, 100);
+    }
+  },
+
+  /**
+   * 初始化可视化数据
+   */
+  async initializeVisualizationData() {
+    try {
+      console.log('📊 开始初始化可视化数据...');
+      
+      // 加载所有可视化数据
+      await Promise.all([
+        this.loadVisualizationCycleTrendData(),
+        this.loadVisualizationPredictionAccuracyData(),
+        this.loadVisualizationPredictionData(),
+        this.loadVisualizationStatisticsData()
+      ]);
+
+      console.log('📊 可视化数据初始化完成');
+      
+    } catch (error) {
+      console.error('❌ 初始化可视化数据失败:', error);
+    }
+  },
+
+  /**
+   * 加载周期趋势数据
+   */
+  async loadVisualizationCycleTrendData() {
+    try {
+      const allRecords = Array.from(this.periodDataService.periodRecords.values())
+        .filter(record => record.isManualInput && record.startDate)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+      console.log('📈 周期趋势计算 - 所有记录:', allRecords.map(r => ({
+        startDate: r.startDate,
+        endDate: r.endDate,
+        isCompleted: !!r.endDate
+      })));
+
+      const dataPoints = [];
+      
+      // 改为使用所有记录（包括进行中的）来计算周期
+      for (let i = 0; i < allRecords.length - 1; i++) {
+        const current = allRecords[i];
+        const next = allRecords[i + 1];
+        
+        const currentStart = new Date(current.startDate);
+        const nextStart = new Date(next.startDate);
+        const cycleLength = Math.round((nextStart - currentStart) / (1000 * 60 * 60 * 24));
+        
+        console.log(`📈 计算周期趋势: ${current.startDate} -> ${next.startDate} = ${cycleLength}天`);
+        
+        // 检查是否在时间范围内
+        const timeRange = this.data.visualizationData.timeRange;
+        const startLimit = new Date(timeRange.startYear, timeRange.startMonth - 1, 1);
+        const endLimit = new Date(timeRange.endYear, timeRange.endMonth, 0);
+        
+        if (currentStart >= startLimit && currentStart <= endLimit) {
+          const periodLength = current.endDate ? 
+            Math.round((new Date(current.endDate) - currentStart) / (1000 * 60 * 60 * 24)) + 1 :
+            Math.round((new Date() - currentStart) / (1000 * 60 * 60 * 24)) + 1; // 进行中记录的估算长度
+            
+          dataPoints.push({
+            date: current.startDate,
+            cycleLength: cycleLength,
+            periodLength: periodLength,
+            yearMonth: `${currentStart.getFullYear()}-${String(currentStart.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+      }
+
+      // 计算统计数据
+      let minCycle = 0, maxCycle = 0, variance = 0;
+      if (dataPoints.length > 0) {
+        const cycleLengths = dataPoints.map(point => point.cycleLength);
+        minCycle = Math.min(...cycleLengths);
+        maxCycle = Math.max(...cycleLengths);
+        variance = maxCycle - minCycle;
+      } else {
+        // 如果没有足够数据点，设置默认值
+        minCycle = maxCycle = variance = 0;
+      }
+
+      this.setData({
+        'visualizationData.cycleTrendData.dataPoints': dataPoints,
+        'visualizationData.cycleTrendData.minCycle': minCycle,
+        'visualizationData.cycleTrendData.maxCycle': maxCycle,
+        'visualizationData.cycleTrendData.variance': variance
+      });
+
+      console.log(`📈 周期趋势数据加载完成: ${dataPoints.length}个数据点, 最短${minCycle}天, 最长${maxCycle}天, 波动${variance}天`);
+      
+    } catch (error) {
+      console.error('❌ 加载周期趋势数据失败:', error);
+    }
+  },
+
+  /**
+   * 加载预测准确性数据
+   */
+  async loadVisualizationPredictionAccuracyData() {
+    try {
+      const periodRecords = Array.from(this.periodDataService.periodRecords.values())
+        .filter(record => record.isManualInput && record.predictionAccuracy !== undefined);
+
+      const dataPoints = [];
+      
+      for (const record of periodRecords) {
+        const recordDate = new Date(record.startDate);
+        
+        // 检查时间范围
+        const timeRange = this.data.visualizationData.timeRange;
+        const startLimit = new Date(timeRange.startYear, timeRange.startMonth - 1, 1);
+        const endLimit = new Date(timeRange.endYear, timeRange.endMonth, 0);
+        
+        if (recordDate >= startLimit && recordDate <= endLimit) {
+          dataPoints.push({
+            date: record.startDate,
+            accuracy: record.predictionAccuracy,
+            actualLength: record.actualCycleLength || 0,
+            predictedLength: record.predictedCycleLength || 0,
+            difference: record.predictionDifference || 0,
+            yearMonth: `${recordDate.getFullYear()}-${String(recordDate.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+      }
+
+      // 计算准确性统计
+      let exactCount = 0, averageError = 0, maxError = 0;
+      if (dataPoints.length > 0) {
+        exactCount = dataPoints.filter(point => point.difference <= 1).length;
+        const differences = dataPoints.map(point => point.difference);
+        averageError = Math.round(differences.reduce((sum, diff) => sum + diff, 0) / differences.length * 10) / 10;
+        maxError = Math.max(...differences);
+      }
+
+      this.setData({
+        'visualizationData.predictionAccuracyData.dataPoints': dataPoints,
+        'visualizationData.predictionAccuracyData.exactCount': exactCount,
+        'visualizationData.predictionAccuracyData.averageError': averageError,
+        'visualizationData.predictionAccuracyData.maxError': maxError
+      });
+
+      console.log(`🎯 预测准确性数据加载完成: ${dataPoints.length}个数据点`);
+      
+    } catch (error) {
+      console.error('❌ 加载预测准确性数据失败:', error);
+    }
+  },
+
+  /**
+   * 格式化日期为 YYYY-MM-DD 格式
+   */
+  formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  },
+
+  /**
+   * 加载智能预测数据
+   */
+  async loadVisualizationPredictionData() {
+    try {
+      const today = new Date();
+      let nextPeriodDate = null;
+      let nextOvulationDate = null;
+      let fertileWindowStart = null;
+      let fertileWindowEnd = null;
+      
+      console.log('🔮 开始查找智能预测数据...');
+      
+      // 直接从预测系统中获取完整的预测数据
+      for (let i = 1; i <= 35; i++) {
+        const checkDate = new Date(today);
+        checkDate.setDate(checkDate.getDate() + i);
+        const checkDateStr = this.formatDate(checkDate);
+        
+        const dateInfo = await this.periodDataService.getDateCycleInfo(checkDateStr);
+        
+        if (dateInfo && dateInfo.isPredicted) {
+          // 找到下次预测经期
+          if (!nextPeriodDate && dateInfo.phase === 'predicted-period') {
+            nextPeriodDate = checkDateStr;
+            console.log(`🔮 找到下次经期: ${nextPeriodDate}`);
+          }
+          
+          // 找到排卵日
+          if (!nextOvulationDate && dateInfo.phase === 'ovulation') {
+            nextOvulationDate = checkDateStr;
+            console.log(`🔮 找到排卵日: ${nextOvulationDate}`);
+          }
+          
+          // 找到易孕期的开始和结束（直接从预测系统获取！）
+          if (!fertileWindowStart && dateInfo.phase === 'fertile') {
+            fertileWindowStart = checkDateStr;
+            console.log(`🔮 找到易孕期开始: ${fertileWindowStart}`);
+          }
+          
+          // 继续寻找易孕期的结束
+          if (fertileWindowStart && dateInfo.phase === 'fertile') {
+            fertileWindowEnd = checkDateStr; // 持续更新到最后一天
+          }
+          
+          // 如果找到所有必要信息，可以提前退出
+          if (nextPeriodDate && nextOvulationDate && fertileWindowStart && fertileWindowEnd) {
+            // 但要确保易孕期已经完整
+            const nextCheckDate = new Date(checkDate);
+            nextCheckDate.setDate(nextCheckDate.getDate() + 1);
+            const nextDateStr = this.formatDate(nextCheckDate);
+            const nextDateInfo = await this.periodDataService.getDateCycleInfo(nextDateStr);
+            
+            if (!nextDateInfo || nextDateInfo.phase !== 'fertile') {
+              console.log(`🔮 易孕期结束于: ${fertileWindowEnd}`);
+              break;
+            }
+          }
+        }
+      }
+
+      // 如果没有找到完整的易孕期，使用系统计算的排卵日作为备用
+      if (nextOvulationDate && (!fertileWindowStart || !fertileWindowEnd)) {
+        console.log('🔮 使用排卵日计算易孕窗口作为备用');
+        
+        // 这里仍然需要遵循系统的 fertileWindow 配置，而不是 beforeOvulation/afterOvulation
+        // 因为真正的预测系统使用的是 fertileWindow: 6 天的固定长度
+        const ovulationDate = new Date(nextOvulationDate);
+        
+        // 根据系统实际逻辑：易孕期第3天是排卵日，所以排卵前2天开始
+        const fertileStart = new Date(ovulationDate);
+        fertileStart.setDate(fertileStart.getDate() - 2);
+        fertileWindowStart = this.formatDate(fertileStart);
+        
+        // 6天易孕期，排卵后3天结束
+        const fertileEnd = new Date(ovulationDate);
+        fertileEnd.setDate(fertileEnd.getDate() + 3);
+        fertileWindowEnd = this.formatDate(fertileEnd);
+        
+        console.log(`🔮 基于排卵日${nextOvulationDate}推算易孕窗口: ${fertileWindowStart} ~ ${fertileWindowEnd} (6天固定)`);
+      }
+
+      // 计算距离时间
+      const timeToNext = {
+        period: nextPeriodDate ? this.calculateDaysTo(nextPeriodDate) : null,
+        ovulation: nextOvulationDate ? this.calculateDaysTo(nextOvulationDate) : null,
+        fertile: fertileWindowStart ? this.calculateDaysTo(fertileWindowStart) : null
+      };
+
+      this.setData({
+        'visualizationData.predictionData.nextPeriod': nextPeriodDate,
+        'visualizationData.predictionData.nextOvulation': nextOvulationDate,
+        'visualizationData.predictionData.fertileWindow': fertileWindowStart && fertileWindowEnd ? {
+          start: fertileWindowStart,
+          end: fertileWindowEnd
+        } : null,
+        'visualizationData.predictionData.timeToNext': timeToNext
+      });
+
+      console.log(`🔮 智能预测数据加载完成:`);
+      console.log(`  - 下次经期: ${nextPeriodDate} (${timeToNext.period}天后)`);
+      console.log(`  - 下次排卵: ${nextOvulationDate} (${timeToNext.ovulation}天后)`);
+      console.log(`  - 易孕窗口: ${fertileWindowStart} ~ ${fertileWindowEnd} (${timeToNext.fertile}天后)`);
+      
+    } catch (error) {
+      console.error('❌ 加载智能预测数据失败:', error);
+    }
+  },
+
+  /**
+   * 加载统计数据
+   */
+  async loadVisualizationStatisticsData() {
+    try {
+      const periodRecords = Array.from(this.periodDataService.periodRecords.values())
+        .filter(record => record.isManualInput && record.startDate)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+
+      console.log('📊 所有经期记录:', periodRecords.map(r => ({
+        startDate: r.startDate,
+        endDate: r.endDate,
+        isCompleted: !!r.endDate
+      })));
+
+      const completedRecords = periodRecords.filter(record => record.endDate);
+      const allRecordsIncludingOngoing = periodRecords; // 包含进行中的记录
+      
+      // 计算平均周期长度 - 改进逻辑
+      let totalCycleLength = 0;
+      let cycleLengthCount = 0;
+      
+      // 对于完整的记录计算周期
+      for (let i = 0; i < allRecordsIncludingOngoing.length - 1; i++) {
+        const current = allRecordsIncludingOngoing[i];
+        const next = allRecordsIncludingOngoing[i + 1];
+        const cycleLength = Math.round((new Date(next.startDate) - new Date(current.startDate)) / (1000 * 60 * 60 * 24));
+        
+        console.log(`📊 计算周期: ${current.startDate} -> ${next.startDate} = ${cycleLength}天`);
+        
+        if (cycleLength > 10 && cycleLength < 50) { // 扩大合理范围
+          totalCycleLength += cycleLength;
+          cycleLengthCount++;
+        }
+      }
+      
+      const averageCycle = cycleLengthCount > 0 ? Math.round(totalCycleLength / cycleLengthCount) : 28; // 默认28天
+      
+      // 计算平均经期长度
+      let totalPeriodLength = 0;
+      for (const record of completedRecords) {
+        const periodLength = Math.round((new Date(record.endDate) - new Date(record.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+        totalPeriodLength += periodLength;
+      }
+      
+      // 如果有进行中的记录，估算其长度
+      const ongoingRecord = allRecordsIncludingOngoing.find(record => !record.endDate);
+      if (ongoingRecord) {
+        const ongoingDays = Math.round((new Date() - new Date(ongoingRecord.startDate)) / (1000 * 60 * 60 * 24)) + 1;
+        if (ongoingDays > 0 && ongoingDays <= 10) { // 合理的进行中天数
+          totalPeriodLength += ongoingDays;
+          completedRecords.push(ongoingRecord); // 临时加入计算
+        }
+      }
+      
+      const averagePeriodLength = completedRecords.length > 0 ? Math.round(totalPeriodLength / completedRecords.length) : 5; // 默认5天
+      
+      // 计算预测准确率 - 暂时设置为模拟值
+      let predictionAccuracy = 85; // 模拟预测准确率
+      const recordsWithPrediction = periodRecords.filter(record => record.predictionAccuracy !== undefined && record.predictionAccuracy !== null);
+      if (recordsWithPrediction.length > 0) {
+        const totalAccuracy = recordsWithPrediction.reduce((sum, record) => sum + (record.predictionAccuracy || 0), 0);
+        predictionAccuracy = Math.round(totalAccuracy / recordsWithPrediction.length);
+      }
+      
+      // 计算记录天数
+      const firstRecord = allRecordsIncludingOngoing.length > 0 ? allRecordsIncludingOngoing[0] : null;
+      const recordDays = firstRecord ? Math.round((new Date() - new Date(firstRecord.startDate)) / (1000 * 60 * 60 * 24)) : 0;
+
+      this.setData({
+        'visualizationData.statisticsData.averageCycle': averageCycle,
+        'visualizationData.statisticsData.cycleLength': averagePeriodLength,
+        'visualizationData.statisticsData.predictionAccuracy': predictionAccuracy,
+        'visualizationData.statisticsData.recordDays': recordDays
+      });
+
+      console.log(`📊 统计数据加载完成: 平均周期${averageCycle}天, 经期长度${averagePeriodLength}天, 预测准确率${predictionAccuracy}%`);
+      console.log(`📊 数据详情: 总记录${allRecordsIncludingOngoing.length}个, 完整记录${completedRecords.length}个, 周期数据${cycleLengthCount}个`);
+      
+    } catch (error) {
+      console.error('❌ 加载统计数据失败:', error);
+    }
+  },
+
+  /**
+   * 可视化Tab切换
+   */
+  onVisualizationTabChange(e) {
+    const tabId = e.currentTarget.dataset.tab;
+    this.setData({
+      'visualizationData.activeTab': tabId
+    });
+  },
+
+  /**
+   * 可视化时间范围选择
+   */
+  onVisualizationTimeRangeChange(e) {
+    // 时间选择逻辑 - 暂时用默认实现
+    console.log('时间范围选择:', e.currentTarget.dataset.type);
+  },
+
+  /**
+   * 可视化导出
+   */
+  onVisualizationExport() {
+    wx.showToast({
+      title: '导出功能开发中',
+      icon: 'none'
+    });
+  },
+
+  /**
+   * 计算距离指定日期的天数
+   */
+  calculateDaysTo(dateStr) {
+    const today = new Date();
+    const targetDate = new Date(dateStr);
+    const diffTime = targetDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays;
   }
 });

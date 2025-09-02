@@ -24,6 +24,13 @@ class PeriodRecord {
     this.isPredicted = data.isPredicted || false;
     this.confidence = data.confidence || 0;
     
+    // 预测相关数据
+    this.predictionAccuracy = data.predictionAccuracy || null; // 预测准确性百分比
+    this.actualCycleLength = data.actualCycleLength || null;   // 实际周期长度
+    this.predictedCycleLength = data.predictedCycleLength || null; // 预测周期长度
+    this.predictionDifference = data.predictionDifference || null; // 预测差值（天数）
+    this.predictionDate = data.predictionDate || null;        // 预测生成日期
+    
     // 扩展信息
     this.metadata = {
       symptoms: data.metadata?.symptoms || [],
@@ -315,6 +322,76 @@ class PeriodRecord {
    */
   clone() {
     return new PeriodRecord(this.toStorageFormat());
+  }
+
+  /**
+   * 设置预测数据
+   * @param {number} predictedCycleLength 预测的周期长度
+   * @param {string} predictionDate 预测生成日期
+   */
+  setPredictionData(predictedCycleLength, predictionDate = null) {
+    this.predictedCycleLength = predictedCycleLength;
+    this.predictionDate = predictionDate || new Date().toISOString().split('T')[0];
+    this.updateTimestamp();
+  }
+
+  /**
+   * 计算预测准确性
+   * @param {number} actualCycleLength 实际周期长度
+   * @returns {Object} 预测准确性数据
+   */
+  calculatePredictionAccuracy(actualCycleLength) {
+    if (!this.predictedCycleLength || !actualCycleLength) {
+      return null;
+    }
+
+    this.actualCycleLength = actualCycleLength;
+    this.predictionDifference = Math.abs(actualCycleLength - this.predictedCycleLength);
+    
+    // 计算准确性百分比（差值越小准确性越高）
+    const maxDifference = 7; // 最大可接受差值
+    const accuracyScore = Math.max(0, 100 - (this.predictionDifference / maxDifference) * 100);
+    this.predictionAccuracy = Math.round(accuracyScore);
+
+    this.updateTimestamp();
+
+    console.log(`📊 预测准确性计算: 预测${this.predictedCycleLength}天, 实际${actualCycleLength}天, 差值${this.predictionDifference}天, 准确性${this.predictionAccuracy}%`);
+
+    return {
+      accuracy: this.predictionAccuracy,
+      difference: this.predictionDifference,
+      actualLength: actualCycleLength,
+      predictedLength: this.predictedCycleLength
+    };
+  }
+
+  /**
+   * 获取预测准确性等级
+   * @returns {string} 准确性等级
+   */
+  getPredictionAccuracyLevel() {
+    if (!this.predictionAccuracy) return 'unknown';
+    
+    if (this.predictionAccuracy >= 90) return 'excellent';
+    if (this.predictionAccuracy >= 80) return 'good';
+    if (this.predictionAccuracy >= 60) return 'moderate';
+    return 'poor';
+  }
+
+  /**
+   * 获取预测准确性描述
+   * @returns {string} 准确性描述
+   */
+  getPredictionAccuracyDescription() {
+    const level = this.getPredictionAccuracyLevel();
+    
+    switch (level) {
+      case 'excellent': return '预测非常准确';
+      case 'good': return '预测较为准确';
+      case 'moderate': return '预测中等准确';
+      case 'poor': return '预测准确性较低';
+      default: return '暂无预测数据';
+    }
   }
 
   /**

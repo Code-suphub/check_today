@@ -4,13 +4,17 @@
  */
 class RealtimeCalculator {
   constructor() {
-    // 默认配置（从config获取）
+    // 从配置文件读取参数
+    this.cycleConfig = require('../config/cycle-config');
+    
     this.config = {
-      cycleLength: 28,        // 默认周期长度
-      periodDuration: 5,      // 默认经期持续时间
-      fertileWindow: 6,       // 易孕期固定6天
-      safeBeforeRatio: 0.4    // 前安全期占安全期总数的比例
+      cycleLength: this.cycleConfig.parameters.normalCycleRange.average || 28,
+      periodDuration: this.cycleConfig.parameters.menstrualDuration.average || 5,
+      fertileWindow: this.cycleConfig.parameters.fertileWindow.fixedDuration || 6,
+      safeBeforeRatio: this.cycleConfig.parameters.adaptivePhaseAllocation.safePhaseAllocation.safeBeforeRatio || 0.4
     };
+    
+    console.log('⚙️ RealtimeCalculator 配置加载:', this.config);
   }
 
   /**
@@ -351,15 +355,20 @@ class RealtimeCalculator {
     const safeBeforeEnd = new Date(safeBeforeStart);
     safeBeforeEnd.setDate(safeBeforeEnd.getDate() + safeBeforeDays - 1);
     
-    // 易孕期
-    const fertileStart = new Date(safeBeforeEnd);
-    fertileStart.setDate(fertileStart.getDate() + 1);
-    const fertileEnd = new Date(fertileStart);
-    fertileEnd.setDate(fertileEnd.getDate() + fertileWindowDays - 1);
+    // 先计算排卵日位置（在安全期结束后的固定位置）
+    const beforeOvulationDays = this.cycleConfig.parameters.fertileWindow.beforeOvulation || 3;
+    const afterOvulationDays = this.cycleConfig.parameters.fertileWindow.afterOvulation || 3;
     
-    // 排卵日（易孕期第3天）
-    const ovulationDate = new Date(fertileStart);
-    ovulationDate.setDate(ovulationDate.getDate() + 2);
+    // 排卵日 = 前安全期结束后 + beforeOvulation天 + 1
+    const ovulationDate = new Date(safeBeforeEnd);
+    ovulationDate.setDate(ovulationDate.getDate() + beforeOvulationDays + 1);
+    
+    // 基于排卵日计算易孕期范围
+    const fertileStart = new Date(ovulationDate);
+    fertileStart.setDate(fertileStart.getDate() - beforeOvulationDays);
+    
+    const fertileEnd = new Date(ovulationDate);
+    fertileEnd.setDate(fertileEnd.getDate() + afterOvulationDays);
     
     // 后安全期
     const safeAfterStart = new Date(fertileEnd);

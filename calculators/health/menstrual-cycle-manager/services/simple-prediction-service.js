@@ -282,12 +282,15 @@ class SimplePredictionService {
     
     console.log(`📊 周期分配计算: 总长度${cycleLength}天, 经期${periodDuration}天, 剩余${remainingDays}天`);
     
-    // 3. 易孕期固定6天
-    const fertileWindowDays = 6;
+    // 3. 从配置读取易孕期参数
+    const cycleConfig = require('../config/cycle-config');
+    const beforeOvulationDays = cycleConfig.parameters.fertileWindow.beforeOvulation || 3;
+    const afterOvulationDays = cycleConfig.parameters.fertileWindow.afterOvulation || 3;
+    const fertileWindowDays = beforeOvulationDays + 1 + afterOvulationDays; // 排卵前 + 排卵日 + 排卵后
     const safeWindowDays = remainingDays - fertileWindowDays; // 安全期总天数
     
-    // 4. 安全期按比例分配 (默认40%前安全期，60%后安全期)
-    const safeBeforeRatio = 0.4;
+    // 4. 安全期按比例分配
+    const safeBeforeRatio = cycleConfig.parameters.adaptivePhaseAllocation.safePhaseAllocation.safeBeforeRatio || 0.4;
     const safeBeforeDays = Math.round(safeWindowDays * safeBeforeRatio);
     const safeAfterDays = safeWindowDays - safeBeforeDays;
     
@@ -308,9 +311,9 @@ class SimplePredictionService {
     const fertileEndDate = new Date(fertileStartDate);
     fertileEndDate.setDate(fertileEndDate.getDate() + fertileWindowDays - 1);
     
-    // 排卵日（易孕期中间第3天）
+    // 排卵日（基于配置的beforeOvulation天数）
     const ovulationDate = new Date(fertileStartDate);
-    ovulationDate.setDate(ovulationDate.getDate() + 2); // 易孕期第3天
+    ovulationDate.setDate(ovulationDate.getDate() + beforeOvulationDays - 1); // 排卵前N天后的排卵日
     
     // 后安全期（易孕期结束后开始）
     const safeAfterStartDate = new Date(fertileEndDate);
