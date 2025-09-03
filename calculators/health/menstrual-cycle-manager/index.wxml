@@ -57,22 +57,13 @@
     bind:legendtap="onLegendTap">
   </cycle-legend>
 
-  <!-- 年月选择器弹窗 -->
+  <!-- 年月选择器弹窗（日历管理专用） -->
   <year-month-picker 
     wx:if="{{showYearMonthPicker}}"
     visible="{{showYearMonthPicker}}"
     picker-data="{{yearMonthPickerData}}"
     bind:confirm="confirmYearMonth"
     bind:cancel="hideYearMonthPicker">
-  </year-month-picker>
-
-  <!-- 数据分析专用年月选择器 -->
-  <year-month-picker 
-    wx:if="{{showVisualizationYearMonthPicker}}"
-    visible="{{showVisualizationYearMonthPicker}}"
-    picker-data="{{visualizationYearMonthPickerData}}"
-    bind:confirm="confirmVisualizationYearMonth"
-    bind:cancel="hideVisualizationYearMonthPicker">
   </year-month-picker>
 
   <!-- 经期输入面板（下拉框形式） -->
@@ -187,6 +178,15 @@
   <!-- 数据可视化页面 -->
   <view wx:if="{{currentTab === 'visualization'}}" class="visualization-page">
     
+    <!-- 数据分析专用年月选择器 -->
+    <year-month-picker 
+      wx:if="{{showVisualizationYearMonthPicker}}"
+      visible="{{showVisualizationYearMonthPicker}}"
+      picker-data="{{visualizationYearMonthPickerData}}"
+      bind:confirm="confirmVisualizationYearMonth"
+      bind:cancel="hideVisualizationYearMonthPicker">
+    </year-month-picker>
+    
     <!-- 顶部导航栏 -->
     <view class="viz-header">
       <view class="viz-title-section">
@@ -226,9 +226,7 @@
     <!-- 主内容区域 -->
     <scroll-view class="viz-content-area" scroll-y>
       
-      <!-- 1. 周期趋势面板 -->
-
-      <!--<view wx:if="{{visualizationData.activeTab === 0}}" class="viz-panel cycle-trend-panel">-->
+      <!-- 1. 周期长度趋势面板 -->
       <view class="viz-panel cycle-trend-panel">
         <view class="viz-panel-header">
           <text class="viz-panel-title">📈 周期长度趋势</text>
@@ -267,7 +265,33 @@
               <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxCycle || '--'}}天</text>
             </view>
           </view>
+        </view>
+      </view>
+      
+      <!-- 2. 经期长度趋势面板 -->
+      <view class="viz-panel period-trend-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">📊 经期长度趋势</text>
+          <text class="viz-panel-subtitle">经期长度变化曲线分析</text>
+        </view>
+        
+        <view class="viz-chart-container">
+          <!-- 图表画布区域 -->
+          <canvas class="viz-period-chart" canvas-id="periodTrendChart" 
+                  style="width: 600rpx; height: 300rpx;"
+                  bindtap="onPeriodTrendChartTap">
+          </canvas>
           
+          <!-- 数据展示 -->
+          <view wx:if="{{visualizationData.cycleTrendData.dataPoints.length === 0}}" class="viz-empty-state">
+            <text class="viz-empty-icon">📊</text>
+            <text class="viz-empty-text">暂无足够的经期数据</text>
+            <text class="viz-empty-desc">请先记录至少2个完整的经期记录</text>
+          </view>
+        </view>
+        
+        <!-- 趋势分析摘要 -->
+        <view wx:if="{{visualizationData.cycleTrendData.dataPoints.length > 0}}" class="viz-trend-summary">
           <!-- 经期数据行 -->
           <view class="viz-summary-row">
             <view class="viz-summary-item">
@@ -283,12 +307,12 @@
               <text class="viz-summary-value">{{visualizationData.cycleTrendData.maxPeriod || '--'}}天</text>
             </view>
           </view>
-          
-          <!-- 记录天数 -->
-          <view class="viz-summary-footer">
-            <text class="viz-summary-total">记录总天数: {{visualizationData.statisticsData.recordDays}}天</text>
-          </view>
         </view>
+      </view>
+      
+      <!-- 记录天数 -->
+      <view class="viz-summary-footer">
+        <text class="viz-summary-total">记录总天数: {{visualizationData.statisticsData.recordDays}}天</text>
       </view>
 
       <!-- 2. 预测准确性面板 

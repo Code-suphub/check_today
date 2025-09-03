@@ -192,6 +192,21 @@ Page({
       years.push(i);
     }
     
+    // 尝试从本地存储中读取用户之前选择的时间范围
+    let savedTimeRange;
+    try {
+      savedTimeRange = wx.getStorageSync('visualizationTimeRange');
+      if (savedTimeRange) {
+        console.log('📅 初始化时从本地存储读取时间范围:', savedTimeRange);
+        // 更新数据中的时间范围
+        this.setData({
+          'visualizationData.timeRange': savedTimeRange
+        });
+      }
+    } catch (error) {
+      console.error('❌ 读取保存的时间范围失败:', error);
+    }
+    
     this.setData({
       'yearMonthPickerData.years': years,
       'visualizationYearMonthPickerData.years': years
@@ -332,10 +347,14 @@ Page({
    * 隐藏数据分析年月选择器
    */
   hideVisualizationYearMonthPicker() {
+    console.log('📅 隐藏数据分析年月选择器');
+    
     this.setData({
       showVisualizationYearMonthPicker: false,
       'visualizationData.timeRangeType': '' // 清除类型标记
     });
+    
+    console.log('📅 隐藏后状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
   },
 
   /**
@@ -343,6 +362,9 @@ Page({
    */
   async confirmYearMonth(event) {
     const { year, month } = event.detail;
+    
+    console.log(`📅 日历管理年月确认: ${year}年${month}月`);
+    console.log('📅 当前Tab:', this.data.currentTab);
     
     // 日历管理的年月更新
     this.setData({
@@ -362,6 +384,7 @@ Page({
     const timeRangeType = this.data.visualizationData?.timeRangeType;
     
     console.log(`📅 数据分析时间确认: ${timeRangeType} -> ${year}年${month}月`);
+    console.log('📅 当前Tab:', this.data.currentTab);
     console.log('📅 确认前状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
     
     // 隐藏选择器
@@ -371,6 +394,12 @@ Page({
     });
     
     console.log('📅 确认后状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
+    
+    // 确保当前仍在可视化面板，避免跳转问题
+    if (this.data.currentTab !== 'visualization') {
+      console.log('📅 警告: 当前不在可视化面板，不更新时间范围');
+      return;
+    }
     
     // 更新时间范围
     if (timeRangeType) {
@@ -1199,23 +1228,27 @@ Page({
       currentTab: tab
     });
 
-    // 如果切换到可视化页面，延迟初始化数据并绘制当前激活的图表
+    // 如果切换到可视化页面，延迟初始化数据并绘制图表
     if (tab === 'visualization') {
       setTimeout(() => {
         this.initializeVisualizationData().then(() => {
-          // 初始化完成后，绘制当前激活的子tab对应的图表
+          // 初始化完成后，绘制两个趋势图表
+          const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+          if (dataPoints && dataPoints.length > 0) {
+            // 绘制周期长度趋势图
+            setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
+            // 绘制经期长度趋势图
+            setTimeout(() => this.drawPeriodTrendChart(dataPoints), 300);
+          } else {
+            console.log('⚠️ 没有可用的趋势数据点');
+          }
+          
+          // 如果需要绘制预测准确性图表
           const activeTab = this.data.visualizationData.activeTab;
-          if (activeTab === 0) {
-            // 周期趋势
-            const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
-            if (dataPoints && dataPoints.length > 0) {
-              setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
-            }
-          } else if (activeTab === 1) {
-            // 预测准确性
-            const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
-            if (dataPoints && dataPoints.length > 0) {
-              setTimeout(() => this.drawPredictionAccuracyChart(dataPoints), 200);
+          if (activeTab === 1) {
+            const accuracyDataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+            if (accuracyDataPoints && accuracyDataPoints.length > 0) {
+              setTimeout(() => this.drawPredictionAccuracyChart(accuracyDataPoints), 400);
             }
           }
         });
@@ -1269,16 +1302,30 @@ Page({
       const startLimit = new Date(timeRange.startYear, timeRange.startMonth - 1, 1);
       const endLimit = new Date(timeRange.endYear, timeRange.endMonth, 0);
       
-      // 改为使用所有记录（包括进行中的）来计算周期
+      // 首先计算所有记录的周期长度，不考虑时间范围限制
+      const allCycleLengths = [];
       for (let i = 0; i < allRecords.length - 1; i++) {
         const current = allRecords[i];
         const next = allRecords[i + 1];
         
         const currentStart = new Date(current.startDate);
         const nextStart = new Date(next.startDate);
+        
+        // 计算周期长度
         const cycleLength = Math.round((nextStart - currentStart) / (1000 * 60 * 60 * 24));
+        allCycleLengths.push(cycleLength);
         
         console.log(`📈 计算周期趋势: ${current.startDate} -> ${next.startDate} = ${cycleLength}天`);
+      }
+      
+      // 现在根据时间范围过滤数据点
+      for (let i = 0; i < allRecords.length - 1; i++) {
+        const current = allRecords[i];
+        const next = allRecords[i + 1];
+        
+        const currentStart = new Date(current.startDate);
+        const nextStart = new Date(next.startDate);
+        const cycleLength = allCycleLengths[i]; // 使用预先计算的周期长度
         
         console.log(`📈 时间范围检查: ${current.startDate} 是否在 ${startLimit.toISOString().split('T')[0]} 到 ${endLimit.toISOString().split('T')[0]} 之间`);
         
@@ -1306,9 +1353,18 @@ Page({
         if (lastStart >= startLimit && lastStart <= endLimit) {
           // 计算历史平均周期长度
           let avgCycleLength = 28; // 默认值
-          if (dataPoints.length > 0) {
-            const cycleLengths = dataPoints.map(point => point.cycleLength);
-            avgCycleLength = Math.round(cycleLengths.reduce((sum, length) => sum + length, 0) / cycleLengths.length);
+          
+          // 使用所有周期长度计算平均值，而不仅仅是过滤后的数据点
+          if (allCycleLengths.length > 0) {
+            // 打印每个周期长度，用于调试
+            console.log(`📈 周期长度列表: ${JSON.stringify(allCycleLengths)}`);
+            
+            // 计算平均值
+            avgCycleLength = Math.round(allCycleLengths.reduce((sum, length) => sum + length, 0) / allCycleLengths.length);
+            
+            console.log(`📈 计算平均周期长度: 总和=${allCycleLengths.reduce((sum, length) => sum + length, 0)}, 数量=${allCycleLengths.length}, 平均=${avgCycleLength}天`);
+          } else {
+            console.log(`📈 没有有效的周期长度数据，使用默认值: ${avgCycleLength}天`);
           }
           
           const periodLength = lastRecord.endDate ? 
@@ -1373,7 +1429,7 @@ Page({
    */
   drawCycleTrendChart(dataPoints) {
     try {
-      console.log('📊 开始绘制周期趋势图表...');
+      console.log('📊 开始绘制周期长度趋势图表...');
       
       // 使用旧版小程序canvas API
       const ctx = wx.createCanvasContext('cycleTrendChart', this);
@@ -1397,11 +1453,11 @@ Page({
         const chartWidth = canvasWidth - padding * 2;
         const chartHeight = canvasHeight - padding * 2;
         
-        // 计算数据范围
+        // 计算数据范围 - 周期长度
         const cycleLengths = dataPoints.map(p => p.cycleLength);
         const minCycle = Math.min(...cycleLengths);
         const maxCycle = Math.max(...cycleLengths);
-        const range = maxCycle - minCycle || 10; // 避免除零
+        const cycleRange = maxCycle - minCycle || 10; // 避免除零
         
         // 绘制背景
         ctx.setFillStyle('#f8f9fa');
@@ -1429,15 +1485,15 @@ Page({
           ctx.stroke();
         }
         
-        // 绘制数据线
+        // 绘制周期长度数据线
         if (dataPoints.length > 1) {
-          ctx.setStrokeStyle('#667eea');
+          ctx.setStrokeStyle('#667eea'); // 蓝色 - 周期长度
           ctx.setLineWidth(3);
           ctx.beginPath();
           
           dataPoints.forEach((point, index) => {
             const x = padding + (index / (dataPoints.length - 1)) * chartWidth;
-            const y = padding + chartHeight - ((point.cycleLength - minCycle) / range) * chartHeight;
+            const y = padding + chartHeight - ((point.cycleLength - minCycle) / cycleRange) * chartHeight;
             
             if (index === 0) {
               ctx.moveTo(x, y);
@@ -1449,24 +1505,33 @@ Page({
           ctx.stroke();
         }
         
-        // 绘制数据点（不显示数值标签）
-        ctx.setFillStyle('#667eea');
+        // 绘制周期长度数据点 - 无论是一个还是多个数据点都绘制
+        ctx.setFillStyle('#667eea'); // 蓝色 - 周期长度
         dataPoints.forEach((point, index) => {
-          const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
-          const y = padding + chartHeight - ((point.cycleLength - minCycle) / range) * chartHeight;
+          // 计算X坐标 - 如果只有一个数据点，放在中间
+          const x = dataPoints.length > 1 ? 
+            padding + (index / (dataPoints.length - 1)) * chartWidth : 
+            padding + chartWidth / 2;
+          const y = padding + chartHeight - ((point.cycleLength - minCycle) / cycleRange) * chartHeight;
           
           ctx.beginPath();
           ctx.arc(x, y, 6, 0, 2 * Math.PI); // 增大点击区域
           ctx.fill();
+          
+          // 为单个数据点添加数值标签
+          if (dataPoints.length === 1) {
+            ctx.setFillStyle('#667eea');
+            ctx.setTextAlign('center');
+            ctx.fillText(`${point.cycleLength}天`, x, y - 10);
+          }
         });
         
-        // 绘制Y轴标签
+        // 绘制Y轴标签 - 周期长度
         ctx.setFillStyle('#6c757d');
-        ctx.setFontSize(10);
         ctx.setTextAlign('right');
         
         for (let i = 0; i <= 5; i++) {
-          const value = minCycle + (range * i / 5);
+          const value = minCycle + (cycleRange * i / 5);
           const y = padding + chartHeight - (i / 5) * chartHeight;
           ctx.fillText(Math.round(value) + '天', padding - 5, y + 3);
         }
@@ -1490,11 +1555,151 @@ Page({
         // 执行绘制
         ctx.draw();
         
-        console.log('✅ 周期趋势图表绘制完成');
+        console.log('✅ 周期长度趋势图表绘制完成');
       });
       
     } catch (error) {
-      console.error('❌ 绘制周期趋势图表失败:', error);
+      console.error('❌ 绘制周期长度趋势图表失败:', error);
+    }
+  },
+  
+  /**
+   * 绘制经期长度趋势图表
+   */
+  drawPeriodTrendChart(dataPoints) {
+    try {
+      console.log('📊 开始绘制经期长度趋势图表...');
+      
+      // 使用旧版小程序canvas API
+      const ctx = wx.createCanvasContext('periodTrendChart', this);
+      
+      // 获取canvas尺寸信息
+      const query = wx.createSelectorQuery();
+      query.select('.viz-period-chart').boundingClientRect().exec((res) => {
+        if (!res[0]) {
+          console.error('❌ 找不到canvas元素');
+          return;
+        }
+        
+        const canvasWidth = res[0].width;
+        const canvasHeight = res[0].height;
+        
+        // 清空画布
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        
+        // 设置绘制区域
+        const padding = 40;
+        const chartWidth = canvasWidth - padding * 2;
+        const chartHeight = canvasHeight - padding * 2;
+        
+        // 计算数据范围 - 经期长度
+        const periodLengths = dataPoints.map(p => p.periodLength);
+        const minPeriod = Math.min(...periodLengths);
+        const maxPeriod = Math.max(...periodLengths);
+        const periodRange = maxPeriod - minPeriod || 5; // 避免除零
+        
+        // 绘制背景
+        ctx.setFillStyle('#f8f9fa');
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // 绘制网格线
+        ctx.setStrokeStyle('#e9ecef');
+        ctx.setLineWidth(1);
+        
+        // 垂直网格线
+        for (let i = 0; i <= dataPoints.length; i++) {
+          const x = padding + (i / (dataPoints.length - 1 || 1)) * chartWidth;
+          ctx.beginPath();
+          ctx.moveTo(x, padding);
+          ctx.lineTo(x, padding + chartHeight);
+          ctx.stroke();
+        }
+        
+        // 水平网格线
+        for (let i = 0; i <= 5; i++) {
+          const y = padding + (i / 5) * chartHeight;
+          ctx.beginPath();
+          ctx.moveTo(padding, y);
+          ctx.lineTo(padding + chartWidth, y);
+          ctx.stroke();
+        }
+        
+        // 绘制经期长度数据线
+        if (dataPoints.length > 1) {
+          ctx.setStrokeStyle('#e74c3c'); // 红色 - 经期长度
+          ctx.setLineWidth(3);
+          ctx.beginPath();
+          
+          dataPoints.forEach((point, index) => {
+            const x = padding + (index / (dataPoints.length - 1)) * chartWidth;
+            // 计算经期长度在Y轴上的位置
+            const y = padding + chartHeight - ((point.periodLength - minPeriod) / (periodRange || 5)) * chartHeight;
+            
+            if (index === 0) {
+              ctx.moveTo(x, y);
+            } else {
+              ctx.lineTo(x, y);
+            }
+          });
+          
+          ctx.stroke();
+        }
+        
+        // 绘制经期长度数据点 - 无论是一个还是多个数据点都绘制
+        ctx.setFillStyle('#e74c3c'); // 红色 - 经期长度
+        dataPoints.forEach((point, index) => {
+          // 计算X坐标 - 如果只有一个数据点，放在中间
+          const x = dataPoints.length > 1 ? 
+            padding + (index / (dataPoints.length - 1)) * chartWidth : 
+            padding + chartWidth / 2;
+          const y = padding + chartHeight - ((point.periodLength - minPeriod) / (periodRange || 5)) * chartHeight;
+          
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, 2 * Math.PI);
+          ctx.fill();
+          
+          // 为单个数据点添加数值标签
+          if (dataPoints.length === 1) {
+            ctx.setFillStyle('#e74c3c');
+            ctx.setTextAlign('center');
+            ctx.fillText(`${point.periodLength}天`, x, y - 10);
+          }
+        });
+        
+        // 绘制Y轴标签 - 经期长度
+        ctx.setFillStyle('#6c757d');
+        ctx.setTextAlign('right');
+        
+        for (let i = 0; i <= 5; i++) {
+          const value = minPeriod + (periodRange * i / 5);
+          const y = padding + chartHeight - (i / 5) * chartHeight;
+          ctx.fillText(Math.round(value) + '天', padding - 5, y + 3);
+        }
+        
+        // 绘制X轴标签（只显示年月，左右两端）
+        ctx.setTextAlign('center');
+        if (dataPoints.length > 0) {
+          // 左端
+          const firstDate = new Date(dataPoints[0].date);
+          const firstLabel = `${firstDate.getFullYear()}年${firstDate.getMonth() + 1}月`;
+          ctx.fillText(firstLabel, padding, padding + chartHeight + 15);
+          
+          // 右端（如果有多个数据点）
+          if (dataPoints.length > 1) {
+            const lastDate = new Date(dataPoints[dataPoints.length - 1].date);
+            const lastLabel = `${lastDate.getFullYear()}年${lastDate.getMonth() + 1}月`;
+            ctx.fillText(lastLabel, padding + chartWidth, padding + chartHeight + 15);
+          }
+        }
+        
+        // 执行绘制
+        ctx.draw();
+        
+        console.log('✅ 经期长度趋势图表绘制完成');
+      });
+      
+    } catch (error) {
+      console.error('❌ 绘制经期长度趋势图表失败:', error);
     }
   },
 
@@ -2555,7 +2760,10 @@ Page({
       let closestDistance = Infinity;
       
       dataPoints.forEach((point, index) => {
-        const x = padding + (index / (dataPoints.length - 1 || 1)) * chartWidth;
+        // 修复：使用与绘制时相同的位置计算逻辑
+        const x = dataPoints.length > 1 ? 
+          padding + (index / (dataPoints.length - 1)) * chartWidth : 
+          padding + chartWidth / 2;
         const distance = Math.abs(touchX - x);
         
         console.log(`📊 数据点${index}: x=${x}, 距离=${distance}`);
@@ -2573,8 +2781,74 @@ Page({
         console.log('✅ 找到最接近的数据点:', closestPoint);
         
         wx.showModal({
-          title: '周期详情',
-          content: `日期: ${dateStr}\n周期长度: ${closestPoint.cycleLength}天\n经期长度: ${closestPoint.periodLength}天`,
+          title: '周期长度详情',
+          content: `日期: ${dateStr}\n周期长度: ${closestPoint.cycleLength}天`,
+          showCancel: false,
+          confirmText: '确定'
+        });
+      } else {
+        console.log('❌ 未找到附近的数据点');
+      }
+    });
+  },
+  
+  /**
+   * 经期趋势图表点击事件
+   */
+  onPeriodTrendChartTap(e) {
+    const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+    if (!dataPoints || dataPoints.length === 0) return;
+    
+    console.log('🖱️ 经期趋势图表点击事件:', e);
+    
+    // 获取canvas的实际尺寸
+    const query = wx.createSelectorQuery().in(this);
+    query.select('.viz-period-chart').boundingClientRect().exec((res) => {
+      if (!res || !res[0]) {
+        console.error('❌ 无法获取canvas尺寸');
+        return;
+      }
+      
+      const canvasRect = res[0];
+      const canvasWidth = canvasRect.width;
+      const canvasHeight = canvasRect.height;
+      const padding = 40;
+      const chartWidth = canvasWidth - padding * 2;
+      
+      // 计算相对于canvas的点击位置
+      const touchX = e.detail.x;
+      const touchY = e.detail.y;
+      
+      console.log(`📍 点击位置: (${touchX}, ${touchY}), Canvas尺寸: ${canvasWidth}x${canvasHeight}`);
+      
+      // 找到最接近的数据点
+      let closestPoint = null;
+      let closestDistance = Infinity;
+      
+      dataPoints.forEach((point, index) => {
+        // 修复：使用与绘制时相同的位置计算逻辑
+        const x = dataPoints.length > 1 ? 
+          padding + (index / (dataPoints.length - 1)) * chartWidth : 
+          padding + chartWidth / 2;
+        const distance = Math.abs(touchX - x);
+        
+        console.log(`📊 数据点${index}: x=${x}, 距离=${distance}`);
+        
+        if (distance < closestDistance && distance < 50) { // 增大容错范围
+          closestDistance = distance;
+          closestPoint = point;
+        }
+      });
+      
+      if (closestPoint) {
+        const date = new Date(closestPoint.date);
+        const dateStr = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
+        
+        console.log('✅ 找到最接近的数据点:', closestPoint);
+        
+        wx.showModal({
+          title: '经期长度详情',
+          content: `日期: ${dateStr}\n经期长度: ${closestPoint.periodLength}天`,
           showCancel: false,
           confirmText: '确定'
         });
@@ -2689,20 +2963,36 @@ Page({
     
     console.log(`📅 时间范围已更新: ${type} -> ${year}年${month}月`);
     
+    // 保存更新后的时间范围到本地存储
+    try {
+      const currentRange = this.data.visualizationData.timeRange;
+      wx.setStorageSync('visualizationTimeRange', currentRange);
+      console.log('📅 已保存时间范围到本地存储:', currentRange);
+    } catch (error) {
+      console.error('❌ 保存时间范围失败:', error);
+    }
+    
     // 重新加载所有可视化数据
     setTimeout(() => {
       this.initializeVisualizationData().then(() => {
-        // 重新绘制当前激活的图表
+        // 始终绘制两个趋势图表，不管当前激活的是哪个tab
+        const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+        if (dataPoints && dataPoints.length > 0) {
+          // 绘制周期长度趋势图
+          setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
+          // 绘制经期长度趋势图
+          setTimeout(() => this.drawPeriodTrendChart(dataPoints), 300);
+          console.log('📊 时间范围更新后重新绘制趋势图表');
+        } else {
+          console.log('⚠️ 更新时间范围后没有可用的趋势数据点');
+        }
+        
+        // 如果需要绘制预测准确性图表
         const activeTab = this.data.visualizationData.activeTab;
-        if (activeTab === 0) {
-          const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
-          if (dataPoints && dataPoints.length > 0) {
-            setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
-          }
-        } else if (activeTab === 1) {
-          const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
-          if (dataPoints && dataPoints.length > 0) {
-            setTimeout(() => this.drawPredictionAccuracyChart(dataPoints), 200);
+        if (activeTab === 1) {
+          const accuracyDataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+          if (accuracyDataPoints && accuracyDataPoints.length > 0) {
+            setTimeout(() => this.drawPredictionAccuracyChart(accuracyDataPoints), 400);
           }
         }
       });
