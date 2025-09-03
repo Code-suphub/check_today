@@ -22,9 +22,10 @@ class CalendarCalculator {
    * @param {DateIndex} dateIndex 日期索引
    * @param {Object} legendVisibility 图例显示控制
    * @param {Object} predictionData 预测数据
+   * @param {IntimacyRecord[]} intimacyRecords 爱爱记录数组
    * @returns {Object[]} 日历天数数组
    */
-  generateMonthCalendar(year, month, periodRecords = [], dateIndex = null, legendVisibility = {}, predictionData = null) {
+  generateMonthCalendar(year, month, periodRecords = [], dateIndex = null, legendVisibility = {}, predictionData = null, intimacyRecords = []) {
     try {
       // 使用DateUtils生成基础日历网格
       const calendarDays = DateUtils.generateCalendarGrid(year, month, this.weekStartsOn);
@@ -53,6 +54,10 @@ class CalendarCalculator {
           periodRecords.find(r => r.id === finalInfo.periodId) : null;
         const isPredicted = finalInfo ? (finalInfo.isPredicted || false) : false;
 
+        // 检查该日期是否有爱爱记录
+        const dayIntimacyRecords = intimacyRecords.filter(r => r.date === day.date);
+        const hasIntimacyRecord = dayIntimacyRecords.length > 0;
+
         return {
           ...day,
           phase: phase,
@@ -61,6 +66,10 @@ class CalendarCalculator {
           isManual: finalInfo ? finalInfo.isManual : false,
           isPredicted: isPredicted, // 添加预测标记
           confidence: finalInfo ? finalInfo.confidence : 0,
+          
+          // 爱爱记录相关
+          hasIntimacyRecord: hasIntimacyRecord,
+          intimacyRecordCount: dayIntimacyRecords.length,
           
           // 视觉样式（根据图例显示状态调整）
           backgroundColor: isPhaseVisible ? colors.background : 'transparent',

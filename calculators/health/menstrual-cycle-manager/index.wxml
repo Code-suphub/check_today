@@ -128,6 +128,16 @@
         修改经期结束
       </button>
       
+      <!-- 爱爱记录按钮 -->
+      <button 
+        class="action-btn intimacy-btn {{selectedDateInfo.isFutureDate ? 'disabled' : ''}}" 
+        bindtap="showIntimacyPanel"
+        data-date="{{selectedDate}}"
+        disabled="{{selectedDateInfo.isFutureDate}}"
+      >
+        🔥 爱爱记录 {{intimacyData.dayRecords.length > 0 ? '(' + intimacyData.dayRecords.length + ')' : ''}}
+      </button>
+      
       <!-- 修改排卵日（只在排卵日显示，且功能开启时） -->
       <button 
         wx:if="{{selectedDateInfo.phase === 'ovulation' && cycleConfig.parameters.ovulationFeatures.allowEdit}}"
@@ -426,7 +436,82 @@
       </view>
       -->
 
+      <!-- 爱爱记录统计面板 -->
+      <view wx:if="{{visualizationData.activeTab === 3}}" class="viz-panel intimacy-stats-panel">
+        <view class="viz-panel-header">
+          <text class="viz-panel-title">🔥 爱爱记录统计</text>
+          <text class="viz-panel-subtitle">性生活频率与满意度分析</text>
+        </view>
+        
+        <view class="intimacy-stats-content">
+          <!-- 基础统计 -->
+          <view class="stats-section">
+            <view class="stats-title">📊 基础数据</view>
+            <view class="stats-grid">
+              <view class="stat-item">
+                <text class="stat-label">总记录数</text>
+                <text class="stat-value">{{visualizationData.intimacyStats.totalRecords}}</text>
+                <text class="stat-unit">次</text>
+              </view>
+              <view class="stat-item">
+                <text class="stat-label">记录天数</text>
+                <text class="stat-value">{{visualizationData.intimacyStats.totalDays}}</text>
+                <text class="stat-unit">天</text>
+              </view>
+              <view class="stat-item">
+                <text class="stat-label">月均频率</text>
+                <text class="stat-value">{{visualizationData.intimacyStats.averageFrequency}}</text>
+                <text class="stat-unit">次/月</text>
+              </view>
+            </view>
+          </view>
 
+          <!-- 满意度统计 -->
+          <view class="stats-section">
+            <view class="stats-title">💝 满意度分析</view>
+            <view class="stats-grid">
+              <view class="stat-item">
+                <text class="stat-label">平均心情</text>
+                <text class="stat-value">{{visualizationData.intimacyStats.moodAverage}}</text>
+                <text class="stat-unit">/5</text>
+              </view>
+              <view class="stat-item">
+                <text class="stat-label">平均满意度</text>
+                <text class="stat-value">{{visualizationData.intimacyStats.satisfactionAverage}}</text>
+                <text class="stat-unit">/5</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 最近记录 -->
+          <view wx:if="{{visualizationData.intimacyStats.recentRecord}}" class="stats-section">
+            <view class="stats-title">⏰ 最近记录</view>
+            <view class="recent-record">
+              <view class="recent-record-date">
+                <text>{{visualizationData.intimacyStats.recentRecord.date}} {{visualizationData.intimacyStats.recentRecord.time}}</text>
+              </view>
+              <view class="recent-record-details">
+                <text class="contraception-info">
+                  {{intimacyData.contraceptionOptions[visualizationData.intimacyStats.recentRecord.contraceptionId].icon}} 
+                  {{intimacyData.contraceptionOptions[visualizationData.intimacyStats.recentRecord.contraceptionId].name}}
+                </text>
+                <text class="mood-info">心情: {{visualizationData.intimacyStats.recentRecord.mood}}/5</text>
+                <text class="satisfaction-info">满意度: {{visualizationData.intimacyStats.recentRecord.satisfaction}}/5</text>
+              </view>
+              <view wx:if="{{visualizationData.intimacyStats.recentRecord.note}}" class="recent-record-note">
+                <text>备注: {{visualizationData.intimacyStats.recentRecord.note}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 无数据提示 -->
+          <view wx:if="{{visualizationData.intimacyStats.totalRecords === 0}}" class="viz-empty-state">
+            <text class="viz-empty-icon">🔥</text>
+            <text class="viz-empty-text">暂无爱爱记录</text>
+            <text class="viz-empty-desc">开始记录您的美好时光吧</text>
+          </view>
+        </view>
+      </view>
 
     </scroll-view>
 
@@ -560,6 +645,134 @@
       </view>
 
     </scroll-view>
+  </view>
+
+  <!-- 爱爱记录面板 -->
+  <view wx:if="{{intimacyData.showRecordPanel}}" class="intimacy-panel">
+    <view class="panel-mask" bindtap="hideIntimacyPanel"></view>
+    <view class="panel-content">
+      <view class="panel-header">
+        <text class="panel-title">🔥 爱爱记录 - {{intimacyData.selectedDate}}</text>
+        <text class="panel-close" bindtap="hideIntimacyPanel">✕</text>
+      </view>
+      
+      <view class="panel-body">
+        <!-- 记录列表 -->
+        <view wx:if="{{intimacyData.dayRecords.length > 0}}" class="records-list">
+          <view wx:for="{{intimacyData.dayRecords}}" wx:key="id" class="record-item">
+            <view class="record-main">
+              <view class="record-info">
+                <text class="record-time">{{item.time}}</text>
+                <text class="record-contraception">
+                  {{intimacyData.contraceptionOptions[item.contraceptionId].icon}} 
+                  {{intimacyData.contraceptionOptions[item.contraceptionId].name}}
+                </text>
+              </view>
+              <view class="record-details">
+                <text class="record-mood">心情：{{item.mood}}/5</text>
+                <text class="record-satisfaction">满意度：{{item.satisfaction}}/5</text>
+              </view>
+              <view wx:if="{{item.note}}" class="record-note">
+                <text>备注：{{item.note}}</text>
+              </view>
+            </view>
+            <view class="record-actions">
+              <button class="record-action-btn edit-btn" 
+                      bindtap="showEditIntimacyPanel" 
+                      data-record-id="{{item.id}}">
+                编辑
+              </button>
+              <button class="record-action-btn delete-btn" 
+                      bindtap="deleteIntimacyRecord" 
+                      data-record-id="{{item.id}}">
+                删除
+              </button>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 无记录提示 -->
+        <view wx:else class="no-records">
+          <text class="no-records-text">该日期暂无记录</text>
+        </view>
+        
+        <!-- 添加记录按钮 -->
+        <button class="add-record-btn" bindtap="showAddIntimacyPanel">
+          + 添加记录
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加/编辑爱爱记录面板 -->
+  <view wx:if="{{intimacyData.showAddPanel}}" class="intimacy-add-panel">
+    <view class="panel-mask" bindtap="hideAddIntimacyPanel"></view>
+    <view class="panel-content">
+      <view class="panel-header">
+        <text class="panel-title">
+          {{intimacyData.editingRecord ? '编辑' : '添加'}}爱爱记录
+        </text>
+        <text class="panel-close" bindtap="hideAddIntimacyPanel">✕</text>
+      </view>
+      
+      <view class="panel-body">
+        <form>
+          <!-- 避孕方式选择 -->
+          <view class="form-item">
+            <text class="form-label">避孕方式</text>
+            <picker range="{{intimacyData.contraceptionOptions}}" 
+                    range-key="name" 
+                    value="{{intimacyData.newRecord.contraceptionId}}"
+                    bindchange="onContraceptionChange">
+              <view class="picker-display">
+                <text class="picker-text">
+                  {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].icon}} 
+                  {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].name}}
+                </text>
+                <text class="picker-arrow">▼</text>
+              </view>
+            </picker>
+          </view>
+          
+          <!-- 心情评分 -->
+          <view class="form-item">
+            <text class="form-label">心情评分</text>
+            <slider min="1" max="5" step="1" 
+                    value="{{intimacyData.newRecord.mood}}"
+                    bindchange="onMoodChange"
+                    show-value
+                    activeColor="#ff6b6b"
+                    backgroundColor="#f0f0f0" />
+          </view>
+          
+          <!-- 满意度评分 -->
+          <view class="form-item">
+            <text class="form-label">满意度评分</text>
+            <slider min="1" max="5" step="1" 
+                    value="{{intimacyData.newRecord.satisfaction}}"
+                    bindchange="onSatisfactionChange"
+                    show-value
+                    activeColor="#ff6b6b"
+                    backgroundColor="#f0f0f0" />
+          </view>
+          
+          <!-- 备注 -->
+          <view class="form-item">
+            <text class="form-label">备注</text>
+            <textarea class="form-textarea" 
+                      placeholder="可以记录一些特殊情况或感受..."
+                      value="{{intimacyData.newRecord.note}}"
+                      bindinput="onIntimacyNoteInput"
+                      maxlength="200" />
+          </view>
+          
+          <!-- 保存按钮 -->
+          <button class="save-btn" bindtap="saveIntimacyRecord">
+            {{intimacyData.editingRecord ? '更新记录' : '保存记录'}}
+          </button>
+        </form>
+      </view>
+    </view>
   </view>
 
 </view>

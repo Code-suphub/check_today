@@ -119,6 +119,31 @@
   font-size: 20rpx;
 }
 
+/* 爱爱记录标识 */
+.intimacy-marker {
+  position: absolute;
+  top: 8rpx;
+  left: 8rpx;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+}
+
+.intimacy-icon {
+  font-size: 18rpx;
+  line-height: 1;
+}
+
+.intimacy-count {
+  font-size: 14rpx;
+  color: #ff6b6b;
+  font-weight: bold;
+  margin-left: 2rpx;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 8rpx;
+  padding: 1rpx 3rpx;
+}
+
 /* 今日标记 */
 .today-marker {
   position: absolute;

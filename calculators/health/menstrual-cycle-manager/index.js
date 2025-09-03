@@ -4,6 +4,7 @@
 const PeriodDataService = require('./services/period-data-service');
 const PredictionEngine = require('./services/prediction-engine');
 const CalendarCalculator = require('./services/calendar-calculator');
+const IntimacyDataService = require('./services/intimacy-data-service');
 const cycleConfig = require('./config/cycle-config');
 const uiConfig = require('./config/ui-config');
 
@@ -21,11 +22,12 @@ Page({
     
     // 可视化数据
     visualizationData: {
-      activeTab: 0, // 0: 周期趋势, 1: 预测准确性, 2: 智能预测
+      activeTab: 0, // 0: 周期趋势, 1: 预测准确性, 2: 智能预测, 3: 爱爱记录
       tabList: [
         { id: 0, name: '周期趋势', icon: '📈' },
         { id: 1, name: '预测准确性', icon: '🎯' },
-        { id: 2, name: '智能预测', icon: '🔮' }
+        { id: 2, name: '智能预测', icon: '🔮' },
+        { id: 3, name: '爱爱记录', icon: '🔥' }
       ],
       timeRangeType: '', // 'start' | 'end' - 记录当前选择的是开始时间还是结束时间
       timeRange: {
@@ -51,6 +53,17 @@ Page({
         cycleLength: 0,
         predictionAccuracy: 0,
         recordDays: 0
+      },
+
+      // 爱爱记录统计数据
+      intimacyStats: {
+        totalRecords: 0,
+        totalDays: 0,
+        averageFrequency: 0,
+        contraceptionStats: {},
+        moodAverage: 0,
+        satisfactionAverage: 0,
+        recentRecord: null
       }
     },
     
@@ -115,6 +128,31 @@ Page({
     
     // 加载状态
     loading: false,
+
+    // 爱爱记录相关数据
+    intimacyData: {
+      selectedDate: '',
+      dayRecords: [], // 当前选中日期的爱爱记录
+      showRecordPanel: false, // 显示记录面板
+      showAddPanel: false, // 显示添加面板
+      editingRecord: null, // 正在编辑的记录
+      contraceptionOptions: [
+        { id: 0, name: '无措施', icon: '🚫', color: '#ef4444' },
+        { id: 1, name: '避孕套', icon: '🛡️', color: '#3b82f6' },
+        { id: 2, name: '短效避孕药', icon: '💊', color: '#8b5cf6' },
+        { id: 3, name: '长效避孕药', icon: '💉', color: '#06b6d4' },
+        { id: 4, name: '节育环', icon: '⭕', color: '#10b981' },
+        { id: 5, name: '体外射精', icon: '↩️', color: '#f59e0b' },
+        { id: 6, name: '安全期', icon: '📅', color: '#84cc16' },
+        { id: 7, name: '其他', icon: '❓', color: '#6b7280' }
+      ],
+      newRecord: {
+        contraceptionId: 1,
+        note: '',
+        mood: 3,
+        satisfaction: 3
+      }
+    },
     
     // 今日信息
     todayInfo: {
@@ -151,6 +189,7 @@ Page({
       this.periodDataService = new PeriodDataService();
       this.predictionEngine = new PredictionEngine();
       this.calendarCalculator = new CalendarCalculator();
+      this.intimacyDataService = new IntimacyDataService();
   
       
       // 初始化年份选择器数据
@@ -222,6 +261,7 @@ Page({
       
       // 确保数据服务已初始化
       await this.periodDataService.ensureInitialized();
+      await this.intimacyDataService.ensureInitialized();
       
       // 获取扩展日期范围的经期数据（包含前后各2个月，确保周期阶段计算完整）
       const startDate = new Date(currentYear, currentMonth - 3, 1); // 前推2个月
@@ -237,6 +277,9 @@ Page({
       // 获取当前月份的预测数据
       const yearMonth = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
       const predictionData = await this.periodDataService.getMonthPredictionData(yearMonth);
+      
+      // 获取当前月份的爱爱记录数据
+      const intimacyRecords = this.intimacyDataService.getRecordsInRange(extendedStart, extendedEnd);
       
       // 但是只显示当月的记录信息用于调试
       const monthStart = `${currentYear}-${String(currentMonth).padStart(2, '0')}-01`;
@@ -260,7 +303,8 @@ Page({
         allRelevantRecords,  // 使用扩展范围的记录
         this.periodDataService.dateIndex,
         legendVisibility,
-        predictionData  // 传入预测数据
+        predictionData,  // 传入预测数据
+        intimacyRecords  // 传入爱爱记录数据
       );
       
       // 添加选中状态
@@ -457,6 +501,9 @@ Page({
       
       // 更新选中日期信息
       await this.updateSelectedDateInfo();
+      
+      // 加载该日期的爱爱记录
+      await this.loadIntimacyRecords(date);
       
     } catch (error) {
       console.error('获取日期信息失败:', error);
@@ -2600,8 +2647,52 @@ Page({
       console.log(`  - 下次排卵: ${nextOvulationDate} (${timeToNext.ovulation}天后)`);
       console.log(`  - 易孕窗口: ${fertileWindowStart} ~ ${fertileWindowEnd} (${timeToNext.fertile}天后)`);
       
+      // 加载爱爱记录统计数据
+      await this.loadIntimacyStatistics();
+      
     } catch (error) {
       console.error('❌ 加载智能预测数据失败:', error);
+    }
+  },
+
+  /**
+   * 加载爱爱记录统计数据
+   */
+  async loadIntimacyStatistics() {
+    try {
+      await this.intimacyDataService.ensureInitialized();
+      
+      const { startYear, startMonth, endYear, endMonth } = this.data.visualizationData.timeRange;
+      const startDate = `${startYear}-${String(startMonth).padStart(2, '0')}-01`;
+      const endDate = `${endYear}-${String(endMonth).padStart(2, '0')}-31`;
+      
+      const stats = this.intimacyDataService.getStatistics(startDate, endDate);
+      const recentRecord = this.intimacyDataService.getRecentRecord();
+      
+      // 计算心情和满意度平均值
+      const records = this.intimacyDataService.getRecordsInRange(startDate, endDate);
+      let moodSum = 0, satisfactionSum = 0;
+      records.forEach(record => {
+        moodSum += record.mood;
+        satisfactionSum += record.satisfaction;
+      });
+      
+      const moodAverage = records.length > 0 ? Math.round((moodSum / records.length) * 10) / 10 : 0;
+      const satisfactionAverage = records.length > 0 ? Math.round((satisfactionSum / records.length) * 10) / 10 : 0;
+      
+      this.setData({
+        'visualizationData.intimacyStats.totalRecords': stats.totalRecords,
+        'visualizationData.intimacyStats.totalDays': stats.totalDays,
+        'visualizationData.intimacyStats.averageFrequency': stats.averageFrequency,
+        'visualizationData.intimacyStats.contraceptionStats': stats.contraceptionStats,
+        'visualizationData.intimacyStats.moodAverage': moodAverage,
+        'visualizationData.intimacyStats.satisfactionAverage': satisfactionAverage,
+        'visualizationData.intimacyStats.recentRecord': recentRecord
+      });
+      
+      console.log('🔥 爱爱记录统计数据加载完成:', stats);
+    } catch (error) {
+      console.error('❌ 加载爱爱记录统计数据失败:', error);
     }
   },
 
@@ -3310,5 +3401,232 @@ Page({
     const diffTime = targetDate - today;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return diffDays;
+  },
+
+  // ==================== 爱爱记录相关方法 ====================
+
+  /**
+   * 显示爱爱记录面板
+   */
+  showIntimacyPanel(date) {
+    this.setData({
+      'intimacyData.selectedDate': date,
+      'intimacyData.showRecordPanel': true
+    });
+    this.loadIntimacyRecords(date);
+  },
+
+  /**
+   * 隐藏爱爱记录面板
+   */
+  hideIntimacyPanel() {
+    this.setData({
+      'intimacyData.showRecordPanel': false,
+      'intimacyData.showAddPanel': false,
+      'intimacyData.editingRecord': null
+    });
+  },
+
+  /**
+   * 加载指定日期的爱爱记录
+   */
+  async loadIntimacyRecords(date) {
+    try {
+      await this.intimacyDataService.ensureInitialized();
+      const records = this.intimacyDataService.getRecordsByDate(date);
+      this.setData({
+        'intimacyData.dayRecords': records
+      });
+    } catch (error) {
+      console.error('❌ 加载爱爱记录失败:', error);
+      wx.showToast({
+        title: '加载记录失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  /**
+   * 显示添加爱爱记录面板
+   */
+  showAddIntimacyPanel() {
+    this.setData({
+      'intimacyData.showAddPanel': true,
+      'intimacyData.editingRecord': null,
+      'intimacyData.newRecord': {
+        contraceptionId: 1,
+        note: '',
+        mood: 3,
+        satisfaction: 3
+      }
+    });
+  },
+
+  /**
+   * 显示编辑爱爱记录面板
+   */
+  showEditIntimacyPanel(e) {
+    const recordId = e.currentTarget.dataset.recordId;
+    const record = this.data.intimacyData.dayRecords.find(r => r.id === recordId);
+    
+    if (record) {
+      this.setData({
+        'intimacyData.showAddPanel': true,
+        'intimacyData.editingRecord': record,
+        'intimacyData.newRecord': {
+          contraceptionId: record.contraceptionId,
+          note: record.note,
+          mood: record.mood,
+          satisfaction: record.satisfaction
+        }
+      });
+    }
+  },
+
+  /**
+   * 隐藏添加/编辑面板
+   */
+  hideAddIntimacyPanel() {
+    this.setData({
+      'intimacyData.showAddPanel': false,
+      'intimacyData.editingRecord': null
+    });
+  },
+
+  /**
+   * 选择避孕方式
+   */
+  onContraceptionChange(e) {
+    const contraceptionId = parseInt(e.detail.value);
+    this.setData({
+      'intimacyData.newRecord.contraceptionId': contraceptionId
+    });
+  },
+
+  /**
+   * 心情评分改变
+   */
+  onMoodChange(e) {
+    const mood = parseInt(e.detail.value) + 1;
+    this.setData({
+      'intimacyData.newRecord.mood': mood
+    });
+  },
+
+  /**
+   * 满意度评分改变
+   */
+  onSatisfactionChange(e) {
+    const satisfaction = parseInt(e.detail.value) + 1;
+    this.setData({
+      'intimacyData.newRecord.satisfaction': satisfaction
+    });
+  },
+
+  /**
+   * 备注输入
+   */
+  onIntimacyNoteInput(e) {
+    this.setData({
+      'intimacyData.newRecord.note': e.detail.value
+    });
+  },
+
+  /**
+   * 保存爱爱记录
+   */
+  async saveIntimacyRecord() {
+    try {
+      const { selectedDate, newRecord, editingRecord } = this.data.intimacyData;
+      
+      const recordData = {
+        date: selectedDate,
+        contraceptionId: newRecord.contraceptionId,
+        note: newRecord.note,
+        mood: newRecord.mood,
+        satisfaction: newRecord.satisfaction
+      };
+
+      if (editingRecord) {
+        // 更新现有记录
+        await this.intimacyDataService.updateRecord(editingRecord.id, recordData);
+        wx.showToast({
+          title: '更新成功',
+          icon: 'success'
+        });
+      } else {
+        // 添加新记录
+        await this.intimacyDataService.addRecord(recordData);
+        wx.showToast({
+          title: '添加成功',
+          icon: 'success'
+        });
+      }
+
+      // 重新加载记录
+      await this.loadIntimacyRecords(selectedDate);
+      
+      // 更新日历显示
+      await this.loadCalendarData();
+      
+      // 隐藏添加面板
+      this.hideAddIntimacyPanel();
+
+    } catch (error) {
+      console.error('❌ 保存爱爱记录失败:', error);
+      wx.showToast({
+        title: '保存失败',
+        icon: 'error'
+      });
+    }
+  },
+
+  /**
+   * 删除爱爱记录
+   */
+  async deleteIntimacyRecord(e) {
+    const recordId = e.currentTarget.dataset.recordId;
+    
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这条记录吗？',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            await this.intimacyDataService.deleteRecord(recordId);
+            
+            // 重新加载记录
+            await this.loadIntimacyRecords(this.data.intimacyData.selectedDate);
+            
+            // 更新日历显示
+            await this.loadCalendarData();
+            
+            wx.showToast({
+              title: '删除成功',
+              icon: 'success'
+            });
+          } catch (error) {
+            console.error('❌ 删除爱爱记录失败:', error);
+            wx.showToast({
+              title: '删除失败',
+              icon: 'error'
+            });
+          }
+        }
+      }
+    });
+  },
+
+  /**
+   * 点击日历日期时检查爱爱记录
+   */
+  async checkIntimacyRecords(date) {
+    try {
+      await this.intimacyDataService.ensureInitialized();
+      return this.intimacyDataService.hasRecordsOnDate(date);
+    } catch (error) {
+      console.error('❌ 检查爱爱记录失败:', error);
+      return false;
+    }
   }
 });

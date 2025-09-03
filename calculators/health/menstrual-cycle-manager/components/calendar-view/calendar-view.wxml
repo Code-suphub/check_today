@@ -31,6 +31,12 @@
         <text class="phase-icon">{{item.phaseIcon}}</text>
       </view>
       
+      <!-- 爱爱记录标识 -->
+      <view wx:if="{{item.hasIntimacyRecord}}" class="intimacy-marker">
+        <text class="intimacy-icon">🔥</text>
+        <text wx:if="{{item.intimacyRecordCount > 1}}" class="intimacy-count">{{item.intimacyRecordCount}}</text>
+      </view>
+      
       <!-- 今日标记 -->
       <view wx:if="{{item.isToday}}" class="today-marker"></view>
       

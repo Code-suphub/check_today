@@ -649,6 +649,334 @@
   gap: 25rpx;
 }
 
+/* 爱爱记录相关样式 */
+.intimacy-btn {
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  font-weight: 500;
+}
+
+.intimacy-btn.disabled {
+  background: #f5f5f5;
+  color: #999;
+}
+
+/* 爱爱记录面板 */
+.intimacy-panel, .intimacy-add-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.panel-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.panel-content {
+  position: relative;
+  width: 100%;
+  max-height: 80vh;
+  background: white;
+  border-radius: 20rpx 20rpx 0 0;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  background: #f8f9fa;
+  border-bottom: 1rpx solid #eee;
+}
+
+.panel-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.panel-close {
+  font-size: 40rpx;
+  color: #666;
+  padding: 10rpx;
+}
+
+.panel-body {
+  padding: 30rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* 记录列表 */
+.records-list {
+  margin-bottom: 30rpx;
+}
+
+.record-item {
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  border-left: 6rpx solid #ff6b6b;
+}
+
+.record-main {
+  margin-bottom: 16rpx;
+}
+
+.record-info {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 12rpx;
+}
+
+.record-time {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.record-contraception {
+  font-size: 26rpx;
+  color: #666;
+  background: white;
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.record-details {
+  display: flex;
+  gap: 30rpx;
+  margin-bottom: 12rpx;
+}
+
+.record-mood, .record-satisfaction {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.record-note {
+  font-size: 24rpx;
+  color: #888;
+  background: white;
+  padding: 12rpx;
+  border-radius: 8rpx;
+  margin-top: 8rpx;
+}
+
+.record-actions {
+  display: flex;
+  gap: 16rpx;
+  justify-content: flex-end;
+}
+
+.record-action-btn {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 16rpx;
+  border: none;
+  min-width: auto;
+}
+
+.record-action-btn.edit-btn {
+  background: #4dabf7;
+  color: white;
+}
+
+.record-action-btn.delete-btn {
+  background: #ff6b6b;
+  color: white;
+}
+
+/* 无记录提示 */
+.no-records {
+  text-align: center;
+  padding: 60rpx 0;
+}
+
+.no-records-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 添加记录按钮 */
+.add-record-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* 表单样式 */
+.form-item {
+  margin-bottom: 30rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.picker-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+}
+
+.picker-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 120rpx;
+  background: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.save-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #51cf66, #40c057);
+  color: white;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  margin-top: 30rpx;
+}
+
+/* 爱爱记录统计面板样式 */
+.intimacy-stats-panel {
+  margin-bottom: 40rpx;
+}
+
+.intimacy-stats-content {
+  padding: 30rpx;
+}
+
+.stats-section {
+  margin-bottom: 40rpx;
+}
+
+.stats-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.stats-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.stat-item {
+  flex: 1;
+  min-width: 200rpx;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  text-align: center;
+  border-left: 6rpx solid #ff6b6b;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 8rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #ff6b6b;
+  margin-bottom: 4rpx;
+}
+
+.stat-unit {
+  font-size: 20rpx;
+  color: #999;
+}
+
+/* 最近记录样式 */
+.recent-record {
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border-left: 6rpx solid #ff6b6b;
+}
+
+.recent-record-date {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.recent-record-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-bottom: 12rpx;
+}
+
+.contraception-info, .mood-info, .satisfaction-info {
+  font-size: 24rpx;
+  color: #666;
+  background: white;
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.recent-record-note {
+  font-size: 24rpx;
+  color: #888;
+  background: white;
+  padding: 12rpx;
+  border-radius: 8rpx;
+  margin-top: 12rpx;
+}
+
 /* 设置页面样式 */
 .settings-page {
   background: #f5f6fa;
