@@ -43,6 +43,15 @@ class RealtimeCalculator {
       return null; // 没有历史数据
     }
     
+    // 2.1. 检查目标日期是否早于最早的实际经期，如果是则返回null触发兜底策略
+    const earliestRecord = actualRecords
+      .filter(record => record.isManualInput && record.startDate)
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+    
+    if (earliestRecord && target < new Date(earliestRecord.startDate)) {
+      return null; // 早于最早实际经期，触发兜底策略
+    }
+    
     // 3. 预测核心参数
     const prediction = this.predictParameters(actualRecords);
     

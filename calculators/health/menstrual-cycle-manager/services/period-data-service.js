@@ -204,6 +204,16 @@ class PeriodDataService {
         return dateInfo;
       }
       
+      // 如果实时计算器返回null（如早于最早实际经期），尝试从月份预测数据中获取
+      const yearMonth = date.substring(0, 7); // YYYY-MM格式
+      const monthPredictionData = await this.getMonthPredictionData(yearMonth);
+      const gapFilledInfo = monthPredictionData.phaseData.get(date);
+      
+      if (gapFilledInfo) {
+        console.log(`📊 从空白期填补获取数据: ${date}`, gapFilledInfo);
+        return gapFilledInfo;
+      }
+      
       return null;
     } catch (error) {
       console.error('获取日期周期信息失败:', error);
@@ -1202,7 +1212,7 @@ class PeriodDataService {
    */
   fillGapWithSimpleStrategy(year, month, startDay, endDay, context, phaseData) {
     // 根据上下文选择填补策略
-    let fillPhase = 'safe-after'; // 默认
+    let fillPhase = 'unknown'; // 默认：早于最早实际经期的日期显示为未知
     let confidence = 0.3;
     
     if (context.beforePhase && context.afterPhase) {
@@ -1226,6 +1236,10 @@ class PeriodDataService {
     } else if (context.afterPhase) {
       // 只有后面有数据
       if (context.afterPhase === 'predicted-period') {
+        fillPhase = 'safe-after';
+        // fillPhase = 'unknown';
+        confidence = 0.4;
+      }else{
         // fillPhase = 'safe-after';
         fillPhase = 'unknown';
         confidence = 0.4;

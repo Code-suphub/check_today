@@ -212,7 +212,7 @@
       </view>
     </view>
 
-    <!-- TabBar导航 -->
+    <!-- TabBar导航 
     <view class="viz-tab-bar">
       <view wx:for="{{visualizationData.tabList}}" wx:key="id" 
             class="viz-tab-item {{visualizationData.activeTab === item.id ? 'active' : ''}}"
@@ -221,14 +221,17 @@
         <text class="viz-tab-name">{{item.name}}</text>
       </view>
     </view>
+    -->
 
     <!-- 主内容区域 -->
     <scroll-view class="viz-content-area" scroll-y>
       
       <!-- 1. 周期趋势面板 -->
-      <view wx:if="{{visualizationData.activeTab === 0}}" class="viz-panel cycle-trend-panel">
+
+      <!--<view wx:if="{{visualizationData.activeTab === 0}}" class="viz-panel cycle-trend-panel">-->
+      <view class="viz-panel cycle-trend-panel">
         <view class="viz-panel-header">
-          <text class="viz-panel-title">📈 经期长度趋势</text>
+          <text class="viz-panel-title">📈 周期长度趋势</text>
           <text class="viz-panel-subtitle">周期长度变化曲线分析</text>
         </view>
         
@@ -288,7 +291,7 @@
         </view>
       </view>
 
-      <!-- 2. 预测准确性面板 -->
+      <!-- 2. 预测准确性面板 
       <view wx:if="{{visualizationData.activeTab === 1}}" class="viz-panel prediction-panel">
         <view class="viz-panel-header">
           <text class="viz-panel-title">🎯 预测准确性分析</text>
@@ -296,21 +299,18 @@
         </view>
         
         <view class="viz-chart-container">
-          <!-- 预测准确性图表 -->
           <canvas class="viz-accuracy-chart" canvas-id="predictionAccuracyChart"
                   style="width: 600rpx; height: 300rpx;"
                   bindtap="onPredictionAccuracyChartTap">
           </canvas>
           
-          <!-- 空状态 -->
           <view wx:if="{{visualizationData.predictionAccuracyData.dataPoints.length === 0}}" class="viz-empty-state">
             <text class="viz-empty-icon">🎯</text>
             <text class="viz-empty-text">暂无预测数据</text>
             <text class="viz-empty-desc">需要有预测记录才能分析准确性</text>
           </view>
         </view>
-        
-        <!-- 准确性分析摘要 -->
+
         <view wx:if="{{visualizationData.predictionAccuracyData.dataPoints.length > 0}}" class="viz-accuracy-summary">
           <view class="viz-summary-item">
             <text class="viz-summary-label">整体准确率</text>
@@ -330,18 +330,17 @@
           </view>
         </view>
       </view>
+      -->
 
-      <!-- 3. 智能预测面板 -->
+      <!-- 3. 智能预测面板 
       <view wx:if="{{visualizationData.activeTab === 2}}" class="viz-panel prediction-data-panel">
         <view class="viz-panel-header">
           <text class="viz-panel-title">🔮 智能预测数据</text>
           <text class="viz-panel-subtitle">基于AI算法的未来预测</text>
         </view>
         
-        <!-- 预测卡片组 -->
         <view class="viz-prediction-cards">
           
-          <!-- 下次经期预测 -->
           <view class="viz-prediction-card period-card">
             <view class="viz-card-header">
               <text class="viz-card-icon">🩸</text>
@@ -367,7 +366,6 @@
             </view>
           </view>
 
-          <!-- 排卵期预测 -->
           <view class="viz-prediction-card ovulation-card">
             <view class="viz-card-header">
               <text class="viz-card-icon">🥚</text>
@@ -383,7 +381,6 @@
             </view>
           </view>
 
-          <!-- 易孕窗口预测 -->
           <view class="viz-prediction-card fertile-card">
             <view class="viz-card-header">
               <text class="viz-card-icon">💝</text>
@@ -403,6 +400,7 @@
           </view>
         </view>
       </view>
+      -->
 
 
 
