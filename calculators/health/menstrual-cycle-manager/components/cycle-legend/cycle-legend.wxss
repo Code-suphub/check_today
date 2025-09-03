@@ -23,6 +23,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8rpx;
+  justify-content: space-between;
 }
 
 .legend-item {
@@ -32,9 +33,10 @@
   border-radius: 16rpx;
   background-color: #f8f9fa;
   transition: all 0.2s ease;
-  flex: 1;
-  min-width: calc(33.33% - 6rpx);
+  flex: 0 0 calc(50% - 4rpx);
+  max-width: calc(50% - 4rpx);
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .legend-item:active {
@@ -72,17 +74,23 @@
 /* 响应式设计 */
 @media (max-width: 320px) {
   .cycle-legend {
-    margin: 15rpx;
-    padding: 20rpx;
+    margin: 12rpx;
+    padding: 16rpx;
+  }
+  
+  .legend-grid {
+    gap: 6rpx;
   }
   
   .legend-item {
-    min-width: 100%;
+    flex: 0 0 100%;
+    max-width: 100%;
     padding: 12rpx 16rpx;
+    margin-bottom: 4rpx;
   }
   
   .legend-text {
-    font-size: 22rpx;
+    font-size: 20rpx;
   }
 }
 
@@ -130,19 +138,34 @@
   line-height: 1;
 }
 
-/* 响应式设计增强 */
-@media (max-width: 375px) {
+/* 中等屏幕优化 */
+@media (max-width: 375px) and (min-width: 321px) {
+  .cycle-legend {
+    margin: 14rpx;
+    padding: 18rpx;
+  }
+  
+  .legend-grid {
+    gap: 6rpx;
+  }
+  
   .legend-item {
-    min-width: calc(50% - 4rpx);
+    flex: 0 0 calc(50% - 3rpx);
+    max-width: calc(50% - 3rpx);
+    padding: 10rpx 12rpx;
+  }
+  
+  .legend-text {
     font-size: 20rpx;
   }
   
   .legend-dot {
-    width: 16rpx;
-    height: 16rpx;
+    width: 10rpx;
+    height: 10rpx;
+    margin-right: 6rpx;
   }
   
   .legend-dot.dashed-dot::after {
-    font-size: 12rpx;
+    font-size: 10rpx;
   }
 }

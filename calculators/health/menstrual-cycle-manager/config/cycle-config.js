@@ -109,15 +109,15 @@ module.exports = {
     normalCycleRange: {
       min: 21,
       max: 35,
-      average: 28
+      average: 28    // 默认周期长度，可修改此值
     },
 
     // 月经持续时间
     menstrualDuration: {
-      min: 1,      // 最短2天
-      max: 10,     // 最长10天（可根据需要调整）
-      average: 5,  // 平均5天
-      default: 5   // 默认5天
+      min: 1,        // 最短2天
+      max: 10,       // 最长10天（可根据需要调整）
+      average: 5,    // 平均5天，可修改此值
+      default: 5     // 默认5天，可修改此值
     },
 
     // 排卵日（从下次月经倒推）

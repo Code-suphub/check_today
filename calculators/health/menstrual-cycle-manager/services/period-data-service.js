@@ -102,6 +102,9 @@ class PeriodDataService {
     this.periodRecords.set(record.id, record);
     await this.savePeriodRecords();
     
+    // 清除实时计算器缓存
+    this.realtimeCalculator.clearCache();
+    
     // 更新日期索引
     await this.updateDateIndexForRecord(record);
     
@@ -135,6 +138,9 @@ class PeriodDataService {
     // 保存更新
     await this.savePeriodRecords();
     
+    // 清除实时计算器缓存
+    this.realtimeCalculator.clearCache();
+    
     // 更新日期索引
     await this.updateDateIndexForRecord(record);
     
@@ -157,6 +163,9 @@ class PeriodDataService {
     // 删除记录
     this.periodRecords.delete(periodId);
     await this.savePeriodRecords();
+    
+    // 清除实时计算器缓存
+    this.realtimeCalculator.clearCache();
     
     // 删除相关的日期索引
     this.dateIndex.removeByPeriodId(periodId);
@@ -949,10 +958,11 @@ class PeriodDataService {
 
   /**
    * 获取当前月份的预测数据
-   * @param {string} yearMonth 年月字符串 YYYY-MM
+   * @param {string} yearOrYearMonth 年份字符串或年月字符串 YYYY 或 YYYY-MM
+   * @param {string} month 月份字符串 MM (当第一个参数是年份时)
    * @returns {Object} 预测数据
    */
-  async getMonthPredictionData(yearMonth) {
+  async getMonthPredictionData(yearOrYearMonth, month = null) {
     await this.ensureInitialized();
     
     try {
@@ -960,16 +970,28 @@ class PeriodDataService {
       const actualRecords = Array.from(this.periodRecords.values());
       const phaseData = new Map();
       
-      // 生成该月每一天的数据
-      const [year, month] = yearMonth.split('-');
-      const monthStart = new Date(`${year}-${month.padStart(2, '0')}-01`);
-      const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
-      const monthEnd = new Date(`${year}-${month.padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`);
+      // 处理参数兼容性
+      let year, monthStr;
+      if (month !== null) {
+        // 两个参数模式: getMonthPredictionData(year, month)
+        year = yearOrYearMonth;
+        monthStr = month;
+      } else {
+        // 一个参数模式: getMonthPredictionData(yearMonth)
+        const [yearPart, monthPart] = yearOrYearMonth.split('-');
+        year = yearPart;
+        monthStr = monthPart;
+      }
       
-      console.log(`🔍 生成 ${yearMonth} 月份实时预测数据, 月份范围: ${monthStart.toISOString().split('T')[0]} 到 ${monthEnd.toISOString().split('T')[0]}`);
+      // 生成该月每一天的数据
+      const monthStart = new Date(`${year}-${monthStr.padStart(2, '0')}-01`);
+      const daysInMonth = new Date(parseInt(year), parseInt(monthStr), 0).getDate();
+      const monthEnd = new Date(`${year}-${monthStr.padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`);
+      
+      console.log(`🔍 生成 ${year}-${monthStr} 月份实时预测数据, 月份范围: ${monthStart.toISOString().split('T')[0]} 到 ${monthEnd.toISOString().split('T')[0]}`);
       
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateStr = `${year}-${monthStr.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dateInfo = this.realtimeCalculator.calculateDateInfo(dateStr, actualRecords);
         
         if (dateInfo && dateInfo.isPredicted) {
@@ -979,10 +1001,13 @@ class PeriodDataService {
         }
       }
       
-      console.log(`📊 ${yearMonth} 实时预测结果: ${phaseData.size}个预测日期`);
+      // 检查并填补月初的空白期
+      await this.fillMonthStartGaps(year, monthStr, actualRecords, phaseData);
+      
+      console.log(`📊 ${year}-${monthStr} 实时预测结果: ${phaseData.size}个预测日期`);
       
       return {
-        yearMonth,
+        yearMonth: `${year}-${monthStr}`,
         predictions: [], // 不再需要预测周期列表
         phaseData: phaseData
       };
@@ -990,6 +1015,308 @@ class PeriodDataService {
       console.error('获取月份预测数据失败:', error);
       return { predictions: [], phaseData: new Map() };
     }
+  }
+
+  /**
+   * 填补所有空白期（全面版本）
+   */
+  async fillMonthStartGaps(year, month, actualRecords, phaseData) {
+    const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+    
+    // console.log(`🔧 开始全面检查 ${year}-${month} 的空白期...`);
+    
+    // 收集所有空白期段
+    const gapSegments = [];
+    let currentGapStart = null;
+    
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const actualInfo = this.dateIndex.getDateInfo(dateStr);
+      const predictedInfo = phaseData.get(dateStr);
+      
+      if (!actualInfo && !predictedInfo) {
+        // 发现空白期
+        if (currentGapStart === null) {
+          currentGapStart = day;
+        }
+      } else {
+        // 结束当前空白期段
+        if (currentGapStart !== null) {
+          gapSegments.push({
+            start: currentGapStart,
+            end: day - 1,
+            reason: actualInfo ? '实际记录前' : '预测记录前'
+          });
+          currentGapStart = null;
+        }
+      }
+    }
+    
+    // 处理月末空白期
+    if (currentGapStart !== null) {
+      gapSegments.push({
+        start: currentGapStart,
+        end: daysInMonth,
+        reason: '月末空白'
+      });
+    }
+    
+    // 如果没有空白期，直接返回
+    if (gapSegments.length === 0) {
+      console.log(`✅ ${year}-${month} 无空白期`);
+      return;
+    }
+    
+    // console.log(`🔧 发现 ${gapSegments.length} 个空白期段:`);
+    // gapSegments.forEach((segment, i) => {
+    //   console.log(`   ${i + 1}. ${segment.start}日-${segment.end}日 (${segment.reason})`);
+    // });
+    
+    // 逐一填补每个空白期段
+    for (const segment of gapSegments) {
+      await this.fillGapSegment(year, month, segment.start, segment.end, actualRecords, phaseData);
+    }
+  }
+
+  /**
+   * 智能填补空白期段
+   */
+  async fillGapSegment(year, month, startDay, endDay, actualRecords, phaseData) {
+    // console.log(`🔧 开始填补空白期段: ${startDay}日-${endDay}日`);
+    
+    // 分析空白期段的上下文
+    const context = this.analyzeGapContext(year, month, startDay, endDay, actualRecords, phaseData);
+    
+    // console.log(`🔍 空白期上下文: 前=${context.beforePhase}(${context.beforeDate}) 后=${context.afterPhase}(${context.afterDate})`);
+    
+    // 如果前后都有明确的数据，并且间隔足够大，尝试计算正确的阶段分布
+    if (context.beforePhase && context.afterPhase && context.beforeDate && context.afterDate) {
+      const beforeDate = new Date(context.beforeDate);
+      const afterDate = new Date(context.afterDate);
+      const gapDays = Math.floor((afterDate - beforeDate) / (1000 * 60 * 60 * 24)) - 1;
+      
+      // 如果间隔大于10天，并且前后有经期相关数据，使用计算填补
+      if (gapDays > 10 && 
+          (context.beforePhase === 'menstrual' || context.beforePhase.includes('safe') || context.beforePhase.includes('fertile')) &&
+          (context.afterPhase === 'predicted-period' || context.afterPhase === 'menstrual' || context.afterPhase.includes('safe'))) {
+        
+        // console.log(`🧮 尝试基于前后经期计算正确阶段分布`);
+        await this.fillGapWithCalculatedPhases(year, month, startDay, endDay, context, phaseData);
+        return;
+      }
+    }
+    
+    // 否则使用简化的填补策略
+    this.fillGapWithSimpleStrategy(year, month, startDay, endDay, context, phaseData);
+  }
+
+  /**
+   * 基于前后经期计算正确的阶段分布填补空白期
+   */
+  async fillGapWithCalculatedPhases(year, month, startDay, endDay, context, phaseData) {
+    // 计算前后经期的日期
+    const beforeDate = new Date(context.beforeDate);
+    const afterDate = new Date(context.afterDate);
+    const totalGapDays = Math.floor((afterDate - beforeDate) / (1000 * 60 * 60 * 24)) - 1;
+    
+    if (totalGapDays <= 0) {
+      console.log(`⚠️ 间隔天数无效: ${totalGapDays}, 使用简化策略`);
+      this.fillGapWithSimpleStrategy(year, month, startDay, endDay, context, phaseData);
+      return;
+    }
+    
+    // console.log(`📊 计算阶段分布: 总间隔=${totalGapDays}天`);
+    
+    // 从配置读取参数
+    const cycleConfig = require('../config/cycle-config');
+    const fertileWindowDays = cycleConfig.parameters.fertileWindow.fixedDuration || 7;
+    const safeBeforeRatio = cycleConfig.parameters.adaptivePhaseAllocation.safePhaseAllocation.safeBeforeRatio || 0.4;
+    const beforeOvulationDays = cycleConfig.parameters.fertileWindow.beforeOvulation || 3;
+    const afterOvulationDays = cycleConfig.parameters.fertileWindow.afterOvulation || 3;
+    
+    // 计算各阶段天数
+    const safeWindowDays = totalGapDays - fertileWindowDays;
+    const safeBeforeDays = Math.max(1, Math.round(safeWindowDays * safeBeforeRatio));
+    const safeAfterDays = Math.max(1, safeWindowDays - safeBeforeDays);
+    
+    // console.log(`📊 阶段分配: 前安全期=${safeBeforeDays}天, 易孕期=${fertileWindowDays}天, 后安全期=${safeAfterDays}天`);
+    
+    // 计算各阶段的起止日期
+    const safeBeforeStart = new Date(beforeDate);
+    safeBeforeStart.setDate(safeBeforeStart.getDate() + 1);
+    
+    const fertileStart = new Date(safeBeforeStart);
+    fertileStart.setDate(fertileStart.getDate() + safeBeforeDays);
+    
+    const fertileEnd = new Date(fertileStart);
+    fertileEnd.setDate(fertileEnd.getDate() + fertileWindowDays - 1);
+    
+    const safeAfterStart = new Date(fertileEnd);
+    safeAfterStart.setDate(safeAfterStart.getDate() + 1);
+    
+    // 计算排卵日
+    const ovulationDate = new Date(fertileStart);
+    ovulationDate.setDate(ovulationDate.getDate() + beforeOvulationDays);
+    
+    // 填补每一天
+    for (let day = startDay; day <= endDay; day++) {
+      const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const currentDate = new Date(dateStr);
+      
+      let phase = 'safe-after'; // 默认
+      let confidence = 0.6; // 计算得出的置信度较高
+      
+      if (currentDate >= safeBeforeStart && currentDate < fertileStart) {
+        phase = 'safe-before';
+      } else if (currentDate >= fertileStart && currentDate <= fertileEnd) {
+        // 检查是否是排卵日
+        if (currentDate.getTime() === ovulationDate.getTime()) {
+          phase = 'ovulation';
+          confidence = 0.7;
+        } else {
+          phase = 'fertile';
+        }
+      } else if (currentDate >= safeAfterStart) {
+        phase = 'safe-after';
+      }
+      
+      const fillInfo = {
+        phase: phase,
+        dayOfCycle: null,
+        periodId: null,
+        isManual: false,
+        isPredicted: true,
+        isGapFilled: true,
+        isCalculated: true, // 标记为计算填补
+        confidence: confidence,
+        isDashed: this.realtimeCalculator.isAfterToday(dateStr)
+      };
+      
+      phaseData.set(dateStr, fillInfo);
+      // console.log(`🔧 计算填补: ${dateStr} -> ${phase} (置信度: ${confidence})`);
+    }
+  }
+
+  /**
+   * 简化策略填补空白期
+   */
+  fillGapWithSimpleStrategy(year, month, startDay, endDay, context, phaseData) {
+    // 根据上下文选择填补策略
+    let fillPhase = 'safe-after'; // 默认
+    let confidence = 0.3;
+    
+    if (context.beforePhase && context.afterPhase) {
+      // 两边都有数据，选择合理的过渡阶段
+      if (context.beforePhase === 'safe-after' || context.afterPhase === 'predicted-period') {
+        fillPhase = 'safe-after';
+        confidence = 0.4;
+      } else if (context.beforePhase === 'menstrual' && context.afterPhase === 'predicted-period') {
+        fillPhase = 'safe-after';
+        confidence = 0.5;
+      } else if (context.beforePhase === 'safe-before' || context.beforePhase === 'fertile') {
+        fillPhase = 'safe-after';
+        confidence = 0.4;
+      }
+    } else if (context.beforePhase) {
+      // 只有前面有数据
+      if (context.beforePhase === 'menstrual' || context.beforePhase === 'safe-before' || context.beforePhase === 'fertile') {
+        fillPhase = 'safe-after';
+        confidence = 0.4;
+      }
+    } else if (context.afterPhase) {
+      // 只有后面有数据
+      if (context.afterPhase === 'predicted-period') {
+        // fillPhase = 'safe-after';
+        fillPhase = 'unknown';
+        confidence = 0.4;
+      }
+    }
+    
+    // 执行填补
+    for (let day = startDay; day <= endDay; day++) {
+      const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      
+      const fillInfo = {
+        phase: fillPhase,
+        dayOfCycle: null,
+        periodId: null,
+        isManual: false,
+        isPredicted: true,
+        isGapFilled: true, // 标记为空白期填补
+        confidence: confidence,
+        isDashed: this.realtimeCalculator.isAfterToday(dateStr)
+      };
+      
+      phaseData.set(dateStr, fillInfo);
+      // console.log(`🔧 简化填补: ${dateStr} -> ${fillPhase} (置信度: ${confidence})`);
+    }
+  }
+
+  /**
+   * 分析空白期段的上下文
+   */
+  analyzeGapContext(year, month, startDay, endDay, actualRecords, phaseData) {
+    const context = {
+      beforePhase: null,
+      afterPhase: null,
+      beforeDate: null,
+      afterDate: null
+    };
+    
+    // 查找空白期前的最后一个数据
+    for (let day = startDay - 1; day >= 1; day--) {
+      const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const actualInfo = this.dateIndex.getDateInfo(dateStr);
+      const predictedInfo = phaseData.get(dateStr);
+      
+      if (actualInfo || predictedInfo) {
+        context.beforePhase = (actualInfo || predictedInfo).phase;
+        context.beforeDate = dateStr;
+        break;
+      }
+    }
+    
+    // 如果月内没找到，查找上个月
+    if (!context.beforePhase) {
+      const prevMonth = month === '01' ? '12' : String(parseInt(month) - 1).padStart(2, '0');
+      const prevYear = month === '01' ? String(parseInt(year) - 1) : year;
+      const daysInPrevMonth = new Date(parseInt(prevYear), parseInt(prevMonth), 0).getDate();
+      
+      for (let day = daysInPrevMonth; day >= Math.max(1, daysInPrevMonth - 10); day--) {
+        const dateStr = `${prevYear}-${prevMonth.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const actualInfo = this.dateIndex.getDateInfo(dateStr);
+        
+        if (actualInfo) {
+          context.beforePhase = actualInfo.phase;
+          context.beforeDate = dateStr;
+          break;
+        }
+      }
+    }
+    
+    // 查找空白期后的第一个数据
+    const daysInMonth = new Date(parseInt(year), parseInt(month), 0).getDate();
+    for (let day = endDay + 1; day <= daysInMonth; day++) {
+      const dateStr = `${year}-${month.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const actualInfo = this.dateIndex.getDateInfo(dateStr);
+      const predictedInfo = phaseData.get(dateStr);
+      
+      if (actualInfo || predictedInfo) {
+        context.afterPhase = (actualInfo || predictedInfo).phase;
+        context.afterDate = dateStr;
+        break;
+      }
+    }
+    
+    return context;
+  }
+
+  /**
+   * 向前预测填补空白期（保留兼容性）
+   */
+  async fillBackwardPrediction(year, month, startGapDay, endGapDay, actualRecords, phaseData) {
+    // 重定向到新的填补方法
+    await this.fillGapSegment(year, month, startGapDay, endGapDay, actualRecords, phaseData);
   }
 
   /**
@@ -1048,6 +1375,28 @@ class PeriodDataService {
     // 保存所有更改
     await this.savePeriodRecords();
     await this.saveDateIndex();
+  }
+
+  /**
+   * 清除所有数据
+   */
+  async clearAllData() {
+    try {
+      console.log('🗑️ 开始清除所有数据...');
+      
+      // 清除内存中的数据
+      this.periodRecords.clear();
+      this.dateIndex.clear();
+      
+      // 清除存储的数据
+      await this.storageService.clearAllData();
+      
+      console.log('✅ 所有数据已清除');
+      
+    } catch (error) {
+      console.error('❌ 清除数据失败:', error);
+      throw error;
+    }
   }
 }
 

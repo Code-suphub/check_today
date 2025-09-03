@@ -10,7 +10,14 @@ const uiConfig = require('./config/ui-config');
 Page({
   data: {
     // TabBar 状态
-    currentTab: 'calendar', // 'calendar' | 'visualization'
+    currentTab: 'calendar', // 'calendar' | 'visualization' | 'settings'
+
+    // 设置页面数据
+    settingsData: {
+      totalRecords: 0,
+      totalDays: 0,
+      lastBackupTime: null
+    },
     
     // 可视化数据
     visualizationData: {
@@ -20,6 +27,7 @@ Page({
         { id: 1, name: '预测准确性', icon: '🎯' },
         { id: 2, name: '智能预测', icon: '🔮' }
       ],
+      timeRangeType: '', // 'start' | 'end' - 记录当前选择的是开始时间还是结束时间
       timeRange: {
         startYear: new Date().getFullYear() - 1, // 从去年开始
         startMonth: 1,  // 1月开始
@@ -60,6 +68,15 @@ Page({
     // 年月选择器状态
     showYearMonthPicker: false,
     yearMonthPickerData: {
+      years: [],
+      months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      selectedYear: new Date().getFullYear(),
+      selectedMonth: new Date().getMonth() + 1
+    },
+    
+    // 数据分析专用年月选择器
+    showVisualizationYearMonthPicker: false,
+    visualizationYearMonthPickerData: {
       years: [],
       months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
       selectedYear: new Date().getFullYear(),
@@ -176,7 +193,8 @@ Page({
     }
     
     this.setData({
-      'yearMonthPickerData.years': years
+      'yearMonthPickerData.years': years,
+      'visualizationYearMonthPickerData.years': years
     });
   },
 
@@ -218,7 +236,7 @@ Page({
       console.log('加载日历数据 - 当月相关记录:', monthRecords);
       console.log('加载日历数据 - 扩展范围总记录数量:', allRelevantRecords.length);
       console.log('加载日历数据 - 扩展范围总记录:', allRelevantRecords);
-      console.log('📅 当月预测数据:', predictionData.predictions.length, '个预测周期');
+      console.log('📅 当月预测数据:', predictionData.phaseData.size, '个预测日期');
       
       // 生成日历数据（使用所有相关记录和预测数据，确保周期阶段计算完整）
       const calendarDays = this.calendarCalculator.generateMonthCalendar(
@@ -302,18 +320,31 @@ Page({
   },
 
   /**
-   * 隐藏年月选择器
+   * 隐藏年月选择器（日历管理专用）
    */
   hideYearMonthPicker() {
-    this.setData({ showYearMonthPicker: false });
+    this.setData({ 
+      showYearMonthPicker: false
+    });
   },
 
   /**
-   * 确认年月选择
+   * 隐藏数据分析年月选择器
+   */
+  hideVisualizationYearMonthPicker() {
+    this.setData({
+      showVisualizationYearMonthPicker: false,
+      'visualizationData.timeRangeType': '' // 清除类型标记
+    });
+  },
+
+  /**
+   * 确认年月选择（日历管理专用）
    */
   async confirmYearMonth(event) {
     const { year, month } = event.detail;
     
+    // 日历管理的年月更新
     this.setData({
       currentYear: year,
       currentMonth: month,
@@ -321,6 +352,31 @@ Page({
     });
     
     await this.loadCalendarData();
+  },
+
+  /**
+   * 确认数据分析年月选择
+   */
+  async confirmVisualizationYearMonth(event) {
+    const { year, month } = event.detail;
+    const timeRangeType = this.data.visualizationData?.timeRangeType;
+    
+    console.log(`📅 数据分析时间确认: ${timeRangeType} -> ${year}年${month}月`);
+    console.log('📅 确认前状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
+    
+    // 隐藏选择器
+    this.setData({
+      showVisualizationYearMonthPicker: false,
+      'visualizationData.timeRangeType': '' // 清除类型标记
+    });
+    
+    console.log('📅 确认后状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
+    
+    // 更新时间范围
+    if (timeRangeType) {
+      console.log('📅 开始更新时间范围...');
+      this.updateTimeRange(timeRangeType, year, month);
+    }
   },
 
   /**
@@ -1164,6 +1220,9 @@ Page({
           }
         });
       }, 100);
+    } else if (tab === 'settings') {
+      // 如果切换到设置页面，初始化设置数据
+      this.initializeSettingsData();
     }
   },
 
@@ -1206,6 +1265,10 @@ Page({
 
       const dataPoints = [];
       
+      const timeRange = this.data.visualizationData.timeRange;
+      const startLimit = new Date(timeRange.startYear, timeRange.startMonth - 1, 1);
+      const endLimit = new Date(timeRange.endYear, timeRange.endMonth, 0);
+      
       // 改为使用所有记录（包括进行中的）来计算周期
       for (let i = 0; i < allRecords.length - 1; i++) {
         const current = allRecords[i];
@@ -1217,10 +1280,7 @@ Page({
         
         console.log(`📈 计算周期趋势: ${current.startDate} -> ${next.startDate} = ${cycleLength}天`);
         
-        // 检查是否在时间范围内
-        const timeRange = this.data.visualizationData.timeRange;
-        const startLimit = new Date(timeRange.startYear, timeRange.startMonth - 1, 1);
-        const endLimit = new Date(timeRange.endYear, timeRange.endMonth, 0);
+        console.log(`📈 时间范围检查: ${current.startDate} 是否在 ${startLimit.toISOString().split('T')[0]} 到 ${endLimit.toISOString().split('T')[0]} 之间`);
         
         if (currentStart >= startLimit && currentStart <= endLimit) {
           const periodLength = current.endDate ? 
@@ -1232,6 +1292,37 @@ Page({
             cycleLength: cycleLength,
             periodLength: periodLength,
             yearMonth: `${currentStart.getFullYear()}-${String(currentStart.getMonth() + 1).padStart(2, '0')}`
+          });
+        }
+      }
+      
+      // 处理最后一个记录（使用历史平均周期长度或默认值）
+      if (allRecords.length > 0) {
+        const lastRecord = allRecords[allRecords.length - 1];
+        const lastStart = new Date(lastRecord.startDate);
+        
+        console.log(`📈 处理最后一个记录: ${lastRecord.startDate}`);
+        
+        if (lastStart >= startLimit && lastStart <= endLimit) {
+          // 计算历史平均周期长度
+          let avgCycleLength = 28; // 默认值
+          if (dataPoints.length > 0) {
+            const cycleLengths = dataPoints.map(point => point.cycleLength);
+            avgCycleLength = Math.round(cycleLengths.reduce((sum, length) => sum + length, 0) / cycleLengths.length);
+          }
+          
+          const periodLength = lastRecord.endDate ? 
+            Math.round((new Date(lastRecord.endDate) - lastStart) / (1000 * 60 * 60 * 24)) + 1 :
+            Math.round((new Date() - lastStart) / (1000 * 60 * 60 * 24)) + 1;
+            
+          console.log(`📈 最后记录使用平均周期长度: ${avgCycleLength}天`);
+          
+          dataPoints.push({
+            date: lastRecord.startDate,
+            cycleLength: avgCycleLength,
+            periodLength: periodLength,
+            yearMonth: `${lastStart.getFullYear()}-${String(lastStart.getMonth() + 1).padStart(2, '0')}`,
+            isEstimated: true // 标记为估算值
           });
         }
       }
@@ -1545,7 +1636,7 @@ Page({
   async loadVisualizationPredictionAccuracyData() {
     try {
       const periodRecords = Array.from(this.periodDataService.periodRecords.values())
-        .filter(record => record.isManualInput && record.predictionAccuracy !== undefined);
+        .filter(record => record.isManualInput && record.predictionDifference !== null && record.predictionDifference !== undefined);
 
       const dataPoints = [];
       
@@ -1560,8 +1651,7 @@ Page({
         if (recordDate >= startLimit && recordDate <= endLimit) {
           dataPoints.push({
             date: record.startDate,
-            accuracy: record.predictionAccuracy,
-            actualLength: record.actualCycleLength || 0,
+            actualLength: record.cycleLength || 0, // 使用cycleLength作为实际周期长度
             predictedLength: record.predictedCycleLength || 0,
             difference: record.predictionDifference || 0,
             yearMonth: `${recordDate.getFullYear()}-${String(recordDate.getMonth() + 1).padStart(2, '0')}`
@@ -1592,6 +1682,603 @@ Page({
     } catch (error) {
       console.error('❌ 加载预测准确性数据失败:', error);
     }
+  },
+
+  /**
+   * 初始化设置数据
+   */
+  initializeSettingsData() {
+    try {
+      const periodRecords = Array.from(this.periodDataService.periodRecords.values())
+        .filter(record => record.isManualInput);
+      
+      let totalDays = 0;
+      if (periodRecords.length > 0) {
+        const firstRecord = periodRecords.sort((a, b) => new Date(a.startDate) - new Date(b.startDate))[0];
+        totalDays = Math.round((new Date() - new Date(firstRecord.startDate)) / (1000 * 60 * 60 * 24));
+      }
+      
+      this.setData({
+        'settingsData.totalRecords': periodRecords.length,
+        'settingsData.totalDays': totalDays
+      });
+      
+      console.log(`⚙️ 设置数据初始化: ${periodRecords.length}条记录, ${totalDays}天数据`);
+      
+    } catch (error) {
+      console.error('❌ 初始化设置数据失败:', error);
+    }
+  },
+
+  /**
+   * 导出CSV数据
+   */
+  async onExportCSVData() {
+    wx.showLoading({ title: '生成CSV文件中...' });
+    
+    try {
+      const periodRecords = Array.from(this.periodDataService.periodRecords.values())
+        .filter(record => record.isManualInput)
+        .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+      
+      if (periodRecords.length === 0) {
+        wx.hideLoading();
+        wx.showToast({
+          title: '暂无数据可导出',
+          icon: 'none'
+        });
+        return;
+      }
+      
+      // 确保预测数据是最新的
+      await this.loadVisualizationPredictionData();
+      
+      // 获取当前预测信息
+      const predictionInfo = this.data.visualizationData.predictionData;
+      const nextPeriodInfo = predictionInfo.nextPeriod;
+      
+      console.log('📝 CSV导出 - 预测信息:', {
+        predictionInfo,
+        nextPeriodInfo,
+        hasData: !!nextPeriodInfo?.startDate
+      });
+      
+      // 生成CSV内容，首行包含预测信息
+      let csvContent = '';
+      
+      // 预测信息首行
+      if (nextPeriodInfo && nextPeriodInfo.startDate) {
+        csvContent += `# 当前预测信息\n`;
+        csvContent += `# 下次经期预测开始日期: ${nextPeriodInfo.startDate}\n`;
+        csvContent += `# 预测经期长度: ${nextPeriodInfo.duration}天\n`;
+        csvContent += `# 预测生成时间: ${new Date().toLocaleString()}\n`;
+        csvContent += `#\n`;
+      }
+      
+      // CSV标题行
+      csvContent += 'ID,开始日期,结束日期,经期长度(天),周期长度(天),预测周期长度(天),预测差值(天),备注,创建时间,更新时间\n';
+      
+      periodRecords.forEach(record => {
+        const periodLength = record.endDate ? 
+          Math.round((new Date(record.endDate) - new Date(record.startDate)) / (1000 * 60 * 60 * 24)) + 1 : 
+          '进行中';
+        
+        csvContent += [
+          record.id,
+          record.startDate,
+          record.endDate || '',
+          periodLength,
+          record.cycleLength || '',
+          record.predictedCycleLength || '',
+          record.predictionDifference || '',
+          record.metadata?.notes || '',
+          record.createdAt,
+          record.lastUpdated || ''
+        ].map(field => `"${field}"`).join(',') + '\n';
+      });
+      
+      wx.hideLoading();
+      
+      // 生成文件名
+      const timestamp = new Date().toISOString().split('T')[0];
+      const fileName = `经期记录_${timestamp}.csv`;
+      
+      // 选择导出方式
+      wx.showActionSheet({
+        itemList: ['复制到剪贴板', '保存到本地文件'],
+        success: (res) => {
+          if (res.tapIndex === 0) {
+            // 复制到剪贴板
+            wx.setClipboardData({
+              data: csvContent,
+              success: () => {
+                wx.showToast({
+                  title: 'CSV数据已复制',
+                  icon: 'success',
+                  duration: 2000
+                });
+              }
+            });
+          } else if (res.tapIndex === 1) {
+            // 保存到文件
+            this.saveCSVToFile(csvContent, fileName);
+          }
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 导出CSV失败:', error);
+      wx.showToast({
+        title: '导出失败',
+        icon: 'none'
+      });
+    }
+  },
+
+  /**
+   * 保存CSV到文件
+   */
+  saveCSVToFile(csvContent, fileName) {
+    wx.showLoading({ title: '保存文件中...' });
+    
+    try {
+      // 将CSV内容转换为Base64编码
+      const base64Data = wx.arrayBufferToBase64(
+        new TextEncoder().encode(csvContent).buffer
+      );
+      
+      // 写入文件
+      const fs = wx.getFileSystemManager();
+      const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
+      
+      fs.writeFile({
+        filePath: filePath,
+        data: base64Data,
+        encoding: 'base64',
+        success: () => {
+          wx.hideLoading();
+          wx.showModal({
+            title: '文件保存成功',
+            content: `CSV文件已保存到小程序本地存储\n文件名：${fileName}\n\n可通过"文件管理"或"分享"功能访问文件`,
+            confirmText: '分享文件',
+            cancelText: '确定',
+            success: (res) => {
+              if (res.confirm) {
+                // 分享文件
+                wx.shareFileMessage({
+                  filePath: filePath,
+                  fileName: fileName,
+                  success: () => {
+                    wx.showToast({
+                      title: '分享成功',
+                      icon: 'success'
+                    });
+                  },
+                  fail: (err) => {
+                    console.error('分享失败:', err);
+                    wx.showToast({
+                      title: '分享失败',
+                      icon: 'none'
+                    });
+                  }
+                });
+              }
+            }
+          });
+        },
+        fail: (err) => {
+          wx.hideLoading();
+          console.error('文件保存失败:', err);
+          
+          // 如果文件保存失败，降级为复制到剪贴板
+          wx.showModal({
+            title: '文件保存失败',
+            content: '无法保存到本地文件，是否复制到剪贴板？',
+            success: (res) => {
+              if (res.confirm) {
+                wx.setClipboardData({
+                  data: csvContent,
+                  success: () => {
+                    wx.showToast({
+                      title: 'CSV数据已复制',
+                      icon: 'success'
+                    });
+                  }
+                });
+              }
+            }
+          });
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 文件操作失败:', error);
+      
+      // 降级为复制到剪贴板
+      wx.setClipboardData({
+        data: csvContent,
+        success: () => {
+          wx.showToast({
+            title: 'CSV数据已复制',
+            icon: 'success'
+          });
+        }
+      });
+    }
+  },
+
+  /**
+   * 导入CSV数据
+   */
+  onImportCSVData() {
+    wx.showModal({
+      title: '导入CSV数据',
+      content: '请将CSV数据粘贴到下方输入框中。\n\n格式要求：第一行为标题行，包含：ID,开始日期,结束日期等字段',
+      showCancel: true,
+      confirmText: '下一步',
+      success: (res) => {
+        if (res.confirm) {
+          // 由于小程序限制，这里使用简化的导入方式
+          this.showCSVImportDialog();
+        }
+      }
+    });
+  },
+
+  /**
+   * 显示CSV导入对话框
+   */
+  showCSVImportDialog() {
+    // 模拟CSV导入功能，实际小程序中可能需要通过文件上传等方式
+    wx.showModal({
+      title: '导入说明',
+      content: '由于小程序限制，当前版本支持以下导入方式：\n\n1. 将CSV数据复制到剪贴板\n2. 点击确定后粘贴数据\n3. 应用将自动解析并导入数据\n\n注意：导入将覆盖现有数据，建议先备份',
+      confirmText: '开始导入',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.getClipboardData({
+            success: (clipRes) => {
+              this.parseAndImportCSV(clipRes.data);
+            },
+            fail: () => {
+              wx.showToast({
+                title: '请先复制CSV数据',
+                icon: 'none'
+              });
+            }
+          });
+        }
+      }
+    });
+  },
+
+  /**
+   * 解析并导入CSV数据
+   */
+  async parseAndImportCSV(csvData) {
+    wx.showLoading({ title: '解析CSV数据中...' });
+    
+    try {
+      const lines = csvData.trim().split('\n');
+      if (lines.length < 2) {
+        throw new Error('CSV格式错误，至少需要标题行和一行数据');
+      }
+      
+      const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+      const records = [];
+      
+      for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.replace(/"/g, '').trim());
+        const record = {};
+        
+        headers.forEach((header, index) => {
+          record[header] = values[index] || '';
+        });
+        
+        // 验证必要字段
+        if (record['开始日期']) {
+          records.push({
+            id: record['ID'] || `imported_${Date.now()}_${i}`,
+            startDate: record['开始日期'],
+            endDate: record['结束日期'] || null,
+            notes: record['备注'] || '',
+            isManualInput: true,
+            createdAt: record['创建时间'] || new Date().toISOString(),
+            lastUpdated: new Date().toISOString()
+          });
+        }
+      }
+      
+      if (records.length === 0) {
+        throw new Error('未找到有效的经期记录');
+      }
+      
+      // 确认导入
+      wx.hideLoading();
+      wx.showModal({
+        title: '确认导入',
+        content: `解析成功，找到${records.length}条有效记录。\n\n确定要导入这些数据吗？此操作将添加到现有数据中。`,
+        success: async (res) => {
+          if (res.confirm) {
+            wx.showLoading({ title: '导入数据中...' });
+            
+            let successCount = 0;
+            for (const record of records) {
+              try {
+                await this.periodDataService.addPeriodRecord(record);
+                successCount++;
+              } catch (error) {
+                console.error('导入记录失败:', record, error);
+              }
+            }
+            
+            wx.hideLoading();
+            wx.showToast({
+              title: `成功导入${successCount}条记录`,
+              icon: 'success',
+              duration: 2000
+            });
+            
+            // 刷新数据
+            this.initializeSettingsData();
+            if (this.data.currentTab === 'calendar') {
+              await this.loadCalendarData();
+            }
+          }
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 解析CSV失败:', error);
+      wx.showModal({
+        title: '导入失败',
+        content: `解析CSV数据时出错：${error.message}`,
+        showCancel: false
+      });
+    }
+  },
+
+  /**
+   * 创建备份
+   */
+  onCreateBackup() {
+    wx.showLoading({ title: '创建备份中...' });
+    
+    try {
+      const backupData = {
+        version: '1.0',
+        exportTime: new Date().toISOString(),
+        periodRecords: Array.from(this.periodDataService.periodRecords.values()),
+        settings: {
+          // 这里可以添加应用设置数据
+        }
+      };
+      
+      const backupJson = JSON.stringify(backupData, null, 2);
+      
+      wx.hideLoading();
+      wx.showModal({
+        title: '备份创建成功',
+        content: `备份包含${backupData.periodRecords.length}条记录，点击复制获取备份数据`,
+        confirmText: '复制备份',
+        cancelText: '关闭',
+        success: (res) => {
+          if (res.confirm) {
+            wx.setClipboardData({
+              data: backupJson,
+              success: () => {
+                wx.showToast({
+                  title: '备份数据已复制',
+                  icon: 'success',
+                  duration: 2000
+                });
+                
+                // 更新最后备份时间
+                this.setData({
+                  'settingsData.lastBackupTime': new Date().toLocaleString()
+                });
+              }
+            });
+          }
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 创建备份失败:', error);
+      wx.showToast({
+        title: '备份失败',
+        icon: 'none'
+      });
+    }
+  },
+
+  /**
+   * 恢复备份
+   */
+  onRestoreBackup() {
+    wx.showModal({
+      title: '恢复备份',
+      content: '请先将备份数据复制到剪贴板，然后点击确定开始恢复。\n\n注意：恢复操作将覆盖当前所有数据！',
+      confirmText: '开始恢复',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.getClipboardData({
+            success: (clipRes) => {
+              this.parseAndRestoreBackup(clipRes.data);
+            },
+            fail: () => {
+              wx.showToast({
+                title: '请先复制备份数据',
+                icon: 'none'
+              });
+            }
+          });
+        }
+      }
+    });
+  },
+
+  /**
+   * 解析并恢复备份
+   */
+  async parseAndRestoreBackup(backupData) {
+    wx.showLoading({ title: '解析备份数据中...' });
+    
+    try {
+      const backup = JSON.parse(backupData);
+      
+      if (!backup.periodRecords || !Array.isArray(backup.periodRecords)) {
+        throw new Error('备份数据格式错误');
+      }
+      
+      wx.hideLoading();
+      wx.showModal({
+        title: '确认恢复',
+        content: `备份包含${backup.periodRecords.length}条记录\n导出时间：${backup.exportTime}\n\n确定要恢复这些数据吗？当前数据将被覆盖！`,
+        confirmText: '确定恢复',
+        cancelText: '取消',
+        success: async (res) => {
+          if (res.confirm) {
+            wx.showLoading({ title: '恢复数据中...' });
+            
+            try {
+              // 清除现有数据
+              await this.periodDataService.clearAllData();
+              
+              // 导入备份数据
+              let successCount = 0;
+              for (const record of backup.periodRecords) {
+                try {
+                  await this.periodDataService.addPeriodRecord(record);
+                  successCount++;
+                } catch (error) {
+                  console.error('恢复记录失败:', record, error);
+                }
+              }
+              
+              wx.hideLoading();
+              wx.showToast({
+                title: `恢复完成，共${successCount}条记录`,
+                icon: 'success',
+                duration: 2000
+              });
+              
+              // 刷新数据
+              this.initializeSettingsData();
+              if (this.data.currentTab === 'calendar') {
+                await this.loadCalendarData();
+              }
+              
+            } catch (error) {
+              wx.hideLoading();
+              throw error;
+            }
+          }
+        }
+      });
+      
+    } catch (error) {
+      wx.hideLoading();
+      console.error('❌ 恢复备份失败:', error);
+      wx.showModal({
+        title: '恢复失败',
+        content: `恢复备份时出错：${error.message}`,
+        showCancel: false
+      });
+    }
+  },
+
+  /**
+   * 清除所有数据
+   */
+  onClearAllData() {
+    wx.showModal({
+      title: '⚠️ 危险操作',
+      content: '确定要清除所有经期记录吗？\n\n此操作不可恢复，建议先创建备份！',
+      confirmText: '确定清除',
+      cancelText: '取消',
+      confirmColor: '#e74c3c',
+      success: (res) => {
+        if (res.confirm) {
+          // 二次确认
+          wx.showModal({
+            title: '最终确认',
+            content: '这是最后一次确认，清除后数据将无法恢复。\n\n您真的要删除所有数据吗？',
+            confirmText: '删除',
+            cancelText: '保留',
+            confirmColor: '#e74c3c',
+            success: async (res2) => {
+              if (res2.confirm) {
+                wx.showLoading({ title: '清除数据中...' });
+                
+                try {
+                  await this.periodDataService.clearAllData();
+                  
+                  wx.hideLoading();
+                  wx.showToast({
+                    title: '数据已清除',
+                    icon: 'success'
+                  });
+                  
+                  // 刷新数据
+                  this.initializeSettingsData();
+                  if (this.data.currentTab === 'calendar') {
+                    await this.loadCalendarData();
+                  }
+                  
+                } catch (error) {
+                  wx.hideLoading();
+                  console.error('❌ 清除数据失败:', error);
+                  wx.showToast({
+                    title: '清除失败',
+                    icon: 'none'
+                  });
+                }
+              }
+            }
+          });
+        }
+      }
+    });
+  },
+
+  /**
+   * 关于应用
+   */
+  onAboutApp() {
+    const appInfo = `📱 经期管理器 v1.0
+    
+🎯 功能特色：
+• 智能经期预测
+• 数据可视化分析
+• CSV导入导出
+• 完整数据备份
+
+💡 使用帮助：
+• 点击日历日期记录经期
+• 长按日期查看详细信息
+• 在数据分析中查看趋势
+• 定期备份重要数据
+
+📊 开发信息：
+• 支持版本：微信小程序
+• 数据存储：本地存储
+• 更新时间：${new Date().toLocaleDateString()}
+
+🎉 感谢使用经期管理器！`;
+    
+    wx.showModal({
+      title: '关于应用',
+      content: appInfo,
+      showCancel: false,
+      confirmText: '确定'
+    });
   },
 
   /**
@@ -1779,12 +2466,13 @@ Page({
       const averagePeriodLength = periodLengthCount > 0 ? (totalPeriodLength / periodLengthCount) : 5; // 保留小数
       console.log(`📊 经期长度计算结果: 总天数${totalPeriodLength}，记录数${periodLengthCount}，平均${averagePeriodLength}天`);
       
-      // 计算预测准确率 - 暂时设置为模拟值
-      let predictionAccuracy = 85; // 模拟预测准确率
-      const recordsWithPrediction = periodRecords.filter(record => record.predictionAccuracy !== undefined && record.predictionAccuracy !== null);
+      // 计算预测准确率（基于预测差值）
+      let predictionAccuracy = 0;
+      const recordsWithPrediction = periodRecords.filter(record => record.predictionDifference !== null && record.predictionDifference !== undefined);
       if (recordsWithPrediction.length > 0) {
-        const totalAccuracy = recordsWithPrediction.reduce((sum, record) => sum + (record.predictionAccuracy || 0), 0);
-        predictionAccuracy = Math.round(totalAccuracy / recordsWithPrediction.length);
+        // 计算准确率：差值在1天以内的记录比例
+        const accurateCount = recordsWithPrediction.filter(record => Math.abs(record.predictionDifference) <= 1).length;
+        predictionAccuracy = Math.round((accurateCount / recordsWithPrediction.length) * 100);
       }
       
       // 计算记录天数
@@ -1965,18 +2653,362 @@ Page({
    * 可视化时间范围选择
    */
   onVisualizationTimeRangeChange(e) {
-    // 时间选择逻辑 - 暂时用默认实现
-    console.log('时间范围选择:', e.currentTarget.dataset.type);
+    const type = e.currentTarget.dataset.type;
+    console.log('📅 数据分析时间范围选择:', type);
+    console.log('📅 当前Tab:', this.data.currentTab);
+    console.log('📅 当前状态 - showYearMonthPicker:', this.data.showYearMonthPicker);
+    console.log('📅 当前状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
+    
+    // 获取当前时间范围
+    const currentRange = this.data.visualizationData.timeRange;
+    const currentYear = type === 'start' ? currentRange.startYear : currentRange.endYear;
+    const currentMonth = type === 'start' ? currentRange.startMonth : currentRange.endMonth;
+    
+    console.log('📅 将要显示数据分析年月选择器:', currentYear, '年', currentMonth, '月');
+    
+    // 使用数据分析专用的年月选择器
+    this.setData({
+      showVisualizationYearMonthPicker: true,
+      'visualizationYearMonthPickerData.selectedYear': currentYear,
+      'visualizationYearMonthPickerData.selectedMonth': currentMonth,
+      'visualizationData.timeRangeType': type // 记录是开始时间还是结束时间
+    });
+    
+    console.log('📅 设置后状态 - showVisualizationYearMonthPicker:', this.data.showVisualizationYearMonthPicker);
+  },
+
+  /**
+   * 更新时间范围并重新加载数据
+   */
+  updateTimeRange(type, year, month) {
+    const updateKey = type === 'start' ? 
+      { 'visualizationData.timeRange.startYear': year, 'visualizationData.timeRange.startMonth': month } :
+      { 'visualizationData.timeRange.endYear': year, 'visualizationData.timeRange.endMonth': month };
+    
+    this.setData(updateKey);
+    
+    console.log(`📅 时间范围已更新: ${type} -> ${year}年${month}月`);
+    
+    // 重新加载所有可视化数据
+    setTimeout(() => {
+      this.initializeVisualizationData().then(() => {
+        // 重新绘制当前激活的图表
+        const activeTab = this.data.visualizationData.activeTab;
+        if (activeTab === 0) {
+          const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+          if (dataPoints && dataPoints.length > 0) {
+            setTimeout(() => this.drawCycleTrendChart(dataPoints), 200);
+          }
+        } else if (activeTab === 1) {
+          const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+          if (dataPoints && dataPoints.length > 0) {
+            setTimeout(() => this.drawPredictionAccuracyChart(dataPoints), 200);
+          }
+        }
+      });
+    }, 100);
   },
 
   /**
    * 可视化导出
    */
   onVisualizationExport() {
-    wx.showToast({
-      title: '导出功能开发中',
-      icon: 'none'
+    const activeTab = this.data.visualizationData.activeTab;
+    const tabNames = ['周期趋势', '预测准确性', '智能预测'];
+    
+    wx.showActionSheet({
+      itemList: [
+        '导出当前页面',
+        '导出周期趋势',
+        '导出预测准确性',
+        '导出智能预测',
+        '导出完整报告'
+      ],
+      success: (res) => {
+        switch (res.tapIndex) {
+          case 0:
+            this.exportCurrentTab();
+            break;
+          case 1:
+            this.exportSpecificTab(0);
+            break;
+          case 2:
+            this.exportSpecificTab(1);
+            break;
+          case 3:
+            this.exportSpecificTab(2);
+            break;
+          case 4:
+            this.exportFullReport();
+            break;
+        }
+      }
     });
+  },
+
+  /**
+   * 导出当前激活的tab
+   */
+  exportCurrentTab() {
+    const activeTab = this.data.visualizationData.activeTab;
+    const tabNames = ['周期趋势', '预测准确性', '智能预测'];
+    
+    console.log(`📤 导出当前页面: ${tabNames[activeTab]}`);
+    
+    wx.showLoading({ title: '生成中...' });
+    
+    // 使用canvas导出功能
+    setTimeout(() => {
+      if (activeTab === 0) {
+        this.exportCanvas('cycleTrendChart', '周期趋势图表');
+      } else if (activeTab === 1) {
+        this.exportCanvas('predictionAccuracyChart', '预测准确性图表');
+      } else {
+        this.exportTabScreenshot(activeTab, tabNames[activeTab]);
+      }
+    }, 500);
+  },
+
+  /**
+   * 导出指定tab
+   */
+  exportSpecificTab(tabIndex) {
+    const tabNames = ['周期趋势', '预测准确性', '智能预测'];
+    
+    console.log(`📤 导出指定页面: ${tabNames[tabIndex]}`);
+    
+    // 先切换到指定tab
+    this.setData({
+      'visualizationData.activeTab': tabIndex
+    });
+    
+    wx.showLoading({ title: '切换页面中...' });
+    
+    // 等待tab切换完成后导出
+    setTimeout(() => {
+      if (tabIndex === 0) {
+        const dataPoints = this.data.visualizationData.cycleTrendData.dataPoints;
+        if (dataPoints && dataPoints.length > 0) {
+          this.drawCycleTrendChart(dataPoints);
+          setTimeout(() => this.exportCanvas('cycleTrendChart', '周期趋势图表'), 300);
+        }
+      } else if (tabIndex === 1) {
+        const dataPoints = this.data.visualizationData.predictionAccuracyData.dataPoints;
+        if (dataPoints && dataPoints.length > 0) {
+          this.drawPredictionAccuracyChart(dataPoints);
+          setTimeout(() => this.exportCanvas('predictionAccuracyChart', '预测准确性图表'), 300);
+        }
+      } else {
+        this.exportTabScreenshot(tabIndex, tabNames[tabIndex]);
+      }
+    }, 200);
+  },
+
+  /**
+   * 导出Canvas为图片
+   */
+  exportCanvas(canvasId, fileName) {
+    wx.canvasToTempFilePath({
+      canvasId: canvasId,
+      success: (res) => {
+        console.log(`✅ Canvas导出成功: ${fileName}`);
+        wx.hideLoading();
+        
+        // 保存到相册
+        wx.saveImageToPhotosAlbum({
+          filePath: res.tempFilePath,
+          success: () => {
+            wx.showToast({
+              title: `${fileName}已保存到相册`,
+              icon: 'success',
+              duration: 2000
+            });
+          },
+          fail: (err) => {
+            console.error('保存到相册失败:', err);
+            wx.showModal({
+              title: '保存失败',
+              content: '请检查相册权限设置',
+              showCancel: false
+            });
+          }
+        });
+      },
+      fail: (err) => {
+        console.error(`Canvas导出失败:`, err);
+        wx.hideLoading();
+        wx.showToast({
+          title: '导出失败',
+          icon: 'none'
+        });
+      }
+    }, this);
+  },
+
+  /**
+   * 导出tab截图
+   */
+  exportTabScreenshot(tabIndex, tabName) {
+    wx.hideLoading();
+    
+    // 生成文本报告
+    this.generateTextReport(tabIndex, tabName).then((reportText) => {
+      // 显示报告内容供用户复制
+      wx.showModal({
+        title: `${tabName}报告`,
+        content: reportText,
+        confirmText: '复制',
+        cancelText: '关闭',
+        success: (res) => {
+          if (res.confirm) {
+            wx.setClipboardData({
+              data: reportText,
+              success: () => {
+                wx.showToast({
+                  title: '报告已复制到剪贴板',
+                  icon: 'success'
+                });
+              }
+            });
+          }
+        }
+      });
+    });
+  },
+
+  /**
+   * 生成文本报告
+   */
+  async generateTextReport(tabIndex, tabName) {
+    const timeRange = this.data.visualizationData.timeRange;
+    const timeRangeText = `${timeRange.startYear}年${timeRange.startMonth}月 至 ${timeRange.endYear}年${timeRange.endMonth}月`;
+    
+    let content = `📊 ${tabName}报告\n`;
+    content += `📅 时间范围: ${timeRangeText}\n`;
+    content += `🕐 生成时间: ${new Date().toLocaleString()}\n\n`;
+    
+    if (tabIndex === 0) {
+      // 周期趋势报告
+      const cycleTrendData = this.data.visualizationData.cycleTrendData;
+      const statisticsData = this.data.visualizationData.statisticsData;
+      
+      content += `📈 周期趋势分析\n`;
+      content += `• 平均周期: ${statisticsData.averageCycle}天\n`;
+      content += `• 最短周期: ${cycleTrendData.minCycle || '--'}天\n`;
+      content += `• 最长周期: ${cycleTrendData.maxCycle || '--'}天\n`;
+      content += `• 平均经期: ${statisticsData.cycleLength}天\n`;
+      content += `• 最短经期: ${cycleTrendData.minPeriod || '--'}天\n`;
+      content += `• 最长经期: ${cycleTrendData.maxPeriod || '--'}天\n`;
+      content += `• 记录总天数: ${statisticsData.recordDays}天\n\n`;
+      
+      if (cycleTrendData.dataPoints && cycleTrendData.dataPoints.length > 0) {
+        content += `📋 详细记录:\n`;
+        cycleTrendData.dataPoints.forEach((point, index) => {
+          content += `${index + 1}. ${point.date} - 周期${point.cycleLength}天, 经期${point.periodLength}天\n`;
+        });
+      }
+    } else if (tabIndex === 1) {
+      // 预测准确性报告
+      const predictionData = this.data.visualizationData.predictionAccuracyData;
+      const statisticsData = this.data.visualizationData.statisticsData;
+      
+      content += `🎯 预测准确性分析\n`;
+      content += `• 预测准确率: ${statisticsData.predictionAccuracy}%\n`;
+      content += `• 精确预测次数: ${predictionData.exactCount || 0}次\n`;
+      content += `• 平均误差: ${predictionData.averageError || 0}天\n`;
+      content += `• 最大误差: ${predictionData.maxError || 0}天\n\n`;
+      
+      if (predictionData.dataPoints && predictionData.dataPoints.length > 0) {
+        content += `📋 预测记录:\n`;
+        predictionData.dataPoints.forEach((point, index) => {
+          const trend = point.difference > 0 ? '预测偏高' : point.difference < 0 ? '预测偏低' : '预测准确';
+          content += `${index + 1}. ${point.date} - 差值${point.difference}天 (${trend})\n`;
+        });
+      }
+    } else {
+      // 智能预测报告
+      const predictionData = this.data.visualizationData.predictionData;
+      
+      content += `🔮 智能预测分析\n`;
+      content += `• 下次经期: ${predictionData.nextPeriod || '计算中...'}\n`;
+      content += `• 下次排卵: ${predictionData.nextOvulation || '计算中...'}\n`;
+      content += `• 易孕窗口: ${predictionData.fertileWindow || '计算中...'}\n\n`;
+      
+      if (predictionData.timeToNext) {
+        content += `⏰ 倒计时:\n`;
+        if (predictionData.timeToNext.period) {
+          content += `• 距离下次经期: ${predictionData.timeToNext.period}\n`;
+        }
+        if (predictionData.timeToNext.ovulation) {
+          content += `• 距离下次排卵: ${predictionData.timeToNext.ovulation}\n`;
+        }
+        if (predictionData.timeToNext.fertile) {
+          content += `• 距离易孕期: ${predictionData.timeToNext.fertile}\n`;
+        }
+      }
+    }
+    
+    content += `\n📱 由经期管理器生成`;
+    
+    return content;
+  },
+
+  /**
+   * 导出完整报告
+   */
+  async exportFullReport() {
+    wx.showLoading({ title: '生成完整报告中...' });
+    
+    try {
+      const timeRange = this.data.visualizationData.timeRange;
+      const timeRangeText = `${timeRange.startYear}年${timeRange.startMonth}月 至 ${timeRange.endYear}年${timeRange.endMonth}月`;
+      
+      let fullReport = `📊 经期健康分析完整报告\n`;
+      fullReport += `📅 报告时间范围: ${timeRangeText}\n`;
+      fullReport += `🕐 生成时间: ${new Date().toLocaleString()}\n`;
+      fullReport += `${'='.repeat(40)}\n\n`;
+      
+      // 添加各个模块的报告
+      const trendReport = await this.generateTextReport(0, '周期趋势');
+      const accuracyReport = await this.generateTextReport(1, '预测准确性');
+      const predictionReport = await this.generateTextReport(2, '智能预测');
+      
+      fullReport += trendReport + '\n\n';
+      fullReport += accuracyReport + '\n\n';
+      fullReport += predictionReport;
+      
+      wx.hideLoading();
+      
+      // 显示完整报告
+      wx.showModal({
+        title: '完整报告',
+        content: '报告已生成，点击复制获取完整内容',
+        confirmText: '复制报告',
+        cancelText: '关闭',
+        success: (res) => {
+          if (res.confirm) {
+            wx.setClipboardData({
+              data: fullReport,
+              success: () => {
+                wx.showToast({
+                  title: '完整报告已复制',
+                  icon: 'success',
+                  duration: 2000
+                });
+              }
+            });
+          }
+        }
+      });
+      
+    } catch (error) {
+      console.error('生成完整报告失败:', error);
+      wx.hideLoading();
+      wx.showToast({
+        title: '报告生成失败',
+        icon: 'none'
+      });
+    }
   },
 
   /**

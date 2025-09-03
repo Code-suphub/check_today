@@ -14,7 +14,12 @@ class RealtimeCalculator {
       safeBeforeRatio: this.cycleConfig.parameters.adaptivePhaseAllocation.safePhaseAllocation.safeBeforeRatio || 0.4
     };
     
-    console.log('⚙️ RealtimeCalculator 配置加载:', this.config);
+    // 添加缓存机制
+    this.predictionCache = new Map();
+    this.cycleCache = new Map();
+    this.lastRecordsHash = null;
+    
+    // console.log('⚙️ RealtimeCalculator 配置加载:', this.config);
   }
 
   /**
@@ -121,6 +126,12 @@ class RealtimeCalculator {
    * 预测核心参数
    */
   predictParameters(actualRecords) {
+    // 检查缓存
+    const recordsHash = this.hashRecords(actualRecords);
+    if (recordsHash === this.lastRecordsHash && this.predictionCache.has('parameters')) {
+      return this.predictionCache.get('parameters');
+    }
+    
     const completedRecords = actualRecords
       .filter(record => record.isManualInput && record.startDate && record.endDate)
       .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
@@ -210,7 +221,43 @@ class RealtimeCalculator {
     }
 
     prediction.confidence = Math.min(0.9, 0.4 + ((cycles.length + durations.length) * 0.1));
+    
+    // 保存到缓存
+    this.predictionCache.set('parameters', prediction);
+    this.lastRecordsHash = recordsHash;
+    
     return prediction;
+  }
+
+  /**
+   * 生成记录的哈希值用于缓存检查
+   */
+  hashRecords(records) {
+    if (!records || records.length === 0) return 'empty';
+    
+    const recordsData = records
+      .filter(record => record.isManualInput)
+      .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+      .map(record => `${record.id}:${record.startDate}:${record.endDate}:${record.lastUpdated}`)
+      .join('|');
+    
+    // 简单的哈希函数
+    let hash = 0;
+    for (let i = 0; i < recordsData.length; i++) {
+      const char = recordsData.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return hash.toString();
+  }
+
+  /**
+   * 清除缓存
+   */
+  clearCache() {
+    this.predictionCache.clear();
+    this.cycleCache.clear();
+    this.lastRecordsHash = null;
   }
 
   /**
@@ -239,7 +286,25 @@ class RealtimeCalculator {
     const daysSinceFirstFuture = Math.floor((target - firstFutureCycleStart) / (1000 * 60 * 60 * 24));
     
     if (daysSinceFirstFuture < 0) {
-      return null; // 目标日期在第一个未来周期之前（可能在当前进行中的周期内）
+      // 目标日期在第一个未来周期之前，创建过渡期预测
+      // 这种情况下，目标日期应该被视为当前周期的后安全期延续
+      const daysBeforeFirstFuture = Math.abs(daysSinceFirstFuture);
+      const transitionCycleStart = new Date(firstFutureCycleStart);
+      transitionCycleStart.setDate(transitionCycleStart.getDate() - prediction.cycleLength);
+      
+      // 计算在当前过渡周期中的天数
+      const dayInTransitionCycle = Math.floor((target - transitionCycleStart) / (1000 * 60 * 60 * 24));
+      
+      return {
+        cycleIndex: 0, // 过渡周期标记为0
+        cycleStart: this.formatDate(transitionCycleStart),
+        periodStart: this.formatDate(transitionCycleStart), // 过渡期开始
+        periodEnd: this.formatDate(new Date(transitionCycleStart.getTime() + (prediction.periodDuration - 1) * 24 * 60 * 60 * 1000)),
+        dayInCycle: dayInTransitionCycle + 1,
+        cycleLength: prediction.cycleLength,
+        periodDuration: prediction.periodDuration,
+        isTransition: true // 标记为过渡期
+      };
     }
     
     // 计算目标日期在第几个未来周期
@@ -370,13 +435,20 @@ class RealtimeCalculator {
     const fertileEnd = new Date(ovulationDate);
     fertileEnd.setDate(fertileEnd.getDate() + afterOvulationDays);
     
-    // 后安全期
+    // 后安全期 - 确保连续到下一个周期开始
     const safeAfterStart = new Date(fertileEnd);
     safeAfterStart.setDate(safeAfterStart.getDate() + 1);
-    const safeAfterEnd = new Date(safeAfterStart);
-    safeAfterEnd.setDate(safeAfterEnd.getDate() + safeAfterDays - 1);
     
-    return {
+    // 下一个周期开始日期
+    const nextCycleStart = new Date(periodStart);
+    nextCycleStart.setDate(nextCycleStart.getDate() + prediction.cycleLength);
+    
+    // 后安全期结束日期应该是下一个周期开始前一天
+    const safeAfterEnd = new Date(nextCycleStart);
+    safeAfterEnd.setDate(safeAfterEnd.getDate() - 1);
+    
+    // 验证日期连续性
+    const phases = {
       'safe-before': {
         start: this.formatDate(safeBeforeStart),
         end: this.formatDate(safeBeforeEnd)
@@ -394,6 +466,14 @@ class RealtimeCalculator {
         end: this.formatDate(safeAfterEnd)
       }
     };
+    
+    // 添加预测经期信息（仅用于完整性检查）
+    phases['predicted-period'] = {
+      start: this.formatDate(nextCycleStart),
+      end: this.formatDate(new Date(nextCycleStart.getTime() + (prediction.periodDuration - 1) * 24 * 60 * 60 * 1000))
+    };
+    
+    return phases;
   }
 
   /**

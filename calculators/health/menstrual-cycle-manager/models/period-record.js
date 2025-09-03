@@ -25,8 +25,6 @@ class PeriodRecord {
     this.confidence = data.confidence || 0;
     
     // 预测相关数据
-    this.predictionAccuracy = data.predictionAccuracy || null; // 预测准确性百分比
-    this.actualCycleLength = data.actualCycleLength || null;   // 实际周期长度
     this.predictedCycleLength = data.predictedCycleLength || null; // 预测周期长度
     this.predictionDifference = data.predictionDifference || null; // 预测差值（天数）
     this.predictionDate = data.predictionDate || null;        // 预测生成日期
@@ -337,31 +335,24 @@ class PeriodRecord {
   }
 
   /**
-   * 计算预测准确性
-   * @param {number} actualCycleLength 实际周期长度
-   * @returns {Object} 预测准确性数据
+   * 计算预测差值
+   * @param {number} actualCycleLength 实际周期长度（即cycleLength）
+   * @returns {Object} 预测差值数据
    */
-  calculatePredictionAccuracy(actualCycleLength) {
+  calculatePredictionDifference(actualCycleLength) {
     if (!this.predictedCycleLength || !actualCycleLength) {
       return null;
     }
 
-    this.actualCycleLength = actualCycleLength;
+    // 使用cycleLength作为实际周期长度，计算预测差值
     this.predictionDifference = this.predictedCycleLength - actualCycleLength; // 预测值-实际值（正数表示预测偏高，负数表示预测偏低）
-    
-    // 计算准确性百分比（使用绝对差值）
-    const absDifference = Math.abs(this.predictionDifference);
-    const maxDifference = 7; // 最大可接受差值
-    const accuracyScore = Math.max(0, 100 - (absDifference / maxDifference) * 100);
-    this.predictionAccuracy = Math.round(accuracyScore);
 
     // 更新时间戳
     this.lastUpdated = new Date().toISOString();
 
-    console.log(`📊 预测准确性计算: 预测${this.predictedCycleLength}天, 实际${actualCycleLength}天, 差值${this.predictionDifference}天, 准确性${this.predictionAccuracy}%`);
+    console.log(`📊 预测差值计算: 预测${this.predictedCycleLength}天, 实际${actualCycleLength}天, 差值${this.predictionDifference}天`);
 
     return {
-      accuracy: this.predictionAccuracy,
       difference: this.predictionDifference,
       actualLength: actualCycleLength,
       predictedLength: this.predictedCycleLength
@@ -369,16 +360,19 @@ class PeriodRecord {
   }
 
   /**
-   * 获取预测准确性等级
+   * 获取预测准确性等级（基于差值）
    * @returns {string} 准确性等级
    */
   getPredictionAccuracyLevel() {
-    if (!this.predictionAccuracy) return 'unknown';
+    if (this.predictionDifference === null || this.predictionDifference === undefined) {
+      return 'unknown';
+    }
     
-    if (this.predictionAccuracy >= 90) return 'excellent';
-    if (this.predictionAccuracy >= 80) return 'good';
-    if (this.predictionAccuracy >= 60) return 'moderate';
-    return 'poor';
+    const absDifference = Math.abs(this.predictionDifference);
+    if (absDifference <= 1) return 'excellent'; // 差值1天以内
+    if (absDifference <= 3) return 'good';      // 差值3天以内  
+    if (absDifference <= 7) return 'moderate';  // 差值7天以内
+    return 'poor';                              // 差值超过7天
   }
 
   /**
