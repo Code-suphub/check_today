@@ -2030,7 +2030,7 @@ Page({
       
       // 选择导出方式
       wx.showActionSheet({
-        itemList: ['保存到本地文件', '复制到剪贴板'],
+        itemList: ['💾 保存到本地文件', '📋 复制到剪贴板'],
         success: async (res) => {
           if (res.tapIndex === 0) {
             // 使用全局工具类保存到文件
@@ -2164,31 +2164,40 @@ Page({
    */
   async onImportCSVData() {
     try {
-      wx.showModal({
-        title: '导入CSV数据',
-        content: '选择导入方式：\n\n📁 从聊天记录选择文件\n📋 从剪贴板粘贴数据\n\n格式要求：包含开始日期、结束日期等字段',
-        confirmText: '选择文件',
-        cancelText: '剪贴板',
-        success: async (res) => {
-          if (res.confirm) {
-            // 使用全局工具类选择文件
-            try {
-              const result = await DataExportImportUtils.selectAndImportCSV();
-              await this.processPeriodImportData(result.data);
-            } catch (error) {
-              if (error.message !== '用户取消') {
-                console.error('文件导入失败:', error);
-              }
-            }
-          } else {
-            // 从剪贴板导入
-            this.importFromClipboard();
-          }
-        }
-      });
+      // 显示导入方式选择弹窗（增加关闭按钮）
+      this.showImportOptionsModal();
     } catch (error) {
       console.error('导入数据失败:', error);
     }
+  },
+
+  /**
+   * 显示导入选项弹窗（按照导入格式，增加关闭按钮）
+   */
+  showImportOptionsModal() {
+    wx.showActionSheet({
+      itemList: ['📁 从聊天记录选择文件', '📋 从剪贴板粘贴数据'],
+      success: async (res) => {
+        if (res.tapIndex === 0) {
+          // 使用全局工具类选择文件
+          try {
+            const result = await DataExportImportUtils.selectAndImportCSV();
+            await this.processPeriodImportData(result.data);
+          } catch (error) {
+            if (error.message !== '用户取消') {
+              console.error('文件导入失败:', error);
+            }
+          }
+        } else if (res.tapIndex === 1) {
+          // 从剪贴板导入
+          this.importFromClipboard();
+        }
+      },
+      fail: () => {
+        // 用户取消了操作，这就是关闭按钮的效果
+        console.log('用户取消了导入操作');
+      }
+    });
   },
 
   /**
@@ -2196,8 +2205,8 @@ Page({
    */
   async importFromClipboard() {
     wx.showModal({
-      title: '从剪贴板导入',
-      content: '请确保已将CSV数据复制到剪贴板，然后点击确定开始解析。\n\n注意：导入将添加到现有数据中，建议先备份。',
+      title: '📋 从剪贴板导入',
+      content: '请确保已将CSV数据复制到剪贴板，然后点击开始解析。\n\n⚠️ 注意：导入将添加到现有数据中，建议先备份。\n\n格式示例：开始日期,结束日期,备注',
       confirmText: '开始解析',
       cancelText: '取消',
       success: (res) => {
@@ -2210,20 +2219,36 @@ Page({
               } catch (error) {
                 console.error('剪贴板数据解析失败:', error);
                 wx.showModal({
-                  title: '解析失败',
-                  content: `数据格式错误：${error.message}\n\n请检查CSV格式是否正确。`,
-                  showCancel: false
+                  title: '❌ 解析失败',
+                  content: `数据格式错误：${error.message}\n\n请检查CSV格式是否正确，确保包含必需的字段。`,
+                  confirmText: '重新尝试',
+                  cancelText: '关闭',
+                  success: (retryRes) => {
+                    if (retryRes.confirm) {
+                      // 重新尝试从剪贴板导入
+                      this.importFromClipboard();
+                    }
+                  }
                 });
               }
             },
             fail: () => {
-              wx.showToast({
-                title: '请先复制CSV数据到剪贴板',
-                icon: 'none'
+              wx.showModal({
+                title: '⚠️ 剪贴板为空',
+                content: '未检测到剪贴板数据，请先复制CSV数据到剪贴板。\n\n操作步骤：\n1. 打开包含CSV数据的文件或网页\n2. 选中并复制数据\n3. 返回本应用重新尝试',
+                confirmText: '重新尝试',
+                cancelText: '关闭',
+                success: (retryRes) => {
+                  if (retryRes.confirm) {
+                    // 重新尝试从剪贴板导入
+                    this.importFromClipboard();
+                  }
+                }
               });
             }
           });
         }
+        // 如果用户选择取消，则直接关闭，不执行任何操作
       }
     });
   },

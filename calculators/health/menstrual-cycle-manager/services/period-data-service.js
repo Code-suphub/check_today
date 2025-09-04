@@ -186,7 +186,7 @@ class PeriodDataService {
       // 首先尝试从实际记录的日期索引中获取
       const actualInfo = this.dateIndex.getDateInfo(date);
       if (actualInfo) {
-        console.log(`📊 从日期索引获取实际数据: ${date}`, actualInfo);
+        // console.log(`📊 从日期索引获取实际数据: ${date}`, actualInfo);
         return actualInfo;
       }
       
@@ -200,7 +200,7 @@ class PeriodDataService {
           dateInfo.isDashed = this.realtimeCalculator.isAfterToday(date);
         }
         
-        console.log(`📊 实时计算预测数据: ${date}`, dateInfo);
+        // console.log(`📊 实时计算预测数据: ${date}`, dateInfo);
         return dateInfo;
       }
       
@@ -270,7 +270,7 @@ class PeriodDataService {
       // 重新计算相邻周期（新经期的创建可能影响之前经期的阶段计算）
       await this.recalculateAdjacentPeriods(record);
       
-      console.log('开始经期记录成功:', record.toString());
+      // console.log('开始经期记录成功:', record.toString());
       return record;
       
     } catch (error) {
@@ -329,7 +329,7 @@ class PeriodDataService {
       // 重新计算相邻周期（经期结束可能影响相邻周期的阶段计算）
       await this.recalculateAdjacentPeriods(updatedRecord);
       
-      console.log('结束经期记录成功:', updatedRecord.toString());
+      // console.log('结束经期记录成功:', updatedRecord.toString());
       return updatedRecord;
       
     } catch (error) {
@@ -397,8 +397,8 @@ class PeriodDataService {
     // 计算阶段范围
     const phaseRanges = CyclePhase.calculatePhaseRanges(record, allRecords);
     
-    console.log(`更新日期索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
-    console.log('阶段范围:', phaseRanges);
+    // console.log(`更新日期索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
+    // console.log('阶段范围:', phaseRanges);
     
     // 先处理除排卵期外的其他阶段
     const phaseEntries = Object.entries(phaseRanges);
@@ -410,8 +410,8 @@ class PeriodDataService {
       if (range && range.start && range.end) {
         const dates = DateUtils.getDateRange(range.start, range.end);
         
-        console.log(`记录 ${record.id} - 阶段 ${phase} 日期范围:`, dates);
-        console.log(`记录 ${record.id} - 阶段 ${phase} 范围: ${range.start} 到 ${range.end}`);
+        // console.log(`记录 ${record.id} - 阶段 ${phase} 日期范围:`, dates);
+        // console.log(`记录 ${record.id} - 阶段 ${phase} 范围: ${range.start} 到 ${range.end}`);
         
         dates.forEach(date => {
           // 如果是排卵日，跳过，稍后单独处理
@@ -441,7 +441,7 @@ class PeriodDataService {
       if (range && range.start && range.end) {
         const dates = DateUtils.getDateRange(range.start, range.end);
         
-        console.log(`最后处理排卵期 ${phase} 日期范围:`, dates);
+        // console.log(`最后处理排卵期 ${phase} 日期范围:`, dates);
         
         dates.forEach(date => {
           const dayOfCycle = CyclePhase.calculateDayOfCycle(date, record.startDate);
@@ -467,12 +467,12 @@ class PeriodDataService {
    * 重建日期索引
    */
   async rebuildDateIndex() {
-    console.log('重建日期索引 - 开始');
+    // console.log('重建日期索引 - 开始');
     this.dateIndex.clear();
     
     // 获取所有记录
     const allRecords = this.getAllRecords();
-    console.log(`重建日期索引 - 处理 ${allRecords.length} 个记录`);
+    // console.log(`重建日期索引 - 处理 ${allRecords.length} 个记录`);
     
     // 为每个记录计算阶段范围并更新索引
     for (const record of allRecords) {
@@ -482,8 +482,8 @@ class PeriodDataService {
       // 计算阶段范围（传入所有记录）
       const phaseRanges = CyclePhase.calculatePhaseRanges(record, allRecords);
       
-      console.log(`重建索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
-      console.log('阶段范围:', phaseRanges);
+      // console.log(`重建索引 - 记录 ${record.id} (${record.startDate} 到 ${record.endDate})`);
+      // console.log('阶段范围:', phaseRanges);
       
       // 处理阶段范围（复用现有逻辑）
       await this.processPhaseRangesForRecord(record, phaseRanges);
@@ -533,7 +533,7 @@ class PeriodDataService {
       if (range && range.start && range.end) {
         const dates = DateUtils.getDateRange(range.start, range.end);
         
-        console.log(`处理排卵期 - 记录 ${record.id} - 阶段 ${phase}: ${range.start} 到 ${range.end}`);
+        // console.log(`处理排卵期 - 记录 ${record.id} - 阶段 ${phase}: ${range.start} 到 ${range.end}`);
         
         dates.forEach(date => {
           const dayOfCycle = CyclePhase.calculateDayOfCycle(date, record.startDate);
@@ -652,7 +652,7 @@ class PeriodDataService {
     // 更新日期索引
     await this.updateDateIndexForRecord(targetRecord);
     
-    console.log('排卵日设置成功:', date, '记录ID:', targetRecord.id);
+    // console.log('排卵日设置成功:', date, '记录ID:', targetRecord.id);
   }
 
   /**
@@ -675,7 +675,7 @@ class PeriodDataService {
     record.startDate = newStartDate;
     record.calculateDerivedProperties();
     
-    console.log(`修改经期开始: ${oldStartDate} -> ${newStartDate}`);
+    // console.log(`修改经期开始: ${oldStartDate} -> ${newStartDate}`);
     
     // 重新计算和保存
     await this.savePeriodRecords();
@@ -708,7 +708,7 @@ class PeriodDataService {
     record.endDate = newEndDate;
     record.calculateDerivedProperties();
     
-    console.log(`修改经期结束: ${oldEndDate} -> ${newEndDate}`);
+    // console.log(`修改经期结束: ${oldEndDate} -> ${newEndDate}`);
     
     // 重新计算和保存
     await this.savePeriodRecords();
@@ -747,7 +747,7 @@ class PeriodDataService {
     record.isOvulationManual = true;
     record.calculateDerivedProperties();
     
-    console.log(`修改排卵日: ${oldOvulationDate} -> ${newOvulationDate}`);
+    // console.log(`修改排卵日: ${oldOvulationDate} -> ${newOvulationDate}`);
     
     // 重新计算和保存
     await this.savePeriodRecords();
@@ -773,14 +773,14 @@ class PeriodDataService {
     // 重新计算前一个记录（如果存在）
     if (changedIndex > 0) {
       const previousRecord = allRecords[changedIndex - 1];
-      console.log('重新计算前一个周期:', previousRecord.id);
+      // console.log('重新计算前一个周期:', previousRecord.id);
       await this.updateDateIndexForRecord(previousRecord);
     }
     
     // 重新计算后一个记录（如果存在）
     if (changedIndex < allRecords.length - 1) {
       const nextRecord = allRecords[changedIndex + 1];
-      console.log('重新计算后一个周期:', nextRecord.id);
+      // console.log('重新计算后一个周期:', nextRecord.id);
       await this.updateDateIndexForRecord(nextRecord);
     }
   }
@@ -828,7 +828,7 @@ class PeriodDataService {
         this.savePeriodRecords(),
         this.saveDateIndex()
       ]);
-      console.log('所有数据保存成功');
+      // console.log('所有数据保存成功');
     } catch (error) {
       console.error('保存数据失败:', error);
       throw error;
@@ -844,11 +844,11 @@ class PeriodDataService {
     await this.ensureInitialized();
     
     try {
-      console.log(`🔮 触发智能预测 - 类型: ${triggerType}`);
+      // console.log(`🔮 触发智能预测 - 类型: ${triggerType}`);
       
       // 根据触发类型显示更详细的信息
       if (triggerType.includes('edit')) {
-        console.log(`📝 经期修改操作触发预测更新`);
+        // console.log(`📝 经期修改操作触发预测更新`);
       }
       
       // 获取所有历史经期记录（包括只有1条的情况）
@@ -857,7 +857,7 @@ class PeriodDataService {
         .sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
       
       if (allRecords.length === 0) {
-        console.log('无历史记录，跳过预测');
+        // console.log('无历史记录，跳过预测');
         return;
       }
       
@@ -875,7 +875,7 @@ class PeriodDataService {
         allRecords[allRecords.length - 1];
       
       if (!lastCompletedPeriod || !lastCompletedPeriod.endDate) {
-        console.log('没有已完成的经期记录，无法预测未来周期');
+        // console.log('没有已完成的经期记录，无法预测未来周期');
         return;
       }
       
@@ -890,8 +890,8 @@ class PeriodDataService {
         generatedAt: new Date().toISOString()
       });
       
-      console.log(`✅ 简单预测完成 - 周期长度: ${coreParams.cycleLength}天, 持续时间: ${coreParams.periodDuration}天, 置信度: ${Math.round(coreParams.confidence * 100)}%`);
-      console.log(`📅 生成 ${futureCycles.length} 个未来周期预测`);
+      // console.log(`✅ 简单预测完成 - 周期长度: ${coreParams.cycleLength}天, 持续时间: ${coreParams.periodDuration}天, 置信度: ${Math.round(coreParams.confidence * 100)}%`);
+      // console.log(`📅 生成 ${futureCycles.length} 个未来周期预测`);
       
     } catch (error) {
       console.error('智能预测触发失败:', error);
@@ -914,7 +914,7 @@ class PeriodDataService {
       }
     }
     
-    console.log(`清除了 ${predictedRecords.length} 条旧预测记录`);
+    // console.log(`清除了 ${predictedRecords.length} 条旧预测记录`);
     
     // 保存更改
     await this.savePeriodRecords();
@@ -928,7 +928,7 @@ class PeriodDataService {
   async clearPredictionDataForDate(date) {
     // 这里简单处理，实际上预测数据不在periodRecords中
     // 预测数据通过预测服务管理，当有新的实际记录时会自动重新生成预测
-    console.log('📅 清除日期预测数据:', date);
+    // console.log('📅 清除日期预测数据:', date);
     
     // 预测数据会在下次触发预测时自动更新，无需手动清除
   }
@@ -950,7 +950,7 @@ class PeriodDataService {
         version: '1.0'
       });
       
-      console.log('💾 预测数据保存成功');
+      // console.log('💾 预测数据保存成功');
     } catch (error) {
       console.error('💾 预测数据保存失败:', error);
     }
@@ -988,7 +988,7 @@ class PeriodDataService {
       const daysInMonth = new Date(parseInt(year), parseInt(monthStr), 0).getDate();
       const monthEnd = new Date(`${year}-${monthStr.padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`);
       
-      console.log(`🔍 生成 ${year}-${monthStr} 月份实时预测数据, 月份范围: ${monthStart.toISOString().split('T')[0]} 到 ${monthEnd.toISOString().split('T')[0]}`);
+      // console.log(`🔍 生成 ${year}-${monthStr} 月份实时预测数据, 月份范围: ${monthStart.toISOString().split('T')[0]} 到 ${monthEnd.toISOString().split('T')[0]}`);
       
       for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${monthStr.padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1004,7 +1004,7 @@ class PeriodDataService {
       // 检查并填补月初的空白期
       await this.fillMonthStartGaps(year, monthStr, actualRecords, phaseData);
       
-      console.log(`📊 ${year}-${monthStr} 实时预测结果: ${phaseData.size}个预测日期`);
+      // console.log(`📊 ${year}-${monthStr} 实时预测结果: ${phaseData.size}个预测日期`);
       
       return {
         yearMonth: `${year}-${monthStr}`,
@@ -1063,7 +1063,7 @@ class PeriodDataService {
     
     // 如果没有空白期，直接返回
     if (gapSegments.length === 0) {
-      console.log(`✅ ${year}-${month} 无空白期`);
+      // console.log(`✅ ${year}-${month} 无空白期`);
       return;
     }
     

@@ -499,13 +499,6 @@
   <!-- 设置页面 -->
   <view wx:if="{{currentTab === 'settings'}}" class="settings-page">
     
-    <!-- 页面标题 -->
-    <view class="settings-header">
-      <view class="settings-title-section">
-        <text class="settings-main-title">⚙️ 设置中心</text>
-        <text class="settings-sub-title">数据管理与个性化配置</text>
-      </view>
-    </view>
 
     <!-- 设置内容 -->
     <scroll-view class="settings-content" scroll-y>
@@ -517,40 +510,44 @@
           <text class="section-title">数据管理</text>
         </view>
         
-        <view class="settings-group">
+        <view class="data-management">
           <!-- 数据导出 -->
-          <view class="setting-item" bindtap="onExportCSVData">
-            <view class="setting-item-left">
-              <text class="setting-icon">📤</text>
-              <view class="setting-content">
-                <text class="setting-title">导出数据</text>
-                <text class="setting-desc">将经期记录导出为CSV文件</text>
-              </view>
+          <view class="data-action-item" bindtap="onExportCSVData">
+            <view class="action-icon export">📤</view>
+            <view class="action-info">
+              <text class="action-name">导出数据</text>
+              <text class="action-desc">将经期记录导出为CSV文件</text>
             </view>
-            <text class="setting-arrow">›</text>
+            <view class="action-arrow">›</view>
           </view>
           
           <!-- 数据导入 -->
-          <view class="setting-item" bindtap="onImportCSVData">
-            <view class="setting-item-left">
-              <text class="setting-icon">📥</text>
-              <view class="setting-content">
-                <text class="setting-title">导入数据</text>
-                <text class="setting-desc">从CSV文件导入经期记录</text>
-              </view>
+          <view class="data-action-item" bindtap="onImportCSVData">
+            <view class="action-icon import">📥</view>
+            <view class="action-info">
+              <text class="action-name">导入数据</text>
+              <text class="action-desc">从CSV文件导入经期记录</text>
             </view>
-            <text class="setting-arrow">›</text>
+            <view class="action-arrow">›</view>
           </view>
           
           <!-- 数据统计 -->
-          <view class="setting-item">
-            <view class="setting-item-left">
-              <text class="setting-icon">📊</text>
-              <view class="setting-content">
-                <text class="setting-title">数据统计</text>
-                <text class="setting-desc">共{{settingsData.totalRecords}}条记录，{{settingsData.totalDays}}天数据</text>
-              </view>
+          <view class="data-action-item">
+            <view class="action-icon stats">📊</view>
+            <view class="action-info">
+              <text class="action-name">数据统计</text>
+              <text class="action-desc">共{{settingsData.totalRecords}}条记录，{{settingsData.totalDays}}天数据</text>
             </view>
+          </view>
+          
+          <!-- 清除所有数据 -->
+          <view class="data-action-item danger" bindtap="onClearAllData">
+            <view class="action-icon clear">🗑️</view>
+            <view class="action-info">
+              <text class="action-name">清除所有数据</text>
+              <text class="action-desc">永久删除所有经期记录（不可恢复）</text>
+            </view>
+            <view class="action-arrow">›</view>
           </view>
         </view>
       </view>
@@ -589,36 +586,29 @@
         </view>
       </view>
 
-      <!-- 应用设置部分 -->
+      <!-- 关于应用 -->
       <view class="settings-section">
         <view class="section-header">
-          <text class="section-icon">🎛️</text>
-          <text class="section-title">应用设置</text>
+          <text class="section-icon">ℹ️</text>
+          <text class="section-title">关于应用</text>
         </view>
         
-        <view class="settings-group">
-          <!-- 清除所有数据 -->
-          <view class="setting-item danger" bindtap="onClearAllData">
-            <view class="setting-item-left">
-              <text class="setting-icon">🗑️</text>
-              <view class="setting-content">
-                <text class="setting-title">清除所有数据</text>
-                <text class="setting-desc">删除所有经期记录（不可恢复）</text>
-              </view>
-            </view>
-            <text class="setting-arrow">›</text>
+        <view class="about-info">
+          <view class="about-item">
+            <text class="about-label">应用名称</text>
+            <text class="about-value">经期管理器</text>
           </view>
-          
-          <!-- 关于应用 -->
-          <view class="setting-item" bindtap="onAboutApp">
-            <view class="setting-item-left">
-              <text class="setting-icon">ℹ️</text>
-              <view class="setting-content">
-                <text class="setting-title">关于应用</text>
-                <text class="setting-desc">版本信息与使用帮助</text>
-              </view>
-            </view>
-            <text class="setting-arrow">›</text>
+          <view class="about-item">
+            <text class="about-label">应用版本</text>
+            <text class="about-value">v1.0.0</text>
+          </view>
+          <view class="about-item">
+            <text class="about-label">开发者</text>
+            <text class="about-value">菜鸟入门</text>
+          </view>
+          <view class="about-item">
+            <text class="about-label">更新时间</text>
+            <text class="about-value">2025-09-04</text>
           </view>
         </view>
       </view>
