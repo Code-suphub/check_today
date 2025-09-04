@@ -213,5 +213,48 @@ module.exports = {
     fertile: '💕',
     safe: '💚',
     unknown: '❓'
+  },
+
+  // 避孕措施配置
+  contraception: {
+    // 避孕措施选项
+    options: [
+      { id: 0, name: '无措施', icon: '🚫', color: '#ef4444' },
+      { id: 1, name: '避孕套', icon: '🛡️', color: '#3b82f6' },
+      { id: 2, name: '短效避孕药', icon: '💊', color: '#8b5cf6' },
+      { id: 3, name: '长效避孕药', icon: '💉', color: '#06b6d4' },
+      { id: 4, name: '节育环', icon: '⭕', color: '#10b981' },
+      { id: 5, name: '体外射精', icon: '🔄', color: '#f59e0b' },
+      { id: 6, name: '安全期', icon: '📅', color: '#84cc16' },
+      { id: 7, name: '其他', icon: '❓', color: '#6b7280' }
+    ],
+
+    // 在日历上的展示配置
+    display: {
+      // 图标在日期单元格中的位置顺序：上左下右的顺序
+      positionOrder: ['top', 'left', 'bottom', 'right'],
+      
+      // 每个位置的图标大小
+      iconSize: {
+        top: 10,
+        left: 10,
+        bottom: 10,
+        right: 10
+      },
+      
+      // 图标的偏移位置（相对于单元格边缘的距离）
+      iconOffset: {
+        top: 2,
+        left: 2,
+        bottom: 2,
+        right: 2
+      },
+      
+      // 是否启用避孕措施展示
+      enabled: true,
+      
+      // 最多显示的避孕措施图标数量
+      maxIcons: 4
+    }
   }
 };

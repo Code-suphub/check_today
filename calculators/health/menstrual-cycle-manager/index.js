@@ -61,8 +61,6 @@ Page({
         totalDays: 0,
         averageFrequency: 0,
         contraceptionStats: {},
-        moodAverage: 0,
-        satisfactionAverage: 0,
         recentRecord: null
       }
     },
@@ -134,23 +132,14 @@ Page({
       selectedDate: '',
       dayRecords: [], // 当前选中日期的爱爱记录
       showRecordPanel: false, // 显示记录面板
-      showAddPanel: false, // 显示添加面板
+      showAddPanel: false, // 显示添加面板（下拉展开）
+      showEditPanel: false, // 显示编辑面板（弹窗）
+      showContraceptionDropdown: false, // 显示避孕方式下拉框
       editingRecord: null, // 正在编辑的记录
-      contraceptionOptions: [
-        { id: 0, name: '无措施', icon: '🚫', color: '#ef4444' },
-        { id: 1, name: '避孕套', icon: '🛡️', color: '#3b82f6' },
-        { id: 2, name: '短效避孕药', icon: '💊', color: '#8b5cf6' },
-        { id: 3, name: '长效避孕药', icon: '💉', color: '#06b6d4' },
-        { id: 4, name: '节育环', icon: '⭕', color: '#10b981' },
-        { id: 5, name: '体外射精', icon: '↩️', color: '#f59e0b' },
-        { id: 6, name: '安全期', icon: '📅', color: '#84cc16' },
-        { id: 7, name: '其他', icon: '❓', color: '#6b7280' }
-      ],
+      // 避孕措施配置 - 从 cycle-config.js 获取
+      contraceptionOptions: cycleConfig.contraception.options,
       newRecord: {
-        contraceptionId: 1,
-        note: '',
-        mood: 3,
-        satisfaction: 3
+        contraceptionId: 1
       }
     },
     
@@ -2470,7 +2459,13 @@ Page({
                 wx.showLoading({ title: '清除数据中...' });
                 
                 try {
+                  // 清除经期数据
                   await this.periodDataService.clearAllData();
+                  
+                  // 清除爱爱记录数据
+                  if (this.intimacyDataService) {
+                    await this.intimacyDataService.clearAllRecords();
+                  }
                   
                   wx.hideLoading();
                   wx.showToast({
@@ -2504,30 +2499,9 @@ Page({
    * 关于应用
    */
   onAboutApp() {
-    const appInfo = `📱 经期管理器 v1.0
-    
-🎯 功能特色：
-• 智能经期预测
-• 数据可视化分析
-• CSV导入导出
-• 完整数据备份
-
-💡 使用帮助：
-• 点击日历日期记录经期
-• 长按日期查看详细信息
-• 在数据分析中查看趋势
-• 定期备份重要数据
-
-📊 开发信息：
-• 支持版本：微信小程序
-• 数据存储：本地存储
-• 更新时间：${new Date().toLocaleDateString()}
-
-🎉 感谢使用经期管理器！`;
-    
     wx.showModal({
       title: '关于应用',
-      content: appInfo,
+      content: '📱 经期管理器 v1.0\n\n🎯 功能特色：\n• 智能经期预测\n• 数据可视化分析\n• CSV导入导出\n• 完整数据备份\n\n💡 使用帮助：\n• 点击日历日期记录经期\n• 长按日期查看详细信息\n• 在数据分析中查看趋势\n• 定期备份重要数据\n\n📊 开发信息：\n• 支持版本：微信小程序\n• 数据存储：本地存储\n• 更新时间：' + new Date().toLocaleDateString() + '\n\n🎉 感谢使用经期管理器！',
       showCancel: false,
       confirmText: '确定'
     });
@@ -2669,24 +2643,14 @@ Page({
       const stats = this.intimacyDataService.getStatistics(startDate, endDate);
       const recentRecord = this.intimacyDataService.getRecentRecord();
       
-      // 计算心情和满意度平均值
+      // 获取记录数据
       const records = this.intimacyDataService.getRecordsInRange(startDate, endDate);
-      let moodSum = 0, satisfactionSum = 0;
-      records.forEach(record => {
-        moodSum += record.mood;
-        satisfactionSum += record.satisfaction;
-      });
-      
-      const moodAverage = records.length > 0 ? Math.round((moodSum / records.length) * 10) / 10 : 0;
-      const satisfactionAverage = records.length > 0 ? Math.round((satisfactionSum / records.length) * 10) / 10 : 0;
       
       this.setData({
         'visualizationData.intimacyStats.totalRecords': stats.totalRecords,
         'visualizationData.intimacyStats.totalDays': stats.totalDays,
         'visualizationData.intimacyStats.averageFrequency': stats.averageFrequency,
         'visualizationData.intimacyStats.contraceptionStats': stats.contraceptionStats,
-        'visualizationData.intimacyStats.moodAverage': moodAverage,
-        'visualizationData.intimacyStats.satisfactionAverage': satisfactionAverage,
         'visualizationData.intimacyStats.recentRecord': recentRecord
       });
       
@@ -3408,7 +3372,14 @@ Page({
   /**
    * 显示爱爱记录面板
    */
-  showIntimacyPanel(date) {
+  showIntimacyPanel(event) {
+    const date = event.currentTarget.dataset.date || this.data.selectedDate;
+    if (!date) {
+      console.error('❌ 爱爱记录面板：未找到日期');
+      return;
+    }
+    
+    console.log('🔥 显示爱爱记录面板，日期:', date);
     this.setData({
       'intimacyData.selectedDate': date,
       'intimacyData.showRecordPanel': true
@@ -3423,6 +3394,8 @@ Page({
     this.setData({
       'intimacyData.showRecordPanel': false,
       'intimacyData.showAddPanel': false,
+      'intimacyData.showEditPanel': false,
+      'intimacyData.showContraceptionDropdown': false,
       'intimacyData.editingRecord': null
     });
   },
@@ -3447,6 +3420,20 @@ Page({
   },
 
   /**
+   * 切换添加爱爱记录面板（下拉展开）
+   */
+  toggleAddIntimacyPanel() {
+    const currentShow = this.data.intimacyData.showAddPanel;
+    this.setData({
+      'intimacyData.showAddPanel': !currentShow,
+      'intimacyData.editingRecord': null,
+      'intimacyData.newRecord': {
+        contraceptionId: 1
+      }
+    });
+  },
+
+  /**
    * 显示添加爱爱记录面板
    */
   showAddIntimacyPanel() {
@@ -3454,16 +3441,13 @@ Page({
       'intimacyData.showAddPanel': true,
       'intimacyData.editingRecord': null,
       'intimacyData.newRecord': {
-        contraceptionId: 1,
-        note: '',
-        mood: 3,
-        satisfaction: 3
+        contraceptionId: 1
       }
     });
   },
 
   /**
-   * 显示编辑爱爱记录面板
+   * 显示编辑爱爱记录面板（弹窗）
    */
   showEditIntimacyPanel(e) {
     const recordId = e.currentTarget.dataset.recordId;
@@ -3471,30 +3455,87 @@ Page({
     
     if (record) {
       this.setData({
-        'intimacyData.showAddPanel': true,
+        'intimacyData.showEditPanel': true,
         'intimacyData.editingRecord': record,
         'intimacyData.newRecord': {
-          contraceptionId: record.contraceptionId,
-          note: record.note,
-          mood: record.mood,
-          satisfaction: record.satisfaction
+          contraceptionId: record.contraceptionId
         }
       });
     }
   },
 
   /**
-   * 隐藏添加/编辑面板
+   * 隐藏添加面板
    */
   hideAddIntimacyPanel() {
     this.setData({
       'intimacyData.showAddPanel': false,
+      'intimacyData.showContraceptionDropdown': false,
       'intimacyData.editingRecord': null
     });
   },
 
   /**
+   * 隐藏编辑面板
+   */
+  hideEditIntimacyPanel() {
+    this.setData({
+      'intimacyData.showEditPanel': false,
+      'intimacyData.editingRecord': null
+    });
+  },
+
+  /**
+   * 切换避孕方式下拉框
+   */
+  toggleContraceptionDropdown() {
+    const currentShow = this.data.intimacyData.showContraceptionDropdown;
+    this.setData({
+      'intimacyData.showContraceptionDropdown': !currentShow
+    });
+    
+    // 如果是展开，检查是否需要调整方向
+    if (!currentShow) {
+      this.checkDropdownPosition();
+    }
+  },
+
+  /**
+   * 检查下拉框位置，避免超出屏幕
+   */
+  checkDropdownPosition() {
+    // 在小程序中，我们通过CSS媒体查询和样式来处理
+    // 这里主要是为了在需要时触发重新计算
+    const query = wx.createSelectorQuery();
+    query.select('.dropdown-container').boundingClientRect();
+    query.exec((res) => {
+      if (res[0]) {
+        const rect = res[0];
+        const windowHeight = wx.getSystemInfoSync().windowHeight;
+        const safeBottom = windowHeight - 100; // 预留100rpx安全距离
+        
+        // 如果下拉框会超出底部，可以通过类名控制向上展开
+        if (rect.bottom > safeBottom) {
+          // 这里可以通过设置特殊状态来控制样式
+          console.log('下拉框可能超出底部，建议向上展开');
+        }
+      }
+    });
+  },
+
+  /**
    * 选择避孕方式
+   */
+  selectContraception(e) {
+    const contraceptionId = parseInt(e.currentTarget.dataset.id);
+    this.setData({
+      'intimacyData.newRecord.contraceptionId': contraceptionId,
+      'intimacyData.showContraceptionDropdown': false
+    });
+  },
+
+  /**
+   * 原有的picker选择避孕方式（兼容）
    */
   onContraceptionChange(e) {
     const contraceptionId = parseInt(e.detail.value);
@@ -3503,34 +3544,6 @@ Page({
     });
   },
 
-  /**
-   * 心情评分改变
-   */
-  onMoodChange(e) {
-    const mood = parseInt(e.detail.value) + 1;
-    this.setData({
-      'intimacyData.newRecord.mood': mood
-    });
-  },
-
-  /**
-   * 满意度评分改变
-   */
-  onSatisfactionChange(e) {
-    const satisfaction = parseInt(e.detail.value) + 1;
-    this.setData({
-      'intimacyData.newRecord.satisfaction': satisfaction
-    });
-  },
-
-  /**
-   * 备注输入
-   */
-  onIntimacyNoteInput(e) {
-    this.setData({
-      'intimacyData.newRecord.note': e.detail.value
-    });
-  },
 
   /**
    * 保存爱爱记录
@@ -3541,10 +3554,7 @@ Page({
       
       const recordData = {
         date: selectedDate,
-        contraceptionId: newRecord.contraceptionId,
-        note: newRecord.note,
-        mood: newRecord.mood,
-        satisfaction: newRecord.satisfaction
+        contraceptionId: newRecord.contraceptionId
       };
 
       if (editingRecord) {

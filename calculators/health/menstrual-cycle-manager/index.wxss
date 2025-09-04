@@ -649,334 +649,6 @@
   gap: 25rpx;
 }
 
-/* 爱爱记录相关样式 */
-.intimacy-btn {
-  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
-  color: white;
-  font-weight: 500;
-}
-
-.intimacy-btn.disabled {
-  background: #f5f5f5;
-  color: #999;
-}
-
-/* 爱爱记录面板 */
-.intimacy-panel, .intimacy-add-panel {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-end;
-}
-
-.panel-mask {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.panel-content {
-  position: relative;
-  width: 100%;
-  max-height: 80vh;
-  background: white;
-  border-radius: 20rpx 20rpx 0 0;
-  overflow: hidden;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 30rpx;
-  background: #f8f9fa;
-  border-bottom: 1rpx solid #eee;
-}
-
-.panel-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333;
-}
-
-.panel-close {
-  font-size: 40rpx;
-  color: #666;
-  padding: 10rpx;
-}
-
-.panel-body {
-  padding: 30rpx;
-  max-height: 60vh;
-  overflow-y: auto;
-}
-
-/* 记录列表 */
-.records-list {
-  margin-bottom: 30rpx;
-}
-
-.record-item {
-  background: #f8f9fa;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 20rpx;
-  border-left: 6rpx solid #ff6b6b;
-}
-
-.record-main {
-  margin-bottom: 16rpx;
-}
-
-.record-info {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
-  margin-bottom: 12rpx;
-}
-
-.record-time {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
-}
-
-.record-contraception {
-  font-size: 26rpx;
-  color: #666;
-  background: white;
-  padding: 6rpx 12rpx;
-  border-radius: 12rpx;
-}
-
-.record-details {
-  display: flex;
-  gap: 30rpx;
-  margin-bottom: 12rpx;
-}
-
-.record-mood, .record-satisfaction {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.record-note {
-  font-size: 24rpx;
-  color: #888;
-  background: white;
-  padding: 12rpx;
-  border-radius: 8rpx;
-  margin-top: 8rpx;
-}
-
-.record-actions {
-  display: flex;
-  gap: 16rpx;
-  justify-content: flex-end;
-}
-
-.record-action-btn {
-  font-size: 24rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 16rpx;
-  border: none;
-  min-width: auto;
-}
-
-.record-action-btn.edit-btn {
-  background: #4dabf7;
-  color: white;
-}
-
-.record-action-btn.delete-btn {
-  background: #ff6b6b;
-  color: white;
-}
-
-/* 无记录提示 */
-.no-records {
-  text-align: center;
-  padding: 60rpx 0;
-}
-
-.no-records-text {
-  font-size: 28rpx;
-  color: #999;
-}
-
-/* 添加记录按钮 */
-.add-record-btn {
-  width: 100%;
-  background: linear-gradient(135deg, #ff6b6b, #ee5a52);
-  color: white;
-  border: none;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  font-size: 28rpx;
-  font-weight: 500;
-}
-
-/* 表单样式 */
-.form-item {
-  margin-bottom: 30rpx;
-}
-
-.form-label {
-  display: block;
-  font-size: 28rpx;
-  color: #333;
-  margin-bottom: 16rpx;
-  font-weight: 500;
-}
-
-.picker-display {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #f8f9fa;
-  border: 2rpx solid #e9ecef;
-  border-radius: 16rpx;
-  padding: 20rpx 24rpx;
-}
-
-.picker-text {
-  font-size: 28rpx;
-  color: #333;
-}
-
-.picker-arrow {
-  font-size: 24rpx;
-  color: #999;
-}
-
-.form-textarea {
-  width: 100%;
-  min-height: 120rpx;
-  background: #f8f9fa;
-  border: 2rpx solid #e9ecef;
-  border-radius: 16rpx;
-  padding: 20rpx;
-  font-size: 28rpx;
-  color: #333;
-  box-sizing: border-box;
-}
-
-.save-btn {
-  width: 100%;
-  background: linear-gradient(135deg, #51cf66, #40c057);
-  color: white;
-  border: none;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  font-size: 28rpx;
-  font-weight: 500;
-  margin-top: 30rpx;
-}
-
-/* 爱爱记录统计面板样式 */
-.intimacy-stats-panel {
-  margin-bottom: 40rpx;
-}
-
-.intimacy-stats-content {
-  padding: 30rpx;
-}
-
-.stats-section {
-  margin-bottom: 40rpx;
-}
-
-.stats-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 20rpx;
-  display: flex;
-  align-items: center;
-}
-
-.stats-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20rpx;
-}
-
-.stat-item {
-  flex: 1;
-  min-width: 200rpx;
-  background: #f8f9fa;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  text-align: center;
-  border-left: 6rpx solid #ff6b6b;
-}
-
-.stat-label {
-  display: block;
-  font-size: 24rpx;
-  color: #666;
-  margin-bottom: 8rpx;
-}
-
-.stat-value {
-  display: block;
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #ff6b6b;
-  margin-bottom: 4rpx;
-}
-
-.stat-unit {
-  font-size: 20rpx;
-  color: #999;
-}
-
-/* 最近记录样式 */
-.recent-record {
-  background: #f8f9fa;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  border-left: 6rpx solid #ff6b6b;
-}
-
-.recent-record-date {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 16rpx;
-}
-
-.recent-record-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20rpx;
-  margin-bottom: 12rpx;
-}
-
-.contraception-info, .mood-info, .satisfaction-info {
-  font-size: 24rpx;
-  color: #666;
-  background: white;
-  padding: 6rpx 12rpx;
-  border-radius: 12rpx;
-}
-
-.recent-record-note {
-  font-size: 24rpx;
-  color: #888;
-  background: white;
-  padding: 12rpx;
-  border-radius: 8rpx;
-  margin-top: 12rpx;
-}
-
 /* 设置页面样式 */
 .settings-page {
   background: #f5f6fa;
@@ -1280,6 +952,505 @@
   }
 }
 
+/* ==================== 爱爱记录面板样式 ==================== */
+
+/* 爱爱记录面板容器 */
+.intimacy-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+}
+
+.intimacy-add-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 面板背景遮罩 */
+.panel-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* 面板内容容器 */
+.panel-content {
+  position: relative;
+  background-color: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  width: 100%;
+  max-height: 80vh;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+}
+
+.intimacy-add-panel .panel-content {
+  border-radius: 24rpx;
+  max-height: 90vh;
+  width: 90%;
+  max-width: 600rpx;
+  animation: scaleIn 0.3s ease-out;
+}
+
+/* 面板头部 */
+.panel-header {
+  position: relative;
+  padding: 40rpx 40rpx 20rpx 40rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  text-align: center;
+}
+
+.panel-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.panel-close {
+  position: absolute;
+  top: 40rpx;
+  right: 40rpx;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  color: #999;
+  background-color: #f5f5f5;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.panel-close:active {
+  background-color: #e0e0e0;
+}
+
+/* 面板主体 */
+.panel-body {
+  padding: 40rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* 表单样式 */
+.form-item {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+/* 下拉框容器 */
+.dropdown-container {
+  position: relative;
+}
+
+/* 下拉框触发器 */
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  background-color: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 16rpx;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropdown-trigger:active {
+  background-color: #e9ecef;
+  border-color: #667eea;
+}
+
+/* 下拉选项列表 */
+.dropdown-options {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  border: 2rpx solid #e9ecef;
+  border-top: none;
+  border-radius: 0 0 16rpx 16rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  max-height: 240rpx;
+  overflow-y: auto;
+  z-index: 100;
+  animation: dropdownSlide 0.2s ease-out;
+}
+
+/* 当下拉框可能超出底部时，向上展开 */
+.dropdown-options.dropdown-up {
+  top: auto;
+  bottom: 100%;
+  border-top: 2rpx solid #e9ecef;
+  border-bottom: none;
+  border-radius: 16rpx 16rpx 0 0;
+  animation: dropdownSlideUp 0.2s ease-out;
+}
+
+/* 下拉选项容器，确保不会超出视窗 */
+.dropdown-container {
+  position: relative;
+}
+
+/* 为form-item添加样式确保下拉框有足够空间 */
+.form-item:last-child .dropdown-options {
+  max-height: 200rpx;
+}
+
+/* 下拉选项 */
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 32rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.dropdown-option:hover,
+.dropdown-option:active {
+  background-color: #f8f9fa;
+}
+
+.dropdown-option.selected {
+  background-color: #e8f2ff;
+  color: #667eea;
+}
+
+/* 选项内容 */
+.option-content {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex: 1;
+}
+
+.option-icon {
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.option-name {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.dropdown-option.selected .option-name {
+  color: #667eea;
+  font-weight: 600;
+}
+
+/* 选中标记 */
+.option-check {
+  font-size: 24rpx;
+  color: #667eea;
+  font-weight: bold;
+}
+
+/* Picker 样式（兼容） */
+.picker-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  background-color: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+  border-radius: 16rpx;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.picker-display:active {
+  background-color: #e9ecef;
+  border-color: #667eea;
+}
+
+.picker-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  flex: 1;
+}
+
+.picker-icon {
+  font-size: 32rpx;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.picker-name {
+  font-size: 28rpx;
+  color: #333;
+  text-align: left;
+  flex: 1;
+}
+
+.picker-text {
+  font-size: 28rpx;
+  color: #333;
+  flex: 1;
+}
+
+.picker-arrow {
+  font-size: 24rpx;
+  color: #999;
+  margin-left: 20rpx;
+}
+
+/* 记录列表样式 */
+.records-list {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  background-color: #f8f9fa;
+  border-radius: 16rpx;
+  border: 2rpx solid #e9ecef;
+}
+
+.record-info {
+  flex: 1;
+}
+
+.record-time {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.record-contraception {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.record-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.record-action-btn {
+  padding: 16rpx 24rpx;
+  font-size: 24rpx;
+  border-radius: 12rpx;
+  border: none;
+  cursor: pointer;
+}
+
+.edit-btn {
+  background-color: #667eea;
+  color: white;
+}
+
+.edit-btn:active {
+  background-color: #5a6fd8;
+}
+
+.delete-btn {
+  background-color: #ff6b6b;
+  color: white;
+}
+
+.delete-btn:active {
+  background-color: #ff5252;
+}
+
+/* 无记录提示 */
+.no-records {
+  text-align: center;
+  padding: 60rpx 40rpx;
+}
+
+.no-records-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 添加记录区域 */
+.add-record-section {
+  margin-top: 20rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background-color: #f8f9fa;
+  border: 2rpx solid #e9ecef;
+}
+
+/* 添加记录按钮 */
+.add-record-btn {
+  width: 100%;
+  padding: 32rpx;
+  background: #5a67d8 !important;
+  color: white !important;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  box-shadow: none;
+}
+
+.add-record-btn:active {
+  background: #4c51bf !important;
+  opacity: 1;
+}
+
+.add-btn-icon {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.add-btn-text {
+  font-size: 28rpx;
+}
+
+/* 添加记录表单（下拉展开） */
+.add-record-form {
+  padding: 40rpx;
+  background-color: #fff;
+  border-top: 2rpx solid #e9ecef;
+  animation: slideDown 0.3s ease-out;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* 表单按钮组 */
+.form-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 40rpx;
+}
+
+.form-actions .save-btn {
+  flex: 1;
+  margin-top: 0;
+}
+
+.form-actions .cancel-btn {
+  flex: 1;
+  padding: 32rpx;
+  background-color: #6c757d;
+  color: white;
+  font-size: 28rpx;
+  font-weight: 600;
+  border: none;
+  border-radius: 16rpx;
+}
+
+.form-actions .cancel-btn:active {
+  background-color: #5a6268;
+}
+
+/* 保存按钮 */
+.save-btn {
+  width: 100%;
+  padding: 32rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 32rpx;
+  font-weight: 600;
+  border: none;
+  border-radius: 16rpx;
+  margin-top: 40rpx;
+}
+
+.save-btn:active {
+  opacity: 0.8;
+}
+
+/* 动画效果 */
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 500rpx;
+    opacity: 1;
+  }
+}
+
+@keyframes dropdownSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* ==================== 暗黑模式支持 ==================== */
 @media (prefers-color-scheme: dark) {
   .menstrual-manager-page {
@@ -1292,5 +1463,71 @@
   
   .loading-spinner text {
     color: #ccc;
+  }
+  
+  /* 暗黑模式下的面板样式 */
+  .panel-content {
+    background-color: #2a2a2a;
+  }
+  
+  .panel-title,
+  .form-label,
+  .picker-text,
+  .record-time {
+    color: #fff;
+  }
+  
+  .picker-display,
+  .record-item {
+    background-color: #3a3a3a;
+    border-color: #4a4a4a;
+  }
+  
+  .picker-name,
+  .option-name {
+    color: #fff;
+  }
+  
+  .dropdown-options {
+    background-color: #3a3a3a;
+    border-color: #4a4a4a;
+  }
+  
+  .dropdown-option.selected {
+    background-color: #4a4a4a;
+    color: #667eea;
+  }
+  
+  .dropdown-option.selected .option-name {
+    color: #667eea;
+  }
+  
+  .dropdown-trigger {
+    background-color: #3a3a3a;
+    border-color: #4a4a4a;
+  }
+  
+  .panel-close {
+    background-color: #4a4a4a;
+    color: #ccc;
+  }
+  
+  /* 暗黑模式下的添加记录区域 */
+  .add-record-section {
+    background-color: #3a3a3a;
+    border-color: #4a4a4a;
+  }
+  
+  .add-record-form {
+    background-color: #2a2a2a;
+    border-color: #4a4a4a;
+  }
+  
+  .form-actions .cancel-btn {
+    background-color: #4a4a4a;
+  }
+  
+  .form-actions .cancel-btn:active {
+    background-color: #3a3a3a;
   }
 }

@@ -466,22 +466,6 @@
             </view>
           </view>
 
-          <!-- 满意度统计 -->
-          <view class="stats-section">
-            <view class="stats-title">💝 满意度分析</view>
-            <view class="stats-grid">
-              <view class="stat-item">
-                <text class="stat-label">平均心情</text>
-                <text class="stat-value">{{visualizationData.intimacyStats.moodAverage}}</text>
-                <text class="stat-unit">/5</text>
-              </view>
-              <view class="stat-item">
-                <text class="stat-label">平均满意度</text>
-                <text class="stat-value">{{visualizationData.intimacyStats.satisfactionAverage}}</text>
-                <text class="stat-unit">/5</text>
-              </view>
-            </view>
-          </view>
 
           <!-- 最近记录 -->
           <view wx:if="{{visualizationData.intimacyStats.recentRecord}}" class="stats-section">
@@ -495,11 +479,6 @@
                   {{intimacyData.contraceptionOptions[visualizationData.intimacyStats.recentRecord.contraceptionId].icon}} 
                   {{intimacyData.contraceptionOptions[visualizationData.intimacyStats.recentRecord.contraceptionId].name}}
                 </text>
-                <text class="mood-info">心情: {{visualizationData.intimacyStats.recentRecord.mood}}/5</text>
-                <text class="satisfaction-info">满意度: {{visualizationData.intimacyStats.recentRecord.satisfaction}}/5</text>
-              </view>
-              <view wx:if="{{visualizationData.intimacyStats.recentRecord.note}}" class="recent-record-note">
-                <text>备注: {{visualizationData.intimacyStats.recentRecord.note}}</text>
               </view>
             </view>
           </view>
@@ -668,13 +647,6 @@
                   {{intimacyData.contraceptionOptions[item.contraceptionId].name}}
                 </text>
               </view>
-              <view class="record-details">
-                <text class="record-mood">心情：{{item.mood}}/5</text>
-                <text class="record-satisfaction">满意度：{{item.satisfaction}}/5</text>
-              </view>
-              <view wx:if="{{item.note}}" class="record-note">
-                <text>备注：{{item.note}}</text>
-              </view>
             </view>
             <view class="record-actions">
               <button class="record-action-btn edit-btn" 
@@ -696,23 +668,65 @@
           <text class="no-records-text">该日期暂无记录</text>
         </view>
         
-        <!-- 添加记录按钮 -->
-        <button class="add-record-btn" bindtap="showAddIntimacyPanel">
-          + 添加记录
-        </button>
+        <!-- 添加记录区域 -->
+        <view class="add-record-section">
+          <button class="add-record-btn" bindtap="toggleAddIntimacyPanel">
+            <text class="add-btn-icon">{{intimacyData.showAddPanel ? '−' : '+'}}</text>
+            <text class="add-btn-text">{{intimacyData.showAddPanel ? '收起' : '添加记录'}}</text>
+          </button>
+          
+          <!-- 添加记录表单（下拉展开） -->
+          <view wx:if="{{intimacyData.showAddPanel}}" class="add-record-form">
+            <view class="form-item">
+              <text class="form-label">避孕方式</text>
+              <view class="dropdown-container">
+                <view class="dropdown-trigger" bindtap="toggleContraceptionDropdown">
+                  <view class="picker-content">
+                    <view class="picker-icon">
+                      {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].icon}}
+                    </view>
+                    <view class="picker-name">
+                      {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].name}}
+                    </view>
+                  </view>
+                  <text class="picker-arrow">{{intimacyData.showContraceptionDropdown ? '▲' : '▼'}}</text>
+                </view>
+                
+                <view wx:if="{{intimacyData.showContraceptionDropdown}}" class="dropdown-options">
+                  <view wx:for="{{intimacyData.contraceptionOptions}}" wx:key="id" 
+                        class="dropdown-option {{item.id === intimacyData.newRecord.contraceptionId ? 'selected' : ''}}"
+                        bindtap="selectContraception" data-id="{{item.id}}">
+                    <view class="option-content">
+                      <view class="option-icon">{{item.icon}}</view>
+                      <view class="option-name">{{item.name}}</view>
+                    </view>
+                    <view wx:if="{{item.id === intimacyData.newRecord.contraceptionId}}" class="option-check">✓</view>
+                  </view>
+                </view>
+              </view>
+            </view>
+            
+            <view class="form-actions">
+              <button class="save-btn" bindtap="saveIntimacyRecord">
+                {{intimacyData.editingRecord ? '更新记录' : '保存记录'}}
+              </button>
+              <button class="cancel-btn" bindtap="hideAddIntimacyPanel">
+                取消
+              </button>
+            </view>
+          </view>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 添加/编辑爱爱记录面板 -->
-  <view wx:if="{{intimacyData.showAddPanel}}" class="intimacy-add-panel">
-    <view class="panel-mask" bindtap="hideAddIntimacyPanel"></view>
+  <!-- 编辑爱爱记录面板（仅用于编辑） -->
+  <view wx:if="{{intimacyData.editingRecord && intimacyData.showEditPanel}}" class="intimacy-add-panel">
+    <view class="panel-mask" bindtap="hideEditIntimacyPanel"></view>
     <view class="panel-content">
       <view class="panel-header">
-        <text class="panel-title">
-          {{intimacyData.editingRecord ? '编辑' : '添加'}}爱爱记录
-        </text>
-        <text class="panel-close" bindtap="hideAddIntimacyPanel">✕</text>
+        <text class="panel-title">编辑爱爱记录</text>
+        <text class="panel-close" bindtap="hideEditIntimacyPanel">✕</text>
       </view>
       
       <view class="panel-body">
@@ -720,56 +734,37 @@
           <!-- 避孕方式选择 -->
           <view class="form-item">
             <text class="form-label">避孕方式</text>
-            <picker range="{{intimacyData.contraceptionOptions}}" 
-                    range-key="name" 
-                    value="{{intimacyData.newRecord.contraceptionId}}"
-                    bindchange="onContraceptionChange">
-              <view class="picker-display">
-                <text class="picker-text">
-                  {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].icon}} 
-                  {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].name}}
-                </text>
-                <text class="picker-arrow">▼</text>
+            <view class="dropdown-container">
+              <view class="dropdown-trigger" bindtap="toggleContraceptionDropdown">
+                <view class="picker-content">
+                  <view class="picker-icon">
+                    {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].icon}}
+                  </view>
+                  <view class="picker-name">
+                    {{intimacyData.contraceptionOptions[intimacyData.newRecord.contraceptionId].name}}
+                  </view>
+                </view>
+                <text class="picker-arrow">{{intimacyData.showContraceptionDropdown ? '▲' : '▼'}}</text>
               </view>
-            </picker>
+              
+              <view wx:if="{{intimacyData.showContraceptionDropdown}}" class="dropdown-options">
+                <view wx:for="{{intimacyData.contraceptionOptions}}" wx:key="id" 
+                      class="dropdown-option {{item.id === intimacyData.newRecord.contraceptionId ? 'selected' : ''}}"
+                      bindtap="selectContraception" data-id="{{item.id}}">
+                  <view class="option-content">
+                    <view class="option-icon">{{item.icon}}</view>
+                    <view class="option-name">{{item.name}}</view>
+                  </view>
+                  <view wx:if="{{item.id === intimacyData.newRecord.contraceptionId}}" class="option-check">✓</view>
+                </view>
+              </view>
+            </view>
           </view>
           
-          <!-- 心情评分 -->
-          <view class="form-item">
-            <text class="form-label">心情评分</text>
-            <slider min="1" max="5" step="1" 
-                    value="{{intimacyData.newRecord.mood}}"
-                    bindchange="onMoodChange"
-                    show-value
-                    activeColor="#ff6b6b"
-                    backgroundColor="#f0f0f0" />
+          <view class="form-actions">
+            <button class="save-btn" bindtap="saveIntimacyRecord">更新记录</button>
+            <button class="cancel-btn" bindtap="hideEditIntimacyPanel">取消</button>
           </view>
-          
-          <!-- 满意度评分 -->
-          <view class="form-item">
-            <text class="form-label">满意度评分</text>
-            <slider min="1" max="5" step="1" 
-                    value="{{intimacyData.newRecord.satisfaction}}"
-                    bindchange="onSatisfactionChange"
-                    show-value
-                    activeColor="#ff6b6b"
-                    backgroundColor="#f0f0f0" />
-          </view>
-          
-          <!-- 备注 -->
-          <view class="form-item">
-            <text class="form-label">备注</text>
-            <textarea class="form-textarea" 
-                      placeholder="可以记录一些特殊情况或感受..."
-                      value="{{intimacyData.newRecord.note}}"
-                      bindinput="onIntimacyNoteInput"
-                      maxlength="200" />
-          </view>
-          
-          <!-- 保存按钮 -->
-          <button class="save-btn" bindtap="saveIntimacyRecord">
-            {{intimacyData.editingRecord ? '更新记录' : '保存记录'}}
-          </button>
         </form>
       </view>
     </view>

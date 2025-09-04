@@ -31,8 +31,17 @@
         <text class="phase-icon">{{item.phaseIcon}}</text>
       </view>
       
-      <!-- 爱爱记录标识 -->
-      <view wx:if="{{item.hasIntimacyRecord}}" class="intimacy-marker">
+      <!-- 避孕措施图标 -->
+      <view wx:if="{{item.contraceptionIcons.length > 0}}" class="contraception-icons">
+        <view wx:for="{{item.contraceptionIcons}}" wx:key="contraceptionId"
+              class="contraception-icon contraception-{{item.position}}"
+              style="color: {{item.color}}; font-size: {{item.size}}rpx;">
+          {{item.icon}}
+        </view>
+      </view>
+      
+      <!-- 爱爱记录数量标识（如果有多条记录但没有避孕措施图标时显示） -->
+      <view wx:if="{{item.hasIntimacyRecord && item.contraceptionIcons.length === 0}}" class="intimacy-marker">
         <text class="intimacy-icon">🔥</text>
         <text wx:if="{{item.intimacyRecordCount > 1}}" class="intimacy-count">{{item.intimacyRecordCount}}</text>
       </view>

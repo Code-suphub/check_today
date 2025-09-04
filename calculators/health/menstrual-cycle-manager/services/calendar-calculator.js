@@ -3,6 +3,7 @@
 
 const DateUtils = require('../utils/date-utils');
 const CyclePhase = require('../models/cycle-phase');
+const cycleConfig = require('../config/cycle-config');
 
 /**
  * 日历计算器类
@@ -57,6 +58,9 @@ class CalendarCalculator {
         // 检查该日期是否有爱爱记录
         const dayIntimacyRecords = intimacyRecords.filter(r => r.date === day.date);
         const hasIntimacyRecord = dayIntimacyRecords.length > 0;
+        
+        // 生成避孕措施图标展示数据
+        const contraceptionIcons = this.generateContraceptionIcons(dayIntimacyRecords);
 
         return {
           ...day,
@@ -70,6 +74,7 @@ class CalendarCalculator {
           // 爱爱记录相关
           hasIntimacyRecord: hasIntimacyRecord,
           intimacyRecordCount: dayIntimacyRecords.length,
+          contraceptionIcons: contraceptionIcons,
           
           // 视觉样式（根据图例显示状态调整）
           backgroundColor: isPhaseVisible ? colors.background : 'transparent',
@@ -235,6 +240,50 @@ class CalendarCalculator {
     
     const recordDate = new Date(record.startDate);
     return recordDate.getFullYear() === year && (recordDate.getMonth() + 1) === month;
+  }
+
+  /**
+   * 生成避孕措施图标展示数据
+   * @param {IntimacyRecord[]} intimacyRecords 当天的爱爱记录
+   * @returns {Array} 图标展示数组
+   */
+  generateContraceptionIcons(intimacyRecords) {
+    if (!intimacyRecords || intimacyRecords.length === 0) {
+      return [];
+    }
+
+    const config = cycleConfig.contraception;
+    if (!config || !config.display.enabled) {
+      return [];
+    }
+
+    // 获取所有避孕措施ID
+    const contraceptionIds = intimacyRecords
+      .map(record => record.contraceptionId)
+      .filter((id, index, self) => self.indexOf(id) === index); // 去重
+
+    // 生成图标展示数据
+    const icons = contraceptionIds
+      .slice(0, config.display.maxIcons) // 限制最大显示数量
+      .map((contraceptionId, index) => {
+        const option = config.options.find(opt => opt.id === contraceptionId);
+        if (!option) return null;
+
+        const position = config.display.positionOrder[index % config.display.positionOrder.length];
+        
+        return {
+          contraceptionId: contraceptionId,
+          icon: option.icon,
+          color: option.color,
+          name: option.name,
+          position: position,
+          size: config.display.iconSize[position] || 10,
+          offset: config.display.iconOffset[position] || 2
+        };
+      })
+      .filter(icon => icon !== null);
+
+    return icons;
   }
 
   /**

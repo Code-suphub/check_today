@@ -6,101 +6,71 @@ const IntimacyRecord = require('../models/intimacy-record');
 class IntimacyDataService {
   constructor() {
     this.storageKey = 'menstrual_intimacy_records';
-    this.records = new Map(); // date -> IntimacyRecord[]
-    this.initialized = false;
-  }
-
-  /**
-   * 初始化服务
-   */
-  async initialize() {
-    if (this.initialized) return;
-
-    try {
-      await this.loadFromStorage();
-      this.initialized = true;
-      console.log('🔥 爱爱记录服务初始化完成');
-    } catch (error) {
-      console.error('❌ 爱爱记录服务初始化失败:', error);
-      throw error;
-    }
+    this.isInitialized = false;
+    this.records = [];
   }
 
   /**
    * 确保服务已初始化
    */
   async ensureInitialized() {
-    if (!this.initialized) {
-      await this.initialize();
+    if (!this.isInitialized) {
+      await this.loadRecords();
+      this.isInitialized = true;
     }
   }
 
   /**
-   * 从存储中加载数据
+   * 从本地存储加载记录
    */
-  async loadFromStorage() {
+  async loadRecords() {
     try {
-      const storedData = wx.getStorageSync(this.storageKey) || {};
-      this.records.clear();
-
-      Object.keys(storedData).forEach(date => {
-        const dayRecords = storedData[date].map(recordData => 
-          IntimacyRecord.fromStorage(recordData)
-        );
-        this.records.set(date, dayRecords);
-      });
-
-      console.log(`📥 加载了 ${this.records.size} 天的爱爱记录`);
+      const recordsStr = wx.getStorageSync(this.storageKey);
+      if (recordsStr) {
+        const recordsData = JSON.parse(recordsStr);
+        this.records = recordsData.map(data => IntimacyRecord.fromStorage(data));
+        console.log('📚 加载爱爱记录成功:', this.records.length, '条记录');
+      } else {
+        this.records = [];
+        console.log('📚 未找到爱爱记录，初始化为空数组');
+      }
     } catch (error) {
-      console.error('❌ 从存储加载爱爱记录失败:', error);
-      this.records.clear();
+      console.error('❌ 加载爱爱记录失败:', error);
+      this.records = [];
     }
   }
 
   /**
-   * 保存数据到存储
+   * 保存记录到本地存储
    */
-  async saveToStorage() {
+  async saveRecords() {
     try {
-      const storageData = {};
-      
-      this.records.forEach((dayRecords, date) => {
-        if (dayRecords && dayRecords.length > 0) {
-          storageData[date] = dayRecords.map(record => record.toStorage());
-        }
-      });
-
-      wx.setStorageSync(this.storageKey, storageData);
-      console.log(`💾 保存了 ${Object.keys(storageData).length} 天的爱爱记录`);
+      const recordsData = this.records.map(record => record.toStorage());
+      wx.setStorageSync(this.storageKey, JSON.stringify(recordsData));
+      console.log('💾 保存了', this.records.length, '条爱爱记录');
+      return true;
     } catch (error) {
-      console.error('❌ 保存爱爱记录到存储失败:', error);
-      throw error;
+      console.error('❌ 保存爱爱记录失败:', error);
+      return false;
     }
   }
 
   /**
-   * 添加爱爱记录
+   * 添加新记录
    */
   async addRecord(recordData) {
-    await this.ensureInitialized();
-
     try {
       const record = new IntimacyRecord(recordData);
       const validation = record.validate();
-
+      
       if (!validation.isValid) {
-        throw new Error(`记录验证失败: ${validation.errors.join(', ')}`);
+        throw new Error('记录数据验证失败: ' + validation.errors.join(', '));
       }
 
-      const date = record.date;
-      if (!this.records.has(date)) {
-        this.records.set(date, []);
-      }
-
-      this.records.get(date).push(record);
-      await this.saveToStorage();
-
-      console.log(`✅ 添加爱爱记录成功: ${date} ${record.time}`);
+      this.records.push(record);
+      await this.saveRecords();
+      
+      console.log('✅ 添加爱爱记录成功:', record, new Date().toLocaleTimeString());
       return record;
     } catch (error) {
       console.error('❌ 添加爱爱记录失败:', error);
@@ -109,39 +79,26 @@ class IntimacyDataService {
   }
 
   /**
-   * 更新爱爱记录
+   * 更新记录
    */
-  async updateRecord(recordId, updateData) {
-    await this.ensureInitialized();
-
+  async updateRecord(recordId, recordData) {
     try {
-      let targetRecord = null;
-      let targetDate = null;
-
-      // 查找目标记录
-      for (const [date, dayRecords] of this.records.entries()) {
-        const record = dayRecords.find(r => r.id === recordId);
-        if (record) {
-          targetRecord = record;
-          targetDate = date;
-          break;
-        }
+      const record = this.records.find(r => r.id === recordId);
+      if (!record) {
+        throw new Error('未找到要更新的记录');
       }
 
-      if (!targetRecord) {
-        throw new Error(`未找到ID为 ${recordId} 的记录`);
-      }
-
-      targetRecord.update(updateData);
-      const validation = targetRecord.validate();
-
+      record.update(recordData);
+      const validation = record.validate();
+      
       if (!validation.isValid) {
-        throw new Error(`记录验证失败: ${validation.errors.join(', ')}`);
+        throw new Error('记录数据验证失败: ' + validation.errors.join(', '));
       }
 
-      await this.saveToStorage();
-      console.log(`✅ 更新爱爱记录成功: ${recordId}`);
-      return targetRecord;
+      await this.saveRecords();
+      
+      console.log('✅ 更新爱爱记录成功:', record.id);
+      return record;
     } catch (error) {
       console.error('❌ 更新爱爱记录失败:', error);
       throw error;
@@ -149,35 +106,19 @@ class IntimacyDataService {
   }
 
   /**
-   * 删除爱爱记录
+   * 删除记录
    */
   async deleteRecord(recordId) {
-    await this.ensureInitialized();
-
     try {
-      let deleted = false;
-
-      for (const [date, dayRecords] of this.records.entries()) {
-        const index = dayRecords.findIndex(r => r.id === recordId);
-        if (index !== -1) {
-          dayRecords.splice(index, 1);
-          
-          // 如果该日期没有记录了，删除该日期条目
-          if (dayRecords.length === 0) {
-            this.records.delete(date);
-          }
-          
-          deleted = true;
-          break;
-        }
+      const index = this.records.findIndex(r => r.id === recordId);
+      if (index === -1) {
+        throw new Error('未找到要删除的记录');
       }
 
-      if (!deleted) {
-        throw new Error(`未找到ID为 ${recordId} 的记录`);
-      }
-
-      await this.saveToStorage();
-      console.log(`✅ 删除爱爱记录成功: ${recordId}`);
+      this.records.splice(index, 1);
+      await this.saveRecords();
+      
+      console.log('✅ 删除爱爱记录成功:', recordId);
       return true;
     } catch (error) {
       console.error('❌ 删除爱爱记录失败:', error);
@@ -186,126 +127,73 @@ class IntimacyDataService {
   }
 
   /**
-   * 获取指定日期的爱爱记录
+   * 获取指定日期的记录
    */
   getRecordsByDate(date) {
-    this.ensureInitialized();
-    return this.records.get(date) || [];
+    return this.records.filter(r => r.date === date);
   }
 
   /**
-   * 获取日期范围内的爱爱记录
+   * 获取日期范围内的记录
    */
   getRecordsInRange(startDate, endDate) {
-    this.ensureInitialized();
-    
-    const result = [];
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    for (const [date, dayRecords] of this.records.entries()) {
-      const recordDate = new Date(date);
-      if (recordDate >= start && recordDate <= end) {
-        result.push(...dayRecords);
-      }
-    }
-
-    return result.sort((a, b) => new Date(a.date) - new Date(b.date));
+    return this.records.filter(r => r.date >= startDate && r.date <= endDate);
   }
 
   /**
-   * 获取所有爱爱记录
+   * 获取最近的记录
    */
-  getAllRecords() {
-    this.ensureInitialized();
-    
-    const allRecords = [];
-    this.records.forEach(dayRecords => {
-      allRecords.push(...dayRecords);
+  getRecentRecord() {
+    if (this.records.length === 0) return null;
+    return this.records.reduce((recent, record) => {
+      return record.timestamp > recent.timestamp ? record : recent;
     });
-
-    return allRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
   }
 
   /**
-   * 获取记录统计信息
+   * 获取统计数据
    */
   getStatistics(startDate, endDate) {
-    const records = startDate && endDate 
-      ? this.getRecordsInRange(startDate, endDate)
-      : this.getAllRecords();
-
-    if (records.length === 0) {
+    const rangeRecords = this.getRecordsInRange(startDate, endDate);
+    
+    if (rangeRecords.length === 0) {
       return {
         totalRecords: 0,
         totalDays: 0,
         averageFrequency: 0,
-        contraceptionStats: {},
-        moodStats: {},
-        satisfactionStats: {}
+        contraceptionStats: {}
       };
     }
 
-    // 统计避孕方式
+    // 计算涉及的天数
+    const uniqueDates = [...new Set(rangeRecords.map(r => r.date))];
+    
+    // 计算避孕方式统计
     const contraceptionStats = {};
-    records.forEach(record => {
+    rangeRecords.forEach(record => {
       const id = record.contraceptionId;
       contraceptionStats[id] = (contraceptionStats[id] || 0) + 1;
     });
 
-    // 统计心情
-    const moodStats = {};
-    records.forEach(record => {
-      const mood = record.mood;
-      moodStats[mood] = (moodStats[mood] || 0) + 1;
-    });
-
-    // 统计满意度
-    const satisfactionStats = {};
-    records.forEach(record => {
-      const satisfaction = record.satisfaction;
-      satisfactionStats[satisfaction] = (satisfactionStats[satisfaction] || 0) + 1;
-    });
-
-    // 计算涉及的天数
-    const uniqueDates = new Set(records.map(r => r.date));
-    const totalDays = uniqueDates.size;
-
-    // 计算平均频率（每月）
-    const firstRecord = records[0];
-    const lastRecord = records[records.length - 1];
-    const daysDiff = Math.max(1, 
-      Math.ceil((new Date(lastRecord.date) - new Date(firstRecord.date)) / (1000 * 60 * 60 * 24))
-    );
-    const averageFrequency = Math.round((records.length / daysDiff) * 30 * 10) / 10;
+    // 计算日期范围
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end - start);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
     return {
-      totalRecords: records.length,
-      totalDays,
-      averageFrequency,
-      contraceptionStats,
-      moodStats,
-      satisfactionStats,
-      dateRange: {
-        start: firstRecord.date,
-        end: lastRecord.date
-      }
+      totalRecords: rangeRecords.length,
+      totalDays: uniqueDates.length,
+      averageFrequency: rangeRecords.length / diffDays * 7, // 每周频率
+      contraceptionStats
     };
   }
 
   /**
-   * 检查指定日期是否有爱爱记录
+   * 获取所有记录
    */
-  hasRecordsOnDate(date) {
-    return this.getRecordsByDate(date).length > 0;
-  }
-
-  /**
-   * 获取最近的爱爱记录
-   */
-  getRecentRecord() {
-    const allRecords = this.getAllRecords();
-    return allRecords.length > 0 ? allRecords[allRecords.length - 1] : null;
+  getAllRecords() {
+    return [...this.records];
   }
 
   /**
@@ -313,52 +201,42 @@ class IntimacyDataService {
    */
   async clearAllRecords() {
     try {
-      this.records.clear();
-      wx.removeStorageSync(this.storageKey);
+      this.records = [];
+      await this.saveRecords();
       console.log('✅ 清空所有爱爱记录成功');
       return true;
     } catch (error) {
       console.error('❌ 清空爱爱记录失败:', error);
-      throw error;
+      return false;
     }
   }
 
   /**
-   * 导出数据
+   * 导出记录数据
    */
-  exportData() {
-    const exportData = {};
-    this.records.forEach((dayRecords, date) => {
-      exportData[date] = dayRecords.map(record => record.toStorage());
-    });
-
-    return {
-      version: '1.0',
-      exportTime: new Date().toISOString(),
-      data: exportData
-    };
+  exportRecords() {
+    return this.records.map(record => record.toStorage());
   }
 
   /**
-   * 导入数据
+   * 导入记录数据
    */
-  async importData(importData) {
+  async importRecords(recordsData) {
     try {
-      if (!importData.data) {
-        throw new Error('导入数据格式错误');
+      const records = recordsData.map(data => IntimacyRecord.fromStorage(data));
+      
+      // 验证所有记录
+      for (const record of records) {
+        const validation = record.validate();
+        if (!validation.isValid) {
+          throw new Error(`记录 ${record.id} 验证失败: ${validation.errors.join(', ')}`);
+        }
       }
 
-      this.records.clear();
+      this.records = records;
+      await this.saveRecords();
       
-      Object.keys(importData.data).forEach(date => {
-        const dayRecords = importData.data[date].map(recordData => 
-          IntimacyRecord.fromStorage(recordData)
-        );
-        this.records.set(date, dayRecords);
-      });
-
-      await this.saveToStorage();
-      console.log('✅ 导入爱爱记录成功');
+      console.log('✅ 导入爱爱记录成功:', records.length, '条');
       return true;
     } catch (error) {
       console.error('❌ 导入爱爱记录失败:', error);

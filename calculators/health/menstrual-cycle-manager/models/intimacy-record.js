@@ -8,9 +8,6 @@ class IntimacyRecord {
     this.time = data.time || this.formatTime(new Date());
     this.timestamp = data.timestamp || Date.now();
     this.contraceptionId = data.contraceptionId || 0; // 避孕方式ID
-    this.note = data.note || ''; // 备注
-    this.mood = data.mood || 3; // 心情评分 1-5
-    this.satisfaction = data.satisfaction || 3; // 满意度评分 1-5
     this.createdAt = data.createdAt || Date.now();
     this.updatedAt = data.updatedAt || Date.now();
   }
@@ -61,33 +58,6 @@ class IntimacyRecord {
     return option ? option.name : '未选择';
   }
 
-  /**
-   * 获取心情描述
-   */
-  getMoodDescription() {
-    const moodMap = {
-      1: '很差',
-      2: '一般',
-      3: '正常',
-      4: '很好',
-      5: '极好'
-    };
-    return moodMap[this.mood] || '正常';
-  }
-
-  /**
-   * 获取满意度描述
-   */
-  getSatisfactionDescription() {
-    const satisfactionMap = {
-      1: '很不满意',
-      2: '不满意',
-      3: '一般',
-      4: '满意',
-      5: '很满意'
-    };
-    return satisfactionMap[this.satisfaction] || '一般';
-  }
 
   /**
    * 转换为存储格式
@@ -99,9 +69,6 @@ class IntimacyRecord {
       time: this.time,
       timestamp: this.timestamp,
       contraceptionId: this.contraceptionId,
-      note: this.note,
-      mood: this.mood,
-      satisfaction: this.satisfaction,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
@@ -132,14 +99,6 @@ class IntimacyRecord {
       errors.push('避孕方式选择无效');
     }
 
-    if (this.mood < 1 || this.mood > 5) {
-      errors.push('心情评分必须在1-5之间');
-    }
-
-    if (this.satisfaction < 1 || this.satisfaction > 5) {
-      errors.push('满意度评分必须在1-5之间');
-    }
-
     return {
       isValid: errors.length === 0,
       errors
@@ -154,10 +113,7 @@ class IntimacyRecord {
       id: this.id,
       date: this.date,
       time: this.time,
-      contraceptionName: this.getContraceptionName(contraceptionOptions),
-      moodDescription: this.getMoodDescription(),
-      satisfactionDescription: this.getSatisfactionDescription(),
-      hasNote: !!this.note
+      contraceptionName: this.getContraceptionName(contraceptionOptions)
     };
   }
 }

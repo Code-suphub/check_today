@@ -204,16 +204,6 @@ class PeriodDataService {
         return dateInfo;
       }
       
-      // 如果实时计算器返回null（如早于最早实际经期），尝试从月份预测数据中获取
-      const yearMonth = date.substring(0, 7); // YYYY-MM格式
-      const monthPredictionData = await this.getMonthPredictionData(yearMonth);
-      const gapFilledInfo = monthPredictionData.phaseData.get(date);
-      
-      if (gapFilledInfo) {
-        console.log(`📊 从空白期填补获取数据: ${date}`, gapFilledInfo);
-        return gapFilledInfo;
-      }
-      
       return null;
     } catch (error) {
       console.error('获取日期周期信息失败:', error);
