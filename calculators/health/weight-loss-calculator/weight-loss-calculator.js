@@ -5,6 +5,7 @@
 
 const { calculateHealthMetrics, getHealthAdvice, calculateCalorieNeeds } = require('./services/health-calculator.js');
 const reportMockData = require("./data/report-mock-data");
+const DataExportImportUtils = require('../../../utils/data-export-import-utils');
 
 Page({
   data: {
@@ -1914,268 +1915,75 @@ Page({
     return '';
   },
 
-  // 生成CSV文件并打开
-  generateCSVFile(data, exportTypes) {
-    if (data.length === 0) {
-      wx.showToast({
-        title: '没有可导出的数据',
-        icon: 'none'
-      });
-      return;
-    }
-
-    // 获取所有可能的列
-    const allColumns = new Set();
-    data.forEach(row => {
-      Object.keys(row).forEach(key => allColumns.add(key));
-    });
-    
-    const columns = Array.from(allColumns);
-    
-    // 生成CSV头部
-    const csvHeader = columns.join(',');
-    
-    // 生成CSV数据行
-    const csvRows = data.map(row => {
-      return columns.map(col => {
-        const value = row[col] || '';
-        // 如果包含逗号或换行符，需要用双引号包围
-        if (value.toString().includes(',') || value.toString().includes('\n')) {
-          return `"${value.toString().replace(/"/g, '""')}"`;
-        }
-        return value;
-      }).join(',');
-    });
-    
-    const csv = [csvHeader, ...csvRows].join('\n');
-    
-    // 生成文件名
-    const dateStr = new Date().toISOString().split('T')[0];
-    const typeStr = exportTypes.join('_');
-    const fileName = `健康数据_${typeStr}_${dateStr}.csv`;
-    
-    // 写入文件
-    const fs = wx.getFileSystemManager();
-    const filePath = `${wx.env.USER_DATA_PATH}/${fileName}`;
-    
+  // 生成CSV文件并打开（使用全局工具类）
+  async generateCSVFile(data, exportTypes) {
     try {
-      fs.writeFileSync(filePath, '\uFEFF' + csv, 'utf8'); // BOM 防止中文乱码
+      const typeStr = exportTypes.join('_');
+      const fileName = `健康数据_${typeStr}`;
       
-      // 打开文件
-      wx.openDocument({
-        filePath,
-        fileType: 'csv',
-        success: () => {
-          wx.showToast({
-            title: '导出成功',
-            icon: 'success'
-          });
-        },
-        fail: (err) => {
-          console.error('打开文件失败:', err);
-          wx.showModal({
-            title: '导出成功',
-            content: `文件已保存到:\n${filePath}\n\n共导出 ${data.length} 条记录`,
-            showCancel: false
-          });
-        }
+      await DataExportImportUtils.exportToCSV(data, fileName);
+      
+      // 关闭导出弹窗
+      this.setData({
+        showExportModal: false
       });
+      
+      console.log('✅ 数据导出完成:', { recordCount: data.length, types: exportTypes });
       
     } catch (error) {
-      console.error('文件写入失败:', error);
+      console.error('❌ 导出数据失败:', error);
       wx.showToast({
-        title: '文件生成失败',
+        title: '导出失败',
         icon: 'error'
       });
     }
   },
 
-  // 导入数据
-  onImportData() {
-    // 直接使用聊天记录选择，微信小程序不支持文件管理器选择
-    wx.showModal({
-      title: '导入CSV数据',
-      content: '请按以下步骤导入您的健康数据：\n\n1. 📁 将CSV文件发送到微信聊天中\n2. ✅ 点击“开始选择”按钮\n3. 🔍 在文件列表中选择CSV文件\n\n💡 支持数据类型：食物记录、运动记录、体重记录、身体维度',
-      confirmText: '开始选择',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          this.chooseFromMessages();
-        }
-      }
-    });
-  },
-
-  // 从聊天记录选择文件
-  chooseFromMessages() {
-    // 检查是否支持 wx.chooseMessageFile
-    if (typeof wx.chooseMessageFile === 'function') {
-      wx.chooseMessageFile({
-        count: 1,
-        type: 'file',
-        extension: ['csv'],
-        success: (res) => {
-          const file = res.tempFiles[0];
-          console.log('💬 从聊天记录选择文件:', file);
-          
-          if (!file.name.toLowerCase().endsWith('.csv')) {
-            wx.showToast({
-              title: '请选择CSV文件',
-              icon: 'none'
-            });
-            return;
-          }
-          
-          this.readAndImportCSV(file.path);
-        },
-        fail: (err) => {
-          // 用户取消不显示错误
-          if (err.errMsg !== 'chooseMessageFile:fail cancel') {
-            console.error('从聊天记录选择失败:', err);
-            this.showImportHelp();
-          }
-        }
-      });
-    } else {
-      wx.showModal({
-        title: '功能不支持',
-        content: '当前微信版本不支持从聊天记录选择文件，请更新微信到最新版本。',
-        showCancel: false
-      });
-    }
-  },
-
-  // 验证并导入文件
-  validateAndImportFile(filePath, fileSize, fileName = '') {
-    console.log('🔍 验证文件:', { filePath, fileSize, fileName });
-    
-    // 检查文件大小（限制为10MB）
-    if (fileSize && fileSize > 10 * 1024 * 1024) {
-      wx.showModal({
-        title: '文件过大',
-        content: '文件大小超过限制（10MB）。\n\n当前文件大小：' + Math.round(fileSize / 1024 / 1024 * 100) / 100 + 'MB\n\n请选择较小的CSV文件或简化数据内容。',
-        showCancel: false
-      });
-      return;
-    }
-    
-    // 检查文件路径
-    if (!filePath) {
-      wx.showToast({
-        title: '文件路径无效',
-        icon: 'error'
-      });
-      return;
-    }
-    
-    // 显示文件信息确认
-    const sizeStr = fileSize ? `大小：${Math.round(fileSize / 1024 * 100) / 100}KB` : '大小：未知';
-    const nameStr = fileName ? `文件名：${fileName}` : '文件名：未知';
-    
-    wx.showModal({
-      title: '确认导入文件',
-      content: `${nameStr}\n${sizeStr}\n\n确认导入该CSV文件吗？`,
-      confirmText: '导入',
-      cancelText: '取消',
-      success: (res) => {
-        if (res.confirm) {
-          this.readAndImportCSV(filePath);
-        }
-      }
-    });
-  },
-
-  // 显示导入帮助
-  showImportHelp() {
-    wx.showModal({
-      title: '导入数据帮助',
-      content: '导入CSV文件的方法：\n\n1. 💬 推荐：从聊天记录选择\n   - 将CSV文件发送到微信聊天\n   - 点击导入数据 > 从聊天记录选择\n\n2. 📁 文件夹选择：\n   - 确保微信有文件访问权限\n   - 更新微信到最新版本\n   - 检查手机系统权限设置\n\n支持格式：CSV\n文件大小：小于5MB\n数据类型：食物摄入、运动记录、体重记录、身体维度',
-      confirmText: '从聊天选择',
-      cancelText: '知道了',
-      success: (res) => {
-        if (res.confirm) {
-          this.chooseFromMessages();
-        }
-      }
-    });
-  },
-
-  // 读取并导入CSV文件
-  readAndImportCSV(filePath) {
-    wx.showLoading({ title: '正在导入...' });
-    
-    const fs = wx.getFileSystemManager();
-    
+  // 导入数据（使用全局工具类）
+  async onImportData() {
     try {
-      // 读取文件内容
-      const content = fs.readFileSync(filePath, 'utf8');
-      
-      // 移除BOM标记
-      const csvContent = content.replace(/^\uFEFF/, '');
-      
-      // 解析CSV
-      const lines = csvContent.split('\n').filter(line => line.trim());
-      if (lines.length < 2) {
-        throw new Error('CSV文件格式错误：缺少数据行');
-      }
-      
-      const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-      const rows = lines.slice(1).map(line => {
-        // 处理包含逗号的字段（用双引号包围的）
-        const values = this.parseCSVLine(line);
-        const row = {};
-        headers.forEach((header, index) => {
-          row[header] = values[index] || '';
-        });
-        return row;
+      // 显示导入说明
+      wx.showModal({
+        title: '导入CSV数据',
+        content: '请按以下步骤导入您的健康数据：\n\n1. 📁 将CSV文件发送到微信聊天中\n2. ✅ 点击"开始选择"按钮\n3. 🔍 在文件列表中选择CSV文件\n\n💡 支持数据类型：食物记录、运动记录、体重记录、身体维度',
+        confirmText: '开始选择',
+        cancelText: '查看帮助',
+        success: async (res) => {
+          if (res.confirm) {
+            try {
+              const result = await DataExportImportUtils.selectAndImportCSV();
+              // 显示导入预览
+              this.showImportPreview(this.groupImportData(result.data));
+            } catch (error) {
+              if (error.message !== '用户取消') {
+                console.error('导入失败:', error);
+              }
+            }
+          } else {
+            DataExportImportUtils.showImportHelp();
+          }
+        }
       });
+    } catch (error) {
+      console.error('导入数据失败:', error);
+    }
+  },
+
+
+  // 读取并导入CSV文件（已由全局工具类处理，保留此方法用于兼容性）
+  async readAndImportCSV(filePath) {
+    try {
+      const result = await DataExportImportUtils.importFromCSV(filePath);
       
       // 按类型分组数据
-      const groupedData = this.groupImportData(rows);
+      const groupedData = this.groupImportData(result.data);
       
       // 显示导入预览
       this.showImportPreview(groupedData);
       
-      wx.hideLoading();
-      
     } catch (error) {
-      wx.hideLoading();
       console.error('❌ 读取CSV文件失败:', error);
-      wx.showModal({
-        title: '导入失败',
-        content: `文件读取失败：${error.message}\n\n请确保文件格式正确。`,
-        showCancel: false
-      });
     }
-  },
-
-  // 解析CSV行（处理包含逗号的字段）
-  parseCSVLine(line) {
-    const values = [];
-    let current = '';
-    let inQuotes = false;
-    
-    for (let i = 0; i < line.length; i++) {
-      const char = line[i];
-      
-      if (char === '"') {
-        if (inQuotes && line[i + 1] === '"') {
-          // 双引号转义
-          current += '"';
-          i++;
-        } else {
-          inQuotes = !inQuotes;
-        }
-      } else if (char === ',' && !inQuotes) {
-        values.push(current.trim());
-        current = '';
-      } else {
-        current += char;
-      }
-    }
-    
-    values.push(current.trim());
-    return values;
   },
 
   // 按类型分组导入数据

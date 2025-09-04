@@ -7,6 +7,7 @@ const CalendarCalculator = require('./services/calendar-calculator');
 const IntimacyDataService = require('./services/intimacy-data-service');
 const cycleConfig = require('./config/cycle-config');
 const uiConfig = require('./config/ui-config');
+const DataExportImportUtils = require('../../../utils/data-export-import-utils');
 
 Page({
   data: {
@@ -1952,7 +1953,7 @@ Page({
   },
 
   /**
-   * 导出CSV数据
+   * 导出CSV数据（使用全局工具类）
    */
   async onExportCSVData() {
     wx.showLoading({ title: '生成CSV文件中...' });
@@ -1984,52 +1985,63 @@ Page({
         hasData: !!nextPeriodInfo?.startDate
       });
       
-      // 生成CSV内容，首行包含预测信息
-      let csvContent = '';
+      // 生成导出数据
+      const exportData = [];
       
-      // 预测信息首行
+      // 添加预测信息作为注释（如果有）
       if (nextPeriodInfo && nextPeriodInfo.startDate) {
-        csvContent += `# 当前预测信息\n`;
-        csvContent += `# 下次经期预测开始日期: ${nextPeriodInfo.startDate}\n`;
-        csvContent += `# 预测经期长度: ${nextPeriodInfo.duration}天\n`;
-        csvContent += `# 预测生成时间: ${new Date().toLocaleString()}\n`;
-        csvContent += `#\n`;
+        exportData.push({
+          '记录类型': '预测信息',
+          'ID': 'PREDICTION',
+          '开始日期': nextPeriodInfo.startDate,
+          '结束日期': '',
+          '经期长度(天)': nextPeriodInfo.duration,
+          '周期长度(天)': '',
+          '预测周期长度(天)': '',
+          '预测差值(天)': '',
+          '备注': `预测数据，生成时间: ${new Date().toLocaleString()}`,
+          '创建时间': new Date().toISOString(),
+          '更新时间': new Date().toISOString()
+        });
       }
       
-      // CSV标题行
-      csvContent += 'ID,开始日期,结束日期,经期长度(天),周期长度(天),预测周期长度(天),预测差值(天),备注,创建时间,更新时间\n';
-      
+      // 添加实际记录数据
       periodRecords.forEach(record => {
         const periodLength = record.endDate ? 
           Math.round((new Date(record.endDate) - new Date(record.startDate)) / (1000 * 60 * 60 * 24)) + 1 : 
           '进行中';
         
-        csvContent += [
-          record.id,
-          record.startDate,
-          record.endDate || '',
-          periodLength,
-          record.cycleLength || '',
-          record.predictedCycleLength || '',
-          record.predictionDifference || '',
-          record.metadata?.notes || '',
-          record.createdAt,
-          record.lastUpdated || ''
-        ].map(field => `"${field}"`).join(',') + '\n';
+        exportData.push({
+          '记录类型': '实际记录',
+          'ID': record.id,
+          '开始日期': record.startDate,
+          '结束日期': record.endDate || '',
+          '经期长度(天)': periodLength,
+          '周期长度(天)': record.cycleLength || '',
+          '预测周期长度(天)': record.predictedCycleLength || '',
+          '预测差值(天)': record.predictionDifference || '',
+          '备注': record.metadata?.notes || '',
+          '创建时间': record.createdAt,
+          '更新时间': record.lastUpdated || ''
+        });
       });
       
       wx.hideLoading();
       
-      // 生成文件名
-      const timestamp = new Date().toISOString().split('T')[0];
-      const fileName = `经期记录_${timestamp}.csv`;
-      
       // 选择导出方式
       wx.showActionSheet({
-        itemList: ['复制到剪贴板', '保存到本地文件'],
-        success: (res) => {
+        itemList: ['保存到本地文件', '复制到剪贴板'],
+        success: async (res) => {
           if (res.tapIndex === 0) {
+            // 使用全局工具类保存到文件
+            try {
+              await DataExportImportUtils.exportToCSV(exportData, '经期记录');
+            } catch (error) {
+              console.error('保存文件失败:', error);
+            }
+          } else if (res.tapIndex === 1) {
             // 复制到剪贴板
+            const csvContent = DataExportImportUtils.generateCSVContent(exportData);
             wx.setClipboardData({
               data: csvContent,
               success: () => {
@@ -2040,9 +2052,6 @@ Page({
                 });
               }
             });
-          } else if (res.tapIndex === 1) {
-            // 保存到文件
-            this.saveCSVToFile(csvContent, fileName);
           }
         }
       });
@@ -2151,42 +2160,65 @@ Page({
   },
 
   /**
-   * 导入CSV数据
+   * 导入CSV数据（使用全局工具类）
    */
-  onImportCSVData() {
-    wx.showModal({
-      title: '导入CSV数据',
-      content: '请将CSV数据粘贴到下方输入框中。\n\n格式要求：第一行为标题行，包含：ID,开始日期,结束日期等字段',
-      showCancel: true,
-      confirmText: '下一步',
-      success: (res) => {
-        if (res.confirm) {
-          // 由于小程序限制，这里使用简化的导入方式
-          this.showCSVImportDialog();
+  async onImportCSVData() {
+    try {
+      wx.showModal({
+        title: '导入CSV数据',
+        content: '选择导入方式：\n\n📁 从聊天记录选择文件\n📋 从剪贴板粘贴数据\n\n格式要求：包含开始日期、结束日期等字段',
+        confirmText: '选择文件',
+        cancelText: '剪贴板',
+        success: async (res) => {
+          if (res.confirm) {
+            // 使用全局工具类选择文件
+            try {
+              const result = await DataExportImportUtils.selectAndImportCSV();
+              await this.processPeriodImportData(result.data);
+            } catch (error) {
+              if (error.message !== '用户取消') {
+                console.error('文件导入失败:', error);
+              }
+            }
+          } else {
+            // 从剪贴板导入
+            this.importFromClipboard();
+          }
         }
-      }
-    });
+      });
+    } catch (error) {
+      console.error('导入数据失败:', error);
+    }
   },
 
   /**
-   * 显示CSV导入对话框
+   * 从剪贴板导入数据
    */
-  showCSVImportDialog() {
-    // 模拟CSV导入功能，实际小程序中可能需要通过文件上传等方式
+  async importFromClipboard() {
     wx.showModal({
-      title: '导入说明',
-      content: '由于小程序限制，当前版本支持以下导入方式：\n\n1. 将CSV数据复制到剪贴板\n2. 点击确定后粘贴数据\n3. 应用将自动解析并导入数据\n\n注意：导入将覆盖现有数据，建议先备份',
-      confirmText: '开始导入',
+      title: '从剪贴板导入',
+      content: '请确保已将CSV数据复制到剪贴板，然后点击确定开始解析。\n\n注意：导入将添加到现有数据中，建议先备份。',
+      confirmText: '开始解析',
       cancelText: '取消',
       success: (res) => {
         if (res.confirm) {
           wx.getClipboardData({
-            success: (clipRes) => {
-              this.parseAndImportCSV(clipRes.data);
+            success: async (clipRes) => {
+              try {
+                const result = DataExportImportUtils.parseCSVContent(clipRes.data);
+                await this.processPeriodImportData(result.data);
+              } catch (error) {
+                console.error('剪贴板数据解析失败:', error);
+                wx.showModal({
+                  title: '解析失败',
+                  content: `数据格式错误：${error.message}\n\n请检查CSV格式是否正确。`,
+                  showCancel: false
+                });
+              }
             },
             fail: () => {
               wx.showToast({
-                title: '请先复制CSV数据',
+                title: '请先复制CSV数据到剪贴板',
                 icon: 'none'
               });
             }
@@ -2197,41 +2229,40 @@ Page({
   },
 
   /**
-   * 解析并导入CSV数据
+   * 处理经期数据导入
+   * @param {Array} rawData - 原始CSV数据
    */
-  async parseAndImportCSV(csvData) {
-    wx.showLoading({ title: '解析CSV数据中...' });
+  async processPeriodImportData(rawData) {
+    wx.showLoading({ title: '处理数据中...' });
     
     try {
-      const lines = csvData.trim().split('\n');
-      if (lines.length < 2) {
-        throw new Error('CSV格式错误，至少需要标题行和一行数据');
-      }
-      
-      const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
       const records = [];
       
-      for (let i = 1; i < lines.length; i++) {
-        const values = lines[i].split(',').map(v => v.replace(/"/g, '').trim());
-        const record = {};
+      rawData.forEach((row, index) => {
+        // 过滤预测数据，只处理实际记录
+        if (row['记录类型'] === '预测信息' || row['ID'] === 'PREDICTION') {
+          return; // 跳过预测数据
+        }
         
-        headers.forEach((header, index) => {
-          record[header] = values[index] || '';
-        });
+        // 兼容新旧格式的字段名
+        const startDate = row['开始日期'] || row['startDate'] || '';
+        const endDate = row['结束日期'] || row['endDate'] || '';
+        const notes = row['备注'] || row['notes'] || '';
+        const id = row['ID'] || row['id'] || `imported_${Date.now()}_${index}`;
         
         // 验证必要字段
-        if (record['开始日期']) {
+        if (startDate) {
           records.push({
-            id: record['ID'] || `imported_${Date.now()}_${i}`,
-            startDate: record['开始日期'],
-            endDate: record['结束日期'] || null,
-            notes: record['备注'] || '',
+            id: id,
+            startDate: startDate,
+            endDate: endDate || null,
+            notes: notes,
             isManualInput: true,
-            createdAt: record['创建时间'] || new Date().toISOString(),
+            createdAt: row['创建时间'] || row['createdAt'] || new Date().toISOString(),
             lastUpdated: new Date().toISOString()
           });
         }
-      }
+      });
       
       if (records.length === 0) {
         throw new Error('未找到有效的经期记录');
@@ -2244,42 +2275,50 @@ Page({
         content: `解析成功，找到${records.length}条有效记录。\n\n确定要导入这些数据吗？此操作将添加到现有数据中。`,
         success: async (res) => {
           if (res.confirm) {
-            wx.showLoading({ title: '导入数据中...' });
-            
-            let successCount = 0;
-            for (const record of records) {
-              try {
-                await this.periodDataService.addPeriodRecord(record);
-                successCount++;
-              } catch (error) {
-                console.error('导入记录失败:', record, error);
-              }
-            }
-            
-            wx.hideLoading();
-            wx.showToast({
-              title: `成功导入${successCount}条记录`,
-              icon: 'success',
-              duration: 2000
-            });
-            
-            // 刷新数据
-            this.initializeSettingsData();
-            if (this.data.currentTab === 'calendar') {
-              await this.loadCalendarData();
-            }
+            await this.importPeriodRecords(records);
           }
         }
       });
       
     } catch (error) {
       wx.hideLoading();
-      console.error('❌ 解析CSV失败:', error);
+      console.error('❌ 处理导入数据失败:', error);
       wx.showModal({
-        title: '导入失败',
-        content: `解析CSV数据时出错：${error.message}`,
+        title: '处理失败',
+        content: `处理错误：${error.message}\n\n请检查数据格式是否正确。`,
         showCancel: false
       });
+    }
+  },
+
+  /**
+   * 导入经期记录到数据库
+   * @param {Array} records - 经期记录数组
+   */
+  async importPeriodRecords(records) {
+    wx.showLoading({ title: '导入数据中...' });
+    
+    let successCount = 0;
+    for (const record of records) {
+      try {
+        await this.periodDataService.addPeriodRecord(record);
+        successCount++;
+      } catch (error) {
+        console.error('导入记录失败:', record, error);
+      }
+    }
+    
+    wx.hideLoading();
+    wx.showToast({
+      title: `成功导入${successCount}条记录`,
+      icon: 'success',
+      duration: 2000
+    });
+    
+    // 刷新数据
+    this.initializeSettingsData();
+    if (this.data.currentTab === 'calendar') {
+      await this.loadCalendarData();
     }
   },
 

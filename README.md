@@ -342,3 +342,9 @@ services/plugin-manager.js配置是否启用和类别
 config-manager.js中添加对应的id等参数，才会在主页展示
 
 app.json中也需要配置
+
+
+# 全局工具类
+utils：
+data-export-import-utils.js：提供了完整的 CSV 导出/导入功能
+✅ 支持文件选择、数据解析、文件生成等
