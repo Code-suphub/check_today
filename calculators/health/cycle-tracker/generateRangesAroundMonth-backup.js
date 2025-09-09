@@ -1,7 +1,7 @@
 // 备份原始的 generateRangesAroundMonth 方法实现
 // 日期：2024-12-19
 
-generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg){
+function generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg){
   try {
     const firstDay = new Date(year, month-1, 1); 
     const lastDay = new Date(year, month, 0); 
@@ -183,4 +183,4 @@ generateRangesAroundMonth(year, month, lastPeriod, cycleLength, periodDays, cfg)
     console.error('generateRangesAroundMonth error:', error);
     return []; // 返回空数组避免崩溃
   }
-},
+}

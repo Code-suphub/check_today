@@ -302,7 +302,7 @@ class UnifiedConfigManager {
               svg: '/images/icons/advanced-investment-calculator.svg',
               tags: ['投资', '分析', '专业'],
               popular: true,
-              enabled: true,
+              enabled: false,
               path: '/calculators/finance/advanced-investment-calculator/index',
               appJsonPath: 'advanced-investment-calculator/index'
             },
@@ -503,7 +503,7 @@ class UnifiedConfigManager {
               svg: '/images/icons/cycle-tracker.svg',
               tags: ['月经', '周期', '排卵'],
               popular: false,
-              enabled: true,
+              enabled: false,
               path: '/calculators/health/cycle-tracker/index',
               appJsonPath: 'cycle-tracker/index'
             },

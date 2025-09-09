@@ -6,6 +6,21 @@ const axios = require('axios');
 const crypto = require('crypto');
 
 const app = express();
+
+// 添加CORS支持（微信小程序需要）
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Content-Length, X-Requested-With');
+  
+  // 响应预检请求
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
+
 app.use(express.json());
 
 // 微信小程序配置（需要替换为你的实际配置）
@@ -21,7 +36,7 @@ const sessions = new Map();
 /**
  * 微信小程序登录接口
  */
-app.post('/api/wechat/login', async (req, res) => {
+app.post('/oauth/wx-app', async (req, res) => {
   try {
     const { code, userInfo } = req.body;
     
@@ -260,14 +275,14 @@ app.post('/api/user/logout', verifyToken, (req, res) => {
 });
 
 // 启动服务器
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => {
   console.log(`🚀 微信小程序登录服务器启动成功，端口: ${PORT}`);
   console.log(`💡 配置信息:`);
   console.log(`   AppID: ${WECHAT_CONFIG.appid}`);
   console.log(`   Secret: ${WECHAT_CONFIG.secret ? '已配置' : '未配置'}`);
   console.log(`📚 API接口:`);
-  console.log(`   POST /api/wechat/login - 微信登录`);
+  console.log(`   POST /oauth/wx-app - 微信登录`);
   console.log(`   GET  /api/user/profile - 获取用户信息`);
   console.log(`   POST /api/user/logout - 退出登录`);
 });

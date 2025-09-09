@@ -36,20 +36,22 @@ const getCurrentEnv = () => {
 const DOMAINS = {
   [ENV.DEVELOPMENT]: {
     // 开发环境 - 使用IP地址（需要在开发工具中跳过域名校验）
-    BASE_URL: 'http://172.26.23.227:8080',
-    WS_URL: 'ws://172.26.23.227:8080',
+    // BASE_URL: 'http://172.26.23.227:8080',
+    // WS_URL: 'ws://172.26.23.227:8080',
+    BASE_URL: 'http://mac.camellia.ac.cn:8080',
+    WS_URL: 'ws://mac.camellia.ac.cn:8080',
     DESCRIPTION: '开发环境 - 内网IP'
   },
   [ENV.TEST]: {
     // 测试环境 - 可以使用内网穿透或测试域名
-    BASE_URL: 'https://test-api.your-domain.com',
-    WS_URL: 'wss://test-api.your-domain.com',
+    BASE_URL: 'https://mac.camellia.ac.cn:8080',
+    WS_URL: 'wss://mac.camellia.ac.cn:8080',
     DESCRIPTION: '测试环境'
   },
   [ENV.PRODUCTION]: {
     // 生产环境 - 正式域名
-    BASE_URL: 'https://api.your-domain.com',
-    WS_URL: 'wss://api.your-domain.com',
+    BASE_URL: 'https://mac.camellia.ac.cn:8080',
+    WS_URL: 'wss://mac.camellia.ac.cn:8080',
     DESCRIPTION: '生产环境'
   }
 };

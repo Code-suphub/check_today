@@ -60,6 +60,10 @@ Page({
       confirmPassword: '',
       verificationCode: ''
     },
+    // 微信授权相关
+    showWeChatAuthModal: false,
+    tempAvatarUrl: '',
+    tempNickname: '',
     // 后端API配置 - 已迁移到backend/config.js统一管理
     // apiBaseUrl: 'http://172.26.23.227:8080'
   },
@@ -863,72 +867,108 @@ Page({
   },
 
   /**
-   * 微信授权登录 - 正确的微信小程序登录流程
+   * 显示微信授权弹窗
+   */
+  showWeChatAuthModal: function() {
+    this.setData({
+      showWeChatAuthModal: true,
+      tempAvatarUrl: '',
+      tempNickname: ''
+    });
+  },
+
+  /**
+   * 隐藏微信授权弹窗
+   */
+  hideWeChatAuthModal: function() {
+    this.setData({
+      showWeChatAuthModal: false,
+      tempAvatarUrl: '',
+      tempNickname: ''
+    });
+  },
+
+  /**
+   * 选择头像
+   */
+  onChooseAvatar: function(e) {
+    console.log('选择头像:', e.detail.avatarUrl);
+    this.setData({
+      tempAvatarUrl: e.detail.avatarUrl
+    });
+    
+    wx.showToast({
+      title: '头像已选择',
+      icon: 'success',
+      duration: 1000
+    });
+  },
+
+  /**
+   * 输入昵称
+   */
+  onNicknameInput: function(e) {
+    this.setData({
+      tempNickname: e.detail.value.trim()
+    });
+  },
+
+  /**
+   * 微信授权登录 - 新版实现（兼容微信最新政策）
    */
   onWeChatLogin: function() {
+    const { tempNickname, tempAvatarUrl } = this.data;
+    
+    if (!tempNickname) {
+      wx.showToast({
+        title: '请先设置昵称',
+        icon: 'none'
+      });
+      return;
+    }
+
     wx.showLoading({
       title: '登录中...',
     });
 
-    console.log('=== 开始微信小程序登录流程 ===');
+    console.log('=== 开始新版微信小程序登录流程 ===');
     
-    // 第一步：先获取用户授权信息（必须在用户直接点击中调用）
-    wx.getUserProfile({
-      desc: '用于完善会员资料',
-      success: (userRes) => {
-        console.log('✅ 步骤1: 获取用户授权信息成功');
-        console.log('用户信息:', userRes.userInfo);
+    // 直接获取登录凭证 code（无需用户授权弹窗）
+    wx.login({
+      success: (loginRes) => {
+        console.log('✅ 获取登录凭证成功');
+        console.log('临时登录凭证 code:', loginRes.code);
         
-        // 检查是否是真实用户信息
-        if (userRes.userInfo.nickName === '微信用户') {
-          console.warn('⚠️ 获取到默认用户信息，可能在开发工具环境或用户未真实授权');
-        }
-        
-        // 第二步：获取登录凭证 code
-        wx.login({
-          success: (loginRes) => {
-            console.log('✅ 步骤2: 获取登录凭证成功');
-            console.log('临时登录凭证 code:', loginRes.code);
-            
-            if (loginRes.code) {
-              // 第三步：将 code 和用户信息发送到服务端进行登录
-              this.sendCodeToServer(loginRes.code, userRes.userInfo);
-            } else {
-              wx.hideLoading();
-              console.log('❌ 步骤2失败: wx.login 获取 code 失败:', loginRes.errMsg);
-              wx.showToast({
-                title: '获取登录凭证失败',
-                icon: 'none'
-              });
-            }
-          },
-          fail: (loginErr) => {
-            wx.hideLoading();
-            console.log('❌ 步骤2失败: wx.login 失败:', loginErr);
-            wx.showToast({
-              title: '网络连接失败，请重试',
-              icon: 'none'
-            });
-          }
-        });
-      },
-      fail: (userErr) => {
-        wx.hideLoading();
-        console.log('❌ 步骤1失败: 获取用户信息失败:', userErr);
-        
-        if (userErr.errMsg.includes('deny') || userErr.errMsg.includes('cancel')) {
-          wx.showModal({
-            title: '授权失败',
-            content: '需要授权才能使用微信登录功能',
-            showCancel: false,
-            confirmText: '我知道了'
-          });
+        if (loginRes.code) {
+          // 构造用户信息（基于用户手动输入的信息）
+          const userInfo = {
+            nickName: tempNickname,
+            avatarUrl: tempAvatarUrl || '/images/default-avatar.png'
+          };
+          
+          console.log('📋 用户信息:', userInfo);
+          
+          // 发送到服务端进行登录
+          this.sendCodeToServer(loginRes.code, userInfo);
+          
+          // 关闭授权弹窗
+          this.hideWeChatAuthModal();
         } else {
+          wx.hideLoading();
+          console.log('❌ 获取 code 失败:', loginRes.errMsg);
           wx.showToast({
-            title: '授权失败，请重试',
+            title: '获取登录凭证失败',
             icon: 'none'
           });
         }
+      },
+      fail: (loginErr) => {
+        wx.hideLoading();
+        console.log('❌ wx.login 失败:', loginErr);
+        wx.showToast({
+          title: '网络连接失败，请重试',
+          icon: 'none'
+        });
       }
     });
   },
@@ -956,7 +996,7 @@ Page({
       success: (res) => {
         console.log('✅ 微信登录响应:', res.data);
         
-        if (res.data.code === 200) {
+        if (res.data && (res.data.code === 200 || res.data.success === true)) {
           // 微信登录成功，保存token
           const tokenData = res.data.data;
           wx.setStorageSync('access_token', tokenData.access_token);
