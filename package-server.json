@@ -1,0 +1,20 @@
+{
+  "name": "wechat-miniprogram-login-server",
+  "version": "1.0.0",
+  "description": "微信小程序登录服务端示例",
+  "main": "server-example.js",
+  "scripts": {
+    "start": "node server-example.js",
+    "dev": "nodemon server-example.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.4.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": ["wechat", "miniprogram", "login", "nodejs", "express"],
+  "author": "",
+  "license": "MIT"
+}

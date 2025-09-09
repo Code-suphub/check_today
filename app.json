@@ -4,6 +4,7 @@
     "pages/calculator/calculator",
     "pages/history/history",
     "pages/settings/settings",
+    "pages/profile/profile",
     "pages/plugin-manager/plugin-manager",
     "pages/refactor-progress/refactor-progress",
     "pages/calculator-test/calculator-test"
@@ -159,6 +160,12 @@
         "selectedIconPath": "/images/icons/png/tab-calculators-selected.png"
       },
       {
+        "pagePath": "pages/profile/profile",
+        "text": "个人",
+        "iconPath": "/images/icons/png/tab-profile.png",
+        "selectedIconPath": "/images/icons/png/tab-profile-selected.png"
+      },
+      {
         "pagePath": "pages/settings/settings",
         "text": "设置",
         "iconPath": "/images/icons/png/tab-settings.png",
@@ -167,8 +174,10 @@
     ]
   },
   "networkTimeout": {
-    "request": 10000,
-    "downloadFile": 10000
+    "request": 300000,
+    "downloadFile": 200000,
+    "uploadFile": 200000,
+    "connectSocket": 100000
   },
   "debug": false,
   "permission": {

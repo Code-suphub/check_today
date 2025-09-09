@@ -602,7 +602,7 @@
                   <text class="author-icon">👤</text>
                   <text class="author-name">{{item.author}}</text>
                 </view>
-                <view class="article-likes" data-id="{{item.id}}" bindtap="likeArticle" catchtap="true">
+                <view class="article-likes" data-id="{{item.id}}" catchtap="likeArticle">
                   <text class="like-icon">👍</text>
                   <text class="like-count">{{item.likes}}</text>
                 </view>

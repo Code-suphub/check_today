@@ -1,0 +1,506 @@
+<!--pages/profile/profile.wxml-->
+<view class="profile-container">
+  <!-- 已登录状态 -->
+  <view wx:if="{{isLoggedIn}}" class="logged-in-view">
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="user-avatar">
+        <image src="{{userInfo.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      </view>
+      <view class="user-info">
+        <text class="username">{{userInfo.username}}</text>
+        
+        <!-- 微信登录显示更多信息 -->
+        <view wx:if="{{userInfo.loginType === 'wechat'}}" class="wechat-info">
+          <text class="user-location" wx:if="{{userInfo.country && userInfo.province && userInfo.city}}">
+            {{userInfo.country}}-{{userInfo.province}}-{{userInfo.city}}
+          </text>
+          <text class="user-gender" wx:if="{{userInfo.gender}}">
+            {{userInfo.gender === 1 ? '♂ 男' : userInfo.gender === 2 ? '♀ 女' : '未知'}}
+          </text>
+        </view>
+        
+        <!-- 账号登录显示邮箱 -->
+        <text class="user-email" wx:elif="{{userInfo.loginType !== 'wechat' && userInfo.email}}">{{userInfo.email}}</text>
+        
+        <text class="login-time">登录时间: {{userInfo.loginTimeText || ''}}</text>
+      </view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <view class="menu-title">个人中心</view>
+      <view class="menu-list">
+        <view class="menu-item" bindtap="onEditProfile">
+          <view class="menu-icon">
+            <image src="/images/icons/png/user-info.png" mode="aspectFit"></image>
+          </view>
+          <view class="menu-text">编辑个人资料</view>
+          <view class="menu-arrow">></view>
+        </view>
+        
+        <view class="menu-item" bindtap="showChangePassword" wx:if="{{userInfo.loginType === 'account'}}">
+          <view class="menu-icon">
+            <image src="/images/icons/png/tab-settings.png" mode="aspectFit"></image>
+          </view>
+          <view class="menu-text">修改密码</view>
+          <view class="menu-arrow">></view>
+        </view>
+        
+        <view class="menu-item">
+          <view class="menu-icon">
+            <image src="/images/icons/png/history.png" mode="aspectFit"></image>
+          </view>
+          <view class="menu-text">使用记录</view>
+          <view class="menu-arrow">></view>
+        </view>
+        
+        <view class="menu-item">
+          <view class="menu-icon">
+            <image src="/images/icons/png/favorite.png" mode="aspectFit"></image>
+          </view>
+          <view class="menu-text">我的收藏</view>
+          <view class="menu-arrow">></view>
+        </view>
+        
+        <view class="menu-item">
+          <view class="menu-icon">
+            <image src="/images/icons/png/feedback.png" mode="aspectFit"></image>
+          </view>
+          <view class="menu-text">意见反馈</view>
+          <view class="menu-arrow">></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 退出登录按钮 -->
+    <view class="logout-section">
+      <button class="logout-btn" bindtap="onLogout">退出登录</button>
+    </view>
+  </view>
+
+  <!-- 未登录状态 -->
+  <view wx:else class="login-view">
+    <!-- 登录头部 -->
+    <view class="login-header">
+      <image src="/images/icons/png/user-circle.png" class="login-logo"></image>
+      <text class="login-title">个人中心</text>
+      <text class="login-subtitle">登录后享受更多功能</text>
+    </view>
+
+    <!-- 登录方式切换标签栏 -->
+    <view class="login-tabs">
+      <view 
+        class="tab-item {{loginType === 'wechat' ? 'active' : ''}}" 
+        data-type="wechat"
+        bindtap="onSwitchLoginType"
+      >
+        <text>微信登录</text>
+      </view>
+      <view 
+        class="tab-item {{loginType === 'account' ? 'active' : ''}}" 
+        data-type="account"
+        bindtap="onSwitchLoginType"
+      >
+        <text>账号登录</text>
+      </view>
+    </view>
+
+    <!-- 微信登录内容 -->
+    <view wx:if="{{loginType === 'wechat'}}" class="wechat-login-content">
+      <view class="wechat-login-info">
+        <image src="/images/icons/png/wechat.png" class="wechat-large-icon"></image>
+        <text class="wechat-login-title">使用微信账号登录</text>
+        <text class="wechat-login-desc">快速安全，无需注册</text>
+      </view>
+      
+      <button class="wechat-login-btn-main" bindtap="onWeChatLogin">
+        <image src="/images/icons/png/wechat.png" class="wechat-btn-icon"></image>
+        <text>微信登录</text>
+      </button>
+
+      <view class="login-tips">
+        <text class="tips-text">登录即表示同意</text>
+        <text class="tips-link">用户协议</text>
+        <text class="tips-text">和</text>
+        <text class="tips-link">隐私政策</text>
+      </view>
+    </view>
+
+    <!-- 账号密码登录内容 -->
+    <view wx:else class="account-login-content">
+      <view class="login-form">
+        <view class="form-item">
+          <view class="form-label">用户名</view>
+          <input 
+            class="form-input" 
+            placeholder="请输入用户名" 
+            value="{{form.username}}"
+            bindinput="onUsernameInput"
+            maxlength="20"
+          />
+        </view>
+        
+        <view class="form-item password-item">
+          <view class="form-label">密码</view>
+          <input 
+            class="form-input password-input" 
+            placeholder="请输入密码" 
+            password="{{!passwordVisible.login}}"
+            value="{{form.password}}"
+            bindinput="onPasswordInput"
+            maxlength="20"
+          />
+          <view class="password-toggle" bindtap="togglePasswordVisible" data-type="login">
+            <text class="toggle-icon">{{passwordVisible.login ? '👁' : '👁‍🗨'}}</text>
+          </view>
+        </view>
+        
+        <button class="login-btn" bindtap="onLogin">登录</button>
+      </view>
+
+      <!-- 注册和忘记密码 -->
+      <view class="account-actions">
+        <text class="action-link" bindtap="showResetPassword">忘记密码？</text>
+        <text class="action-divider">|</text>
+        <text class="action-link" bindtap="showRegister">立即注册</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 个人资料编辑弹窗 -->
+  <view wx:if="{{showProfileEdit}}" class="profile-edit-mask" bindtap="closeProfileEdit">
+    <view class="profile-edit-dialog" catchtap="true">
+      <view class="edit-header">
+        <text class="edit-title">编辑个人资料</text>
+        <text class="edit-close" bindtap="closeProfileEdit">×</text>
+      </view>
+
+      <view class="edit-content">
+        <!-- 头像编辑 -->
+        <view class="edit-item">
+          <text class="edit-label">头像</text>
+          <view class="avatar-edit" bindtap="chooseAvatar">
+            <image src="{{editForm.avatar || '/images/default-avatar.png'}}" class="edit-avatar" mode="aspectFill"></image>
+            <view class="avatar-edit-btn" wx:if="{{!editForm.useWechatInfo}}">
+              <text>点击更换</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 用户名编辑（只读） -->
+        <view class="edit-item">
+          <text class="edit-label">用户名</text>
+          <input 
+            class="edit-input"
+            placeholder="用户名" 
+            value="{{editForm.username}}"
+            disabled="true"
+          />
+        </view>
+
+        <!-- 昵称编辑 -->
+        <view class="edit-item">
+          <text class="edit-label">昵称</text>
+          <input 
+            class="edit-input"
+            placeholder="请输入昵称" 
+            value="{{editForm.nickname}}"
+            bindinput="onEditNicknameInput"
+            disabled="{{editForm.useWechatInfo}}"
+            maxlength="20"
+          />
+        </view>
+
+        <!-- 邮箱编辑 -->
+        <view class="edit-item">
+          <text class="edit-label">邮箱</text>
+          <input 
+            class="edit-input"
+            placeholder="请输入邮箱" 
+            value="{{editForm.email}}"
+            bindinput="onEditEmailInput"
+            type="email"
+          />
+        </view>
+
+        <!-- 手机号编辑 -->
+        <view class="edit-item">
+          <text class="edit-label">手机号</text>
+          <input 
+            class="edit-input"
+            placeholder="请输入手机号" 
+            value="{{editForm.phone}}"
+            bindinput="onEditPhoneInput"
+            type="number"
+            maxlength="11"
+          />
+        </view>
+
+        <!-- 性别选择 -->
+        <view class="edit-item">
+          <text class="edit-label">性别</text>
+          <view class="gender-picker">
+            <picker mode="selector" range="{{['未知', '男', '女']}}" value="{{editForm.gender}}" bindchange="onGenderChange">
+              <view class="picker-display">
+                {{editForm.gender === 0 ? '未知' : editForm.gender === 1 ? '男' : '女'}}
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- 生日选择 -->
+        <view class="edit-item">
+          <text class="edit-label">生日</text>
+          <picker mode="date" value="{{editForm.birthday}}" bindchange="onBirthdayChange">
+            <view class="picker-display">
+              {{editForm.birthday || '请选择生日'}}
+            </view>
+          </picker>
+        </view>
+
+        <!-- 使用微信信息开关 -->
+        <view class="edit-item" wx:if="{{userInfo.loginType === 'wechat'}}">
+          <text class="edit-label">使用微信信息</text>
+          <switch 
+            checked="{{editForm.useWechatInfo}}"
+            bindchange="onToggleWechatInfo"
+            color="#667eea"
+          />
+        </view>
+
+        <view class="edit-tips" wx:if="{{editForm.useWechatInfo}}">
+          <text>开启后将自动使用您的微信昵称和头像</text>
+        </view>
+      </view>
+
+      <view class="edit-actions">
+        <button class="edit-cancel-btn" bindtap="closeProfileEdit">取消</button>
+        <button class="edit-save-btn" bindtap="saveProfile">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户注册弹窗 -->
+  <view wx:if="{{showRegister}}" class="register-mask" bindtap="closeRegister">
+    <view class="register-dialog" catchtap="true">
+      <view class="register-header">
+        <text class="register-title">用户注册</text>
+        <text class="register-close" bindtap="closeRegister">×</text>
+      </view>
+
+      <view class="register-content">
+        <view class="register-form">
+          <view class="form-item">
+            <input 
+              class="form-input" 
+              placeholder="用户名（3-20个字符）" 
+              value="{{registerForm.username}}"
+              bindinput="onRegisterUsernameInput"
+              maxlength="20"
+            />
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="密码" 
+              password="{{!passwordVisible.register}}"
+              value="{{registerForm.password}}"
+              bindinput="onRegisterPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="register">
+              <text class="toggle-icon">{{passwordVisible.register ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="确认密码" 
+              password="{{!passwordVisible.registerConfirm}}"
+              value="{{registerForm.confirmPassword}}"
+              bindinput="onRegisterConfirmPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="registerConfirm">
+              <text class="toggle-icon">{{passwordVisible.registerConfirm ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+          
+          <view class="form-item">
+            <input 
+              class="form-input" 
+              placeholder="邮箱（可选）" 
+              value="{{registerForm.email}}"
+              bindinput="onRegisterEmailInput"
+            />
+          </view>
+          
+          <view class="form-item">
+            <input 
+              class="form-input" 
+              placeholder="手机号（可选）" 
+              value="{{registerForm.phone}}"
+              bindinput="onRegisterPhoneInput"
+              type="number"
+              maxlength="11"
+            />
+          </view>
+          
+          <view class="form-item">
+            <input 
+              class="form-input" 
+              placeholder="昵称（可选）" 
+              value="{{registerForm.nickname}}"
+              bindinput="onRegisterNicknameInput"
+              maxlength="20"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="register-actions">
+        <button class="register-cancel-btn" bindtap="closeRegister">取消</button>
+        <button class="register-submit-btn" bindtap="onRegister">注册</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 修改密码弹窗 -->
+  <view wx:if="{{showChangePassword}}" class="change-password-mask" bindtap="closeChangePassword">
+    <view class="change-password-dialog" catchtap="true">
+      <view class="change-password-header">
+        <text class="change-password-title">修改密码</text>
+        <text class="change-password-close" bindtap="closeChangePassword">×</text>
+      </view>
+
+      <view class="change-password-content">
+        <view class="change-password-form">
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="请输入当前密码" 
+              password="{{!passwordVisible.changeOld}}"
+              value="{{changePasswordForm.oldPassword}}"
+              bindinput="onOldPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="changeOld">
+              <text class="toggle-icon">{{passwordVisible.changeOld ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="请输入新密码（至少6位）" 
+              password="{{!passwordVisible.changeNew}}"
+              value="{{changePasswordForm.newPassword}}"
+              bindinput="onNewPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="changeNew">
+              <text class="toggle-icon">{{passwordVisible.changeNew ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="再次输入新密码" 
+              password="{{!passwordVisible.changeConfirm}}"
+              value="{{changePasswordForm.confirmPassword}}"
+              bindinput="onConfirmNewPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="changeConfirm">
+              <text class="toggle-icon">{{passwordVisible.changeConfirm ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="password-tips">
+          <text class="tips-title">密码要求：</text>
+          <text class="tips-text">• 长度至少6位</text>
+          <text class="tips-text">• 新密码不能与当前密码相同</text>
+          <text class="tips-text">• 修改成功后需要重新登录</text>
+        </view>
+      </view>
+
+      <view class="change-password-actions">
+        <button class="change-password-cancel-btn" bindtap="closeChangePassword">取消</button>
+        <button class="change-password-submit-btn" bindtap="onChangePassword">确认修改</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 重置密码弹窗 -->
+  <view wx:if="{{showResetPassword}}" class="reset-password-mask" bindtap="closeResetPassword">
+    <view class="reset-password-dialog" catchtap="true">
+      <view class="reset-password-header">
+        <text class="reset-password-title">重置密码</text>
+        <text class="reset-password-close" bindtap="closeResetPassword">×</text>
+      </view>
+
+      <view class="reset-password-content">
+        <view class="reset-password-form">
+          <view class="form-item">
+            <input 
+              class="form-input" 
+              placeholder="请输入邮箱" 
+              value="{{resetPasswordForm.email}}"
+              bindinput="onResetEmailInput"
+              type="email"
+            />
+          </view>
+
+          <view class="form-item code-item">
+            <input 
+              class="form-input code-input" 
+              placeholder="请输入验证码" 
+              value="{{resetPasswordForm.verificationCode}}"
+              bindinput="onVerificationCodeInput"
+              maxlength="6"
+            />
+            <button class="send-code-btn" bindtap="sendVerificationCode">发送验证码</button>
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="请输入新密码（至少6位）" 
+              password="{{!passwordVisible.resetNew}}"
+              value="{{resetPasswordForm.newPassword}}"
+              bindinput="onResetNewPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="resetNew">
+              <text class="toggle-icon">{{passwordVisible.resetNew ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+          
+          <view class="form-item password-item">
+            <input 
+              class="form-input password-input" 
+              placeholder="再次输入新密码" 
+              password="{{!passwordVisible.resetConfirm}}"
+              value="{{resetPasswordForm.confirmPassword}}"
+              bindinput="onResetConfirmPasswordInput"
+            />
+            <view class="password-toggle" bindtap="togglePasswordVisible" data-type="resetConfirm">
+              <text class="toggle-icon">{{passwordVisible.resetConfirm ? '👁' : '👁‍🗨'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="reset-tips">
+          <text class="tips-title">重置说明：</text>
+          <text class="tips-text">• 输入注册时使用的邮箱</text>
+          <text class="tips-text">• 验证码有效期为10分钟</text>
+          <text class="tips-text">• 重置成功后请使用新密码登录</text>
+        </view>
+      </view>
+
+      <view class="reset-password-actions">
+        <button class="reset-password-cancel-btn" bindtap="closeResetPassword">取消</button>
+        <button class="reset-password-submit-btn" bindtap="onResetPassword">确认重置</button>
+      </view>
+    </view>
+  </view>
+</view>

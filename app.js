@@ -88,6 +88,13 @@ App({
   onError(error) {
     console.error('小程序发生错误:', error);
     
+    // 过滤掉微信内部日志系统错误
+    if (error && (error.toString().includes('miniprogramLog') || 
+                  error.toString().includes('wxfile://usr'))) {
+      console.log('忽略微信内部系统错误:', error);
+      return;
+    }
+    
     // 记录错误信息
     const errorLog = {
       error: error,

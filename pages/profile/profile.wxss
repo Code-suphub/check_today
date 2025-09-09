@@ -1,0 +1,920 @@
+/* pages/profile/profile.wxss */
+.profile-container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 0;
+}
+
+/* 已登录状态样式 */
+.logged-in-view {
+  padding: 0;
+}
+
+.user-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 40rpx 30rpx 30rpx;
+  display: flex;
+  align-items: center;
+  color: white;
+  margin-bottom: 20rpx;
+}
+
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  margin-right: 30rpx;
+}
+
+.user-avatar image {
+  width: 100%;
+  height: 100%;
+}
+
+.user-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.username {
+  font-size: 36rpx;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.user-email {
+  font-size: 28rpx;
+  opacity: 0.8;
+  margin-bottom: 5rpx;
+}
+
+.wechat-info {
+  margin-bottom: 5rpx;
+}
+
+.user-location {
+  font-size: 24rpx;
+  opacity: 0.7;
+  margin-right: 20rpx;
+}
+
+.user-gender {
+  font-size: 24rpx;
+  opacity: 0.7;
+}
+
+.login-time {
+  font-size: 24rpx;
+  opacity: 0.7;
+}
+
+.menu-section {
+  background-color: white;
+  margin-bottom: 20rpx;
+}
+
+.menu-title {
+  padding: 30rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  border-bottom: 1rpx solid #eee;
+}
+
+.menu-list {
+  padding: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background-color: white;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-item:hover {
+  background-color: #f9f9f9;
+}
+
+.menu-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+}
+
+.menu-icon image {
+  width: 100%;
+  height: 100%;
+}
+
+.menu-text {
+  flex: 1;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.menu-arrow {
+  font-size: 28rpx;
+  color: #ccc;
+}
+
+.logout-section {
+  padding: 30rpx;
+}
+
+.logout-btn {
+  width: 100%;
+  height: 88rpx;
+  background-color: #ff4757;
+  color: white;
+  border: none;
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 未登录状态样式 */
+.login-view {
+  padding: 60rpx 40rpx;
+  background-color: white;
+  min-height: 100vh;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.login-logo {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 30rpx;
+}
+
+.login-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.login-subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 登录方式切换标签栏 */
+.login-tabs {
+  display: flex;
+  background-color: #f8f9fa;
+  border-radius: 8rpx;
+  padding: 8rpx;
+  margin-bottom: 60rpx;
+}
+
+.tab-item {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  border-radius: 6rpx;
+  transition: all 0.3s ease;
+}
+
+.tab-item text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.tab-item.active {
+  background-color: white;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.1);
+}
+
+.tab-item.active text {
+  color: #667eea;
+  font-weight: bold;
+}
+
+/* 微信登录内容样式 */
+.wechat-login-content {
+  text-align: center;
+}
+
+.wechat-login-info {
+  margin-bottom: 80rpx;
+}
+
+.wechat-large-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin-bottom: 40rpx;
+}
+
+.wechat-login-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.wechat-login-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.wechat-login-btn-main {
+  width: 100%;
+  height: 100rpx;
+  background-color: #07c160;
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 60rpx;
+  box-shadow: 0 6rpx 20rpx rgba(7, 193, 96, 0.3);
+}
+
+.wechat-btn-icon {
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: 20rpx;
+}
+
+.login-tips {
+  text-align: center;
+  margin-top: 40rpx;
+}
+
+.tips-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.tips-link {
+  font-size: 24rpx;
+  color: #667eea;
+}
+
+/* 账号密码登录内容样式 */
+.account-login-content {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.login-form {
+  margin-bottom: 40rpx;
+}
+
+.form-item {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.form-input {
+  width: 100%;
+  height: 88rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 44rpx;
+  padding: 0 30rpx;
+  font-size: 30rpx;
+  background-color: #fafafa;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  border-color: #667eea;
+  background-color: white;
+}
+
+.login-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  margin: 40rpx auto 0;
+  display: block;
+  text-align: center;
+  line-height: 88rpx;
+}
+
+.account-actions {
+  text-align: center;
+  margin-top: 40rpx;
+}
+
+.action-link {
+  font-size: 28rpx;
+  color: #667eea;
+}
+
+.action-divider {
+  font-size: 28rpx;
+  color: #ddd;
+  margin: 0 20rpx;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.wechat-login-content {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+/* 个人资料编辑弹窗样式 */
+.profile-edit-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.profile-edit-dialog {
+  width: 600rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+}
+
+.edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.edit-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.edit-close {
+  font-size: 50rpx;
+  color: #999;
+  line-height: 1;
+}
+
+.edit-content {
+  padding: 40rpx;
+}
+
+.edit-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.edit-item:last-child {
+  margin-bottom: 0;
+}
+
+.edit-label {
+  width: 120rpx;
+  font-size: 30rpx;
+  color: #333;
+  margin-right: 20rpx;
+}
+
+.edit-input {
+  flex: 1;
+  height: 70rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #fafafa;
+}
+
+.edit-input:focus {
+  border-color: #667eea;
+  background: white;
+}
+
+.edit-input[disabled] {
+  background: #f5f5f5;
+  color: #999;
+}
+
+.gender-picker,
+.picker-display {
+  flex: 1;
+  height: 70rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #fafafa;
+  display: flex;
+  align-items: center;
+  color: #333;
+}
+
+.picker-display:empty::before {
+  content: '请选择';
+  color: #999;
+}
+
+/* 密码输入框样式 */
+.password-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input {
+  flex: 1;
+  padding-right: 80rpx !important;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 20rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.toggle-icon {
+  font-size: 32rpx;
+  color: #999;
+  user-select: none;
+}
+
+.avatar-edit {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.edit-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  border: 2rpx solid #e0e0e0;
+}
+
+.avatar-edit-btn {
+  padding: 10rpx 20rpx;
+  background: #667eea;
+  color: white;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+}
+
+.edit-tips {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 8rpx;
+}
+
+.edit-tips text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
+}
+
+.edit-cancel-btn {
+  flex: 1;
+  height: 70rpx;
+  background: #f5f5f5;
+  color: #666;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+.edit-save-btn {
+  flex: 1;
+  height: 70rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(100rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 用户注册弹窗样式 */
+.register-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.register-dialog {
+  width: 640rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+  max-height: 80vh;
+}
+
+.register-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.register-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.register-close {
+  font-size: 50rpx;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.register-content {
+  padding: 40rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.register-form .form-item {
+  margin-bottom: 30rpx;
+}
+
+.register-form .form-input {
+  width: 100%;
+  height: 80rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #fafafa;
+  box-sizing: border-box;
+}
+
+.register-form .form-input:focus {
+  border-color: #667eea;
+  background: white;
+}
+
+.register-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
+}
+
+.register-cancel-btn {
+  flex: 1;
+  height: 70rpx;
+  background: #f5f5f5;
+  color: #666;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+.register-submit-btn {
+  flex: 1;
+  height: 70rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+/* 修改密码弹窗样式 */
+.change-password-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.change-password-dialog {
+  width: 600rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+}
+
+.change-password-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  color: white;
+}
+
+.change-password-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.change-password-close {
+  font-size: 50rpx;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.change-password-content {
+  padding: 40rpx;
+}
+
+.change-password-form .form-item {
+  margin-bottom: 30rpx;
+}
+
+.change-password-form .form-input {
+  width: 100%;
+  height: 80rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #fafafa;
+  box-sizing: border-box;
+}
+
+.change-password-form .form-input:focus {
+  border-color: #ff6b6b;
+  background: white;
+}
+
+.password-tips {
+  margin-top: 30rpx;
+  padding: 20rpx;
+  background: #fff3f3;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #ff6b6b;
+}
+
+.tips-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #ff6b6b;
+  margin-bottom: 10rpx;
+}
+
+.tips-text {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 5rpx;
+}
+
+.change-password-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
+}
+
+.change-password-cancel-btn {
+  flex: 1;
+  height: 70rpx;
+  background: #f5f5f5;
+  color: #666;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+.change-password-submit-btn {
+  flex: 1;
+  height: 70rpx;
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  color: white;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+/* 重置密码弹窗样式 */
+.reset-password-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.reset-password-dialog {
+  width: 640rpx;
+  background: white;
+  border-radius: 20rpx;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+  max-height: 80vh;
+}
+
+.reset-password-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+  color: white;
+}
+
+.reset-password-title {
+  font-size: 36rpx;
+  font-weight: bold;
+}
+
+.reset-password-close {
+  font-size: 50rpx;
+  line-height: 1;
+  opacity: 0.8;
+}
+
+.reset-password-content {
+  padding: 40rpx;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.reset-password-form .form-item {
+  margin-bottom: 30rpx;
+}
+
+.reset-password-form .form-input {
+  width: 100%;
+  height: 80rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background: #fafafa;
+  box-sizing: border-box;
+}
+
+.reset-password-form .form-input:focus {
+  border-color: #2ecc71;
+  background: white;
+}
+
+.code-item {
+  display: flex;
+  gap: 20rpx;
+  align-items: center;
+}
+
+.code-input {
+  flex: 1;
+}
+
+.send-code-btn {
+  width: 180rpx;
+  height: 80rpx;
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  padding: 0;
+  margin: 0;
+  line-height: 80rpx;
+}
+
+.reset-tips {
+  margin-top: 30rpx;
+  padding: 20rpx;
+  background: #f0fdf4;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #2ecc71;
+}
+
+.reset-tips .tips-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2ecc71;
+  margin-bottom: 10rpx;
+}
+
+.reset-tips .tips-text {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 5rpx;
+}
+
+.reset-password-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30rpx 40rpx;
+  border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
+}
+
+.reset-password-cancel-btn {
+  flex: 1;
+  height: 70rpx;
+  background: #f5f5f5;
+  color: #666;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
+
+.reset-password-submit-btn {
+  flex: 1;
+  height: 70rpx;
+  background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+  color: white;
+  border: none;
+  border-radius: 35rpx;
+  font-size: 30rpx;
+}
