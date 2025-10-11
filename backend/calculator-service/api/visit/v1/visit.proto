@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package api.visit.v1;
+
+option go_package = "calculator-service/api/visit/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// VisitService 访问记录服务
+service VisitService {
+  // RecordVisit 记录访问（需要认证）
+  rpc RecordVisit (RecordVisitRequest) returns (RecordVisitReply) {
+    option (google.api.http) = {
+      post: "/api/v1/visit/record"
+      body: "*"
+    };
+  }
+
+  // GetUserVisitStats 获取用户访问统计（需要认证）
+  rpc GetUserVisitStats (GetUserVisitStatsRequest) returns (GetUserVisitStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/visit/stats/user"
+    };
+  }
+
+  // GetCalculatorStats 获取计算器访问统计（需要认证）
+  rpc GetCalculatorStats (GetCalculatorStatsRequest) returns (GetCalculatorStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/visit/stats/calculator/{calculator_id}"
+    };
+  }
+
+  // GetDailyStats 获取每日访问统计（需要认证，管理员）
+  rpc GetDailyStats (GetDailyStatsRequest) returns (GetDailyStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/visit/stats/daily"
+    };
+  }
+}
+
+// RecordVisitRequest 记录访问请求
+message RecordVisitRequest {
+  string calculator_id = 1;    // 计算器 ID
+  string calculator_name = 2;  // 计算器名称
+  string page_path = 3;        // 页面路径
+}
+
+// RecordVisitReply 记录访问响应
+message RecordVisitReply {
+  bool success = 1;            // 是否成功
+  int64 visit_id = 2;          // 访问记录 ID
+}
+
+// GetUserVisitStatsRequest 获取用户访问统计请求
+message GetUserVisitStatsRequest {
+  optional string start_date = 1;  // 开始日期 YYYY-MM-DD（可选）
+  optional string end_date = 2;    // 结束日期 YYYY-MM-DD（可选）
+  optional int32 limit = 3;        // 限制返回数量（可选，默认10）
+}
+
+// GetUserVisitStatsReply 获取用户访问统计响应
+message GetUserVisitStatsReply {
+  int64 total_visits = 1;                      // 总访问次数
+  repeated CalculatorVisitStat calculators = 2; // 各计算器访问统计
+  repeated DailyVisitStat daily_stats = 3;     // 每日访问统计
+}
+
+// GetCalculatorStatsRequest 获取计算器访问统计请求
+message GetCalculatorStatsRequest {
+  string calculator_id = 1;         // 计算器 ID
+  optional string start_date = 2;   // 开始日期（可选）
+  optional string end_date = 3;     // 结束日期（可选）
+}
+
+// GetCalculatorStatsReply 获取计算器访问统计响应
+message GetCalculatorStatsReply {
+  string calculator_id = 1;         // 计算器 ID
+  string calculator_name = 2;       // 计算器名称
+  int64 total_visits = 3;           // 总访问次数
+  int64 unique_users = 4;           // 独立用户数
+  repeated DailyVisitStat daily_stats = 5;  // 每日访问统计
+  repeated TopUser top_users = 6;   // 访问最多的用户
+}
+
+// GetDailyStatsRequest 获取每日访问统计请求
+message GetDailyStatsRequest {
+  optional string start_date = 1;   // 开始日期（可选）
+  optional string end_date = 2;     // 结束日期（可选）
+}
+
+// GetDailyStatsReply 获取每日访问统计响应
+message GetDailyStatsReply {
+  int64 total_visits = 1;                      // 总访问次数
+  int64 total_users = 2;                       // 总用户数
+  repeated DailyVisitStat daily_stats = 3;     // 每日统计
+  repeated CalculatorVisitStat top_calculators = 4;  // 最受欢迎的计算器
+}
+
+// CalculatorVisitStat 计算器访问统计
+message CalculatorVisitStat {
+  string calculator_id = 1;    // 计算器 ID
+  string calculator_name = 2;  // 计算器名称
+  int64 visit_count = 3;       // 访问次数
+  int64 unique_users = 4;      // 独立用户数
+  string last_visit_at = 5;    // 最后访问时间
+}
+
+// DailyVisitStat 每日访问统计
+message DailyVisitStat {
+  string date = 1;             // 日期 YYYY-MM-DD
+  int64 visit_count = 2;       // 访问次数
+  int64 unique_users = 3;      // 独立用户数
+}
+
+// TopUser 访问最多的用户
+message TopUser {
+  int64 user_id = 1;           // 用户 ID
+  string nickname = 2;         // 用户昵称
+  int64 visit_count = 3;       // 访问次数
+  string last_visit_at = 4;    // 最后访问时间
+}

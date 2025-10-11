@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package api.user.v1;
+
+option go_package = "calculator-service/api/user/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// UserService 用户服务
+service UserService {
+  // WechatLogin 微信登录（小程序 code 换取 token）
+  rpc WechatLogin (WechatLoginRequest) returns (WechatLoginReply) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/wechat-login"
+      body: "*"
+    };
+  }
+
+  // RefreshToken 刷新 Token
+  rpc RefreshToken (RefreshTokenRequest) returns (RefreshTokenReply) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/refresh-token"
+      body: "*"
+    };
+  }
+
+  // GetUserInfo 获取当前用户信息（需要认证）
+  rpc GetUserInfo (google.protobuf.Empty) returns (UserInfoReply) {
+    option (google.api.http) = {
+      get: "/api/v1/user/info"
+    };
+  }
+
+  // UpdateUserInfo 更新用户信息（需要认证）
+  rpc UpdateUserInfo (UpdateUserInfoRequest) returns (UserInfoReply) {
+    option (google.api.http) = {
+      put: "/api/v1/user/info"
+      body: "*"
+    };
+  }
+}
+
+// WechatLoginRequest 微信登录请求
+message WechatLoginRequest {
+  string code = 1;  // 微信小程序登录凭证（wx.login 返回的 code）
+}
+
+// WechatLoginReply 微信登录响应
+message WechatLoginReply {
+  string token = 1;        // JWT Token
+  string token_type = 2;   // Token 类型（Bearer）
+  int64 expires_in = 3;    // 过期时间（秒）
+  UserInfo user = 4;       // 用户信息
+  bool is_new_user = 5;    // 是否是新用户（首次登录）
+}
+
+// RefreshTokenRequest 刷新 Token 请求
+message RefreshTokenRequest {
+  string refresh_token = 1;  // 旧的 Token（可选，也可以从 Header 读取）
+}
+
+// RefreshTokenReply 刷新 Token 响应
+message RefreshTokenReply {
+  string token = 1;        // 新的 JWT Token
+  string token_type = 2;   // Token 类型（Bearer）
+  int64 expires_in = 3;    // 过期时间（秒）
+}
+
+// UserInfoReply 用户信息响应
+message UserInfoReply {
+  UserInfo user = 1;  // 用户信息
+}
+
+// UpdateUserInfoRequest 更新用户信息请求
+message UpdateUserInfoRequest {
+  optional string nickname = 1;   // 昵称
+  optional string avatar_url = 2; // 头像 URL
+  optional int32 gender = 3;      // 性别（0-未知, 1-男, 2-女）
+  optional int32 age = 4;         // 年龄
+  optional string phone = 5;      // 手机号
+}
+
+// UserInfo 用户信息
+message UserInfo {
+  int64 id = 1;              // 用户 ID
+  string openid = 2;         // 微信 OpenID
+  string nickname = 3;       // 昵称
+  string avatar_url = 4;     // 头像 URL
+  int32 gender = 5;          // 性别（0-未知, 1-男, 2-女）
+  int32 age = 6;             // 年龄
+  string phone = 7;          // 手机号
+  string created_at = 8;     // 创建时间
+  string last_login_at = 9;  // 最后登录时间
+}

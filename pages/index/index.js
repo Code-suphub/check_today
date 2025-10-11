@@ -4,6 +4,10 @@
  */
 
 const UnifiedConfigManager = require('../../services/unified-config-manager');
+
+// 预加载关键工具模块（解决微信开发者工具未使用文件警告）
+const ConfigManager = require('../../services/config-manager');
+const DataExportImportUtils = require('../../utils/data-export-import-utils');
 const userModel = require('../../models/user-model-wrapper');
 const historyModel = require('../../models/history-model');
 

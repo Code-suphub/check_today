@@ -185,10 +185,6 @@
       "desc": "用于获取位置信息"
     }
   },
-  "requiredBackgroundModes": [],
-  "plugins": {},
-  "preloadRule": {},
-  "usingComponents": {},
   "componentFramework": "exparser",
   "style": "v2",
   "useExtendedLib": {},

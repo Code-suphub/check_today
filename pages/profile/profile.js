@@ -62,6 +62,7 @@ Page({
     },
     // 微信授权相关
     showWeChatAuthModal: false,
+    showNicknameModal: false,
     tempAvatarUrl: '',
     tempNickname: '',
     // 后端API配置 - 已迁移到backend/config.js统一管理
@@ -899,6 +900,50 @@ Page({
     
     wx.showToast({
       title: '头像已选择',
+      icon: 'success',
+      duration: 1000
+    });
+  },
+
+  /**
+   * 显示昵称选择弹窗
+   */
+  showNicknameModal: function() {
+    this.setData({
+      showNicknameModal: true
+    });
+  },
+
+  /**
+   * 隐藏昵称选择弹窗
+   */
+  hideNicknameModal: function() {
+    this.setData({
+      showNicknameModal: false
+    });
+  },
+
+  /**
+   * 确认昵称设置
+   */
+  confirmNickname: function() {
+    if (this.data.tempNickname) {
+      this.setData({
+        showNicknameModal: false
+      });
+    }
+  },
+
+  /**
+   * 使用微信昵称
+   */
+  useWechatNickname: function() {
+    // 这里可以获取微信昵称，暂时设置一个默认值
+    this.setData({
+      tempNickname: '微信用户'
+    });
+    wx.showToast({
+      title: '已设置微信昵称',
       icon: 'success',
       duration: 1000
     });

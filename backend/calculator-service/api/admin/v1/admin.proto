@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package api.admin.v1;
+
+option go_package = "calculator-service/api/admin/v1;v1";
+
+import "google/api/annotations.proto";
+
+// AdminService 管理后台服务
+service AdminService {
+  // GetDashboard 获取Dashboard概览数据
+  rpc GetDashboard (GetDashboardRequest) returns (GetDashboardReply) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/dashboard"
+    };
+  }
+
+  // GetUserStats 获取用户统计
+  rpc GetUserStats (GetUserStatsRequest) returns (GetUserStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/users/stats"
+    };
+  }
+
+  // ListUsers 获取用户列表
+  rpc ListUsers (ListUsersRequest) returns (ListUsersReply) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/users"
+    };
+  }
+
+  // GetSystemStats 获取系统统计
+  rpc GetSystemStats (GetSystemStatsRequest) returns (GetSystemStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/system/stats"
+    };
+  }
+
+  // GetArticleStats 获取文章统计
+  rpc GetArticleStats (GetArticleStatsRequest) returns (GetArticleStatsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/admin/articles/stats"
+    };
+  }
+}
+
+// GetDashboardRequest Dashboard请求
+message GetDashboardRequest {
+  optional string start_date = 1;       // 开始日期 (YYYY-MM-DD)
+  optional string end_date = 2;         // 结束日期 (YYYY-MM-DD)
+}
+
+// GetDashboardReply Dashboard响应
+message GetDashboardReply {
+  DashboardMetrics metrics = 1;         // 指标数据
+}
+
+// DashboardMetrics Dashboard指标
+message DashboardMetrics {
+  int32 total_users = 1;                // 总用户数
+  int32 today_new_users = 2;            // 今日新增用户
+  int32 total_articles = 3;             // 总文章数
+  int32 published_articles = 4;         // 已发布文章数
+  int32 total_salary_records = 5;       // 总薪资记录数
+  int32 total_menstrual_records = 6;    // 总月经记录数
+  
+  UserGrowthTrend user_growth = 7;      // 用户增长趋势
+  repeated TopArticle top_articles = 8; // 热门文章
+  repeated CategoryStats category_stats = 9; // 分类统计
+}
+
+// UserGrowthTrend 用户增长趋势
+message UserGrowthTrend {
+  repeated TimeSeriesData daily_data = 1;  // 每日数据
+}
+
+// TopArticle 热门文章
+message TopArticle {
+  int64 id = 1;                         // 文章ID
+  string title = 2;                     // 标题
+  int32 view_count = 3;                 // 阅读量
+  int32 like_count = 4;                 // 点赞数
+}
+
+// CategoryStats 分类统计
+message CategoryStats {
+  string category = 1;                  // 分类名称
+  int32 article_count = 2;              // 文章数
+  int32 total_views = 3;                // 总阅读量
+}
+
+// TimeSeriesData 时间序列数据
+message TimeSeriesData {
+  string date = 1;                      // 日期
+  int32 value = 2;                      // 数值
+}
+
+// GetUserStatsRequest 用户统计请求
+message GetUserStatsRequest {
+  optional string start_date = 1;       // 开始日期
+  optional string end_date = 2;         // 结束日期
+}
+
+// GetUserStatsReply 用户统计响应
+message GetUserStatsReply {
+  UserStats stats = 1;                  // 统计数据
+}
+
+// UserStats 用户统计
+message UserStats {
+  int32 total_users = 1;                // 总用户数
+  int32 active_users = 2;               // 活跃用户数（30天内有登录）
+  int32 new_users_today = 3;            // 今日新增
+  int32 new_users_this_week = 4;        // 本周新增
+  int32 new_users_this_month = 5;       // 本月新增
+  
+  repeated TimeSeriesData daily_new_users = 6;  // 每日新增趋势
+  repeated TimeSeriesData daily_active_users = 7; // 每日活跃趋势
+}
+
+// ListUsersRequest 用户列表请求
+message ListUsersRequest {
+  optional int32 page = 1;              // 页码
+  optional int32 page_size = 2;         // 每页数量
+  optional string keyword = 3;          // 关键词搜索
+  optional string sort_by = 4;          // 排序字段
+}
+
+// ListUsersReply 用户列表响应
+message ListUsersReply {
+  repeated UserInfo users = 1;          // 用户列表
+  int32 total = 2;                      // 总数
+  int32 page = 3;                       // 当前页
+  int32 page_size = 4;                  // 每页数量
+}
+
+// UserInfo 用户信息
+message UserInfo {
+  int64 id = 1;                         // 用户ID
+  string openid = 2;                    // OpenID
+  string nickname = 3;                  // 昵称
+  string avatar_url = 4;                // 头像
+  string created_at = 5;                // 注册时间
+  string last_login_at = 6;             // 最后登录时间
+  int32 article_count = 7;              // 文章数（如有）
+  int32 record_count = 8;               // 记录数
+}
+
+// GetSystemStatsRequest 系统统计请求
+message GetSystemStatsRequest {
+  optional string start_date = 1;       // 开始日期
+  optional string end_date = 2;         // 结束日期
+}
+
+// GetSystemStatsReply 系统统计响应
+message GetSystemStatsReply {
+  SystemStats stats = 1;                // 统计数据
+}
+
+// SystemStats 系统统计
+message SystemStats {
+  int64 total_api_calls = 1;            // 总API调用数
+  int64 total_errors = 2;               // 总错误数
+  double error_rate = 3;                // 错误率
+  double avg_response_time = 4;         // 平均响应时间（ms）
+  
+  repeated APIEndpointStats top_endpoints = 5;  // 热门接口
+  repeated TimeSeriesData daily_api_calls = 6;  // 每日API调用
+}
+
+// APIEndpointStats API接口统计
+message APIEndpointStats {
+  string path = 1;                      // 接口路径
+  int64 total_calls = 2;                // 调用次数
+  double avg_response_time = 3;         // 平均响应时间
+  double error_rate = 4;                // 错误率
+}
+
+// GetArticleStatsRequest 文章统计请求
+message GetArticleStatsRequest {
+  optional string start_date = 1;       // 开始日期
+  optional string end_date = 2;         // 结束日期
+}
+
+// GetArticleStatsReply 文章统计响应
+message GetArticleStatsReply {
+  ArticleStats stats = 1;               // 统计数据
+}
+
+// ArticleStats 文章统计
+message ArticleStats {
+  int32 total_articles = 1;             // 总文章数
+  int32 published_articles = 2;         // 已发布文章数
+  int32 draft_articles = 3;             // 草稿文章数
+  int64 total_views = 4;                // 总阅读量
+  int64 total_likes = 5;                // 总点赞数
+  
+  repeated CategoryStats category_stats = 6;    // 分类统计
+  repeated TopArticle top_articles = 7;         // 热门文章
+  repeated TimeSeriesData daily_views = 8;      // 每日阅读量
+}

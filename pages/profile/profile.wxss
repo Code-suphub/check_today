@@ -334,7 +334,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
+  gap: 16rpx;
+  margin-bottom: 32rpx;
 }
 
 .section-title {
@@ -344,17 +345,21 @@
 }
 
 .avatar-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16rpx;
+  width: 120rpx;
+  height: 120rpx;
   background: #f8f9fa;
-  border: 2rpx dashed #d1d5db;
-  border-radius: 20rpx;
-  padding: 30rpx;
-  width: 200rpx;
-  height: 200rpx;
-  position: relative;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 16rpx;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.avatar-btn:active {
+  transform: scale(0.95);
+  background: #e9ecef;
 }
 
 .avatar-btn::after {
@@ -362,60 +367,179 @@
 }
 
 .temp-avatar {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 60rpx;
-  border: 3rpx solid #e5e7eb;
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 12rpx;
 }
 
 .avatar-tip {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #666;
   text-align: center;
 }
 
-/* 昵称输入部分 */
+/* 昵称选择部分 */
 .nickname-section {
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
+  gap: 16rpx;
+  width: 100%;
 }
 
-.nickname-container {
-  width: 200rpx;
-  height: 200rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+.nickname-btn {
+  width: 120rpx;
+  height: 120rpx;
   background: #f8f9fa;
   border: 2rpx solid #e5e7eb;
-  border-radius: 20rpx;
-  padding: 20rpx;
-  gap: 16rpx;
+  border-radius: 16rpx;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
 }
 
-.nickname-input {
-  width: 100%;
-  height: 60rpx;
-  background: transparent;
-  border: none;
-  font-size: 28rpx;
+.nickname-btn:active {
+  transform: scale(0.95);
+  background: #e9ecef;
+}
+
+.nickname-btn::after {
+  display: none;
+}
+
+.nickname-display {
+  font-size: 24rpx;
   color: #333;
   text-align: center;
-  outline: none;
-}
-
-.nickname-input:focus {
-  color: #10b981;
+  word-break: break-all;
+  line-height: 1.2;
+  padding: 8rpx;
 }
 
 .nickname-tip {
   font-size: 24rpx;
-  color: #6b7280;
+  color: #666;
   text-align: center;
+}
+
+/* 昵称选择弹窗 */
+.nickname-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nickname-modal-content {
+  position: relative;
+  width: 80%;
+  max-width: 500rpx;
+  background: white;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+.nickname-modal-header {
+  text-align: center;
+}
+
+.nickname-modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.nickname-options {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.nickname-option {
+  width: 100%;
+}
+
+.nickname-manual-input {
+  width: 100%;
+  height: 80rpx;
+  background: #f8f9fa;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 16rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #333;
+  text-align: center;
+}
+
+.nickname-manual-input:focus {
+  border-color: #10b981;
+  background: #fff;
+}
+
+.nickname-wechat-btn {
+  width: 100%;
+  height: 80rpx;
+  background: #f0f9ff;
+  border: 2rpx solid #e0f2fe;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #0284c7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nickname-wechat-btn::after {
+  display: none;
+}
+
+.nickname-wechat-btn:active {
+  background: #e0f2fe;
+}
+
+.nickname-modal-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.nickname-cancel-btn {
+  flex: 1;
+  height: 76rpx;
+  background: transparent;
+  color: #666;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 38rpx;
+  font-size: 28rpx;
+}
+
+.nickname-cancel-btn::after {
+  display: none;
+}
+
+.nickname-confirm-btn {
+  flex: 1;
+  height: 76rpx;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  color: white;
+  border: none;
+  border-radius: 38rpx;
+  font-size: 28rpx;
+}
+
+.nickname-confirm-btn[disabled] {
+  background: #d1d5db;
+  color: #9ca3af;
 }
 
 /* 弹窗中的确认按钮 */

@@ -1,0 +1,939 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: ""
+    version: 0.0.1
+paths:
+    /api/v1/auth/refresh-token:
+        post:
+            tags:
+                - UserService
+            description: RefreshToken 刷新 Token
+            operationId: UserService_RefreshToken
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.RefreshTokenRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.RefreshTokenReply'
+    /api/v1/auth/wechat-login:
+        post:
+            tags:
+                - UserService
+            description: WechatLogin 微信登录（小程序 code 换取 token）
+            operationId: UserService_WechatLogin
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.WechatLoginRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.WechatLoginReply'
+    /api/v1/prediction/accuracy:
+        post:
+            tags:
+                - PredictionService
+            description: UpdatePredictionAccuracy 更新预测准确度（需要认证）
+            operationId: PredictionService_UpdatePredictionAccuracy
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.prediction.v1.UpdatePredictionAccuracyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.prediction.v1.UpdatePredictionAccuracyReply'
+    /api/v1/prediction/history:
+        get:
+            tags:
+                - PredictionService
+            description: GetPredictionHistory 获取预测历史（需要认证）
+            operationId: PredictionService_GetPredictionHistory
+            parameters:
+                - name: predictionType
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.prediction.v1.GetPredictionHistoryReply'
+    /api/v1/prediction/next-period:
+        post:
+            tags:
+                - PredictionService
+            description: PredictNextPeriod 预测下次月经（需要认证）
+            operationId: PredictionService_PredictNextPeriod
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.prediction.v1.PredictNextPeriodRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.prediction.v1.PredictNextPeriodReply'
+    /api/v1/prediction/ovulation:
+        post:
+            tags:
+                - PredictionService
+            description: PredictOvulation 预测排卵期（需要认证）
+            operationId: PredictionService_PredictOvulation
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.prediction.v1.PredictOvulationRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.prediction.v1.PredictOvulationReply'
+    /api/v1/sync/menstrual/record/{recordId}:
+        delete:
+            tags:
+                - SyncService
+            description: DeleteMenstrualRecord 删除月经记录（需要认证）
+            operationId: SyncService_DeleteMenstrualRecord
+            parameters:
+                - name: recordId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/sync/menstrual/records:
+        get:
+            tags:
+                - SyncService
+            description: GetMenstrualRecords 获取月经记录（需要认证）
+            operationId: SyncService_GetMenstrualRecords
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.GetMenstrualRecordsReply'
+    /api/v1/sync/menstrual/shared:
+        get:
+            tags:
+                - SyncService
+            description: GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
+            operationId: SyncService_GetSharedMenstrualRecords
+            parameters:
+                - name: groupId
+                  in: query
+                  schema:
+                    type: string
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.GetSharedMenstrualRecordsReply'
+    /api/v1/sync/menstrual/upload:
+        post:
+            tags:
+                - SyncService
+            description: UploadMenstrualRecords 上传月经记录（需要认证）
+            operationId: SyncService_UploadMenstrualRecords
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.sync.v1.UploadMenstrualRecordsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.UploadMenstrualRecordsReply'
+    /api/v1/sync/share-group:
+        post:
+            tags:
+                - SyncService
+            description: CreateShareGroup 创建共享组（需要认证）
+            operationId: SyncService_CreateShareGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.sync.v1.CreateShareGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.CreateShareGroupReply'
+    /api/v1/sync/share-group/join:
+        post:
+            tags:
+                - SyncService
+            description: JoinShareGroup 加入共享组（需要认证）
+            operationId: SyncService_JoinShareGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.sync.v1.JoinShareGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.JoinShareGroupReply'
+    /api/v1/sync/share-group/leave:
+        post:
+            tags:
+                - SyncService
+            description: LeaveShareGroup 离开共享组（需要认证）
+            operationId: SyncService_LeaveShareGroup
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.sync.v1.LeaveShareGroupRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/sync/share-group/{groupId}/members:
+        get:
+            tags:
+                - SyncService
+            description: GetShareGroupMembers 获取共享组成员（需要认证）
+            operationId: SyncService_GetShareGroupMembers
+            parameters:
+                - name: groupId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.GetShareGroupMembersReply'
+    /api/v1/user/info:
+        get:
+            tags:
+                - UserService
+            description: GetUserInfo 获取当前用户信息（需要认证）
+            operationId: UserService_GetUserInfo
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.UserInfoReply'
+        put:
+            tags:
+                - UserService
+            description: UpdateUserInfo 更新用户信息（需要认证）
+            operationId: UserService_UpdateUserInfo
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.user.v1.UpdateUserInfoRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.user.v1.UserInfoReply'
+    /api/v1/visit/record:
+        post:
+            tags:
+                - VisitService
+            description: RecordVisit 记录访问（需要认证）
+            operationId: VisitService_RecordVisit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.visit.v1.RecordVisitRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.visit.v1.RecordVisitReply'
+    /api/v1/visit/stats/calculator/{calculatorId}:
+        get:
+            tags:
+                - VisitService
+            description: GetCalculatorStats 获取计算器访问统计（需要认证）
+            operationId: VisitService_GetCalculatorStats
+            parameters:
+                - name: calculatorId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.visit.v1.GetCalculatorStatsReply'
+    /api/v1/visit/stats/daily:
+        get:
+            tags:
+                - VisitService
+            description: GetDailyStats 获取每日访问统计（需要认证，管理员）
+            operationId: VisitService_GetDailyStats
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.visit.v1.GetDailyStatsReply'
+    /api/v1/visit/stats/user:
+        get:
+            tags:
+                - VisitService
+            description: GetUserVisitStats 获取用户访问统计（需要认证）
+            operationId: VisitService_GetUserVisitStats
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.visit.v1.GetUserVisitStatsReply'
+    /helloworld/{name}:
+        get:
+            tags:
+                - Greeter
+            description: Sends a greeting
+            operationId: Greeter_SayHello
+            parameters:
+                - name: name
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/helloworld.v1.HelloReply'
+components:
+    schemas:
+        api.prediction.v1.GetPredictionHistoryReply:
+            type: object
+            properties:
+                predictions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.prediction.v1.PredictionHistory'
+                totalCount:
+                    type: integer
+                    format: int32
+                averageAccuracy:
+                    type: number
+                    format: float
+            description: GetPredictionHistoryReply 获取预测历史响应
+        api.prediction.v1.NextPeriodPrediction:
+            type: object
+            properties:
+                predictedStartDate:
+                    type: string
+                predictedEndDate:
+                    type: string
+                confidenceLevel:
+                    type: integer
+                    format: int32
+                averageCycleLength:
+                    type: integer
+                    format: int32
+                averagePeriodLength:
+                    type: integer
+                    format: int32
+                dataPointsCount:
+                    type: integer
+                    format: int32
+                calculationMethod:
+                    type: string
+            description: NextPeriodPrediction 下次月经预测
+        api.prediction.v1.OvulationPrediction:
+            type: object
+            properties:
+                ovulationDate:
+                    type: string
+                fertileWindowStart:
+                    type: string
+                fertileWindowEnd:
+                    type: string
+                confidenceLevel:
+                    type: integer
+                    format: int32
+                notes:
+                    type: string
+            description: OvulationPrediction 排卵期预测
+        api.prediction.v1.PredictNextPeriodReply:
+            type: object
+            properties:
+                prediction:
+                    $ref: '#/components/schemas/api.prediction.v1.NextPeriodPrediction'
+                hasEnoughData:
+                    type: boolean
+                message:
+                    type: string
+            description: PredictNextPeriodReply 预测下次月经响应
+        api.prediction.v1.PredictNextPeriodRequest:
+            type: object
+            properties:
+                lastPeriodStart:
+                    type: string
+                customCycleLength:
+                    type: integer
+                    format: int32
+                age:
+                    type: integer
+                    format: int32
+            description: PredictNextPeriodRequest 预测下次月经请求
+        api.prediction.v1.PredictOvulationReply:
+            type: object
+            properties:
+                prediction:
+                    $ref: '#/components/schemas/api.prediction.v1.OvulationPrediction'
+                hasEnoughData:
+                    type: boolean
+                message:
+                    type: string
+            description: PredictOvulationReply 预测排卵期响应
+        api.prediction.v1.PredictOvulationRequest:
+            type: object
+            properties:
+                lastPeriodStart:
+                    type: string
+                cycleLength:
+                    type: integer
+                    format: int32
+            description: PredictOvulationRequest 预测排卵期请求
+        api.prediction.v1.PredictionHistory:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                predictionType:
+                    type: string
+                predictedDate:
+                    type: string
+                actualDate:
+                    type: string
+                accuracyDays:
+                    type: integer
+                    format: int32
+                confidenceLevel:
+                    type: integer
+                    format: int32
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: PredictionHistory 预测历史记录
+        api.prediction.v1.UpdatePredictionAccuracyReply:
+            type: object
+            properties:
+                prediction:
+                    $ref: '#/components/schemas/api.prediction.v1.PredictionHistory'
+                accuracyDays:
+                    type: integer
+                    format: int32
+                feedbackMessage:
+                    type: string
+            description: UpdatePredictionAccuracyReply 更新预测准确度响应
+        api.prediction.v1.UpdatePredictionAccuracyRequest:
+            type: object
+            properties:
+                predictionId:
+                    type: string
+                actualDate:
+                    type: string
+            description: UpdatePredictionAccuracyRequest 更新预测准确度请求
+        api.sync.v1.CreateShareGroupReply:
+            type: object
+            properties:
+                group:
+                    $ref: '#/components/schemas/api.sync.v1.ShareGroup'
+            description: CreateShareGroupReply 创建共享组响应
+        api.sync.v1.CreateShareGroupRequest:
+            type: object
+            properties:
+                groupType:
+                    type: string
+            description: CreateShareGroupRequest 创建共享组请求
+        api.sync.v1.GetMenstrualRecordsReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.MenstrualRecord'
+                totalCount:
+                    type: integer
+                    format: int32
+            description: GetMenstrualRecordsReply 获取月经记录响应
+        api.sync.v1.GetShareGroupMembersReply:
+            type: object
+            properties:
+                members:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.ShareGroupMember'
+            description: GetShareGroupMembersReply 获取共享组成员响应
+        api.sync.v1.GetSharedMenstrualRecordsReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.MenstrualRecord'
+                totalCount:
+                    type: integer
+                    format: int32
+            description: GetSharedMenstrualRecordsReply 获取共享的月经记录响应
+        api.sync.v1.JoinShareGroupReply:
+            type: object
+            properties:
+                group:
+                    $ref: '#/components/schemas/api.sync.v1.ShareGroup'
+                success:
+                    type: boolean
+            description: JoinShareGroupReply 加入共享组响应
+        api.sync.v1.JoinShareGroupRequest:
+            type: object
+            properties:
+                inviteCode:
+                    type: string
+            description: JoinShareGroupRequest 加入共享组请求
+        api.sync.v1.LeaveShareGroupRequest:
+            type: object
+            properties:
+                groupId:
+                    type: string
+            description: LeaveShareGroupRequest 离开共享组请求
+        api.sync.v1.MenstrualRecord:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                startDate:
+                    type: string
+                endDate:
+                    type: string
+                periodLength:
+                    type: integer
+                    format: int32
+                cycleLength:
+                    type: integer
+                    format: int32
+                symptoms:
+                    type: string
+                notes:
+                    type: string
+                shareGroupId:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: MenstrualRecord 月经记录
+        api.sync.v1.MenstrualRecordInput:
+            type: object
+            properties:
+                id:
+                    type: string
+                startDate:
+                    type: string
+                endDate:
+                    type: string
+                periodLength:
+                    type: integer
+                    format: int32
+                cycleLength:
+                    type: integer
+                    format: int32
+                symptoms:
+                    type: string
+                notes:
+                    type: string
+            description: MenstrualRecordInput 月经记录输入
+        api.sync.v1.ShareGroup:
+            type: object
+            properties:
+                id:
+                    type: string
+                groupType:
+                    type: string
+                ownerId:
+                    type: string
+                inviteCode:
+                    type: string
+                createdAt:
+                    type: string
+                memberCount:
+                    type: integer
+                    format: int32
+            description: ShareGroup 共享组
+        api.sync.v1.ShareGroupMember:
+            type: object
+            properties:
+                id:
+                    type: string
+                groupId:
+                    type: string
+                userId:
+                    type: string
+                role:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                joinedAt:
+                    type: string
+            description: ShareGroupMember 共享组成员
+        api.sync.v1.UploadMenstrualRecordsReply:
+            type: object
+            properties:
+                createdCount:
+                    type: integer
+                    format: int32
+                updatedCount:
+                    type: integer
+                    format: int32
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.MenstrualRecord'
+            description: UploadMenstrualRecordsReply 上传月经记录响应
+        api.sync.v1.UploadMenstrualRecordsRequest:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.MenstrualRecordInput'
+            description: UploadMenstrualRecordsRequest 上传月经记录请求
+        api.user.v1.RefreshTokenReply:
+            type: object
+            properties:
+                token:
+                    type: string
+                tokenType:
+                    type: string
+                expiresIn:
+                    type: string
+            description: RefreshTokenReply 刷新 Token 响应
+        api.user.v1.RefreshTokenRequest:
+            type: object
+            properties:
+                refreshToken:
+                    type: string
+            description: RefreshTokenRequest 刷新 Token 请求
+        api.user.v1.UpdateUserInfoRequest:
+            type: object
+            properties:
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                gender:
+                    type: integer
+                    format: int32
+                age:
+                    type: integer
+                    format: int32
+                phone:
+                    type: string
+            description: UpdateUserInfoRequest 更新用户信息请求
+        api.user.v1.UserInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                openid:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                gender:
+                    type: integer
+                    format: int32
+                age:
+                    type: integer
+                    format: int32
+                phone:
+                    type: string
+                createdAt:
+                    type: string
+                lastLoginAt:
+                    type: string
+            description: UserInfo 用户信息
+        api.user.v1.UserInfoReply:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/api.user.v1.UserInfo'
+            description: UserInfoReply 用户信息响应
+        api.user.v1.WechatLoginReply:
+            type: object
+            properties:
+                token:
+                    type: string
+                tokenType:
+                    type: string
+                expiresIn:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/api.user.v1.UserInfo'
+                isNewUser:
+                    type: boolean
+            description: WechatLoginReply 微信登录响应
+        api.user.v1.WechatLoginRequest:
+            type: object
+            properties:
+                code:
+                    type: string
+            description: WechatLoginRequest 微信登录请求
+        api.visit.v1.CalculatorVisitStat:
+            type: object
+            properties:
+                calculatorId:
+                    type: string
+                calculatorName:
+                    type: string
+                visitCount:
+                    type: string
+                uniqueUsers:
+                    type: string
+                lastVisitAt:
+                    type: string
+            description: CalculatorVisitStat 计算器访问统计
+        api.visit.v1.DailyVisitStat:
+            type: object
+            properties:
+                date:
+                    type: string
+                visitCount:
+                    type: string
+                uniqueUsers:
+                    type: string
+            description: DailyVisitStat 每日访问统计
+        api.visit.v1.GetCalculatorStatsReply:
+            type: object
+            properties:
+                calculatorId:
+                    type: string
+                calculatorName:
+                    type: string
+                totalVisits:
+                    type: string
+                uniqueUsers:
+                    type: string
+                dailyStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
+                topUsers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.TopUser'
+            description: GetCalculatorStatsReply 获取计算器访问统计响应
+        api.visit.v1.GetDailyStatsReply:
+            type: object
+            properties:
+                totalVisits:
+                    type: string
+                totalUsers:
+                    type: string
+                dailyStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
+                topCalculators:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.CalculatorVisitStat'
+            description: GetDailyStatsReply 获取每日访问统计响应
+        api.visit.v1.GetUserVisitStatsReply:
+            type: object
+            properties:
+                totalVisits:
+                    type: string
+                calculators:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.CalculatorVisitStat'
+                dailyStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
+            description: GetUserVisitStatsReply 获取用户访问统计响应
+        api.visit.v1.RecordVisitReply:
+            type: object
+            properties:
+                success:
+                    type: boolean
+                visitId:
+                    type: string
+            description: RecordVisitReply 记录访问响应
+        api.visit.v1.RecordVisitRequest:
+            type: object
+            properties:
+                calculatorId:
+                    type: string
+                calculatorName:
+                    type: string
+                pagePath:
+                    type: string
+            description: RecordVisitRequest 记录访问请求
+        api.visit.v1.TopUser:
+            type: object
+            properties:
+                userId:
+                    type: string
+                nickname:
+                    type: string
+                visitCount:
+                    type: string
+                lastVisitAt:
+                    type: string
+            description: TopUser 访问最多的用户
+        helloworld.v1.HelloReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: The response message containing the greetings
+tags:
+    - name: Greeter
+      description: The greeting service definition.
+    - name: PredictionService
+      description: PredictionService 经期预测服务
+    - name: SyncService
+      description: SyncService 数据同步服务
+    - name: UserService
+      description: UserService 用户服务
+    - name: VisitService
+      description: VisitService 访问记录服务

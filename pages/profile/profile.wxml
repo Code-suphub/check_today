@@ -518,23 +518,17 @@
         <text class="section-title">选择头像</text>
         <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
           <image src="{{tempAvatarUrl || '/images/default-avatar.png'}}" class="temp-avatar"></image>
-          <text class="avatar-tip">点击选择头像</text>
         </button>
+        <text class="avatar-tip">点击选择头像</text>
       </view>
       
-      <!-- 昵称输入 -->
+      <!-- 昵称选择 -->
       <view class="nickname-section">
         <text class="section-title">设置昵称</text>
-        <view class="nickname-container">
-          <input class="nickname-input" 
-                 type="nickname" 
-                 placeholder="请输入昵称" 
-                 value="{{tempNickname}}" 
-                 bindinput="onNicknameInput"
-                 maxlength="20">
-          </input>
-          <text class="nickname-tip">用微信昵称</text>
-        </view>
+        <button class="nickname-btn" bindtap="showNicknameModal">
+          <text class="nickname-display">{{tempNickname || '请设置昵称'}}</text>
+        </button>
+        <text class="nickname-tip">点击设置昵称</text>
       </view>
       
       <!-- 登录按钮 -->
@@ -545,6 +539,39 @@
       
       <!-- 取消按钮 -->
       <button class="cancel-btn" bindtap="hideWeChatAuthModal">取消</button>
+    </view>
+  </view>
+
+  <!-- 昵称选择弹窗 -->
+  <view class="nickname-modal" wx:if="{{showNicknameModal}}">
+    <view class="modal-mask" bindtap="hideNicknameModal"></view>
+    <view class="nickname-modal-content">
+      <view class="nickname-modal-header">
+        <text class="nickname-modal-title">设置昵称</text>
+      </view>
+      
+      <view class="nickname-options">
+        <!-- 手动输入昵称 -->
+        <view class="nickname-option">
+          <input class="nickname-manual-input" 
+                 type="nickname" 
+                 placeholder="请输入昵称" 
+                 value="{{tempNickname}}" 
+                 bindinput="onNicknameInput"
+                 maxlength="20">
+          </input>
+        </view>
+        
+        <!-- 使用微信昵称按钮 -->
+        <button class="nickname-wechat-btn" bindtap="useWechatNickname">
+          <text>使用微信昵称</text>
+        </button>
+      </view>
+      
+      <view class="nickname-modal-actions">
+        <button class="nickname-cancel-btn" bindtap="hideNicknameModal">取消</button>
+        <button class="nickname-confirm-btn" bindtap="confirmNickname" disabled="{{!tempNickname}}">确定</button>
+      </view>
     </view>
   </view>
 </view>

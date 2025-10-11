@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  # 应用服务
+  calculator-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: calculator-service
+    ports:
+      - "8000:8000"  # HTTP
+      - "9000:9000"  # gRPC
+    environment:
+      # 数据库配置（使用环境变量覆盖）
+      - DATABASE_URL=${DATABASE_URL:-postgresql://postgres:password@postgres:5432/calculator?sslmode=disable}
+      - REDIS_ADDR=${REDIS_ADDR:-redis:6379}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      # JWT配置
+      - JWT_SECRET=${JWT_SECRET:-calculator-backend-secret-key-2025-change-in-production}
+      # 微信配置
+      - WECHAT_APP_ID=${WECHAT_APP_ID:-wx5e4f4b52fb310b35}
+      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET:-53fd87e661b6400cfe765bb1b69036d5}
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - calculator-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: calculator-postgres
+    environment:
+      POSTGRES_DB: calculator
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./scripts/init_data.sql:/docker-entrypoint-initdb.d/02-init_data.sql
+    networks:
+      - calculator-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: calculator-redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - calculator-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+# 数据卷
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+# 网络
+networks:
+  calculator-network:
+    driver: bridge

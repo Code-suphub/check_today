@@ -1,0 +1,206 @@
+syntax = "proto3";
+
+package api.article.v1;
+
+option go_package = "calculator-service/api/article/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// ArticleService 文章服务
+service ArticleService {
+  // ListArticles 获取文章列表
+  rpc ListArticles (ListArticlesRequest) returns (ListArticlesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/articles"
+    };
+  }
+
+  // GetArticle 获取文章详情
+  rpc GetArticle (GetArticleRequest) returns (GetArticleReply) {
+    option (google.api.http) = {
+      get: "/api/v1/articles/{id}"
+    };
+  }
+
+  // CreateArticle 创建文章（管理员）
+  rpc CreateArticle (CreateArticleRequest) returns (CreateArticleReply) {
+    option (google.api.http) = {
+      post: "/api/v1/articles"
+      body: "*"
+    };
+  }
+
+  // UpdateArticle 更新文章（管理员）
+  rpc UpdateArticle (UpdateArticleRequest) returns (UpdateArticleReply) {
+    option (google.api.http) = {
+      put: "/api/v1/articles/{id}"
+      body: "*"
+    };
+  }
+
+  // DeleteArticle 删除文章（管理员）
+  rpc DeleteArticle (DeleteArticleRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/articles/{id}"
+    };
+  }
+
+  // IncrementViewCount 增加阅读量
+  rpc IncrementViewCount (IncrementViewCountRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/v1/articles/{id}/view"
+    };
+  }
+
+  // LikeArticle 点赞文章
+  rpc LikeArticle (LikeArticleRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/v1/articles/{id}/like"
+    };
+  }
+
+  // ListCategories 获取文章分类列表
+  rpc ListCategories (ListCategoriesRequest) returns (ListCategoriesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/articles/categories"
+    };
+  }
+}
+
+// ListArticlesRequest 获取文章列表请求
+message ListArticlesRequest {
+  optional int32 page = 1;              // 页码（默认1）
+  optional int32 page_size = 2;         // 每页数量（默认10）
+  optional string category = 3;         // 分类筛选
+  optional string keyword = 4;          // 关键词搜索
+  optional string sort_by = 5;          // 排序方式：latest/hot（默认latest）
+  optional int32 status = 6;            // 状态筛选（1-草稿 2-已发布 3-已下架）
+}
+
+// ListArticlesReply 获取文章列表响应
+message ListArticlesReply {
+  repeated Article articles = 1;        // 文章列表
+  int32 total = 2;                      // 总数
+  int32 page = 3;                       // 当前页码
+  int32 page_size = 4;                  // 每页数量
+}
+
+// Article 文章信息
+message Article {
+  int64 id = 1;                         // 文章ID
+  string title = 2;                     // 标题
+  string author = 3;                    // 作者
+  string cover_image = 4;               // 封面图URL
+  string summary = 5;                   // 摘要
+  string category = 6;                  // 分类
+  repeated string tags = 7;             // 标签列表
+  int32 status = 8;                     // 状态
+  int32 view_count = 9;                 // 阅读量
+  int32 like_count = 10;                // 点赞数
+  int32 comment_count = 11;             // 评论数
+  string published_at = 12;             // 发布时间
+  string created_at = 13;               // 创建时间
+  string updated_at = 14;               // 更新时间
+}
+
+// GetArticleRequest 获取文章详情请求
+message GetArticleRequest {
+  int64 id = 1;                         // 文章ID
+}
+
+// GetArticleReply 获取文章详情响应
+message GetArticleReply {
+  ArticleDetail article = 1;            // 文章详情
+}
+
+// ArticleDetail 文章详情
+message ArticleDetail {
+  int64 id = 1;                         // 文章ID
+  string title = 2;                     // 标题
+  string author = 3;                    // 作者
+  string cover_image = 4;               // 封面图URL
+  string summary = 5;                   // 摘要
+  string content = 6;                   // 内容（Markdown）
+  string content_html = 7;              // 内容（HTML）
+  string category = 8;                  // 分类
+  repeated string tags = 9;             // 标签列表
+  int32 status = 10;                    // 状态
+  int32 view_count = 11;                // 阅读量
+  int32 like_count = 12;                // 点赞数
+  int32 comment_count = 13;             // 评论数
+  string published_at = 14;             // 发布时间
+  string created_at = 15;               // 创建时间
+  string updated_at = 16;               // 更新时间
+}
+
+// CreateArticleRequest 创建文章请求
+message CreateArticleRequest {
+  string title = 1;                     // 标题（必填）
+  string author = 2;                    // 作者（可选）
+  optional string cover_image = 3;      // 封面图URL（可选）
+  optional string summary = 4;          // 摘要（可选）
+  string content = 5;                   // 内容（Markdown，必填）
+  optional string content_html = 6;     // 内容（HTML，可选）
+  string category = 7;                  // 分类（必填）
+  repeated string tags = 8;             // 标签列表（可选）
+  optional int32 status = 9;            // 状态（默认1-草稿）
+  optional string published_at = 10;    // 发布时间（可选）
+}
+
+// CreateArticleReply 创建文章响应
+message CreateArticleReply {
+  int64 id = 1;                         // 文章ID
+  string message = 2;                   // 消息
+}
+
+// UpdateArticleRequest 更新文章请求
+message UpdateArticleRequest {
+  int64 id = 1;                         // 文章ID
+  optional string title = 2;            // 标题
+  optional string author = 3;           // 作者
+  optional string cover_image = 4;      // 封面图URL
+  optional string summary = 5;          // 摘要
+  optional string content = 6;          // 内容（Markdown）
+  optional string content_html = 7;     // 内容（HTML）
+  optional string category = 8;         // 分类
+  repeated string tags = 9;             // 标签列表
+  optional int32 status = 10;           // 状态
+  optional string published_at = 11;    // 发布时间
+}
+
+// UpdateArticleReply 更新文章响应
+message UpdateArticleReply {
+  string message = 1;                   // 消息
+}
+
+// DeleteArticleRequest 删除文章请求
+message DeleteArticleRequest {
+  int64 id = 1;                         // 文章ID
+}
+
+// IncrementViewCountRequest 增加阅读量请求
+message IncrementViewCountRequest {
+  int64 id = 1;                         // 文章ID
+}
+
+// LikeArticleRequest 点赞文章请求
+message LikeArticleRequest {
+  int64 id = 1;                         // 文章ID
+}
+
+// ListCategoriesRequest 获取分类列表请求
+message ListCategoriesRequest {
+  // 暂无参数
+}
+
+// ListCategoriesReply 获取分类列表响应
+message ListCategoriesReply {
+  repeated Category categories = 1;     // 分类列表
+}
+
+// Category 分类信息
+message Category {
+  string name = 1;                      // 分类名称
+  int32 article_count = 2;              // 文章数量
+}

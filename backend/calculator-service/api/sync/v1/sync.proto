@@ -1,0 +1,197 @@
+syntax = "proto3";
+
+package api.sync.v1;
+
+option go_package = "calculator-service/api/sync/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// SyncService 数据同步服务
+service SyncService {
+  // UploadMenstrualRecords 上传月经记录（需要认证）
+  rpc UploadMenstrualRecords (UploadMenstrualRecordsRequest) returns (UploadMenstrualRecordsReply) {
+    option (google.api.http) = {
+      post: "/api/v1/sync/menstrual/upload"
+      body: "*"
+    };
+  }
+
+  // GetMenstrualRecords 获取月经记录（需要认证）
+  rpc GetMenstrualRecords (GetMenstrualRecordsRequest) returns (GetMenstrualRecordsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/sync/menstrual/records"
+    };
+  }
+
+  // DeleteMenstrualRecord 删除月经记录（需要认证）
+  rpc DeleteMenstrualRecord (DeleteMenstrualRecordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/sync/menstrual/record/{record_id}"
+    };
+  }
+
+  // CreateShareGroup 创建共享组（需要认证）
+  rpc CreateShareGroup (CreateShareGroupRequest) returns (CreateShareGroupReply) {
+    option (google.api.http) = {
+      post: "/api/v1/sync/share-group"
+      body: "*"
+    };
+  }
+
+  // JoinShareGroup 加入共享组（需要认证）
+  rpc JoinShareGroup (JoinShareGroupRequest) returns (JoinShareGroupReply) {
+    option (google.api.http) = {
+      post: "/api/v1/sync/share-group/join"
+      body: "*"
+    };
+  }
+
+  // LeaveShareGroup 离开共享组（需要认证）
+  rpc LeaveShareGroup (LeaveShareGroupRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/v1/sync/share-group/leave"
+      body: "*"
+    };
+  }
+
+  // GetShareGroupMembers 获取共享组成员（需要认证）
+  rpc GetShareGroupMembers (GetShareGroupMembersRequest) returns (GetShareGroupMembersReply) {
+    option (google.api.http) = {
+      get: "/api/v1/sync/share-group/{group_id}/members"
+    };
+  }
+
+  // GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
+  rpc GetSharedMenstrualRecords (GetSharedMenstrualRecordsRequest) returns (GetSharedMenstrualRecordsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/sync/menstrual/shared"
+    };
+  }
+}
+
+// MenstrualRecord 月经记录
+message MenstrualRecord {
+  int64 id = 1;                   // 记录 ID
+  int64 user_id = 2;              // 用户 ID
+  string start_date = 3;          // 开始日期 YYYY-MM-DD
+  string end_date = 4;            // 结束日期 YYYY-MM-DD
+  int32 period_length = 5;        // 经期长度（天）
+  int32 cycle_length = 6;         // 周期长度（天）
+  string symptoms = 7;            // 症状（JSON）
+  string notes = 8;               // 备注
+  optional int64 share_group_id = 9;  // 共享组 ID（可选）
+  string created_at = 10;         // 创建时间
+  string updated_at = 11;         // 更新时间
+}
+
+// UploadMenstrualRecordsRequest 上传月经记录请求
+message UploadMenstrualRecordsRequest {
+  repeated MenstrualRecordInput records = 1;  // 记录列表
+}
+
+// MenstrualRecordInput 月经记录输入
+message MenstrualRecordInput {
+  optional int64 id = 1;          // 记录 ID（更新时需要）
+  string start_date = 2;          // 开始日期 YYYY-MM-DD
+  optional string end_date = 3;   // 结束日期（可选）
+  optional int32 period_length = 4;   // 经期长度
+  optional int32 cycle_length = 5;    // 周期长度
+  optional string symptoms = 6;       // 症状
+  optional string notes = 7;          // 备注
+}
+
+// UploadMenstrualRecordsReply 上传月经记录响应
+message UploadMenstrualRecordsReply {
+  int32 created_count = 1;        // 新建数量
+  int32 updated_count = 2;        // 更新数量
+  repeated MenstrualRecord records = 3;  // 记录列表
+}
+
+// GetMenstrualRecordsRequest 获取月经记录请求
+message GetMenstrualRecordsRequest {
+  optional string start_date = 1;  // 开始日期（可选）
+  optional string end_date = 2;    // 结束日期（可选）
+  optional int32 limit = 3;        // 限制数量（可选）
+}
+
+// GetMenstrualRecordsReply 获取月经记录响应
+message GetMenstrualRecordsReply {
+  repeated MenstrualRecord records = 1;  // 记录列表
+  int32 total_count = 2;                 // 总数量
+}
+
+// DeleteMenstrualRecordRequest 删除月经记录请求
+message DeleteMenstrualRecordRequest {
+  int64 record_id = 1;  // 记录 ID
+}
+
+// ShareGroup 共享组
+message ShareGroup {
+  int64 id = 1;                   // 共享组 ID
+  string group_type = 2;          // 类型（menstrual_cycle）
+  int64 owner_id = 3;             // 创建者 ID
+  string invite_code = 4;         // 邀请码
+  string created_at = 5;          // 创建时间
+  int32 member_count = 6;         // 成员数量
+}
+
+// ShareGroupMember 共享组成员
+message ShareGroupMember {
+  int64 id = 1;                   // 成员 ID
+  int64 group_id = 2;             // 共享组 ID
+  int64 user_id = 3;              // 用户 ID
+  string role = 4;                // 角色（owner/member）
+  string nickname = 5;            // 用户昵称
+  string avatar_url = 6;          // 用户头像
+  string joined_at = 7;           // 加入时间
+}
+
+// CreateShareGroupRequest 创建共享组请求
+message CreateShareGroupRequest {
+  string group_type = 1;          // 类型（menstrual_cycle）
+}
+
+// CreateShareGroupReply 创建共享组响应
+message CreateShareGroupReply {
+  ShareGroup group = 1;           // 共享组信息
+}
+
+// JoinShareGroupRequest 加入共享组请求
+message JoinShareGroupRequest {
+  string invite_code = 1;         // 邀请码
+}
+
+// JoinShareGroupReply 加入共享组响应
+message JoinShareGroupReply {
+  ShareGroup group = 1;           // 共享组信息
+  bool success = 2;               // 是否成功
+}
+
+// LeaveShareGroupRequest 离开共享组请求
+message LeaveShareGroupRequest {
+  int64 group_id = 1;             // 共享组 ID
+}
+
+// GetShareGroupMembersRequest 获取共享组成员请求
+message GetShareGroupMembersRequest {
+  int64 group_id = 1;             // 共享组 ID
+}
+
+// GetShareGroupMembersReply 获取共享组成员响应
+message GetShareGroupMembersReply {
+  repeated ShareGroupMember members = 1;  // 成员列表
+}
+
+// GetSharedMenstrualRecordsRequest 获取共享的月经记录请求
+message GetSharedMenstrualRecordsRequest {
+  int64 group_id = 1;             // 共享组 ID
+  optional string start_date = 2; // 开始日期（可选）
+  optional string end_date = 3;   // 结束日期（可选）
+}
+
+// GetSharedMenstrualRecordsReply 获取共享的月经记录响应
+message GetSharedMenstrualRecordsReply {
+  repeated MenstrualRecord records = 1;  // 记录列表
+  int32 total_count = 2;                 // 总数量
+}

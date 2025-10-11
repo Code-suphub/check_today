@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package api.prediction.v1;
+
+option go_package = "calculator-service/api/prediction/v1;v1";
+
+import "google/api/annotations.proto";
+
+// PredictionService 经期预测服务
+service PredictionService {
+  // PredictNextPeriod 预测下次月经（需要认证）
+  rpc PredictNextPeriod (PredictNextPeriodRequest) returns (PredictNextPeriodReply) {
+    option (google.api.http) = {
+      post: "/api/v1/prediction/next-period"
+      body: "*"
+    };
+  }
+
+  // PredictOvulation 预测排卵期（需要认证）
+  rpc PredictOvulation (PredictOvulationRequest) returns (PredictOvulationReply) {
+    option (google.api.http) = {
+      post: "/api/v1/prediction/ovulation"
+      body: "*"
+    };
+  }
+
+  // GetPredictionHistory 获取预测历史（需要认证）
+  rpc GetPredictionHistory (GetPredictionHistoryRequest) returns (GetPredictionHistoryReply) {
+    option (google.api.http) = {
+      get: "/api/v1/prediction/history"
+    };
+  }
+
+  // UpdatePredictionAccuracy 更新预测准确度（需要认证）
+  rpc UpdatePredictionAccuracy (UpdatePredictionAccuracyRequest) returns (UpdatePredictionAccuracyReply) {
+    option (google.api.http) = {
+      post: "/api/v1/prediction/accuracy"
+      body: "*"
+    };
+  }
+}
+
+// NextPeriodPrediction 下次月经预测
+message NextPeriodPrediction {
+  string predicted_start_date = 1;     // 预测开始日期 YYYY-MM-DD
+  string predicted_end_date = 2;       // 预测结束日期 YYYY-MM-DD
+  int32 confidence_level = 3;          // 置信度 0-100
+  int32 average_cycle_length = 4;      // 平均周期长度（天）
+  int32 average_period_length = 5;     // 平均经期长度（天）
+  int32 data_points_count = 6;         // 数据点数量（历史记录数）
+  string calculation_method = 7;       // 计算方法（simple_average/weighted_average/age_adjusted）
+}
+
+// OvulationPrediction 排卵期预测
+message OvulationPrediction {
+  string ovulation_date = 1;           // 排卵日 YYYY-MM-DD
+  string fertile_window_start = 2;     // 易孕期开始 YYYY-MM-DD
+  string fertile_window_end = 3;       // 易孕期结束 YYYY-MM-DD
+  int32 confidence_level = 4;          // 置信度 0-100
+  string notes = 5;                    // 备注说明
+}
+
+// PredictionHistory 预测历史记录
+message PredictionHistory {
+  int64 id = 1;                        // 预测 ID
+  int64 user_id = 2;                   // 用户 ID
+  string prediction_type = 3;          // 预测类型（next_period/ovulation）
+  string predicted_date = 4;           // 预测日期
+  string actual_date = 5;              // 实际日期（用户反馈）
+  int32 accuracy_days = 6;             // 准确度（天数差）
+  int32 confidence_level = 7;          // 预测时的置信度
+  string created_at = 8;               // 创建时间
+  string updated_at = 9;               // 更新时间
+}
+
+// PredictNextPeriodRequest 预测下次月经请求
+message PredictNextPeriodRequest {
+  optional string last_period_start = 1;  // 最后一次月经开始日期（可选，不提供则从历史记录获取）
+  optional int32 custom_cycle_length = 2; // 自定义周期长度（可选）
+  optional int32 age = 3;                 // 年龄（可选，用于年龄调整）
+}
+
+// PredictNextPeriodReply 预测下次月经响应
+message PredictNextPeriodReply {
+  NextPeriodPrediction prediction = 1;  // 预测结果
+  bool has_enough_data = 2;             // 是否有足够的历史数据
+  string message = 3;                   // 提示信息
+}
+
+// PredictOvulationRequest 预测排卵期请求
+message PredictOvulationRequest {
+  optional string last_period_start = 1;  // 最后一次月经开始日期（可选）
+  optional int32 cycle_length = 2;        // 周期长度（可选）
+}
+
+// PredictOvulationReply 预测排卵期响应
+message PredictOvulationReply {
+  OvulationPrediction prediction = 1;   // 预测结果
+  bool has_enough_data = 2;             // 是否有足够的历史数据
+  string message = 3;                   // 提示信息
+}
+
+// GetPredictionHistoryRequest 获取预测历史请求
+message GetPredictionHistoryRequest {
+  optional string prediction_type = 1;  // 预测类型过滤（可选）
+  optional int32 limit = 2;             // 限制数量（可选）
+}
+
+// GetPredictionHistoryReply 获取预测历史响应
+message GetPredictionHistoryReply {
+  repeated PredictionHistory predictions = 1;  // 预测历史列表
+  int32 total_count = 2;                       // 总数量
+  float average_accuracy = 3;                  // 平均准确度（天数）
+}
+
+// UpdatePredictionAccuracyRequest 更新预测准确度请求
+message UpdatePredictionAccuracyRequest {
+  int64 prediction_id = 1;              // 预测 ID
+  string actual_date = 2;               // 实际日期 YYYY-MM-DD
+}
+
+// UpdatePredictionAccuracyReply 更新预测准确度响应
+message UpdatePredictionAccuracyReply {
+  PredictionHistory prediction = 1;     // 更新后的预测历史
+  int32 accuracy_days = 2;              // 准确度（天数差）
+  string feedback_message = 3;          // 反馈信息
+}

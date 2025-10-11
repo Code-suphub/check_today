@@ -12,6 +12,9 @@ const ENV = {
 
 // 当前环境（可以通过小程序环境自动判断）
 const getCurrentEnv = () => {
+  // 生产环境部署时，强制使用生产配置
+  return ENV.PRODUCTION;
+  
   try {
     const accountInfo = wx.getAccountInfoSync();
     const envVersion = accountInfo.miniProgram.envVersion;
@@ -27,20 +30,18 @@ const getCurrentEnv = () => {
         return ENV.DEVELOPMENT;
     }
   } catch (error) {
-    console.log('获取环境信息失败，使用开发环境', error);
-    return ENV.DEVELOPMENT;
+    console.log('获取环境信息失败，使用生产环境', error);
+    return ENV.PRODUCTION;  // 生产环境默认
   }
 };
 
 // 域名配置
 const DOMAINS = {
   [ENV.DEVELOPMENT]: {
-    // 开发环境 - 使用IP地址（需要在开发工具中跳过域名校验）
-    // BASE_URL: 'http://172.26.23.227:8080',
-    // WS_URL: 'ws://172.26.23.227:8080',
-    BASE_URL: 'http://mac.camellia.ac.cn:8080',
-    WS_URL: 'ws://mac.camellia.ac.cn:8080',
-    DESCRIPTION: '开发环境 - 内网IP'
+    // 开发环境 - 使用域名（需要在开发工具中跳过域名校验）
+    BASE_URL: 'https://mac.camellia.ac.cn:8080',
+    WS_URL: 'wss://mac.camellia.ac.cn:8080',
+    DESCRIPTION: '开发环境 - 使用域名（HTTP）'
   },
   [ENV.TEST]: {
     // 测试环境 - 可以使用内网穿透或测试域名
@@ -49,10 +50,10 @@ const DOMAINS = {
     DESCRIPTION: '测试环境'
   },
   [ENV.PRODUCTION]: {
-    // 生产环境 - 正式域名
-    BASE_URL: 'https://mac.camellia.ac.cn:8080',
-    WS_URL: 'wss://mac.camellia.ac.cn:8080',
-    DESCRIPTION: '生产环境'
+    // 生产环境 - 通过Cloudflare代理，使用标准端口
+    BASE_URL: 'https://mac.camellia.ac.cn',
+    WS_URL: 'wss://mac.camellia.ac.cn',
+    DESCRIPTION: '生产环境 - Cloudflare代理'
   }
 };
 

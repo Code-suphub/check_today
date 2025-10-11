@@ -1,0 +1,315 @@
+syntax = "proto3";
+
+package api.calculator.v1;
+
+option go_package = "calculator-service/api/calculator/v1;v1";
+
+import "google/api/annotations.proto";
+
+// CalculatorService 计算器服务
+service CalculatorService {
+  // CalculateSalary 计算月度五险一金和个税
+  rpc CalculateSalary (CalculateSalaryRequest) returns (CalculateSalaryReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/salary"
+      body: "*"
+    };
+  }
+
+  // SaveSalaryRecord 保存薪资计算记录
+  rpc SaveSalaryRecord (SaveSalaryRecordRequest) returns (SaveSalaryRecordReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/salary/save"
+      body: "*"
+    };
+  }
+
+  // GetSalaryRecords 获取薪资计算历史
+  rpc GetSalaryRecords (GetSalaryRecordsRequest) returns (GetSalaryRecordsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/salary/records"
+    };
+  }
+
+  // GetCityRates 获取城市费率
+  rpc GetCityRates (GetCityRatesRequest) returns (GetCityRatesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/city-rates/{city_code}"
+    };
+  }
+
+  // GetYearSummary 获取年度薪资汇总
+  rpc GetYearSummary (GetYearSummaryRequest) returns (GetYearSummaryReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/salary/year-summary"
+    };
+  }
+
+  // GetMultiYearComparison 获取多年度对比数据
+  rpc GetMultiYearComparison (GetMultiYearComparisonRequest) returns (GetMultiYearComparisonReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/salary/multi-year-comparison"
+    };
+  }
+
+  // GetInsuranceBreakdown 获取五险一金明细统计
+  rpc GetInsuranceBreakdown (GetInsuranceBreakdownRequest) returns (GetInsuranceBreakdownReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/salary/insurance-breakdown"
+    };
+  }
+
+  // ExportYearData 导出年度数据（Excel）
+  rpc ExportYearData (ExportYearDataRequest) returns (ExportYearDataReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/salary/export/{year}"
+    };
+  }
+}
+
+// CalculateSalaryRequest 计算薪资请求
+message CalculateSalaryRequest {
+  string city_code = 1;                 // 城市代码
+  float base_salary = 2;                // 基本工资
+  optional float bonus = 3;             // 奖金
+  optional float other_income = 4;      // 其他收入
+  int32 month = 5;                      // 月份（1-12）
+  float housing_fund_rate = 6;          // 公积金比例（0.05-0.12）
+  
+  // 可选项
+  optional bool has_supplementary_fund = 7;     // 是否有补充公积金
+  optional float supplementary_fund_rate = 8;   // 补充公积金比例
+  optional bool has_annuity = 9;                // 是否有企业年金
+  optional float annuity_rate = 10;             // 企业年金比例
+  
+  // 年终奖
+  optional float year_end_bonus = 11;           // 年终奖
+  optional string year_end_bonus_type = 12;     // 年终奖计税方式：separate/combined
+  
+  // 累计数据（用于个税累计预扣法）
+  optional float accumulated_salary = 13;       // 累计工资薪金
+  optional float accumulated_tax = 14;          // 累计已缴税额
+}
+
+// CalculateSalaryReply 计算薪资响应
+message CalculateSalaryReply {
+  SalaryDetail detail = 1;              // 薪资详情
+}
+
+// SalaryDetail 薪资详情
+message SalaryDetail {
+  float base_salary = 1;                // 基本工资
+  float bonus = 2;                      // 奖金
+  float total_income = 3;               // 总收入
+  
+  InsuranceDetail personal_insurance = 4;  // 个人五险一金
+  InsuranceDetail company_insurance = 5;   // 企业五险一金
+  
+  float taxable_income = 6;             // 应纳税所得额
+  float personal_tax = 7;               // 本月应缴个税
+  float accumulated_tax = 8;            // 累计应缴个税
+  
+  float net_salary = 9;                 // 实发工资
+  float insurance_base = 10;            // 缴费基数
+  
+  // 年终奖（如果有）
+  optional float year_end_bonus_tax = 11;   // 年终奖个税
+  optional float year_end_bonus_net = 12;   // 年终奖实发
+}
+
+// InsuranceDetail 保险详情
+message InsuranceDetail {
+  float pension = 1;                    // 养老保险
+  float medical = 2;                    // 医疗保险
+  float unemployment = 3;               // 失业保险
+  float injury = 4;                     // 工伤保险（仅企业）
+  float maternity = 5;                  // 生育保险（仅企业）
+  float housing_fund = 6;               // 住房公积金
+  float supplementary_fund = 7;         // 补充公积金
+  float annuity = 8;                    // 企业年金
+  float total = 9;                      // 总计
+}
+
+// SaveSalaryRecordRequest 保存薪资记录请求
+message SaveSalaryRecordRequest {
+  string city_code = 1;                 // 城市代码
+  int32 year = 2;                       // 年份
+  int32 month = 3;                      // 月份
+  SalaryDetail detail = 4;              // 薪资详情
+}
+
+// SaveSalaryRecordReply 保存薪资记录响应
+message SaveSalaryRecordReply {
+  int64 record_id = 1;                  // 记录ID
+  string message = 2;                   // 消息
+}
+
+// GetSalaryRecordsRequest 获取薪资记录请求
+message GetSalaryRecordsRequest {
+  optional int32 year = 1;              // 年份（可选）
+  optional int32 month = 2;             // 月份（可选）
+  optional int32 limit = 3;             // 限制数量
+}
+
+// GetSalaryRecordsReply 获取薪资记录响应
+message GetSalaryRecordsReply {
+  repeated SalaryRecord records = 1;    // 记录列表
+  int32 total_count = 2;                // 总数量
+}
+
+// SalaryRecord 薪资记录
+message SalaryRecord {
+  int64 id = 1;                         // 记录ID
+  int64 user_id = 2;                    // 用户ID
+  string city_code = 3;                 // 城市代码
+  int32 year = 4;                       // 年份
+  int32 month = 5;                      // 月份
+  SalaryDetail detail = 6;              // 薪资详情
+  string created_at = 7;                // 创建时间
+}
+
+// GetCityRatesRequest 获取城市费率请求
+message GetCityRatesRequest {
+  string city_code = 1;                 // 城市代码
+  optional int32 year = 2;              // 年份（可选，默认当前年份）
+}
+
+// GetCityRatesReply 获取城市费率响应
+message GetCityRatesReply {
+  CityRates rates = 1;                  // 费率信息
+}
+
+// CityRates 城市费率
+message CityRates {
+  string city_code = 1;                 // 城市代码
+  string city_name = 2;                 // 城市名称
+  int32 year = 3;                       // 年份
+  
+  float base_min = 4;                   // 缴费基数下限
+  float base_max = 5;                   // 缴费基数上限
+  
+  float pension_personal_rate = 6;      // 养老保险-个人费率
+  float pension_company_rate = 7;       // 养老保险-企业费率
+  
+  float medical_personal_rate = 8;      // 医疗保险-个人费率
+  float medical_company_rate = 9;       // 医疗保险-企业费率
+  
+  float unemployment_personal_rate = 10; // 失业保险-个人费率
+  float unemployment_company_rate = 11;  // 失业保险-企业费率
+  
+  float injury_company_rate = 12;       // 工伤保险-企业费率
+  float maternity_company_rate = 13;    // 生育保险-企业费率
+  
+  float housing_fund_rate_min = 14;     // 住房公积金费率下限
+  float housing_fund_rate_max = 15;     // 住房公积金费率上限
+}
+
+// GetYearSummaryRequest 获取年度汇总请求
+message GetYearSummaryRequest {
+  int32 year = 1;                       // 年份
+}
+
+// GetYearSummaryReply 获取年度汇总响应
+message GetYearSummaryReply {
+  YearSummary summary = 1;              // 年度汇总
+}
+
+// YearSummary 年度汇总
+message YearSummary {
+  int32 year = 1;                       // 年份
+  float total_income = 2;               // 总收入
+  float total_personal_insurance = 3;   // 个人五险一金总计
+  float total_company_insurance = 4;    // 企业五险一金总计
+  float total_tax = 5;                  // 个税总计
+  float total_net_salary = 6;           // 实发工资总计
+  int32 month_count = 7;                // 记录月份数
+  
+  repeated MonthlySummary monthly_summary = 8;  // 月度汇总
+}
+
+// MonthlySummary 月度汇总
+message MonthlySummary {
+  int32 month = 1;                      // 月份
+  float income = 2;                     // 收入
+  float personal_insurance = 3;         // 个人五险一金
+  float tax = 4;                        // 个税
+  float net_salary = 5;                 // 实发工资
+}
+
+// GetMultiYearComparisonRequest 获取多年度对比请求
+message GetMultiYearComparisonRequest {
+  repeated int32 years = 1;             // 年份列表（最多5年）
+}
+
+// GetMultiYearComparisonReply 获取多年度对比响应
+message GetMultiYearComparisonReply {
+  repeated YearComparison comparisons = 1;  // 年度对比数据
+}
+
+// YearComparison 年度对比数据
+message YearComparison {
+  int32 year = 1;                       // 年份
+  float total_income = 2;               // 总收入
+  float total_personal_insurance = 3;   // 个人五险一金总计
+  float total_tax = 4;                  // 个税总计
+  float total_net_salary = 5;           // 实发工资总计
+  float average_monthly_income = 6;     // 月均收入
+  float average_monthly_net = 7;        // 月均实发
+  int32 record_count = 8;               // 记录数
+}
+
+// GetInsuranceBreakdownRequest 获取五险一金明细请求
+message GetInsuranceBreakdownRequest {
+  int32 year = 1;                       // 年份
+  optional int32 month = 2;             // 月份（可选）
+}
+
+// GetInsuranceBreakdownReply 获取五险一金明细响应
+message GetInsuranceBreakdownReply {
+  InsuranceBreakdown breakdown = 1;     // 明细数据
+}
+
+// InsuranceBreakdown 五险一金明细
+message InsuranceBreakdown {
+  // 个人部分
+  float personal_pension_total = 1;         // 个人养老保险总计
+  float personal_medical_total = 2;         // 个人医疗保险总计
+  float personal_unemployment_total = 3;    // 个人失业保险总计
+  float personal_housing_fund_total = 4;    // 个人住房公积金总计
+  float personal_supplementary_fund_total = 5; // 个人补充公积金总计
+  float personal_annuity_total = 6;         // 个人企业年金总计
+  
+  // 企业部分
+  float company_pension_total = 7;          // 企业养老保险总计
+  float company_medical_total = 8;          // 企业医疗保险总计
+  float company_unemployment_total = 9;     // 企业失业保险总计
+  float company_injury_total = 10;          // 企业工伤保险总计
+  float company_maternity_total = 11;       // 企业生育保险总计
+  float company_housing_fund_total = 12;    // 企业住房公积金总计
+  float company_supplementary_fund_total = 13; // 企业补充公积金总计
+  float company_annuity_total = 14;         // 企业企业年金总计
+  
+  // 月度明细
+  repeated MonthlyInsuranceBreakdown monthly_breakdown = 15;
+}
+
+// MonthlyInsuranceBreakdown 月度五险一金明细
+message MonthlyInsuranceBreakdown {
+  int32 month = 1;                      // 月份
+  InsuranceDetail personal = 2;         // 个人部分
+  InsuranceDetail company = 3;          // 企业部分
+}
+
+// ExportYearDataRequest 导出年度数据请求
+message ExportYearDataRequest {
+  int32 year = 1;                       // 年份
+  optional string format = 2;           // 格式（excel/csv，默认excel）
+}
+
+// ExportYearDataReply 导出年度数据响应
+message ExportYearDataReply {
+  string download_url = 1;              // 下载链接
+  string file_name = 2;                 // 文件名
+  int32 file_size = 3;                  // 文件大小（字节）
+  string expires_at = 4;                // 过期时间
+}
