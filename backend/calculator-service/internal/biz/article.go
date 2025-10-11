@@ -24,6 +24,7 @@ type Article struct {
 	Summary      string
 	Content      string
 	ContentHTML  string
+	ContentType  string // 'html' 或 'markdown'
 	Category     string
 	Tags         []string
 	Status       int32

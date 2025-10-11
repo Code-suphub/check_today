@@ -8,6 +8,7 @@ import (
 	predictionv1 "calculator-service/api/prediction/v1"
 	syncv1 "calculator-service/api/sync/v1"
 	userv1 "calculator-service/api/user/v1"
+	visitv1 "calculator-service/api/visit/v1"
 	"calculator-service/internal/conf"
 	"calculator-service/internal/service"
 
@@ -17,7 +18,7 @@ import (
 )
 
 // NewGRPCServer new a gRPC server.
-func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, logger log.Logger) *grpc.Server {
+func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, visit *service.VisitService, logger log.Logger) *grpc.Server {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
 			recovery.Recovery(),
@@ -40,5 +41,6 @@ func NewGRPCServer(c *conf.Server, greeter *service.GreeterService, user *servic
 	calculatorv1.RegisterCalculatorServiceServer(srv, calculator)
 	articlev1.RegisterArticleServiceServer(srv, article)
 	adminv1.RegisterAdminServiceServer(srv, admin)
+	visitv1.RegisterVisitServiceServer(srv, visit)
 	return srv
 }

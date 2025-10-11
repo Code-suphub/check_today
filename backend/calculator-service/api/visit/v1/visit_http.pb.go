@@ -10,6 +10,7 @@ import (
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -25,22 +26,22 @@ const OperationVisitServiceGetUserVisitStats = "/api.visit.v1.VisitService/GetUs
 const OperationVisitServiceRecordVisit = "/api.visit.v1.VisitService/RecordVisit"
 
 type VisitServiceHTTPServer interface {
-	// GetCalculatorStats GetCalculatorStats 获取计算器访问统计（需要认证）
+	// GetCalculatorStats GetCalculatorStats 获取计算器访问统计
 	GetCalculatorStats(context.Context, *GetCalculatorStatsRequest) (*GetCalculatorStatsReply, error)
-	// GetDailyStats GetDailyStats 获取每日访问统计（需要认证，管理员）
+	// GetDailyStats GetDailyStats 获取每日访问统计
 	GetDailyStats(context.Context, *GetDailyStatsRequest) (*GetDailyStatsReply, error)
-	// GetUserVisitStats GetUserVisitStats 获取用户访问统计（需要认证）
+	// GetUserVisitStats GetUserVisitStats 获取用户访问统计
 	GetUserVisitStats(context.Context, *GetUserVisitStatsRequest) (*GetUserVisitStatsReply, error)
-	// RecordVisit RecordVisit 记录访问（需要认证）
-	RecordVisit(context.Context, *RecordVisitRequest) (*RecordVisitReply, error)
+	// RecordVisit RecordVisit 记录访问
+	RecordVisit(context.Context, *RecordVisitRequest) (*emptypb.Empty, error)
 }
 
 func RegisterVisitServiceHTTPServer(s *http.Server, srv VisitServiceHTTPServer) {
 	r := s.Route("/")
 	r.POST("/api/v1/visit/record", _VisitService_RecordVisit0_HTTP_Handler(srv))
-	r.GET("/api/v1/visit/stats/user", _VisitService_GetUserVisitStats0_HTTP_Handler(srv))
-	r.GET("/api/v1/visit/stats/calculator/{calculator_id}", _VisitService_GetCalculatorStats0_HTTP_Handler(srv))
-	r.GET("/api/v1/visit/stats/daily", _VisitService_GetDailyStats0_HTTP_Handler(srv))
+	r.GET("/api/v1/visit/user/stats", _VisitService_GetUserVisitStats0_HTTP_Handler(srv))
+	r.GET("/api/v1/visit/calculator/{calculator_id}/stats", _VisitService_GetCalculatorStats0_HTTP_Handler(srv))
+	r.GET("/api/v1/visit/daily/stats", _VisitService_GetDailyStats0_HTTP_Handler(srv))
 }
 
 func _VisitService_RecordVisit0_HTTP_Handler(srv VisitServiceHTTPServer) func(ctx http.Context) error {
@@ -60,7 +61,7 @@ func _VisitService_RecordVisit0_HTTP_Handler(srv VisitServiceHTTPServer) func(ct
 		if err != nil {
 			return err
 		}
-		reply := out.(*RecordVisitReply)
+		reply := out.(*emptypb.Empty)
 		return ctx.Result(200, reply)
 	}
 }
@@ -126,14 +127,14 @@ func _VisitService_GetDailyStats0_HTTP_Handler(srv VisitServiceHTTPServer) func(
 }
 
 type VisitServiceHTTPClient interface {
-	// GetCalculatorStats GetCalculatorStats 获取计算器访问统计（需要认证）
+	// GetCalculatorStats GetCalculatorStats 获取计算器访问统计
 	GetCalculatorStats(ctx context.Context, req *GetCalculatorStatsRequest, opts ...http.CallOption) (rsp *GetCalculatorStatsReply, err error)
-	// GetDailyStats GetDailyStats 获取每日访问统计（需要认证，管理员）
+	// GetDailyStats GetDailyStats 获取每日访问统计
 	GetDailyStats(ctx context.Context, req *GetDailyStatsRequest, opts ...http.CallOption) (rsp *GetDailyStatsReply, err error)
-	// GetUserVisitStats GetUserVisitStats 获取用户访问统计（需要认证）
+	// GetUserVisitStats GetUserVisitStats 获取用户访问统计
 	GetUserVisitStats(ctx context.Context, req *GetUserVisitStatsRequest, opts ...http.CallOption) (rsp *GetUserVisitStatsReply, err error)
-	// RecordVisit RecordVisit 记录访问（需要认证）
-	RecordVisit(ctx context.Context, req *RecordVisitRequest, opts ...http.CallOption) (rsp *RecordVisitReply, err error)
+	// RecordVisit RecordVisit 记录访问
+	RecordVisit(ctx context.Context, req *RecordVisitRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 }
 
 type VisitServiceHTTPClientImpl struct {
@@ -144,10 +145,10 @@ func NewVisitServiceHTTPClient(client *http.Client) VisitServiceHTTPClient {
 	return &VisitServiceHTTPClientImpl{client}
 }
 
-// GetCalculatorStats GetCalculatorStats 获取计算器访问统计（需要认证）
+// GetCalculatorStats GetCalculatorStats 获取计算器访问统计
 func (c *VisitServiceHTTPClientImpl) GetCalculatorStats(ctx context.Context, in *GetCalculatorStatsRequest, opts ...http.CallOption) (*GetCalculatorStatsReply, error) {
 	var out GetCalculatorStatsReply
-	pattern := "/api/v1/visit/stats/calculator/{calculator_id}"
+	pattern := "/api/v1/visit/calculator/{calculator_id}/stats"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationVisitServiceGetCalculatorStats))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -158,10 +159,10 @@ func (c *VisitServiceHTTPClientImpl) GetCalculatorStats(ctx context.Context, in 
 	return &out, nil
 }
 
-// GetDailyStats GetDailyStats 获取每日访问统计（需要认证，管理员）
+// GetDailyStats GetDailyStats 获取每日访问统计
 func (c *VisitServiceHTTPClientImpl) GetDailyStats(ctx context.Context, in *GetDailyStatsRequest, opts ...http.CallOption) (*GetDailyStatsReply, error) {
 	var out GetDailyStatsReply
-	pattern := "/api/v1/visit/stats/daily"
+	pattern := "/api/v1/visit/daily/stats"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationVisitServiceGetDailyStats))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -172,10 +173,10 @@ func (c *VisitServiceHTTPClientImpl) GetDailyStats(ctx context.Context, in *GetD
 	return &out, nil
 }
 
-// GetUserVisitStats GetUserVisitStats 获取用户访问统计（需要认证）
+// GetUserVisitStats GetUserVisitStats 获取用户访问统计
 func (c *VisitServiceHTTPClientImpl) GetUserVisitStats(ctx context.Context, in *GetUserVisitStatsRequest, opts ...http.CallOption) (*GetUserVisitStatsReply, error) {
 	var out GetUserVisitStatsReply
-	pattern := "/api/v1/visit/stats/user"
+	pattern := "/api/v1/visit/user/stats"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationVisitServiceGetUserVisitStats))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -186,9 +187,9 @@ func (c *VisitServiceHTTPClientImpl) GetUserVisitStats(ctx context.Context, in *
 	return &out, nil
 }
 
-// RecordVisit RecordVisit 记录访问（需要认证）
-func (c *VisitServiceHTTPClientImpl) RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...http.CallOption) (*RecordVisitReply, error) {
-	var out RecordVisitReply
+// RecordVisit RecordVisit 记录访问
+func (c *VisitServiceHTTPClientImpl) RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
 	pattern := "/api/v1/visit/record"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationVisitServiceRecordVisit))

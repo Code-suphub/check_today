@@ -11,6 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -29,13 +30,13 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type VisitServiceClient interface {
-	// RecordVisit 记录访问（需要认证）
-	RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*RecordVisitReply, error)
-	// GetUserVisitStats 获取用户访问统计（需要认证）
+	// RecordVisit 记录访问
+	RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// GetUserVisitStats 获取用户访问统计
 	GetUserVisitStats(ctx context.Context, in *GetUserVisitStatsRequest, opts ...grpc.CallOption) (*GetUserVisitStatsReply, error)
-	// GetCalculatorStats 获取计算器访问统计（需要认证）
+	// GetCalculatorStats 获取计算器访问统计
 	GetCalculatorStats(ctx context.Context, in *GetCalculatorStatsRequest, opts ...grpc.CallOption) (*GetCalculatorStatsReply, error)
-	// GetDailyStats 获取每日访问统计（需要认证，管理员）
+	// GetDailyStats 获取每日访问统计
 	GetDailyStats(ctx context.Context, in *GetDailyStatsRequest, opts ...grpc.CallOption) (*GetDailyStatsReply, error)
 }
 
@@ -47,8 +48,8 @@ func NewVisitServiceClient(cc grpc.ClientConnInterface) VisitServiceClient {
 	return &visitServiceClient{cc}
 }
 
-func (c *visitServiceClient) RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*RecordVisitReply, error) {
-	out := new(RecordVisitReply)
+func (c *visitServiceClient) RecordVisit(ctx context.Context, in *RecordVisitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, VisitService_RecordVisit_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
@@ -87,13 +88,13 @@ func (c *visitServiceClient) GetDailyStats(ctx context.Context, in *GetDailyStat
 // All implementations must embed UnimplementedVisitServiceServer
 // for forward compatibility
 type VisitServiceServer interface {
-	// RecordVisit 记录访问（需要认证）
-	RecordVisit(context.Context, *RecordVisitRequest) (*RecordVisitReply, error)
-	// GetUserVisitStats 获取用户访问统计（需要认证）
+	// RecordVisit 记录访问
+	RecordVisit(context.Context, *RecordVisitRequest) (*emptypb.Empty, error)
+	// GetUserVisitStats 获取用户访问统计
 	GetUserVisitStats(context.Context, *GetUserVisitStatsRequest) (*GetUserVisitStatsReply, error)
-	// GetCalculatorStats 获取计算器访问统计（需要认证）
+	// GetCalculatorStats 获取计算器访问统计
 	GetCalculatorStats(context.Context, *GetCalculatorStatsRequest) (*GetCalculatorStatsReply, error)
-	// GetDailyStats 获取每日访问统计（需要认证，管理员）
+	// GetDailyStats 获取每日访问统计
 	GetDailyStats(context.Context, *GetDailyStatsRequest) (*GetDailyStatsReply, error)
 	mustEmbedUnimplementedVisitServiceServer()
 }
@@ -102,7 +103,7 @@ type VisitServiceServer interface {
 type UnimplementedVisitServiceServer struct {
 }
 
-func (UnimplementedVisitServiceServer) RecordVisit(context.Context, *RecordVisitRequest) (*RecordVisitReply, error) {
+func (UnimplementedVisitServiceServer) RecordVisit(context.Context, *RecordVisitRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RecordVisit not implemented")
 }
 func (UnimplementedVisitServiceServer) GetUserVisitStats(context.Context, *GetUserVisitStatsRequest) (*GetUserVisitStatsReply, error) {

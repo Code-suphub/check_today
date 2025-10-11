@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.9.0
 // - protoc             v5.29.3
-// source: calculator.proto
+// source: calculator/v1/calculator.proto
 
 package v1
 

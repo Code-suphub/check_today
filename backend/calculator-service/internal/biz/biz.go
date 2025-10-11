@@ -10,6 +10,7 @@ var ProviderSet = wire.NewSet(
 	NewSalaryUsecase,
 	NewArticleUsecase,
 	NewAdminUsecase,
+	NewVisitUsecase,
 	NewWechatClient,
 	NewJWTManager,
 )

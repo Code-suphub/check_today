@@ -3,130 +3,126 @@ package biz
 import (
 	"context"
 	"time"
+
+	"github.com/go-kratos/kratos/v2/log"
 )
 
-// VisitRecord 访问记录业务模型
+// VisitRecord 访问记录
 type VisitRecord struct {
-	ID             int64
-	UserID         int64
-	CalculatorID   string
-	CalculatorName string
-	PagePath       string
-	VisitDate      string    // YYYY-MM-DD
-	CreatedAt      time.Time
+	ID           int64
+	UserID       int64
+	CalculatorID string
+	PagePath     string
+	Scene        string
+	Date         string
+	VisitCount   int32
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
-// CalculatorVisitStat 计算器访问统计
-type CalculatorVisitStat struct {
-	CalculatorID   string
-	CalculatorName string
-	VisitCount     int64
-	UniqueUsers    int64
-	LastVisitAt    time.Time
+// CalculatorVisit 计算器访问统计
+type CalculatorVisit struct {
+	CalculatorID string
+	VisitCount   int32
+	LastVisitAt  time.Time
 }
 
-// DailyVisitStat 每日访问统计
-type DailyVisitStat struct {
-	Date        string // YYYY-MM-DD
-	VisitCount  int64
-	UniqueUsers int64
+// DailyVisit 每日访问统计
+type DailyVisit struct {
+	Date   string
+	Visits int32
+	Users  int32
 }
 
-// TopUser 访问最多的用户
-type TopUser struct {
-	UserID      int64
-	Nickname    string
-	VisitCount  int64
-	LastVisitAt time.Time
+// CalculatorRank 计算器排行
+type CalculatorRank struct {
+	CalculatorID string
+	Name         string
+	Visits       int32
+	Users        int32
 }
 
-// VisitRecordRepo 访问记录仓储接口
-type VisitRecordRepo interface {
-	// Create 创建访问记录
-	Create(ctx context.Context, record *VisitRecord) (*VisitRecord, error)
+// VisitRepo 访问记录仓库接口
+type VisitRepo interface {
+	// 记录访问
+	RecordVisit(ctx context.Context, record *VisitRecord) error
 	
-	// GetUserVisitStats 获取用户访问统计
-	GetUserVisitStats(ctx context.Context, userID int64, startDate, endDate string, limit int) (
-		totalVisits int64,
-		calculators []*CalculatorVisitStat,
-		dailyStats []*DailyVisitStat,
-		err error,
-	)
+	// 用户统计
+	GetUserVisitStats(ctx context.Context, userID int64, startDate, endDate *time.Time) (int32, []CalculatorVisit, error)
 	
-	// GetCalculatorStats 获取计算器访问统计
-	GetCalculatorStats(ctx context.Context, calculatorID, startDate, endDate string) (
-		totalVisits int64,
-		uniqueUsers int64,
-		dailyStats []*DailyVisitStat,
-		topUsers []*TopUser,
-		err error,
-	)
+	// 计算器统计
+	GetCalculatorStats(ctx context.Context, calculatorID string, startDate, endDate *time.Time) (int32, int32, []DailyVisit, error)
 	
-	// GetDailyStats 获取每日访问统计
-	GetDailyStats(ctx context.Context, startDate, endDate string) (
-		totalVisits int64,
-		totalUsers int64,
-		dailyStats []*DailyVisitStat,
-		topCalculators []*CalculatorVisitStat,
-		err error,
-	)
+	// 每日统计
+	GetDailyStats(ctx context.Context, date string) (int32, int32, []CalculatorRank, error)
 }
 
-// VisitUsecase 访问记录用例
+// VisitUsecase 访问用例
 type VisitUsecase struct {
-	repo VisitRecordRepo
+	repo VisitRepo
+	log  *log.Helper
 }
 
-// NewVisitUsecase 创建访问记录用例
-func NewVisitUsecase(repo VisitRecordRepo) *VisitUsecase {
-	return &VisitUsecase{repo: repo}
+// NewVisitUsecase 创建访问用例
+func NewVisitUsecase(repo VisitRepo, logger log.Logger) *VisitUsecase {
+	return &VisitUsecase{
+		repo: repo,
+		log:  log.NewHelper(log.With(logger, "module", "biz/visit")),
+	}
 }
 
 // RecordVisit 记录访问
-func (uc *VisitUsecase) RecordVisit(ctx context.Context, userID int64, calculatorID, calculatorName, pagePath string) (*VisitRecord, error) {
-	// 获取当前日期
-	now := time.Now()
-	visitDate := now.Format("2006-01-02")
-	
+func (uc *VisitUsecase) RecordVisit(ctx context.Context, userID int64, calculatorID, pagePath, scene string) error {
 	record := &VisitRecord{
-		UserID:         userID,
-		CalculatorID:   calculatorID,
-		CalculatorName: calculatorName,
-		PagePath:       pagePath,
-		VisitDate:      visitDate,
+		UserID:       userID,
+		CalculatorID: calculatorID,
+		PagePath:     pagePath,
+		Scene:        scene,
+		Date:         time.Now().Format("2006-01-02"),
+		VisitCount:   1,
 	}
 	
-	return uc.repo.Create(ctx, record)
+	if err := uc.repo.RecordVisit(ctx, record); err != nil {
+		uc.log.Errorf("record visit error: %v", err)
+		return err
+	}
+	
+	return nil
 }
 
 // GetUserVisitStats 获取用户访问统计
-func (uc *VisitUsecase) GetUserVisitStats(ctx context.Context, userID int64, startDate, endDate string, limit int) (
-	totalVisits int64,
-	calculators []*CalculatorVisitStat,
-	dailyStats []*DailyVisitStat,
-	err error,
-) {
-	return uc.repo.GetUserVisitStats(ctx, userID, startDate, endDate, limit)
+func (uc *VisitUsecase) GetUserVisitStats(ctx context.Context, userID int64, startDate, endDate *time.Time) (int32, []CalculatorVisit, error) {
+	totalVisits, calculatorVisits, err := uc.repo.GetUserVisitStats(ctx, userID, startDate, endDate)
+	if err != nil {
+		uc.log.Errorf("get user visit stats error: %v", err)
+		return 0, nil, err
+	}
+	
+	return totalVisits, calculatorVisits, nil
 }
 
-// GetCalculatorStats 获取计算器访问统计
-func (uc *VisitUsecase) GetCalculatorStats(ctx context.Context, calculatorID, startDate, endDate string) (
-	totalVisits int64,
-	uniqueUsers int64,
-	dailyStats []*DailyVisitStat,
-	topUsers []*TopUser,
-	err error,
-) {
-	return uc.repo.GetCalculatorStats(ctx, calculatorID, startDate, endDate)
+// GetCalculatorStats 获取计算器统计
+func (uc *VisitUsecase) GetCalculatorStats(ctx context.Context, calculatorID string, startDate, endDate *time.Time) (int32, int32, []DailyVisit, error) {
+	totalVisits, uniqueUsers, dailyVisits, err := uc.repo.GetCalculatorStats(ctx, calculatorID, startDate, endDate)
+	if err != nil {
+		uc.log.Errorf("get calculator stats error: %v", err)
+		return 0, 0, nil, err
+	}
+	
+	return totalVisits, uniqueUsers, dailyVisits, nil
 }
 
-// GetDailyStats 获取每日访问统计
-func (uc *VisitUsecase) GetDailyStats(ctx context.Context, startDate, endDate string) (
-	totalVisits int64,
-	totalUsers int64,
-	dailyStats []*DailyVisitStat,
-	topCalculators []*CalculatorVisitStat,
-	err error,
-) {
-	return uc.repo.GetDailyStats(ctx, startDate, endDate)
+// GetDailyStats 获取每日统计
+func (uc *VisitUsecase) GetDailyStats(ctx context.Context, date string) (int32, int32, []CalculatorRank, error) {
+	if date == "" {
+		date = time.Now().Format("2006-01-02")
+	}
+	
+	totalVisits, uniqueUsers, topCalculators, err := uc.repo.GetDailyStats(ctx, date)
+	if err != nil {
+		uc.log.Errorf("get daily stats error: %v", err)
+		return 0, 0, nil, err
+	}
+	
+	return totalVisits, uniqueUsers, topCalculators, nil
 }

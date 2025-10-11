@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.3.0
 // - protoc             v5.29.3
-// source: article.proto
+// source: article/v1/article.proto
 
 package v1
 
@@ -381,5 +381,5 @@ var ArticleService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "article.proto",
+	Metadata: "article/v1/article.proto",
 }

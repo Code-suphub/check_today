@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.3.0
 // - protoc             v5.29.3
-// source: calculator.proto
+// source: calculator/v1/calculator.proto
 
 package v1
 
@@ -380,5 +380,5 @@ var CalculatorService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "calculator.proto",
+	Metadata: "calculator/v1/calculator.proto",
 }

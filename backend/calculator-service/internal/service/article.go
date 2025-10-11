@@ -172,6 +172,10 @@ func (s *ArticleService) UpdateArticle(ctx context.Context, req *pb.UpdateArticl
 	}
 	if req.ContentHtml != nil {
 		article.ContentHTML = *req.ContentHtml
+		// 如果提供了 HTML，自动设置类型为 html
+		if article.ContentType == "" {
+			article.ContentType = "html"
+		}
 	}
 	if req.Category != nil {
 		article.Category = *req.Category

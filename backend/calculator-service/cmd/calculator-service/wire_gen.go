@@ -52,8 +52,11 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*
 	adminRepo := data.NewAdminRepo(dataData, logger)
 	adminUsecase := biz.NewAdminUsecase(adminRepo, logger)
 	adminService := service.NewAdminService(adminUsecase, logger)
-	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, logger)
-	httpServer := server.NewHTTPServer(confServer, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, logger)
+	visitRepo := data.NewVisitRepo(dataData, logger)
+	visitUsecase := biz.NewVisitUsecase(visitRepo, logger)
+	visitService := service.NewVisitService(visitUsecase, logger)
+	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, visitService, logger)
+	httpServer := server.NewHTTPServer(confServer, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, visitService, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()

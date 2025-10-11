@@ -8,6 +8,7 @@ import (
 	predictionv1 "calculator-service/api/prediction/v1"
 	syncv1 "calculator-service/api/sync/v1"
 	userv1 "calculator-service/api/user/v1"
+	visitv1 "calculator-service/api/visit/v1"
 	"calculator-service/internal/conf"
 	"calculator-service/internal/service"
 
@@ -17,7 +18,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, visit *service.VisitService, logger log.Logger) *http.Server {
 	var opts = []http.ServerOption{
 		http.Middleware(
 			recovery.Recovery(),
@@ -40,5 +41,6 @@ func NewHTTPServer(c *conf.Server, greeter *service.GreeterService, user *servic
 	calculatorv1.RegisterCalculatorServiceHTTPServer(srv, calculator)
 	articlev1.RegisterArticleServiceHTTPServer(srv, article)
 	adminv1.RegisterAdminServiceHTTPServer(srv, admin)
+	visitv1.RegisterVisitServiceHTTPServer(srv, visit)
 	return srv
 }

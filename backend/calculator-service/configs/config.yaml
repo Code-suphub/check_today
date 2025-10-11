@@ -7,40 +7,38 @@ server:
     timeout: 30s
 
 data:
-  # PostgreSQL 数据库配置
+  # PostgreSQL 数据库配置 (远程服务器)
   database:
     driver: postgres
-    # Supabase PostgreSQL 连接
-    # 密码中的 # 需要编码为 %23
-    source: postgresql://postgres:8D%253pN2vKW%23lqy@db.wsrminozveefwekedung.supabase.co:5432/postgres
-    max_idle_conns: 10      # 最大空闲连接数
-    max_open_conns: 100     # 最大打开连接数
-    conn_max_lifetime: 3600s  # 连接最大存活时间
+    source: postgresql://calculator_user:Calculator@2025!@47.97.77.163:5432/calculator_db?sslmode=disable
+    max_idle_conns: 10
+    max_open_conns: 100
+    conn_max_lifetime: 3600s
   
-  # Redis 缓存配置
+  # Redis 缓存配置 (远程服务器)
   redis:
     network: tcp
-    addr: 127.0.0.1:6379
-    password: ""            # Redis 密码（如有）
-    db: 0                   # 数据库编号
+    addr: 47.97.77.163:6379
+    password: ""
+    db: 0
     read_timeout: 0.5s
     write_timeout: 0.5s
     dial_timeout: 1s
-    pool_size: 10           # 连接池大小
+    pool_size: 10
   
-  # JWT 认证配置
+  # JWT 配置
   jwt:
-    secret: calculator-backend-secret-key-2025-change-in-production
-    expire_hours: 168       # Token 有效期（小时）7天
+    secret: "calculator-secret-key-2025"
+    expire_hours: 168  # 7天
   
   # 微信小程序配置
   wechat:
-    app_id: wx5e4f4b52fb310b35
-    app_secret: 53fd87e661b6400cfe765bb1b69036d5
+    app_id: "your-app-id"
+    app_secret: "your-app-secret"
   
-  # 腾讯云对象存储配置（用于图片上传）
+  # 腾讯云 COS 配置 (文件上传)
   cos:
-    secret_id: your-cos-secret-id
-    secret_key: your-cos-secret-key
-    bucket: your-bucket-name
-    region: ap-beijing
+    secret_id: "your-secret-id"
+    secret_key: "your-secret-key"
+    bucket: "your-bucket"
+    region: "ap-guangzhou"

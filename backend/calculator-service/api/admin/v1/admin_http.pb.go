@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-http v2.9.0
 // - protoc             v5.29.3
-// source: admin.proto
+// source: admin/v1/admin.proto
 
 package v1
 

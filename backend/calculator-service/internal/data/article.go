@@ -22,6 +22,7 @@ type Article struct {
 	Summary      string         `gorm:"type:varchar(512)" json:"summary"`
 	Content      string         `gorm:"type:text;not null" json:"content"`
 	ContentHTML  string         `gorm:"type:text" json:"content_html"`
+	ContentType  string         `gorm:"type:varchar(20);default:'markdown';index:idx_content_type" json:"content_type"`
 	Category     string         `gorm:"type:varchar(32);not null;index:idx_category" json:"category"`
 	Tags         pq.StringArray `gorm:"type:text[]" json:"tags"` // PostgreSQL text array
 	Status       int32          `gorm:"type:smallint;not null;default:1;index:idx_status_published" json:"status"`
@@ -55,6 +56,11 @@ func NewArticleRepo(data *Data, logger log.Logger) biz.ArticleRepo {
 
 // Create 创建文章
 func (r *articleRepo) Create(ctx context.Context, article *biz.Article) (*biz.Article, error) {
+	contentType := article.ContentType
+	if contentType == "" {
+		contentType = "markdown" // 默认使用 markdown
+	}
+	
 	po := &Article{
 		Title:       article.Title,
 		Author:      article.Author,
@@ -65,6 +71,7 @@ func (r *articleRepo) Create(ctx context.Context, article *biz.Article) (*biz.Ar
 		Category:    article.Category,
 		Tags:        article.Tags,
 		Status:      article.Status,
+		ContentType: contentType,
 		PublishedAt: article.PublishedAt,
 	}
 	
@@ -110,6 +117,9 @@ func (r *articleRepo) Update(ctx context.Context, article *biz.Article) error {
 	}
 	if article.ContentHTML != "" {
 		updates["content_html"] = article.ContentHTML
+	}
+	if article.ContentType != "" {
+		updates["content_type"] = article.ContentType
 	}
 	if article.Category != "" {
 		updates["category"] = article.Category
@@ -252,6 +262,7 @@ func (r *articleRepo) toDomain(po *Article) *biz.Article {
 		Summary:      po.Summary,
 		Content:      po.Content,
 		ContentHTML:  po.ContentHTML,
+		ContentType:  po.ContentType,
 		Category:     po.Category,
 		Tags:         po.Tags,
 		Status:       po.Status,

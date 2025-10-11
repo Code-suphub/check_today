@@ -6,6 +6,288 @@ info:
     title: ""
     version: 0.0.1
 paths:
+    /api/v1/admin/articles/stats:
+        get:
+            tags:
+                - AdminService
+            description: GetArticleStats 获取文章统计
+            operationId: AdminService_GetArticleStats
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.v1.GetArticleStatsReply'
+    /api/v1/admin/dashboard:
+        get:
+            tags:
+                - AdminService
+            description: GetDashboard 获取Dashboard概览数据
+            operationId: AdminService_GetDashboard
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.v1.GetDashboardReply'
+    /api/v1/admin/system/stats:
+        get:
+            tags:
+                - AdminService
+            description: GetSystemStats 获取系统统计
+            operationId: AdminService_GetSystemStats
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.v1.GetSystemStatsReply'
+    /api/v1/admin/users:
+        get:
+            tags:
+                - AdminService
+            description: ListUsers 获取用户列表
+            operationId: AdminService_ListUsers
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: sortBy
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.v1.ListUsersReply'
+    /api/v1/admin/users/stats:
+        get:
+            tags:
+                - AdminService
+            description: GetUserStats 获取用户统计
+            operationId: AdminService_GetUserStats
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.admin.v1.GetUserStatsReply'
+    /api/v1/articles:
+        get:
+            tags:
+                - ArticleService
+            description: ListArticles 获取文章列表
+            operationId: ArticleService_ListArticles
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: sortBy
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.article.v1.ListArticlesReply'
+        post:
+            tags:
+                - ArticleService
+            description: CreateArticle 创建文章（管理员）
+            operationId: ArticleService_CreateArticle
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.article.v1.CreateArticleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.article.v1.CreateArticleReply'
+    /api/v1/articles/categories:
+        get:
+            tags:
+                - ArticleService
+            description: ListCategories 获取文章分类列表
+            operationId: ArticleService_ListCategories
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.article.v1.ListCategoriesReply'
+    /api/v1/articles/{id}:
+        get:
+            tags:
+                - ArticleService
+            description: GetArticle 获取文章详情
+            operationId: ArticleService_GetArticle
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.article.v1.GetArticleReply'
+        put:
+            tags:
+                - ArticleService
+            description: UpdateArticle 更新文章（管理员）
+            operationId: ArticleService_UpdateArticle
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.article.v1.UpdateArticleRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.article.v1.UpdateArticleReply'
+        delete:
+            tags:
+                - ArticleService
+            description: DeleteArticle 删除文章（管理员）
+            operationId: ArticleService_DeleteArticle
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/articles/{id}/like:
+        post:
+            tags:
+                - ArticleService
+            description: LikeArticle 点赞文章
+            operationId: ArticleService_LikeArticle
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/articles/{id}/view:
+        post:
+            tags:
+                - ArticleService
+            description: IncrementViewCount 增加阅读量
+            operationId: ArticleService_IncrementViewCount
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/v1/auth/refresh-token:
         post:
             tags:
@@ -44,6 +326,185 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.user.v1.WechatLoginReply'
+    /api/v1/calculator/city-rates/{cityCode}:
+        get:
+            tags:
+                - CalculatorService
+            description: GetCityRates 获取城市费率
+            operationId: CalculatorService_GetCityRates
+            parameters:
+                - name: cityCode
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetCityRatesReply'
+    /api/v1/calculator/salary:
+        post:
+            tags:
+                - CalculatorService
+            description: CalculateSalary 计算月度五险一金和个税
+            operationId: CalculatorService_CalculateSalary
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CalculateSalaryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CalculateSalaryReply'
+    /api/v1/calculator/salary/export/{year}:
+        get:
+            tags:
+                - CalculatorService
+            description: ExportYearData 导出年度数据（Excel）
+            operationId: CalculatorService_ExportYearData
+            parameters:
+                - name: year
+                  in: path
+                  required: true
+                  schema:
+                    type: integer
+                    format: int32
+                - name: format
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.ExportYearDataReply'
+    /api/v1/calculator/salary/insurance-breakdown:
+        get:
+            tags:
+                - CalculatorService
+            description: GetInsuranceBreakdown 获取五险一金明细统计
+            operationId: CalculatorService_GetInsuranceBreakdown
+            parameters:
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: month
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetInsuranceBreakdownReply'
+    /api/v1/calculator/salary/multi-year-comparison:
+        get:
+            tags:
+                - CalculatorService
+            description: GetMultiYearComparison 获取多年度对比数据
+            operationId: CalculatorService_GetMultiYearComparison
+            parameters:
+                - name: years
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetMultiYearComparisonReply'
+    /api/v1/calculator/salary/records:
+        get:
+            tags:
+                - CalculatorService
+            description: GetSalaryRecords 获取薪资计算历史
+            operationId: CalculatorService_GetSalaryRecords
+            parameters:
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: month
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetSalaryRecordsReply'
+    /api/v1/calculator/salary/save:
+        post:
+            tags:
+                - CalculatorService
+            description: SaveSalaryRecord 保存薪资计算记录
+            operationId: CalculatorService_SaveSalaryRecord
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.SaveSalaryRecordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.SaveSalaryRecordReply'
+    /api/v1/calculator/salary/year-summary:
+        get:
+            tags:
+                - CalculatorService
+            description: GetYearSummary 获取年度薪资汇总
+            operationId: CalculatorService_GetYearSummary
+            parameters:
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetYearSummaryReply'
     /api/v1/prediction/accuracy:
         post:
             tags:
@@ -316,30 +777,11 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.user.v1.UserInfoReply'
-    /api/v1/visit/record:
-        post:
-            tags:
-                - VisitService
-            description: RecordVisit 记录访问（需要认证）
-            operationId: VisitService_RecordVisit
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/api.visit.v1.RecordVisitRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/api.visit.v1.RecordVisitReply'
-    /api/v1/visit/stats/calculator/{calculatorId}:
+    /api/v1/visit/calculator/{calculatorId}/stats:
         get:
             tags:
                 - VisitService
-            description: GetCalculatorStats 获取计算器访问统计（需要认证）
+            description: GetCalculatorStats 获取计算器访问统计
             operationId: VisitService_GetCalculatorStats
             parameters:
                 - name: calculatorId
@@ -362,18 +804,14 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.visit.v1.GetCalculatorStatsReply'
-    /api/v1/visit/stats/daily:
+    /api/v1/visit/daily/stats:
         get:
             tags:
                 - VisitService
-            description: GetDailyStats 获取每日访问统计（需要认证，管理员）
+            description: GetDailyStats 获取每日访问统计
             operationId: VisitService_GetDailyStats
             parameters:
-                - name: startDate
-                  in: query
-                  schema:
-                    type: string
-                - name: endDate
+                - name: date
                   in: query
                   schema:
                     type: string
@@ -384,11 +822,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.visit.v1.GetDailyStatsReply'
-    /api/v1/visit/stats/user:
+    /api/v1/visit/record:
+        post:
+            tags:
+                - VisitService
+            description: RecordVisit 记录访问
+            operationId: VisitService_RecordVisit
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.visit.v1.RecordVisitRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/visit/user/stats:
         get:
             tags:
                 - VisitService
-            description: GetUserVisitStats 获取用户访问统计（需要认证）
+            description: GetUserVisitStats 获取用户访问统计
             operationId: VisitService_GetUserVisitStats
             parameters:
                 - name: startDate
@@ -399,11 +853,6 @@ paths:
                   in: query
                   schema:
                     type: string
-                - name: limit
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
             responses:
                 "200":
                     description: OK
@@ -432,6 +881,826 @@ paths:
                                 $ref: '#/components/schemas/helloworld.v1.HelloReply'
 components:
     schemas:
+        api.admin.v1.APIEndpointStats:
+            type: object
+            properties:
+                path:
+                    type: string
+                totalCalls:
+                    type: string
+                avgResponseTime:
+                    type: number
+                    format: double
+                errorRate:
+                    type: number
+                    format: double
+            description: APIEndpointStats API接口统计
+        api.admin.v1.ArticleStats:
+            type: object
+            properties:
+                totalArticles:
+                    type: integer
+                    format: int32
+                publishedArticles:
+                    type: integer
+                    format: int32
+                draftArticles:
+                    type: integer
+                    format: int32
+                totalViews:
+                    type: string
+                totalLikes:
+                    type: string
+                categoryStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.CategoryStats'
+                topArticles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TopArticle'
+                dailyViews:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TimeSeriesData'
+            description: ArticleStats 文章统计
+        api.admin.v1.CategoryStats:
+            type: object
+            properties:
+                category:
+                    type: string
+                articleCount:
+                    type: integer
+                    format: int32
+                totalViews:
+                    type: integer
+                    format: int32
+            description: CategoryStats 分类统计
+        api.admin.v1.DashboardMetrics:
+            type: object
+            properties:
+                totalUsers:
+                    type: integer
+                    format: int32
+                todayNewUsers:
+                    type: integer
+                    format: int32
+                totalArticles:
+                    type: integer
+                    format: int32
+                publishedArticles:
+                    type: integer
+                    format: int32
+                totalSalaryRecords:
+                    type: integer
+                    format: int32
+                totalMenstrualRecords:
+                    type: integer
+                    format: int32
+                userGrowth:
+                    $ref: '#/components/schemas/api.admin.v1.UserGrowthTrend'
+                topArticles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TopArticle'
+                categoryStats:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.CategoryStats'
+            description: DashboardMetrics Dashboard指标
+        api.admin.v1.GetArticleStatsReply:
+            type: object
+            properties:
+                stats:
+                    $ref: '#/components/schemas/api.admin.v1.ArticleStats'
+            description: GetArticleStatsReply 文章统计响应
+        api.admin.v1.GetDashboardReply:
+            type: object
+            properties:
+                metrics:
+                    $ref: '#/components/schemas/api.admin.v1.DashboardMetrics'
+            description: GetDashboardReply Dashboard响应
+        api.admin.v1.GetSystemStatsReply:
+            type: object
+            properties:
+                stats:
+                    $ref: '#/components/schemas/api.admin.v1.SystemStats'
+            description: GetSystemStatsReply 系统统计响应
+        api.admin.v1.GetUserStatsReply:
+            type: object
+            properties:
+                stats:
+                    $ref: '#/components/schemas/api.admin.v1.UserStats'
+            description: GetUserStatsReply 用户统计响应
+        api.admin.v1.ListUsersReply:
+            type: object
+            properties:
+                users:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.UserInfo'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+            description: ListUsersReply 用户列表响应
+        api.admin.v1.SystemStats:
+            type: object
+            properties:
+                totalApiCalls:
+                    type: string
+                totalErrors:
+                    type: string
+                errorRate:
+                    type: number
+                    format: double
+                avgResponseTime:
+                    type: number
+                    format: double
+                topEndpoints:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.APIEndpointStats'
+                dailyApiCalls:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TimeSeriesData'
+            description: SystemStats 系统统计
+        api.admin.v1.TimeSeriesData:
+            type: object
+            properties:
+                date:
+                    type: string
+                value:
+                    type: integer
+                    format: int32
+            description: TimeSeriesData 时间序列数据
+        api.admin.v1.TopArticle:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                viewCount:
+                    type: integer
+                    format: int32
+                likeCount:
+                    type: integer
+                    format: int32
+            description: TopArticle 热门文章
+        api.admin.v1.UserGrowthTrend:
+            type: object
+            properties:
+                dailyData:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TimeSeriesData'
+            description: UserGrowthTrend 用户增长趋势
+        api.admin.v1.UserInfo:
+            type: object
+            properties:
+                id:
+                    type: string
+                openid:
+                    type: string
+                nickname:
+                    type: string
+                avatarUrl:
+                    type: string
+                createdAt:
+                    type: string
+                lastLoginAt:
+                    type: string
+                articleCount:
+                    type: integer
+                    format: int32
+                recordCount:
+                    type: integer
+                    format: int32
+            description: UserInfo 用户信息
+        api.admin.v1.UserStats:
+            type: object
+            properties:
+                totalUsers:
+                    type: integer
+                    format: int32
+                activeUsers:
+                    type: integer
+                    format: int32
+                newUsersToday:
+                    type: integer
+                    format: int32
+                newUsersThisWeek:
+                    type: integer
+                    format: int32
+                newUsersThisMonth:
+                    type: integer
+                    format: int32
+                dailyNewUsers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TimeSeriesData'
+                dailyActiveUsers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.admin.v1.TimeSeriesData'
+            description: UserStats 用户统计
+        api.article.v1.Article:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                author:
+                    type: string
+                coverImage:
+                    type: string
+                summary:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                status:
+                    type: integer
+                    format: int32
+                viewCount:
+                    type: integer
+                    format: int32
+                likeCount:
+                    type: integer
+                    format: int32
+                commentCount:
+                    type: integer
+                    format: int32
+                publishedAt:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: Article 文章信息
+        api.article.v1.ArticleDetail:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                author:
+                    type: string
+                coverImage:
+                    type: string
+                summary:
+                    type: string
+                content:
+                    type: string
+                contentHtml:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                status:
+                    type: integer
+                    format: int32
+                viewCount:
+                    type: integer
+                    format: int32
+                likeCount:
+                    type: integer
+                    format: int32
+                commentCount:
+                    type: integer
+                    format: int32
+                publishedAt:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: ArticleDetail 文章详情
+        api.article.v1.Category:
+            type: object
+            properties:
+                name:
+                    type: string
+                articleCount:
+                    type: integer
+                    format: int32
+            description: Category 分类信息
+        api.article.v1.CreateArticleReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+            description: CreateArticleReply 创建文章响应
+        api.article.v1.CreateArticleRequest:
+            type: object
+            properties:
+                title:
+                    type: string
+                author:
+                    type: string
+                coverImage:
+                    type: string
+                summary:
+                    type: string
+                content:
+                    type: string
+                contentHtml:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                status:
+                    type: integer
+                    format: int32
+                publishedAt:
+                    type: string
+            description: CreateArticleRequest 创建文章请求
+        api.article.v1.GetArticleReply:
+            type: object
+            properties:
+                article:
+                    $ref: '#/components/schemas/api.article.v1.ArticleDetail'
+            description: GetArticleReply 获取文章详情响应
+        api.article.v1.ListArticlesReply:
+            type: object
+            properties:
+                articles:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.article.v1.Article'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+            description: ListArticlesReply 获取文章列表响应
+        api.article.v1.ListCategoriesReply:
+            type: object
+            properties:
+                categories:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.article.v1.Category'
+            description: ListCategoriesReply 获取分类列表响应
+        api.article.v1.UpdateArticleReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: UpdateArticleReply 更新文章响应
+        api.article.v1.UpdateArticleRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                title:
+                    type: string
+                author:
+                    type: string
+                coverImage:
+                    type: string
+                summary:
+                    type: string
+                content:
+                    type: string
+                contentHtml:
+                    type: string
+                category:
+                    type: string
+                tags:
+                    type: array
+                    items:
+                        type: string
+                status:
+                    type: integer
+                    format: int32
+                publishedAt:
+                    type: string
+            description: UpdateArticleRequest 更新文章请求
+        api.calculator.v1.CalculateSalaryReply:
+            type: object
+            properties:
+                detail:
+                    $ref: '#/components/schemas/api.calculator.v1.SalaryDetail'
+            description: CalculateSalaryReply 计算薪资响应
+        api.calculator.v1.CalculateSalaryRequest:
+            type: object
+            properties:
+                cityCode:
+                    type: string
+                baseSalary:
+                    type: number
+                    format: float
+                bonus:
+                    type: number
+                    format: float
+                otherIncome:
+                    type: number
+                    format: float
+                month:
+                    type: integer
+                    format: int32
+                housingFundRate:
+                    type: number
+                    format: float
+                hasSupplementaryFund:
+                    type: boolean
+                    description: 可选项
+                supplementaryFundRate:
+                    type: number
+                    format: float
+                hasAnnuity:
+                    type: boolean
+                annuityRate:
+                    type: number
+                    format: float
+                yearEndBonus:
+                    type: number
+                    description: 年终奖
+                    format: float
+                yearEndBonusType:
+                    type: string
+                accumulatedSalary:
+                    type: number
+                    description: 累计数据（用于个税累计预扣法）
+                    format: float
+                accumulatedTax:
+                    type: number
+                    format: float
+            description: CalculateSalaryRequest 计算薪资请求
+        api.calculator.v1.CityRates:
+            type: object
+            properties:
+                cityCode:
+                    type: string
+                cityName:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                baseMin:
+                    type: number
+                    format: float
+                baseMax:
+                    type: number
+                    format: float
+                pensionPersonalRate:
+                    type: number
+                    format: float
+                pensionCompanyRate:
+                    type: number
+                    format: float
+                medicalPersonalRate:
+                    type: number
+                    format: float
+                medicalCompanyRate:
+                    type: number
+                    format: float
+                unemploymentPersonalRate:
+                    type: number
+                    format: float
+                unemploymentCompanyRate:
+                    type: number
+                    format: float
+                injuryCompanyRate:
+                    type: number
+                    format: float
+                maternityCompanyRate:
+                    type: number
+                    format: float
+                housingFundRateMin:
+                    type: number
+                    format: float
+                housingFundRateMax:
+                    type: number
+                    format: float
+            description: CityRates 城市费率
+        api.calculator.v1.ExportYearDataReply:
+            type: object
+            properties:
+                downloadUrl:
+                    type: string
+                fileName:
+                    type: string
+                fileSize:
+                    type: integer
+                    format: int32
+                expiresAt:
+                    type: string
+            description: ExportYearDataReply 导出年度数据响应
+        api.calculator.v1.GetCityRatesReply:
+            type: object
+            properties:
+                rates:
+                    $ref: '#/components/schemas/api.calculator.v1.CityRates'
+            description: GetCityRatesReply 获取城市费率响应
+        api.calculator.v1.GetInsuranceBreakdownReply:
+            type: object
+            properties:
+                breakdown:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceBreakdown'
+            description: GetInsuranceBreakdownReply 获取五险一金明细响应
+        api.calculator.v1.GetMultiYearComparisonReply:
+            type: object
+            properties:
+                comparisons:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.YearComparison'
+            description: GetMultiYearComparisonReply 获取多年度对比响应
+        api.calculator.v1.GetSalaryRecordsReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.SalaryRecord'
+                totalCount:
+                    type: integer
+                    format: int32
+            description: GetSalaryRecordsReply 获取薪资记录响应
+        api.calculator.v1.GetYearSummaryReply:
+            type: object
+            properties:
+                summary:
+                    $ref: '#/components/schemas/api.calculator.v1.YearSummary'
+            description: GetYearSummaryReply 获取年度汇总响应
+        api.calculator.v1.InsuranceBreakdown:
+            type: object
+            properties:
+                personalPensionTotal:
+                    type: number
+                    description: 个人部分
+                    format: float
+                personalMedicalTotal:
+                    type: number
+                    format: float
+                personalUnemploymentTotal:
+                    type: number
+                    format: float
+                personalHousingFundTotal:
+                    type: number
+                    format: float
+                personalSupplementaryFundTotal:
+                    type: number
+                    format: float
+                personalAnnuityTotal:
+                    type: number
+                    format: float
+                companyPensionTotal:
+                    type: number
+                    description: 企业部分
+                    format: float
+                companyMedicalTotal:
+                    type: number
+                    format: float
+                companyUnemploymentTotal:
+                    type: number
+                    format: float
+                companyInjuryTotal:
+                    type: number
+                    format: float
+                companyMaternityTotal:
+                    type: number
+                    format: float
+                companyHousingFundTotal:
+                    type: number
+                    format: float
+                companySupplementaryFundTotal:
+                    type: number
+                    format: float
+                companyAnnuityTotal:
+                    type: number
+                    format: float
+                monthlyBreakdown:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.MonthlyInsuranceBreakdown'
+                    description: 月度明细
+            description: InsuranceBreakdown 五险一金明细
+        api.calculator.v1.InsuranceDetail:
+            type: object
+            properties:
+                pension:
+                    type: number
+                    format: float
+                medical:
+                    type: number
+                    format: float
+                unemployment:
+                    type: number
+                    format: float
+                injury:
+                    type: number
+                    format: float
+                maternity:
+                    type: number
+                    format: float
+                housingFund:
+                    type: number
+                    format: float
+                supplementaryFund:
+                    type: number
+                    format: float
+                annuity:
+                    type: number
+                    format: float
+                total:
+                    type: number
+                    format: float
+            description: InsuranceDetail 保险详情
+        api.calculator.v1.MonthlyInsuranceBreakdown:
+            type: object
+            properties:
+                month:
+                    type: integer
+                    format: int32
+                personal:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                company:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+            description: MonthlyInsuranceBreakdown 月度五险一金明细
+        api.calculator.v1.MonthlySummary:
+            type: object
+            properties:
+                month:
+                    type: integer
+                    format: int32
+                income:
+                    type: number
+                    format: float
+                personalInsurance:
+                    type: number
+                    format: float
+                tax:
+                    type: number
+                    format: float
+                netSalary:
+                    type: number
+                    format: float
+            description: MonthlySummary 月度汇总
+        api.calculator.v1.SalaryDetail:
+            type: object
+            properties:
+                baseSalary:
+                    type: number
+                    format: float
+                bonus:
+                    type: number
+                    format: float
+                totalIncome:
+                    type: number
+                    format: float
+                personalInsurance:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                companyInsurance:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                taxableIncome:
+                    type: number
+                    format: float
+                personalTax:
+                    type: number
+                    format: float
+                accumulatedTax:
+                    type: number
+                    format: float
+                netSalary:
+                    type: number
+                    format: float
+                insuranceBase:
+                    type: number
+                    format: float
+                yearEndBonusTax:
+                    type: number
+                    description: 年终奖（如果有）
+                    format: float
+                yearEndBonusNet:
+                    type: number
+                    format: float
+            description: SalaryDetail 薪资详情
+        api.calculator.v1.SalaryRecord:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                cityCode:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                month:
+                    type: integer
+                    format: int32
+                detail:
+                    $ref: '#/components/schemas/api.calculator.v1.SalaryDetail'
+                createdAt:
+                    type: string
+            description: SalaryRecord 薪资记录
+        api.calculator.v1.SaveSalaryRecordReply:
+            type: object
+            properties:
+                recordId:
+                    type: string
+                message:
+                    type: string
+            description: SaveSalaryRecordReply 保存薪资记录响应
+        api.calculator.v1.SaveSalaryRecordRequest:
+            type: object
+            properties:
+                cityCode:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                month:
+                    type: integer
+                    format: int32
+                detail:
+                    $ref: '#/components/schemas/api.calculator.v1.SalaryDetail'
+            description: SaveSalaryRecordRequest 保存薪资记录请求
+        api.calculator.v1.YearComparison:
+            type: object
+            properties:
+                year:
+                    type: integer
+                    format: int32
+                totalIncome:
+                    type: number
+                    format: float
+                totalPersonalInsurance:
+                    type: number
+                    format: float
+                totalTax:
+                    type: number
+                    format: float
+                totalNetSalary:
+                    type: number
+                    format: float
+                averageMonthlyIncome:
+                    type: number
+                    format: float
+                averageMonthlyNet:
+                    type: number
+                    format: float
+                recordCount:
+                    type: integer
+                    format: int32
+            description: YearComparison 年度对比数据
+        api.calculator.v1.YearSummary:
+            type: object
+            properties:
+                year:
+                    type: integer
+                    format: int32
+                totalIncome:
+                    type: number
+                    format: float
+                totalPersonalInsurance:
+                    type: number
+                    format: float
+                totalCompanyInsurance:
+                    type: number
+                    format: float
+                totalTax:
+                    type: number
+                    format: float
+                totalNetSalary:
+                    type: number
+                    format: float
+                monthCount:
+                    type: integer
+                    format: int32
+                monthlySummary:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.MonthlySummary'
+            description: YearSummary 年度汇总
         api.prediction.v1.GetPredictionHistoryReply:
             type: object
             properties:
@@ -816,110 +2085,99 @@ components:
                 code:
                     type: string
             description: WechatLoginRequest 微信登录请求
-        api.visit.v1.CalculatorVisitStat:
+        api.visit.v1.CalculatorRank:
             type: object
             properties:
                 calculatorId:
                     type: string
-                calculatorName:
+                name:
+                    type: string
+                visits:
+                    type: integer
+                    format: int32
+                users:
+                    type: integer
+                    format: int32
+            description: CalculatorRank 计算器排行
+        api.visit.v1.CalculatorVisit:
+            type: object
+            properties:
+                calculatorId:
                     type: string
                 visitCount:
-                    type: string
-                uniqueUsers:
-                    type: string
+                    type: integer
+                    format: int32
                 lastVisitAt:
                     type: string
-            description: CalculatorVisitStat 计算器访问统计
-        api.visit.v1.DailyVisitStat:
+            description: CalculatorVisit 计算器访问记录
+        api.visit.v1.DailyVisit:
             type: object
             properties:
                 date:
                     type: string
-                visitCount:
-                    type: string
-                uniqueUsers:
-                    type: string
-            description: DailyVisitStat 每日访问统计
+                visits:
+                    type: integer
+                    format: int32
+                users:
+                    type: integer
+                    format: int32
+            description: DailyVisit 每日访问数据
         api.visit.v1.GetCalculatorStatsReply:
             type: object
             properties:
                 calculatorId:
                     type: string
-                calculatorName:
-                    type: string
                 totalVisits:
-                    type: string
+                    type: integer
+                    format: int32
                 uniqueUsers:
-                    type: string
-                dailyStats:
+                    type: integer
+                    format: int32
+                dailyVisits:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
-                topUsers:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.visit.v1.TopUser'
-            description: GetCalculatorStatsReply 获取计算器访问统计响应
+                        $ref: '#/components/schemas/api.visit.v1.DailyVisit'
+            description: GetCalculatorStatsReply 获取计算器统计响应
         api.visit.v1.GetDailyStatsReply:
             type: object
             properties:
+                date:
+                    type: string
                 totalVisits:
-                    type: string
-                totalUsers:
-                    type: string
-                dailyStats:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
+                    type: integer
+                    format: int32
+                uniqueUsers:
+                    type: integer
+                    format: int32
                 topCalculators:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.visit.v1.CalculatorVisitStat'
-            description: GetDailyStatsReply 获取每日访问统计响应
+                        $ref: '#/components/schemas/api.visit.v1.CalculatorRank'
+            description: GetDailyStatsReply 获取每日统计响应
         api.visit.v1.GetUserVisitStatsReply:
             type: object
             properties:
                 totalVisits:
-                    type: string
-                calculators:
+                    type: integer
+                    format: int32
+                uniqueCalculators:
+                    type: integer
+                    format: int32
+                calculatorVisits:
                     type: array
                     items:
-                        $ref: '#/components/schemas/api.visit.v1.CalculatorVisitStat'
-                dailyStats:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/api.visit.v1.DailyVisitStat'
+                        $ref: '#/components/schemas/api.visit.v1.CalculatorVisit'
             description: GetUserVisitStatsReply 获取用户访问统计响应
-        api.visit.v1.RecordVisitReply:
-            type: object
-            properties:
-                success:
-                    type: boolean
-                visitId:
-                    type: string
-            description: RecordVisitReply 记录访问响应
         api.visit.v1.RecordVisitRequest:
             type: object
             properties:
                 calculatorId:
                     type: string
-                calculatorName:
-                    type: string
                 pagePath:
                     type: string
+                scene:
+                    type: string
             description: RecordVisitRequest 记录访问请求
-        api.visit.v1.TopUser:
-            type: object
-            properties:
-                userId:
-                    type: string
-                nickname:
-                    type: string
-                visitCount:
-                    type: string
-                lastVisitAt:
-                    type: string
-            description: TopUser 访问最多的用户
         helloworld.v1.HelloReply:
             type: object
             properties:
@@ -927,6 +2185,12 @@ components:
                     type: string
             description: The response message containing the greetings
 tags:
+    - name: AdminService
+      description: AdminService 管理后台服务
+    - name: ArticleService
+      description: ArticleService 文章服务
+    - name: CalculatorService
+      description: CalculatorService 计算器服务
     - name: Greeter
       description: The greeting service definition.
     - name: PredictionService
@@ -936,4 +2200,4 @@ tags:
     - name: UserService
       description: UserService 用户服务
     - name: VisitService
-      description: VisitService 访问记录服务
+      description: VisitService 访问统计服务
