@@ -5,6 +5,7 @@ import {
   DashboardOutlined,
   UserOutlined,
   FileTextOutlined,
+  SettingOutlined,
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -33,6 +34,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       key: '/articles',
       icon: <FileTextOutlined />,
       label: '文章管理',
+    },
+    {
+      key: '/city-rates',
+      icon: <SettingOutlined />,
+      label: '城市税率配置',
     },
   ]
 

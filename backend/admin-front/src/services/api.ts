@@ -62,4 +62,25 @@ export const getSystemStats = () => {
   return api.get('/admin/system/stats')
 }
 
+// 城市税率 API
+export const getCityRates = (cityCode: string) => {
+  return api.get(`/calculator/city-rates/${cityCode}`)
+}
+
+export const getCityList = () => {
+  return api.get('/calculator/cities')
+}
+
+export const updateCityRate = (id: number, data: any) => {
+  return api.put(`/calculator/city-rates/${id}`, data)
+}
+
+export const createCityRate = (data: any) => {
+  return api.post('/calculator/city-rates', data)
+}
+
+export const deleteCityRate = (id: number) => {
+  return api.delete(`/calculator/city-rates/${id}`)
+}
+
 export default api

@@ -11,25 +11,25 @@ import { getDashboard } from '../services/api'
 
 interface DashboardData {
   metrics: {
-    total_users: number
-    today_new_users: number
-    total_articles: number
-    published_articles: number
-    total_salary_records: number
-    total_menstrual_records: number
-    user_growth: {
-      daily_data: Array<{ date: string; value: number }>
+    totalUsers: number
+    todayNewUsers: number
+    totalArticles: number
+    publishedArticles: number
+    totalSalaryRecords: number
+    totalMenstrualRecords: number
+    userGrowth: {
+      dailyData: Array<{ date: string; value: number }>
     }
-    top_articles: Array<{
+    topArticles: Array<{
       id: number
       title: string
-      view_count: number
-      like_count: number
+      viewCount: number
+      likeCount: number
     }>
-    category_stats: Array<{
+    categoryStats: Array<{
       category: string
-      article_count: number
-      total_views: number
+      articleCount: number
+      totalViews: number
     }>
   }
 }
@@ -57,8 +57,8 @@ const Dashboard = () => {
 
   // 用户增长趋势图配置
   const getUserGrowthOption = () => {
-    const dates = data?.metrics.user_growth.daily_data.map((d) => d.date) || []
-    const values = data?.metrics.user_growth.daily_data.map((d) => d.value) || []
+    const dates = data?.metrics.userGrowth.dailyData.map((d) => d.date) || []
+    const values = data?.metrics.userGrowth.dailyData.map((d) => d.value) || []
 
     return {
       title: { text: '用户增长趋势（最近7天）' },
@@ -82,8 +82,8 @@ const Dashboard = () => {
   // 分类统计饼图配置
   const getCategoryOption = () => {
     const data2 =
-      data?.metrics.category_stats.map((c) => ({
-        value: c.article_count,
+      data?.metrics.categoryStats.map((c) => ({
+        value: c.articleCount,
         name: c.category,
       })) || []
 
@@ -115,7 +115,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="总用户数"
-              value={data?.metrics.total_users || 0}
+              value={data?.metrics.totalUsers || 0}
               prefix={<UserOutlined />}
             />
           </Card>
@@ -124,7 +124,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="今日新增"
-              value={data?.metrics.today_new_users || 0}
+              value={data?.metrics.todayNewUsers || 0}
               prefix={<UserOutlined />}
               valueStyle={{ color: '#3f8600' }}
             />
@@ -134,7 +134,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="文章总数"
-              value={data?.metrics.total_articles || 0}
+              value={data?.metrics.totalArticles || 0}
               prefix={<FileTextOutlined />}
             />
           </Card>
@@ -143,7 +143,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="已发布"
-              value={data?.metrics.published_articles || 0}
+              value={data?.metrics.publishedArticles || 0}
               prefix={<FileTextOutlined />}
               valueStyle={{ color: '#cf1322' }}
             />
@@ -156,7 +156,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="薪资记录"
-              value={data?.metrics.total_salary_records || 0}
+              value={data?.metrics.totalSalaryRecords || 0}
               prefix={<DollarOutlined />}
             />
           </Card>
@@ -165,7 +165,7 @@ const Dashboard = () => {
           <Card loading={loading}>
             <Statistic
               title="月经记录"
-              value={data?.metrics.total_menstrual_records || 0}
+              value={data?.metrics.totalMenstrualRecords || 0}
               prefix={<HeartOutlined />}
             />
           </Card>
@@ -198,13 +198,13 @@ const Dashboard = () => {
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24}>
           <Card title="热门文章 Top 5" loading={loading}>
-            {data?.metrics.top_articles.map((article, index) => (
+            {data?.metrics.topArticles.map((article, index) => (
               <div
                 key={article.id}
                 style={{
                   padding: '12px 0',
                   borderBottom:
-                    index < data.metrics.top_articles.length - 1
+                    index < data.metrics.topArticles.length - 1
                       ? '1px solid #f0f0f0'
                       : 'none',
                 }}
@@ -213,7 +213,7 @@ const Dashboard = () => {
                   {index + 1}. {article.title}
                 </div>
                 <div style={{ color: '#999', fontSize: 12 }}>
-                  阅读量: {article.view_count} | 点赞: {article.like_count}
+                  阅读量: {article.viewCount} | 点赞: {article.likeCount}
                 </div>
               </div>
             ))}
