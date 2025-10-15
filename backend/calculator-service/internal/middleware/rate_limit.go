@@ -12,7 +12,7 @@ import (
 )
 
 var (
-	ErrTooManyRequests = errors.TooManyRequests("RATE_LIMIT_EXCEEDED", "请求过于频繁，请稍后再试")
+	ErrTooManyRequests = errors.New(429, "RATE_LIMIT_EXCEEDED", "请求过于频繁，请稍后再试")
 )
 
 // RateLimitConfig 限流配置

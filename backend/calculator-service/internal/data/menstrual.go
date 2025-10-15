@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"time"
 
 	"calculator-service/internal/biz"
@@ -17,13 +18,16 @@ import (
 type MenstrualRecord struct {
 	ID            int64          `gorm:"primaryKey;autoIncrement" json:"id"`
 	UserID        int64          `gorm:"index:idx_user_date;not null" json:"user_id"`
+	RecordID      string         `gorm:"type:varchar(64);uniqueIndex;not null" json:"record_id"`
+	RecordType    int            `gorm:"type:smallint;not null;default:1" json:"record_type"` // 1-实际记录 2-预测记录
 	StartDate     string         `gorm:"type:date;index:idx_user_date;not null" json:"start_date"`
 	EndDate       *string        `gorm:"type:date" json:"end_date"`
 	PeriodLength  *int32         `gorm:"type:int" json:"period_length"`
 	CycleLength   *int32         `gorm:"type:int" json:"cycle_length"`
-	Symptoms      *string        `gorm:"type:jsonb" json:"symptoms"`
-	Notes         *string        `gorm:"type:text" json:"notes"`
-	ShareGroupID  *int64         `gorm:"index:idx_share_group" json:"share_group_id"`
+	Symptoms      *string        `gorm:"-" json:"symptoms"` // 忽略此字段，数据库表中不存在
+	Notes         *string        `gorm:"column:note;type:text" json:"notes"` // 映射到note列
+	Deleted       int            `gorm:"type:smallint;not null;default:0" json:"deleted"` // 0-未删除 1-已删除
+	ShareGroupID  *int64         `gorm:"-" json:"share_group_id"` // 忽略此字段，数据库表中不存在
 	CreatedAt     time.Time      `gorm:"autoCreateTime" json:"created_at"`
 	UpdatedAt     time.Time      `gorm:"autoUpdateTime" json:"updated_at"`
 	DeletedAt     gorm.DeletedAt `gorm:"index" json:"-"`
@@ -66,16 +70,18 @@ func (ShareGroupMember) TableName() string {
 
 // PredictionHistory 预测历史模型
 type PredictionHistory struct {
-	ID              int64          `gorm:"primaryKey;autoIncrement" json:"id"`
-	UserID          int64          `gorm:"index;not null" json:"user_id"`
-	PredictionType  string         `gorm:"type:varchar(50);not null" json:"prediction_type"`
-	PredictedDate   time.Time      `gorm:"type:date;not null" json:"predicted_date"`
-	ActualDate      *time.Time     `gorm:"type:date" json:"actual_date"`
-	AccuracyDays    *int32         `gorm:"type:int" json:"accuracy_days"`
-	ConfidenceLevel int            `gorm:"type:int;not null" json:"confidence_level"`
-	CreatedAt       time.Time      `gorm:"autoCreateTime" json:"created_at"`
-	UpdatedAt       time.Time      `gorm:"autoUpdateTime" json:"updated_at"`
-	DeletedAt       gorm.DeletedAt `gorm:"index" json:"-"`
+	ID              int64      `gorm:"primaryKey;autoIncrement" json:"id"`
+	UserID          int64      `gorm:"index;not null" json:"user_id"`
+	PredictionType  string     `gorm:"column:prediction_type;type:varchar(32);not null" json:"prediction_type"`
+	PredictionDate  string     `gorm:"column:prediction_date;type:date;not null" json:"prediction_date"`
+	PredictedDate   *string    `gorm:"column:predicted_date;type:date" json:"predicted_date"`
+	ActualDate      *string    `gorm:"column:actual_date;type:date" json:"actual_date"`
+	Accuracy        *int32     `gorm:"column:accuracy;type:int" json:"accuracy"`
+	CycleLength     int32      `gorm:"column:cycle_length;type:int" json:"cycle_length"`
+	PeriodLength    int32      `gorm:"column:period_length;type:int" json:"period_length"`
+	Age             int32      `gorm:"column:age;type:int" json:"age"`
+	CreatedAt       time.Time  `gorm:"column:created_at;autoCreateTime" json:"created_at"`
+	// DeletedAt字段不存在于数据库表中，已移除
 }
 
 // TableName 表名
@@ -127,13 +133,15 @@ func (r *menstrualRecordRepo) SaveBatch(ctx context.Context, userID int64, recor
 func (r *menstrualRecordRepo) Create(ctx context.Context, userID int64, record *biz.MenstrualRecord) (*biz.MenstrualRecord, error) {
 	po := &MenstrualRecord{
 		UserID:       userID,
+		RecordID:     generateRecordID(), // 生成唯一的记录ID
+		RecordType:   1,                  // 1-实际记录
 		StartDate:    record.StartDate,
 		EndDate:      record.EndDate,
 		PeriodLength: record.PeriodLength,
 		CycleLength:  record.CycleLength,
-		Symptoms:     record.Symptoms,
+		// Symptoms和ShareGroupID被忽略，因为数据库表中不存在
 		Notes:        record.Notes,
-		ShareGroupID: record.ShareGroupID,
+		Deleted:      0, // 0-未删除
 	}
 
 	if err := r.data.DB(ctx).Create(po).Error; err != nil {
@@ -167,11 +175,9 @@ func (r *menstrualRecordRepo) Update(ctx context.Context, userID int64, record *
 	if record.CycleLength != nil {
 		updates["cycle_length"] = *record.CycleLength
 	}
-	if record.Symptoms != nil {
-		updates["symptoms"] = *record.Symptoms
-	}
+	// Symptoms字段被忽略，不更新
 	if record.Notes != nil {
-		updates["notes"] = *record.Notes
+		updates["note"] = *record.Notes // 映射到note列
 	}
 
 	if err := r.data.DB(ctx).Model(&po).Updates(updates).Error; err != nil {
@@ -384,9 +390,8 @@ func (r *menstrualRecordRepo) toDomain(po *MenstrualRecord) *biz.MenstrualRecord
 		EndDate:      po.EndDate,
 		PeriodLength: po.PeriodLength,
 		CycleLength:  po.CycleLength,
-		Symptoms:     po.Symptoms,
+		// Symptoms和ShareGroupID被忽略，因为数据库表中不存在
 		Notes:        po.Notes,
-		ShareGroupID: po.ShareGroupID,
 		CreatedAt:    po.CreatedAt,
 		UpdatedAt:    po.UpdatedAt,
 	}
@@ -419,13 +424,41 @@ func generateInviteCode() string {
 	return hex.EncodeToString(b)
 }
 
+// generateRecordID 生成唯一的记录ID（时间戳+随机数）
+func generateRecordID() string {
+	timestamp := time.Now().UnixNano()
+	b := make([]byte, 4)
+	rand.Read(b)
+	return fmt.Sprintf("%d_%s", timestamp, hex.EncodeToString(b))
+}
+
 // SavePredictionHistory 保存预测历史
 func (r *menstrualRecordRepo) SavePredictionHistory(ctx context.Context, prediction *biz.PredictionHistory) error {
+	// 将time.Time转为字符串
+	var predictionDate, predictedDate, actualDate *string
+	if !prediction.PredictionDate.IsZero() {
+		str := prediction.PredictionDate.Format("2006-01-02")
+		predictionDate = &str
+	}
+	if !prediction.PredictedDate.IsZero() {
+		str := prediction.PredictedDate.Format("2006-01-02")
+		predictedDate = &str
+	}
+	if prediction.ActualDate != nil && !prediction.ActualDate.IsZero() {
+		str := prediction.ActualDate.Format("2006-01-02")
+		actualDate = &str
+	}
+
 	po := &PredictionHistory{
-		UserID:          prediction.UserID,
-		PredictionType:  prediction.PredictionType,
-		PredictedDate:   prediction.PredictedDate,
-		ConfidenceLevel: prediction.ConfidenceLevel,
+		UserID:         prediction.UserID,
+		PredictionType: prediction.PredictionType,
+		PredictionDate: *predictionDate,
+		PredictedDate:  predictedDate,
+		ActualDate:     actualDate,
+		Accuracy:       prediction.AccuracyDays,
+		CycleLength:    prediction.CycleLength,
+		PeriodLength:   prediction.PeriodLength,
+		Age:            prediction.Age,
 	}
 
 	if err := r.data.DB(ctx).Create(po).Error; err != nil {
@@ -435,7 +468,6 @@ func (r *menstrualRecordRepo) SavePredictionHistory(ctx context.Context, predict
 
 	prediction.ID = po.ID
 	prediction.CreatedAt = po.CreatedAt
-	prediction.UpdatedAt = po.UpdatedAt
 
 	return nil
 }
@@ -486,10 +518,11 @@ func (r *menstrualRecordRepo) UpdatePredictionHistory(ctx context.Context, predi
 	// 更新字段
 	updates := map[string]interface{}{}
 	if prediction.ActualDate != nil {
-		updates["actual_date"] = *prediction.ActualDate
+		str := prediction.ActualDate.Format("2006-01-02")
+		updates["actual_date"] = str
 	}
 	if prediction.AccuracyDays != nil {
-		updates["accuracy_days"] = *prediction.AccuracyDays
+		updates["accuracy"] = *prediction.AccuracyDays
 	}
 
 	if err := r.data.DB(ctx).Model(&po).Updates(updates).Error; err != nil {
@@ -502,16 +535,33 @@ func (r *menstrualRecordRepo) UpdatePredictionHistory(ctx context.Context, predi
 
 // toPredictionDomain 转换为预测历史领域模型
 func (r *menstrualRecordRepo) toPredictionDomain(po *PredictionHistory) *biz.PredictionHistory {
+	// 将字符串日期转为time.Time
+	predictionDate, _ := time.Parse("2006-01-02", po.PredictionDate)
+	var predictedDate time.Time
+	var actualDate *time.Time
+	if po.PredictedDate != nil {
+		if t, err := time.Parse("2006-01-02", *po.PredictedDate); err == nil {
+			predictedDate = t
+		}
+	}
+	if po.ActualDate != nil {
+		if t, err := time.Parse("2006-01-02", *po.ActualDate); err == nil {
+			actualDate = &t
+		}
+	}
+	
 	return &biz.PredictionHistory{
-		ID:              po.ID,
-		UserID:          po.UserID,
-		PredictionType:  po.PredictionType,
-		PredictedDate:   po.PredictedDate,
-		ActualDate:      po.ActualDate,
-		AccuracyDays:    po.AccuracyDays,
-		ConfidenceLevel: po.ConfidenceLevel,
-		CreatedAt:       po.CreatedAt,
-		UpdatedAt:       po.UpdatedAt,
+		ID:             po.ID,
+		UserID:         po.UserID,
+		PredictionType: po.PredictionType,
+		PredictionDate: predictionDate,
+		PredictedDate:  predictedDate,
+		ActualDate:     actualDate,
+		AccuracyDays:   po.Accuracy,
+		CycleLength:    po.CycleLength,
+		PeriodLength:   po.PeriodLength,
+		Age:            po.Age,
+		CreatedAt:      po.CreatedAt,
 	}
 }
 

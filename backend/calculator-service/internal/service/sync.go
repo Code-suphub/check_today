@@ -1,6 +1,7 @@
 package service
 
 import (
+	"calculator-service/internal/middleware"
 	"context"
 
 	pb "calculator-service/api/sync/v1"
@@ -30,7 +31,7 @@ func NewSyncService(uc *biz.MenstrualUsecase, logger log.Logger) *SyncService {
 // UploadMenstrualRecords 上传月经记录
 func (s *SyncService) UploadMenstrualRecords(ctx context.Context, req *pb.UploadMenstrualRecordsRequest) (*pb.UploadMenstrualRecordsReply, error) {
 	// 从 context 中获取用户 ID（由 JWT 中间件注入）
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -118,7 +119,7 @@ func (s *SyncService) UploadMenstrualRecords(ctx context.Context, req *pb.Upload
 // GetMenstrualRecords 获取月经记录
 func (s *SyncService) GetMenstrualRecords(ctx context.Context, req *pb.GetMenstrualRecordsRequest) (*pb.GetMenstrualRecordsReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -177,7 +178,7 @@ func (s *SyncService) GetMenstrualRecords(ctx context.Context, req *pb.GetMenstr
 // DeleteMenstrualRecord 删除月经记录
 func (s *SyncService) DeleteMenstrualRecord(ctx context.Context, req *pb.DeleteMenstrualRecordRequest) (*emptypb.Empty, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -202,7 +203,7 @@ func (s *SyncService) DeleteMenstrualRecord(ctx context.Context, req *pb.DeleteM
 // CreateShareGroup 创建共享组
 func (s *SyncService) CreateShareGroup(ctx context.Context, req *pb.CreateShareGroupRequest) (*pb.CreateShareGroupReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -238,7 +239,7 @@ func (s *SyncService) CreateShareGroup(ctx context.Context, req *pb.CreateShareG
 // JoinShareGroup 加入共享组
 func (s *SyncService) JoinShareGroup(ctx context.Context, req *pb.JoinShareGroupRequest) (*pb.JoinShareGroupReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -278,7 +279,7 @@ func (s *SyncService) JoinShareGroup(ctx context.Context, req *pb.JoinShareGroup
 // LeaveShareGroup 离开共享组
 func (s *SyncService) LeaveShareGroup(ctx context.Context, req *pb.LeaveShareGroupRequest) (*emptypb.Empty, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -303,7 +304,7 @@ func (s *SyncService) LeaveShareGroup(ctx context.Context, req *pb.LeaveShareGro
 // GetShareGroupMembers 获取共享组成员
 func (s *SyncService) GetShareGroupMembers(ctx context.Context, req *pb.GetShareGroupMembersRequest) (*pb.GetShareGroupMembersReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -345,7 +346,7 @@ func (s *SyncService) GetShareGroupMembers(ctx context.Context, req *pb.GetShare
 // GetSharedMenstrualRecords 获取共享的月经记录
 func (s *SyncService) GetSharedMenstrualRecords(ctx context.Context, req *pb.GetSharedMenstrualRecordsRequest) (*pb.GetSharedMenstrualRecordsReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}

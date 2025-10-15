@@ -71,10 +71,13 @@ func (uc *MenstrualUsecase) PredictNextPeriod(ctx context.Context, userID int64,
 	// 保存预测历史（异步，不影响返回）
 	go func() {
 		prediction := &PredictionHistory{
-			UserID:          userID,
-			PredictionType:  "next_period",
-			PredictedDate:   result.PredictedStartDate,
-			ConfidenceLevel: result.ConfidenceLevel,
+			UserID:         userID,
+			PredictionType: "next_period",
+			PredictionDate: time.Now(),
+			PredictedDate:  result.PredictedStartDate,
+			CycleLength:    0, // 这里无法访问avgCycleLength
+			PeriodLength:   0, // 这里无法访问avgPeriodLength
+			Age:            0, // TODO: 从用户信息获取年龄
 		}
 		_ = uc.repo.SavePredictionHistory(context.Background(), prediction)
 	}()
@@ -152,10 +155,13 @@ func (uc *MenstrualUsecase) PredictOvulation(ctx context.Context, userID int64, 
 	// 保存预测历史（异步）
 	go func() {
 		prediction := &PredictionHistory{
-			UserID:          userID,
-			PredictionType:  "ovulation",
-			PredictedDate:   ovulationDate,
-			ConfidenceLevel: result.ConfidenceLevel,
+			UserID:         userID,
+			PredictionType: "ovulation",
+			PredictionDate: time.Now(),
+			PredictedDate:  ovulationDate,
+			CycleLength:    0, // 这里无法访问avgCycleLength
+			PeriodLength:   0, // 这里无法访问avgPeriodLength
+			Age:            0, // TODO: 从用户信息获取年龄
 		}
 		_ = uc.repo.SavePredictionHistory(context.Background(), prediction)
 	}()

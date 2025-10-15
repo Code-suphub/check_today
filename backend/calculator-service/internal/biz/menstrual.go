@@ -56,15 +56,17 @@ type ShareGroupMember struct {
 
 // PredictionHistory 预测历史记录
 type PredictionHistory struct {
-	ID              int64
-	UserID          int64
-	PredictionType  string    // "next_period" 或 "ovulation"
-	PredictedDate   time.Time
-	ActualDate      *time.Time
-	AccuracyDays    *int32
-	ConfidenceLevel int
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+	ID             int64
+	UserID         int64
+	PredictionType string // "next_period" 或 "ovulation"
+	PredictionDate time.Time
+	PredictedDate  time.Time
+	ActualDate     *time.Time
+	AccuracyDays   *int32
+	CycleLength    int32
+	PeriodLength   int32
+	Age            int32
+	CreatedAt      time.Time
 }
 
 // OvulationPrediction 排卵期预测结果

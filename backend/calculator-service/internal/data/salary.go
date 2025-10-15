@@ -89,16 +89,16 @@ type CityInsuranceRate struct {
 	// 工伤保险费率（企业）
 	InjuryCompanyRate float64 `gorm:"type:decimal(5,4);not null" json:"injury_company_rate"`
 	
-	// 生育保险费率（企业）
-	MaternityCompanyRate float64 `gorm:"type:decimal(5,4);default:0" json:"maternity_company_rate"`
+	// 生育保险费率（企业）- 数据库表中不存在此字段，已忽略
+	// MaternityCompanyRate float64 `gorm:"type:decimal(5,4);default:0" json:"maternity_company_rate"`
 	
 	// 住房公积金费率
 	HousingFundRateMin float64 `gorm:"type:decimal(5,4);not null" json:"housing_fund_rate_min"`
 	HousingFundRateMax float64 `gorm:"type:decimal(5,4);not null" json:"housing_fund_rate_max"`
 	
-	CreatedAt time.Time      `gorm:"autoCreateTime" json:"created_at"`
-	UpdatedAt time.Time      `gorm:"autoUpdateTime" json:"updated_at"`
-	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
+	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`
+	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`
+	// DeletedAt字段已移除，数据库表中不存在
 }
 
 // TableName 表名
@@ -287,7 +287,7 @@ func (r *salaryRecordRepo) GetCityRates(ctx context.Context, cityCode string, ye
 		UnemploymentPersonalRate: po.UnemploymentPersonalRate,
 		UnemploymentCompanyRate:  po.UnemploymentCompanyRate,
 		InjuryCompanyRate:        po.InjuryCompanyRate,
-		MaternityCompanyRate:     po.MaternityCompanyRate,
+		MaternityCompanyRate:     0, // 数据库表中不存在此字段，设置为0
 		HousingFundRateMin:       po.HousingFundRateMin,
 		HousingFundRateMax:       po.HousingFundRateMax,
 	}, nil

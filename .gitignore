@@ -58,6 +58,7 @@ Thumbs.db
 # 缓存文件
 .cache/
 .parcel-cache/
+.spec-workflow/
 
 # 备份文件
 *.bak

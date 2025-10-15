@@ -6,6 +6,7 @@ import (
 
 	pb "calculator-service/api/user/v1"
 	"calculator-service/internal/biz"
+	"calculator-service/internal/middleware"
 	"calculator-service/internal/pkg/jwt"
 	"calculator-service/internal/pkg/wechat"
 
@@ -126,7 +127,7 @@ func (s *UserService) RefreshToken(ctx context.Context, req *pb.RefreshTokenRequ
 // GetUserInfo 获取当前用户信息（需要认证）
 func (s *UserService) GetUserInfo(ctx context.Context, req *emptypb.Empty) (*pb.UserInfoReply, error) {
 	// 从 context 获取用户 ID（由 JWT 中间件注入）
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, ErrUnauthorized
 	}
@@ -149,7 +150,7 @@ func (s *UserService) GetUserInfo(ctx context.Context, req *emptypb.Empty) (*pb.
 // UpdateUserInfo 更新用户信息（需要认证）
 func (s *UserService) UpdateUserInfo(ctx context.Context, req *pb.UpdateUserInfoRequest) (*pb.UserInfoReply, error) {
 	// 从 context 获取用户 ID（由 JWT 中间件注入）
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, ErrUnauthorized
 	}

@@ -16,9 +16,9 @@ type VisitRecord struct {
 	ID           int64     `gorm:"primaryKey;autoIncrement"`
 	UserID       int64     `gorm:"index:idx_user_date"`
 	CalculatorID string    `gorm:"type:varchar(64);index:idx_calculator_date"`
-	PagePath     string    `gorm:"type:varchar(256)"`
-	Scene        string    `gorm:"type:varchar(64)"`
-	Date         string    `gorm:"type:varchar(10);index:idx_user_date,idx_calculator_date,idx_date"`
+	PagePath     string    `gorm:"-"` // 忽略此字段，数据库表中不存在
+	Scene        string    `gorm:"-"` // 忽略此字段，数据库表中不存在
+	VisitDate    string    `gorm:"column:visit_date;type:date;index:idx_user_date,idx_calculator_date,idx_date"`
 	VisitCount   int32     `gorm:"default:1"`
 	CreatedAt    time.Time `gorm:"autoCreateTime"`
 	UpdatedAt    time.Time `gorm:"autoUpdateTime"`
@@ -48,15 +48,14 @@ func (r *visitRepo) RecordVisit(ctx context.Context, record *biz.VisitRecord) er
 	po := &VisitRecord{
 		UserID:       record.UserID,
 		CalculatorID: record.CalculatorID,
-		PagePath:     record.PagePath,
-		Scene:        record.Scene,
-		Date:         record.Date,
+		// PagePath 和 Scene 被忽略，因为表中不存在这些列
+		VisitDate:    record.Date,
 		VisitCount:   1,
 	}
 	
 	// PostgreSQL UPSERT: 如果存在则更新计数
 	err := r.data.DB(ctx).Clauses(clause.OnConflict{
-		Columns:   []clause.Column{{Name: "user_id"}, {Name: "calculator_id"}, {Name: "date"}},
+		Columns:   []clause.Column{{Name: "user_id"}, {Name: "calculator_id"}, {Name: "visit_date"}},
 		DoUpdates: clause.Assignments(map[string]interface{}{
 			"visit_count": gorm.Expr("visit_records.visit_count + 1"),
 			"updated_at":  time.Now(),
@@ -76,10 +75,10 @@ func (r *visitRepo) GetUserVisitStats(ctx context.Context, userID int64, startDa
 	query := r.data.DB(ctx).Model(&VisitRecord{}).Where("user_id = ?", userID)
 	
 	if startDate != nil {
-		query = query.Where("date >= ?", startDate.Format("2006-01-02"))
+		query = query.Where("visit_date >= ?", startDate.Format("2006-01-02"))
 	}
 	if endDate != nil {
-		query = query.Where("date <= ?", endDate.Format("2006-01-02"))
+		query = query.Where("visit_date <= ?", endDate.Format("2006-01-02"))
 	}
 	
 	// 总访问次数
@@ -122,10 +121,10 @@ func (r *visitRepo) GetCalculatorStats(ctx context.Context, calculatorID string,
 	query := r.data.DB(ctx).Model(&VisitRecord{}).Where("calculator_id = ?", calculatorID)
 	
 	if startDate != nil {
-		query = query.Where("date >= ?", startDate.Format("2006-01-02"))
+		query = query.Where("visit_date >= ?", startDate.Format("2006-01-02"))
 	}
 	if endDate != nil {
-		query = query.Where("date <= ?", endDate.Format("2006-01-02"))
+		query = query.Where("visit_date <= ?", endDate.Format("2006-01-02"))
 	}
 	
 	// 总访问次数

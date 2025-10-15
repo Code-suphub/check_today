@@ -1,6 +1,7 @@
 package service
 
 import (
+	"calculator-service/internal/middleware"
 	"context"
 	"time"
 
@@ -31,7 +32,7 @@ func NewVisitService(uc *biz.VisitUsecase, logger log.Logger) *VisitService {
 // RecordVisit 记录访问
 func (s *VisitService) RecordVisit(ctx context.Context, req *pb.RecordVisitRequest) (*emptypb.Empty, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -56,7 +57,7 @@ func (s *VisitService) RecordVisit(ctx context.Context, req *pb.RecordVisitReque
 // GetUserVisitStats 获取用户访问统计
 func (s *VisitService) GetUserVisitStats(ctx context.Context, req *pb.GetUserVisitStatsRequest) (*pb.GetUserVisitStatsReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}

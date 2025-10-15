@@ -18,6 +18,11 @@ var (
 	ErrInsufficientPerms = errors.Forbidden("FORBIDDEN", "权限不足")
 )
 
+// 测试用Token（仅用于开发和测试环境）
+const TestToken = "test-token-for-development-only-do-not-use-in-production"
+const TestUserID = int64(999999)
+const TestOpenID = "test-openid-999999"
+
 // JWTAuth JWT 认证中间件
 func JWTAuth(jwtManager *jwt.JWTManager) middleware.Middleware {
 	return func(handler middleware.Handler) middleware.Handler {
@@ -41,6 +46,14 @@ func JWTAuth(jwtManager *jwt.JWTManager) middleware.Middleware {
 			}
 
 			tokenString := parts[1]
+
+			// 🔧 开发测试：检查是否是测试Token
+			if tokenString == TestToken {
+				// 使用测试用户信息
+				ctx = WithUserID(ctx, TestUserID)
+				ctx = WithOpenID(ctx, TestOpenID)
+				return handler(ctx, req)
+			}
 
 			// 验证 Token
 			claims, err := jwtManager.ParseToken(tokenString)

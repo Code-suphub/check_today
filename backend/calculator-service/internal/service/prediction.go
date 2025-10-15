@@ -1,6 +1,7 @@
 package service
 
 import (
+	"calculator-service/internal/middleware"
 	"context"
 	"time"
 
@@ -31,7 +32,7 @@ func NewPredictionService(menstrualUc *biz.MenstrualUsecase, logger log.Logger) 
 // PredictNextPeriod 预测下次月经
 func (s *PredictionService) PredictNextPeriod(ctx context.Context, req *pb.PredictNextPeriodRequest) (*pb.PredictNextPeriodReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -90,7 +91,7 @@ func (s *PredictionService) PredictNextPeriod(ctx context.Context, req *pb.Predi
 // PredictOvulation 预测排卵期
 func (s *PredictionService) PredictOvulation(ctx context.Context, req *pb.PredictOvulationRequest) (*pb.PredictOvulationReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -137,7 +138,7 @@ func (s *PredictionService) PredictOvulation(ctx context.Context, req *pb.Predic
 // GetPredictionHistory 获取预测历史
 func (s *PredictionService) GetPredictionHistory(ctx context.Context, req *pb.GetPredictionHistoryRequest) (*pb.GetPredictionHistoryReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -163,13 +164,11 @@ func (s *PredictionService) GetPredictionHistory(ctx context.Context, req *pb.Ge
 	pbPredictions := make([]*pb.PredictionHistory, 0, len(predictions))
 	for _, p := range predictions {
 		pbPrediction := &pb.PredictionHistory{
-			Id:              p.ID,
-			UserId:          p.UserID,
-			PredictionType:  p.PredictionType,
-			PredictedDate:   p.PredictedDate.Format("2006-01-02"),
-			ConfidenceLevel: int32(p.ConfidenceLevel),
-			CreatedAt:       p.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
-			UpdatedAt:       p.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+			Id:             p.ID,
+			UserId:         p.UserID,
+			PredictionType: p.PredictionType,
+			PredictedDate:  p.PredictedDate.Format("2006-01-02"),
+			CreatedAt:      p.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
 		}
 		if p.ActualDate != nil {
 			pbPrediction.ActualDate = p.ActualDate.Format("2006-01-02")
@@ -190,7 +189,7 @@ func (s *PredictionService) GetPredictionHistory(ctx context.Context, req *pb.Ge
 // UpdatePredictionAccuracy 更新预测准确度
 func (s *PredictionService) UpdatePredictionAccuracy(ctx context.Context, req *pb.UpdatePredictionAccuracyRequest) (*pb.UpdatePredictionAccuracyReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -221,13 +220,11 @@ func (s *PredictionService) UpdatePredictionAccuracy(ctx context.Context, req *p
 
 	// 转换为 proto 响应
 	pbPrediction := &pb.PredictionHistory{
-		Id:              prediction.ID,
-		UserId:          prediction.UserID,
-		PredictionType:  prediction.PredictionType,
-		PredictedDate:   prediction.PredictedDate.Format("2006-01-02"),
-		ConfidenceLevel: int32(prediction.ConfidenceLevel),
-		CreatedAt:       prediction.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
-		UpdatedAt:       prediction.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		Id:             prediction.ID,
+		UserId:         prediction.UserID,
+		PredictionType: prediction.PredictionType,
+		PredictedDate:  prediction.PredictedDate.Format("2006-01-02"),
+		CreatedAt:      prediction.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
 	}
 	if prediction.ActualDate != nil {
 		pbPrediction.ActualDate = prediction.ActualDate.Format("2006-01-02")

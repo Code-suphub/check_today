@@ -1,6 +1,7 @@
 package service
 
 import (
+	"calculator-service/internal/middleware"
 	"context"
 	"time"
 
@@ -105,7 +106,7 @@ func (s *CalculatorService) CalculateSalary(ctx context.Context, req *pb.Calcula
 // SaveSalaryRecord 保存薪资计算记录
 func (s *CalculatorService) SaveSalaryRecord(ctx context.Context, req *pb.SaveSalaryRecordRequest) (*pb.SaveSalaryRecordReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -143,7 +144,7 @@ func (s *CalculatorService) SaveSalaryRecord(ctx context.Context, req *pb.SaveSa
 // GetSalaryRecords 获取薪资计算历史
 func (s *CalculatorService) GetSalaryRecords(ctx context.Context, req *pb.GetSalaryRecordsRequest) (*pb.GetSalaryRecordsReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -238,7 +239,7 @@ func (s *CalculatorService) GetCityRates(ctx context.Context, req *pb.GetCityRat
 // GetYearSummary 获取年度薪资汇总
 func (s *CalculatorService) GetYearSummary(ctx context.Context, req *pb.GetYearSummaryRequest) (*pb.GetYearSummaryReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -415,7 +416,7 @@ func recordToProtoDetail(record *biz.SalaryRecord) *pb.SalaryDetail {
 // GetMultiYearComparison 获取多年度对比
 func (s *CalculatorService) GetMultiYearComparison(ctx context.Context, req *pb.GetMultiYearComparisonRequest) (*pb.GetMultiYearComparisonReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -460,7 +461,7 @@ func (s *CalculatorService) GetMultiYearComparison(ctx context.Context, req *pb.
 // GetInsuranceBreakdown 获取五险一金明细统计
 func (s *CalculatorService) GetInsuranceBreakdown(ctx context.Context, req *pb.GetInsuranceBreakdownRequest) (*pb.GetInsuranceBreakdownReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}
@@ -540,7 +541,7 @@ func (s *CalculatorService) GetInsuranceBreakdown(ctx context.Context, req *pb.G
 // ExportYearData 导出年度数据
 func (s *CalculatorService) ExportYearData(ctx context.Context, req *pb.ExportYearDataRequest) (*pb.ExportYearDataReply, error) {
 	// 从 context 中获取用户 ID
-	userID, ok := ctx.Value("user_id").(int64)
+	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "user not authenticated")
 	}

@@ -17,11 +17,11 @@ type User struct {
 	ID          int64     `gorm:"column:id;primaryKey;autoIncrement"`
 	OpenID      string    `gorm:"column:openid;type:varchar(128);uniqueIndex;not null"`
 	UnionID     string    `gorm:"column:unionid;type:varchar(128);index"`
-	SessionKey  string    `gorm:"column:session_key;type:varchar(128)"`
+	SessionKey  string    `gorm:"-"` // 忽略此字段，数据库表中不存在
 	Nickname    string    `gorm:"column:nickname;type:varchar(100)"`
-	AvatarURL   string    `gorm:"column:avatar_url;type:varchar(512)"`
+	AvatarURL   string    `gorm:"column:avatar;type:varchar(512)"` // 映射到avatar列
 	Gender      int       `gorm:"column:gender;type:smallint;default:0"` // 0-未知, 1-男, 2-女
-	Age         int       `gorm:"column:age;type:smallint"`
+	Age         int       `gorm:"-"` // 忽略此字段，数据库表中不存在
 	Phone       string    `gorm:"column:phone;type:varchar(20);index"`
 	LastLoginAt time.Time `gorm:"column:last_login_at"`
 	CreatedAt   time.Time `gorm:"column:created_at;autoCreateTime"`
@@ -136,20 +136,16 @@ func (r *userRepo) Update(ctx context.Context, user *biz.User) (*biz.User, error
 		updates["nickname"] = user.Nickname
 	}
 	if user.AvatarURL != "" {
-		updates["avatar_url"] = user.AvatarURL
+		updates["avatar"] = user.AvatarURL // 映射到avatar列
 	}
 	if user.Gender >= 0 {
 		updates["gender"] = user.Gender
 	}
-	if user.Age > 0 {
-		updates["age"] = user.Age
-	}
+	// Age字段被忽略，不更新
 	if user.Phone != "" {
 		updates["phone"] = user.Phone
 	}
-	if user.SessionKey != "" {
-		updates["session_key"] = user.SessionKey
-	}
+	// SessionKey字段被忽略，不更新
 	if user.UnionID != "" {
 		updates["unionid"] = user.UnionID
 	}
