@@ -83,17 +83,45 @@ type ExerciseRecord struct {
 
 // DailySummary 每日汇总
 type DailySummary struct {
-	ID          int64
-	UserID      int64
-	SummaryDate time.Time
-	TotalIntake float64 // 总摄入
-	TotalBurned float64 // 总消耗
-	BMR         float64 // 基础代谢
-	TDEE        float64 // 总能量消耗
-	NetCalories float64 // 净热量
-	WeightKg    float64 // 当日体重
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID              int64
+	UserID          int64
+	SummaryDate     time.Time
+	TotalIntake     float64 // 总摄入
+	TotalBurned     float64 // 总消耗
+	BMR             float64 // 基础代谢
+	TDEE            float64 // 总能量消耗
+	NetCalories     float64 // 净热量
+	WeightKg        float64 // 当日体重
+	DietDetails     []DietDetail     // 饮食详情
+	ExerciseDetails []ExerciseDetail // 运动详情
+	Notes           string           // 备注
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+// DietDetail 饮食详情（存储在 daily_summaries.diet_details JSON 字段中）
+type DietDetail struct {
+	ID       int64   `json:"id"`       // 记录ID（自增，用于编辑和删除）
+	FoodID   int64   `json:"foodId"`   // 食品ID
+	MealType string  `json:"mealType"` // 餐次
+	FoodName string  `json:"foodName"` // 食品名称
+	Amount   float64 `json:"amount"`   // 食用量(g)
+	Calories float64 `json:"calories"` // 热量(kcal)
+	Protein  float64 `json:"protein,omitempty"`  // 蛋白质(g)
+	Fat      float64 `json:"fat,omitempty"`      // 脂肪(g)
+	Carb     float64 `json:"carb,omitempty"`     // 碳水化合物(g)
+}
+
+// ExerciseDetail 运动详情（存储在 daily_summaries.exercise_details JSON 字段中）
+type ExerciseDetail struct {
+	ID           int64   `json:"id"`           // 记录ID（自增，用于编辑和删除）
+	ExerciseID   int64   `json:"exerciseId"`   // 运动ID
+	ExerciseName string  `json:"exerciseName"` // 运动名称
+	Duration     int32   `json:"duration,omitempty"`     // 时长(分钟)
+	Distance     float64 `json:"distance,omitempty"`     // 距离(公里)
+	Reps         int32   `json:"reps,omitempty"`         // 次数
+	Weight       float64 `json:"weight,omitempty"`       // 负重(kg)
+	Calories     float64 `json:"calories"`               // 消耗热量(kcal)
 }
 
 // BMRResult BMR计算结果
@@ -123,19 +151,7 @@ type FitnessRepo interface {
 	SearchExercises(ctx context.Context, keyword, category string, limit int32) ([]*Exercise, error)
 	ListExerciseCategories(ctx context.Context) ([]string, error)
 
-	// 饮食记录
-	AddDietRecord(ctx context.Context, record *DietRecord) (*DietRecord, error)
-	UpdateDietRecord(ctx context.Context, record *DietRecord) error
-	DeleteDietRecord(ctx context.Context, userID, recordID int64) error
-	ListDietRecords(ctx context.Context, userID int64, date time.Time) ([]*DietRecord, error)
-
-	// 运动记录
-	AddExerciseRecord(ctx context.Context, record *ExerciseRecord) (*ExerciseRecord, error)
-	UpdateExerciseRecord(ctx context.Context, record *ExerciseRecord) error
-	DeleteExerciseRecord(ctx context.Context, userID, recordID int64) error
-	ListExerciseRecords(ctx context.Context, userID int64, date time.Time) ([]*ExerciseRecord, error)
-
-	// 每日汇总
+	// 每日汇总（饮食和运动记录都存储在这里的 JSON 字段中）
 	GetDailySummary(ctx context.Context, userID int64, date time.Time) (*DailySummary, error)
 	UpsertDailySummary(ctx context.Context, summary *DailySummary) error
 	GetDateRangeSummaries(ctx context.Context, userID int64, startDate, endDate time.Time) ([]*DailySummary, error)
@@ -215,7 +231,8 @@ func (uc *FitnessUsecase) ListExerciseCategories(ctx context.Context) ([]string,
 
 // ==================== 饮食记录 ====================
 
-func (uc *FitnessUsecase) AddDietRecord(ctx context.Context, userID int64, recordDate time.Time, mealType string, foodID int64, amount float64) (*DietRecord, error) {
+// AddDietRecord 添加饮食记录（直接操作 daily_summaries 的 JSON 字段）
+func (uc *FitnessUsecase) AddDietRecord(ctx context.Context, userID int64, recordDate time.Time, mealType string, foodID int64, amount float64) (*DietDetail, error) {
 	if amount <= 0 {
 		return nil, ErrInvalidAmount
 	}
@@ -226,123 +243,151 @@ func (uc *FitnessUsecase) AddDietRecord(ctx context.Context, userID int64, recor
 		return nil, err
 	}
 
-	// 计算营养成分
-	ratio := amount / 100.0
-	record := &DietRecord{
-		UserID:     userID,
-		RecordDate: recordDate,
-		MealType:   mealType,
-		FoodID:     foodID,
-		FoodName:   food.Name,
-		Amount:     amount,
-		Calories:   food.KcalPer100g * ratio,
-		Protein:    food.ProteinPer100g * ratio,
-		Fat:        food.FatPer100g * ratio,
-		Carb:       food.CarbPer100g * ratio,
+	// 获取或创建当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, recordDate)
+	if err != nil {
+		// 如果不存在，创建新的汇总
+		summary = &DailySummary{
+			UserID:          userID,
+			SummaryDate:     recordDate,
+			DietDetails:     []DietDetail{},
+			ExerciseDetails: []ExerciseDetail{},
+		}
 	}
 
-	result, err := uc.repo.AddDietRecord(ctx, record)
-	if err != nil {
+	// 生成新的记录ID（从现有记录的最大ID+1）
+	newID := int64(1)
+	for _, d := range summary.DietDetails {
+		if d.ID >= newID {
+			newID = d.ID + 1
+		}
+	}
+
+	// 计算营养成分
+	ratio := amount / 100.0
+	newDetail := DietDetail{
+		ID:       newID,
+		FoodID:   foodID,
+		MealType: mealType,
+		FoodName: food.Name,
+		Amount:   amount,
+		Calories: food.KcalPer100g * ratio,
+		Protein:  food.ProteinPer100g * ratio,
+		Fat:      food.FatPer100g * ratio,
+		Carb:     food.CarbPer100g * ratio,
+	}
+
+	// 添加到详情列表
+	summary.DietDetails = append(summary.DietDetails, newDetail)
+
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
+
+	// 保存
+	if err := uc.repo.UpsertDailySummary(ctx, summary); err != nil {
 		return nil, err
 	}
 
-	// 更新每日汇总
-	go uc.updateDailySummaryAsync(userID, recordDate)
-
-	return result, nil
+	return &newDetail, nil
 }
 
-func (uc *FitnessUsecase) UpdateDietRecord(ctx context.Context, userID, recordID int64, amount float64) error {
+// UpdateDietRecord 更新饮食记录
+func (uc *FitnessUsecase) UpdateDietRecord(ctx context.Context, userID int64, date time.Time, recordID int64, amount float64) error {
 	if amount <= 0 {
 		return ErrInvalidAmount
 	}
 
-	// 获取原记录
-	records, err := uc.repo.ListDietRecords(ctx, userID, time.Time{})
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
 		return err
 	}
 
-	var targetRecord *DietRecord
-	for _, r := range records {
-		if r.ID == recordID {
-			targetRecord = r
+	// 查找目标记录
+	found := false
+	for i, detail := range summary.DietDetails {
+		if detail.ID == recordID {
+			// 获取食品信息重新计算
+			food, err := uc.repo.GetFood(ctx, detail.FoodID)
+			if err != nil {
+				return err
+			}
+
+			ratio := amount / 100.0
+			summary.DietDetails[i].Amount = amount
+			summary.DietDetails[i].Calories = food.KcalPer100g * ratio
+			summary.DietDetails[i].Protein = food.ProteinPer100g * ratio
+			summary.DietDetails[i].Fat = food.FatPer100g * ratio
+			summary.DietDetails[i].Carb = food.CarbPer100g * ratio
+			found = true
 			break
 		}
 	}
-	if targetRecord == nil {
+
+	if !found {
 		return ErrDietRecordNotFound
 	}
 
-	// 获取食品信息重新计算
-	food, err := uc.repo.GetFood(ctx, targetRecord.FoodID)
-	if err != nil {
-		return err
-	}
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
 
-	ratio := amount / 100.0
-	targetRecord.Amount = amount
-	targetRecord.Calories = food.KcalPer100g * ratio
-	targetRecord.Protein = food.ProteinPer100g * ratio
-	targetRecord.Fat = food.FatPer100g * ratio
-	targetRecord.Carb = food.CarbPer100g * ratio
-
-	err = uc.repo.UpdateDietRecord(ctx, targetRecord)
-	if err != nil {
-		return err
-	}
-
-	// 更新每日汇总
-	go uc.updateDailySummaryAsync(userID, targetRecord.RecordDate)
-
-	return nil
+	// 保存
+	return uc.repo.UpsertDailySummary(ctx, summary)
 }
 
-func (uc *FitnessUsecase) DeleteDietRecord(ctx context.Context, userID, recordID int64) error {
-	// 获取记录日期用于更新汇总
-	records, err := uc.repo.ListDietRecords(ctx, userID, time.Time{})
+// DeleteDietRecord 删除饮食记录
+func (uc *FitnessUsecase) DeleteDietRecord(ctx context.Context, userID int64, date time.Time, recordID int64) error {
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
 		return err
 	}
 
-	var recordDate time.Time
-	for _, r := range records {
-		if r.ID == recordID {
-			recordDate = r.RecordDate
-			break
+	// 查找并删除目标记录
+	found := false
+	newDetails := make([]DietDetail, 0, len(summary.DietDetails)-1)
+	for _, detail := range summary.DietDetails {
+		if detail.ID == recordID {
+			found = true
+			continue // 跳过这条记录
 		}
+		newDetails = append(newDetails, detail)
 	}
 
-	err = uc.repo.DeleteDietRecord(ctx, userID, recordID)
-	if err != nil {
-		return err
+	if !found {
+		return ErrDietRecordNotFound
 	}
 
-	// 更新每日汇总
-	if !recordDate.IsZero() {
-		go uc.updateDailySummaryAsync(userID, recordDate)
-	}
+	summary.DietDetails = newDetails
 
-	return nil
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
+
+	// 保存
+	return uc.repo.UpsertDailySummary(ctx, summary)
 }
 
-func (uc *FitnessUsecase) ListDietRecords(ctx context.Context, userID int64, date time.Time) ([]*DietRecord, float64, error) {
-	records, err := uc.repo.ListDietRecords(ctx, userID, date)
+// ListDietRecords 列出饮食记录
+func (uc *FitnessUsecase) ListDietRecords(ctx context.Context, userID int64, date time.Time) ([]DietDetail, float64, error) {
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
-		return nil, 0, err
+		// 如果没有记录，返回空数组
+		return []DietDetail{}, 0, nil
 	}
 
 	var totalCalories float64
-	for _, r := range records {
-		totalCalories += r.Calories
+	for _, d := range summary.DietDetails {
+		totalCalories += d.Calories
 	}
 
-	return records, totalCalories, nil
+	return summary.DietDetails, totalCalories, nil
 }
 
 // ==================== 运动记录 ====================
 
-func (uc *FitnessUsecase) AddExerciseRecord(ctx context.Context, userID int64, recordDate time.Time, exerciseID int64, durationMinutes int32, distanceKm, weightKg float64, reps int32) (*ExerciseRecord, error) {
+// AddExerciseRecord 添加运动记录（直接操作 daily_summaries 的 JSON 字段）
+func (uc *FitnessUsecase) AddExerciseRecord(ctx context.Context, userID int64, recordDate time.Time, exerciseID int64, durationMinutes int32, distanceKm, weightKg float64, reps int32) (*ExerciseDetail, error) {
 	// 获取运动信息
 	exercise, err := uc.repo.GetExercise(ctx, exerciseID)
 	if err != nil {
@@ -359,115 +404,142 @@ func (uc *FitnessUsecase) AddExerciseRecord(ctx context.Context, userID int64, r
 	// 计算卡路里消耗
 	caloriesBurned := uc.calculateCaloriesBurned(exercise, bodyWeight, durationMinutes, distanceKm, weightKg, reps)
 
-	record := &ExerciseRecord{
-		UserID:          userID,
-		RecordDate:      recordDate,
-		ExerciseID:      exerciseID,
-		ExerciseName:    exercise.Name,
-		DurationMinutes: durationMinutes,
-		DistanceKm:      distanceKm,
-		Reps:            reps,
-		WeightKg:        weightKg,
-		CaloriesBurned:  caloriesBurned,
+	// 获取或创建当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, recordDate)
+	if err != nil {
+		summary = &DailySummary{
+			UserID:          userID,
+			SummaryDate:     recordDate,
+			DietDetails:     []DietDetail{},
+			ExerciseDetails: []ExerciseDetail{},
+		}
 	}
 
-	result, err := uc.repo.AddExerciseRecord(ctx, record)
-	if err != nil {
+	// 生成新的记录ID
+	newID := int64(1)
+	for _, e := range summary.ExerciseDetails {
+		if e.ID >= newID {
+			newID = e.ID + 1
+		}
+	}
+
+	newDetail := ExerciseDetail{
+		ID:           newID,
+		ExerciseID:   exerciseID,
+		ExerciseName: exercise.Name,
+		Duration:     durationMinutes,
+		Distance:     distanceKm,
+		Reps:         reps,
+		Weight:       weightKg,
+		Calories:     caloriesBurned,
+	}
+
+	// 添加到详情列表
+	summary.ExerciseDetails = append(summary.ExerciseDetails, newDetail)
+
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
+
+	// 保存
+	if err := uc.repo.UpsertDailySummary(ctx, summary); err != nil {
 		return nil, err
 	}
 
-	// 更新每日汇总
-	go uc.updateDailySummaryAsync(userID, recordDate)
-
-	return result, nil
+	return &newDetail, nil
 }
 
-func (uc *FitnessUsecase) UpdateExerciseRecord(ctx context.Context, userID, recordID int64, durationMinutes int32, distanceKm, weightKg float64, reps int32) error {
-	// 获取原记录
-	records, err := uc.repo.ListExerciseRecords(ctx, userID, time.Time{})
+// UpdateExerciseRecord 更新运动记录
+func (uc *FitnessUsecase) UpdateExerciseRecord(ctx context.Context, userID int64, date time.Time, recordID int64, durationMinutes int32, distanceKm, weightKg float64, reps int32) error {
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
 		return err
 	}
 
-	var targetRecord *ExerciseRecord
-	for _, r := range records {
-		if r.ID == recordID {
-			targetRecord = r
+	// 查找目标记录
+	found := false
+	for i, detail := range summary.ExerciseDetails {
+		if detail.ID == recordID {
+			// 获取运动信息重新计算
+			exercise, err := uc.repo.GetExercise(ctx, detail.ExerciseID)
+			if err != nil {
+				return err
+			}
+
+			profile, err := uc.userProfileRepo.GetProfile(ctx, userID)
+			bodyWeight := 65.0 // 默认体重
+			if err == nil && profile.Weight != nil && *profile.Weight > 0 {
+				bodyWeight = float64(*profile.Weight)
+			}
+
+			summary.ExerciseDetails[i].Duration = durationMinutes
+			summary.ExerciseDetails[i].Distance = distanceKm
+			summary.ExerciseDetails[i].Reps = reps
+			summary.ExerciseDetails[i].Weight = weightKg
+			summary.ExerciseDetails[i].Calories = uc.calculateCaloriesBurned(exercise, bodyWeight, durationMinutes, distanceKm, weightKg, reps)
+			found = true
 			break
 		}
 	}
-	if targetRecord == nil {
+
+	if !found {
 		return ErrExerciseRecordNotFound
 	}
 
-	// 获取运动和用户信息重新计算
-	exercise, err := uc.repo.GetExercise(ctx, targetRecord.ExerciseID)
-	if err != nil {
-		return err
-	}
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
 
-	profile, err := uc.userProfileRepo.GetProfile(ctx, userID)
-	bodyWeight := 65.0 // 默认体重
-	if err == nil && profile.Weight != nil && *profile.Weight > 0 {
-		bodyWeight = float64(*profile.Weight)
-	}
-
-	targetRecord.DurationMinutes = durationMinutes
-	targetRecord.DistanceKm = distanceKm
-	targetRecord.Reps = reps
-	targetRecord.WeightKg = weightKg
-	targetRecord.CaloriesBurned = uc.calculateCaloriesBurned(exercise, bodyWeight, durationMinutes, distanceKm, weightKg, reps)
-
-	err = uc.repo.UpdateExerciseRecord(ctx, targetRecord)
-	if err != nil {
-		return err
-	}
-
-	// 更新每日汇总
-	go uc.updateDailySummaryAsync(userID, targetRecord.RecordDate)
-
-	return nil
+	// 保存
+	return uc.repo.UpsertDailySummary(ctx, summary)
 }
 
-func (uc *FitnessUsecase) DeleteExerciseRecord(ctx context.Context, userID, recordID int64) error {
-	// 获取记录日期
-	records, err := uc.repo.ListExerciseRecords(ctx, userID, time.Time{})
+// DeleteExerciseRecord 删除运动记录
+func (uc *FitnessUsecase) DeleteExerciseRecord(ctx context.Context, userID int64, date time.Time, recordID int64) error {
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
 		return err
 	}
 
-	var recordDate time.Time
-	for _, r := range records {
-		if r.ID == recordID {
-			recordDate = r.RecordDate
-			break
+	// 查找并删除目标记录
+	found := false
+	newDetails := make([]ExerciseDetail, 0, len(summary.ExerciseDetails)-1)
+	for _, detail := range summary.ExerciseDetails {
+		if detail.ID == recordID {
+			found = true
+			continue // 跳过这条记录
 		}
+		newDetails = append(newDetails, detail)
 	}
 
-	err = uc.repo.DeleteExerciseRecord(ctx, userID, recordID)
-	if err != nil {
-		return err
+	if !found {
+		return ErrExerciseRecordNotFound
 	}
 
-	if !recordDate.IsZero() {
-		go uc.updateDailySummaryAsync(userID, recordDate)
-	}
+	summary.ExerciseDetails = newDetails
 
-	return nil
+	// 重新计算汇总
+	uc.recalculateSummary(ctx, summary)
+
+	// 保存
+	return uc.repo.UpsertDailySummary(ctx, summary)
 }
 
-func (uc *FitnessUsecase) ListExerciseRecords(ctx context.Context, userID int64, date time.Time) ([]*ExerciseRecord, float64, error) {
-	records, err := uc.repo.ListExerciseRecords(ctx, userID, date)
+// ListExerciseRecords 列出运动记录
+func (uc *FitnessUsecase) ListExerciseRecords(ctx context.Context, userID int64, date time.Time) ([]ExerciseDetail, float64, error) {
+	// 获取当日汇总
+	summary, err := uc.repo.GetDailySummary(ctx, userID, date)
 	if err != nil {
-		return nil, 0, err
+		// 如果没有记录，返回空数组
+		return []ExerciseDetail{}, 0, nil
 	}
 
 	var totalBurned float64
-	for _, r := range records {
-		totalBurned += r.CaloriesBurned
+	for _, e := range summary.ExerciseDetails {
+		totalBurned += e.Calories
 	}
 
-	return records, totalBurned, nil
+	return summary.ExerciseDetails, totalBurned, nil
 }
 
 // ==================== 每日汇总 ====================
@@ -620,55 +692,31 @@ func (uc *FitnessUsecase) calculateCaloriesBurned(exercise *Exercise, bodyWeight
 	return math.Round(calories*100) / 100
 }
 
-// updateDailySummaryAsync 异步更新每日汇总
-func (uc *FitnessUsecase) updateDailySummaryAsync(userID int64, date time.Time) {
-	ctx := context.Background()
-
-	// 获取当日饮食记录
-	dietRecords, err := uc.repo.ListDietRecords(ctx, userID, date)
-	if err != nil {
-		uc.log.Errorf("failed to list diet records: %v", err)
-		return
-	}
-
-	// 获取当日运动记录
-	exerciseRecords, err := uc.repo.ListExerciseRecords(ctx, userID, date)
-	if err != nil {
-		uc.log.Errorf("failed to list exercise records: %v", err)
-		return
-	}
-
+// recalculateSummary 重新计算汇总数据（从 DietDetails 和 ExerciseDetails 中计算）
+func (uc *FitnessUsecase) recalculateSummary(ctx context.Context, summary *DailySummary) {
 	// 计算总摄入
 	var totalIntake float64
-	for _, r := range dietRecords {
-		totalIntake += r.Calories
+	for _, d := range summary.DietDetails {
+		totalIntake += d.Calories
 	}
 
 	// 计算总消耗
 	var totalBurned float64
-	for _, r := range exerciseRecords {
-		totalBurned += r.CaloriesBurned
+	for _, e := range summary.ExerciseDetails {
+		totalBurned += e.Calories
 	}
 
 	// 计算BMR
-	bmrResult, err := uc.CalculateBMR(ctx, userID, 0, 0, 0, "")
-	if err != nil {
-		uc.log.Errorf("failed to calculate BMR: %v", err)
-		return
+	bmrResult, err := uc.CalculateBMR(ctx, summary.UserID, 0, 0, 0, "")
+	bmr := 0.0
+	if err == nil {
+		bmr = bmrResult.BMR
 	}
 
-	// 创建或更新汇总
-	summary := &DailySummary{
-		UserID:      userID,
-		SummaryDate: date,
-		TotalIntake: totalIntake,
-		TotalBurned: totalBurned,
-		BMR:         bmrResult.BMR,
-		TDEE:        bmrResult.BMR + totalBurned,
-		NetCalories: totalIntake - (bmrResult.BMR + totalBurned),
-	}
-
-	if err := uc.repo.UpsertDailySummary(ctx, summary); err != nil {
-		uc.log.Errorf("failed to upsert daily summary: %v", err)
-	}
+	// 更新汇总字段
+	summary.TotalIntake = totalIntake
+	summary.TotalBurned = totalBurned
+	summary.BMR = bmr
+	summary.TDEE = bmr + totalBurned
+	summary.NetCalories = totalIntake - (bmr + totalBurned)
 }

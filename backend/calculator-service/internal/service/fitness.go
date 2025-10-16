@@ -221,7 +221,12 @@ func (s *FitnessService) UpdateDietRecord(ctx context.Context, req *pb.UpdateDie
 		return nil, errors.BadRequest("INVALID_AMOUNT", "amount is required")
 	}
 
-	if err := s.uc.UpdateDietRecord(ctx, userID, req.Id, *req.Amount); err != nil {
+	date, err := time.Parse("2006-01-02", req.Date)
+	if err != nil {
+		return nil, errors.BadRequest("INVALID_DATE", "invalid date format")
+	}
+
+	if err := s.uc.UpdateDietRecord(ctx, userID, date, req.Id, *req.Amount); err != nil {
 		return nil, errors.InternalServer("UPDATE_DIET_RECORD_FAILED", err.Error())
 	}
 
@@ -234,7 +239,12 @@ func (s *FitnessService) DeleteDietRecord(ctx context.Context, req *pb.DeleteDie
 		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
 	}
 
-	if err := s.uc.DeleteDietRecord(ctx, userID, req.Id); err != nil {
+	date, err := time.Parse("2006-01-02", req.Date)
+	if err != nil {
+		return nil, errors.BadRequest("INVALID_DATE", "invalid date format")
+	}
+
+	if err := s.uc.DeleteDietRecord(ctx, userID, date, req.Id); err != nil {
 		return nil, errors.InternalServer("DELETE_DIET_RECORD_FAILED", err.Error())
 	}
 
@@ -258,8 +268,8 @@ func (s *FitnessService) ListDietRecords(ctx context.Context, req *pb.ListDietRe
 	}
 
 	pbRecords := make([]*pb.DietRecord, 0, len(records))
-	for _, record := range records {
-		pbRecords = append(pbRecords, s.dietRecordToProto(record))
+	for _, detail := range records {
+		pbRecords = append(pbRecords, s.dietDetailToProto(userID, req.Date, detail))
 	}
 
 	return &pb.ListDietRecordsReply{
@@ -306,7 +316,7 @@ func (s *FitnessService) AddExerciseRecord(ctx context.Context, req *pb.AddExerc
 
 	return &pb.AddExerciseRecordReply{
 		Id:             record.ID,
-		CaloriesBurned: record.CaloriesBurned,
+		CaloriesBurned: record.Calories,
 		Message:        "添加成功",
 	}, nil
 }
@@ -315,6 +325,11 @@ func (s *FitnessService) UpdateExerciseRecord(ctx context.Context, req *pb.Updat
 	userID, ok := middleware.GetUserID(ctx)
 	if !ok {
 		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
+	}
+
+	date, err := time.Parse("2006-01-02", req.Date)
+	if err != nil {
+		return nil, errors.BadRequest("INVALID_DATE", "invalid date format")
 	}
 
 	durationMinutes := int32(0)
@@ -335,7 +350,7 @@ func (s *FitnessService) UpdateExerciseRecord(ctx context.Context, req *pb.Updat
 		reps = *req.Reps
 	}
 
-	if err := s.uc.UpdateExerciseRecord(ctx, userID, req.Id, durationMinutes, distanceKm, weightKg, reps); err != nil {
+	if err := s.uc.UpdateExerciseRecord(ctx, userID, date, req.Id, durationMinutes, distanceKm, weightKg, reps); err != nil {
 		return nil, errors.InternalServer("UPDATE_EXERCISE_RECORD_FAILED", err.Error())
 	}
 
@@ -348,7 +363,12 @@ func (s *FitnessService) DeleteExerciseRecord(ctx context.Context, req *pb.Delet
 		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
 	}
 
-	if err := s.uc.DeleteExerciseRecord(ctx, userID, req.Id); err != nil {
+	date, err := time.Parse("2006-01-02", req.Date)
+	if err != nil {
+		return nil, errors.BadRequest("INVALID_DATE", "invalid date format")
+	}
+
+	if err := s.uc.DeleteExerciseRecord(ctx, userID, date, req.Id); err != nil {
 		return nil, errors.InternalServer("DELETE_EXERCISE_RECORD_FAILED", err.Error())
 	}
 
@@ -372,8 +392,8 @@ func (s *FitnessService) ListExerciseRecords(ctx context.Context, req *pb.ListEx
 	}
 
 	pbRecords := make([]*pb.ExerciseRecord, 0, len(records))
-	for _, record := range records {
-		pbRecords = append(pbRecords, s.exerciseRecordToProto(record))
+	for _, detail := range records {
+		pbRecords = append(pbRecords, s.exerciseDetailToProto(userID, req.Date, detail))
 	}
 
 	return &pb.ListExerciseRecordsReply{
@@ -523,54 +543,56 @@ func (s *FitnessService) exerciseToProto(exercise *biz.Exercise) *pb.Exercise {
 	return pbExercise
 }
 
-func (s *FitnessService) dietRecordToProto(record *biz.DietRecord) *pb.DietRecord {
+// dietDetailToProto 将 biz.DietDetail 转换为 proto DietRecord
+func (s *FitnessService) dietDetailToProto(userID int64, dateStr string, detail biz.DietDetail) *pb.DietRecord {
 	pbRecord := &pb.DietRecord{
-		Id:         record.ID,
-		UserId:     record.UserID,
-		RecordDate: record.RecordDate.Format("2006-01-02"),
-		MealType:   record.MealType,
-		FoodId:     record.FoodID,
-		FoodName:   record.FoodName,
-		Amount:     record.Amount,
-		Calories:   record.Calories,
-		CreatedAt:  record.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		Id:         detail.ID,
+		UserId:     userID,
+		RecordDate: dateStr,
+		MealType:   detail.MealType,
+		FoodId:     detail.FoodID,
+		FoodName:   detail.FoodName,
+		Amount:     detail.Amount,
+		Calories:   detail.Calories,
+		CreatedAt:  time.Now().Format("2006-01-02T15:04:05Z07:00"), // 使用当前时间作为占位
 	}
 
-	if record.Protein > 0 {
-		pbRecord.Protein = &record.Protein
+	if detail.Protein > 0 {
+		pbRecord.Protein = &detail.Protein
 	}
-	if record.Fat > 0 {
-		pbRecord.Fat = &record.Fat
+	if detail.Fat > 0 {
+		pbRecord.Fat = &detail.Fat
 	}
-	if record.Carb > 0 {
-		pbRecord.Carb = &record.Carb
+	if detail.Carb > 0 {
+		pbRecord.Carb = &detail.Carb
 	}
 
 	return pbRecord
 }
 
-func (s *FitnessService) exerciseRecordToProto(record *biz.ExerciseRecord) *pb.ExerciseRecord {
+// exerciseDetailToProto 将 biz.ExerciseDetail 转换为 proto ExerciseRecord
+func (s *FitnessService) exerciseDetailToProto(userID int64, dateStr string, detail biz.ExerciseDetail) *pb.ExerciseRecord {
 	pbRecord := &pb.ExerciseRecord{
-		Id:             record.ID,
-		UserId:         record.UserID,
-		RecordDate:     record.RecordDate.Format("2006-01-02"),
-		ExerciseId:     record.ExerciseID,
-		ExerciseName:   record.ExerciseName,
-		CaloriesBurned: record.CaloriesBurned,
-		CreatedAt:      record.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		Id:             detail.ID,
+		UserId:         userID,
+		RecordDate:     dateStr,
+		ExerciseId:     detail.ExerciseID,
+		ExerciseName:   detail.ExerciseName,
+		CaloriesBurned: detail.Calories,
+		CreatedAt:      time.Now().Format("2006-01-02T15:04:05Z07:00"), // 使用当前时间作为占位
 	}
 
-	if record.DurationMinutes > 0 {
-		pbRecord.DurationMinutes = &record.DurationMinutes
+	if detail.Duration > 0 {
+		pbRecord.DurationMinutes = &detail.Duration
 	}
-	if record.DistanceKm > 0 {
-		pbRecord.DistanceKm = &record.DistanceKm
+	if detail.Distance > 0 {
+		pbRecord.DistanceKm = &detail.Distance
 	}
-	if record.Reps > 0 {
-		pbRecord.Reps = &record.Reps
+	if detail.Reps > 0 {
+		pbRecord.Reps = &detail.Reps
 	}
-	if record.WeightKg > 0 {
-		pbRecord.WeightKg = &record.WeightKg
+	if detail.Weight > 0 {
+		pbRecord.WeightKg = &detail.Weight
 	}
 
 	return pbRecord

@@ -838,6 +838,10 @@ paths:
                   required: true
                   schema:
                     type: string
+                - name: date
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -912,6 +916,10 @@ paths:
                 - name: id
                   in: path
                   required: true
+                  schema:
+                    type: string
+                - name: date
+                  in: query
                   schema:
                     type: string
             responses:
@@ -3190,6 +3198,8 @@ components:
             properties:
                 id:
                     type: string
+                date:
+                    type: string
                 amount:
                     type: number
                     format: double
@@ -3202,6 +3212,8 @@ components:
             type: object
             properties:
                 id:
+                    type: string
+                date:
                     type: string
                 durationMinutes:
                     type: integer

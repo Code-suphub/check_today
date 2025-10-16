@@ -124,8 +124,32 @@ export const addDietRecord = (data: {recordDate: string, mealType: string, foodI
   return api.post('/fitness/diet-records', data)
 }
 
+export const listDietRecords = (date: string) => {
+  return api.get('/fitness/diet-records', { params: { date } })
+}
+
+export const updateDietRecord = (id: number, date: string, amount: number) => {
+  return api.put(`/fitness/diet-records/${id}`, { date, amount })
+}
+
+export const deleteDietRecord = (id: number, date: string) => {
+  return api.delete(`/fitness/diet-records/${id}`, { data: { date } })
+}
+
 export const addExerciseRecord = (data: any) => {
   return api.post('/fitness/exercise-records', data)
+}
+
+export const listExerciseRecords = (date: string) => {
+  return api.get('/fitness/exercise-records', { params: { date } })
+}
+
+export const updateExerciseRecord = (id: number, date: string, data: any) => {
+  return api.put(`/fitness/exercise-records/${id}`, { date, ...data })
+}
+
+export const deleteExerciseRecord = (id: number, date: string) => {
+  return api.delete(`/fitness/exercise-records/${id}`, { data: { date } })
 }
 
 export const getDailySummary = (date: string) => {

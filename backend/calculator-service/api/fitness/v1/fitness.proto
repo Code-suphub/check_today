@@ -285,7 +285,8 @@ message AddDietRecordReply {
 
 message UpdateDietRecordRequest {
   int64 id = 1;
-  optional double amount = 2;           // 更新食用量
+  string date = 2;                      // 记录日期 YYYY-MM-DD
+  optional double amount = 3;           // 更新食用量
 }
 
 message UpdateDietRecordReply {
@@ -294,6 +295,7 @@ message UpdateDietRecordReply {
 
 message DeleteDietRecordRequest {
   int64 id = 1;
+  string date = 2;                      // 记录日期 YYYY-MM-DD
 }
 
 message ListDietRecordsRequest {
@@ -338,10 +340,11 @@ message AddExerciseRecordReply {
 
 message UpdateExerciseRecordRequest {
   int64 id = 1;
-  optional int32 duration_minutes = 2;
-  optional double distance_km = 3;
-  optional int32 reps = 4;
-  optional double weight_kg = 5;
+  string date = 2;                      // 记录日期 YYYY-MM-DD
+  optional int32 duration_minutes = 3;
+  optional double distance_km = 4;
+  optional int32 reps = 5;
+  optional double weight_kg = 6;
 }
 
 message UpdateExerciseRecordReply {
@@ -350,6 +353,7 @@ message UpdateExerciseRecordReply {
 
 message DeleteExerciseRecordRequest {
   int64 id = 1;
+  string date = 2;                      // 记录日期 YYYY-MM-DD
 }
 
 message ListExerciseRecordsRequest {

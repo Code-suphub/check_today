@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -17,10 +18,10 @@ type Food struct {
 	ID             int64     `gorm:"primaryKey;autoIncrement"`
 	Name           string    `gorm:"type:varchar(128);not null"`
 	Category       string    `gorm:"type:varchar(32);not null;index"`
-	KcalPer100g    float64   `gorm:"type:decimal(10,2);not null"`
-	ProteinPer100g float64   `gorm:"type:decimal(10,2)"`
-	FatPer100g     float64   `gorm:"type:decimal(10,2)"`
-	CarbPer100g    float64   `gorm:"type:decimal(10,2)"`
+	KcalPer100g    float64   `gorm:"column:kcal_per_100g;type:decimal(10,2);not null"`
+	ProteinPer100g float64   `gorm:"column:protein_per_100g;type:decimal(10,2)"`
+	FatPer100g     float64   `gorm:"column:fat_per_100g;type:decimal(10,2)"`
+	CarbPer100g    float64   `gorm:"column:carb_per_100g;type:decimal(10,2)"`
 	Description    string    `gorm:"type:text"`
 	CreateTime     time.Time `gorm:"column:create_time;default:CURRENT_TIMESTAMP"`
 	UpdateTime     time.Time `gorm:"column:update_time;default:CURRENT_TIMESTAMP"`
@@ -34,9 +35,9 @@ type Exercise struct {
 	ID            int64     `gorm:"primaryKey;autoIncrement"`
 	Name          string    `gorm:"type:varchar(128);not null"`
 	Category      string    `gorm:"type:varchar(32);not null;index"`
-	MetValue      float64   `gorm:"type:decimal(10,2);not null"`
-	UnitType      string    `gorm:"type:varchar(32);not null"`
-	CanHaveWeight bool      `gorm:"default:false"`
+	MetValue      float64   `gorm:"column:met_value;type:decimal(10,2);not null"`
+	UnitType      string    `gorm:"column:unit_type;type:varchar(32);not null"`
+	CanHaveWeight bool      `gorm:"column:can_have_weight;default:false"`
 	Description   string    `gorm:"type:text"`
 	CreateTime    time.Time `gorm:"column:create_time;default:CURRENT_TIMESTAMP"`
 	UpdateTime    time.Time `gorm:"column:update_time;default:CURRENT_TIMESTAMP"`
@@ -86,17 +87,20 @@ func (ExerciseRecord) TableName() string {
 }
 
 type DailySummary struct {
-	ID          int64     `gorm:"primaryKey;autoIncrement"`
-	UserID      int64     `gorm:"not null;uniqueIndex:idx_user_summary_date"`
-	SummaryDate time.Time `gorm:"type:date;not null;uniqueIndex:idx_user_summary_date"`
-	TotalIntake float64   `gorm:"type:decimal(10,2);default:0"`
-	TotalBurned float64   `gorm:"type:decimal(10,2);default:0"`
-	BMR         float64   `gorm:"type:decimal(10,2);default:0"`
-	TDEE        float64   `gorm:"type:decimal(10,2);default:0"`
-	NetCalories float64   `gorm:"type:decimal(10,2);default:0"`
-	WeightKg    float64   `gorm:"type:decimal(10,2)"`
-	CreateTime  time.Time `gorm:"column:create_time;default:CURRENT_TIMESTAMP"`
-	UpdateTime  time.Time `gorm:"column:update_time;default:CURRENT_TIMESTAMP"`
+	ID              int64     `gorm:"primaryKey;autoIncrement"`
+	UserID          int64     `gorm:"not null;uniqueIndex:idx_user_summary_date"`
+	SummaryDate     time.Time `gorm:"type:date;not null;uniqueIndex:idx_user_summary_date"`
+	TotalIntake     float64   `gorm:"column:total_intake;type:decimal(10,2);default:0"`
+	TotalBurned     float64   `gorm:"column:total_burned;type:decimal(10,2);default:0"`
+	BMR             float64   `gorm:"type:decimal(10,2);default:0"`
+	TDEE            float64   `gorm:"type:decimal(10,2);default:0"`
+	NetCalories     float64   `gorm:"column:net_calories;type:decimal(10,2);default:0"`
+	WeightKg        float64   `gorm:"column:weight_kg;type:decimal(10,2)"`
+	DietDetails     string    `gorm:"column:diet_details;type:jsonb;default:'[]'"`       // JSON数组存储饮食详情
+	ExerciseDetails string    `gorm:"column:exercise_details;type:jsonb;default:'[]'"`   // JSON数组存储运动详情
+	Notes           string    `gorm:"type:text;default:''"`                               // 备注
+	CreateTime      time.Time `gorm:"column:create_time;default:CURRENT_TIMESTAMP"`
+	UpdateTime      time.Time `gorm:"column:update_time;default:CURRENT_TIMESTAMP"`
 }
 
 func (DailySummary) TableName() string {
@@ -381,22 +385,36 @@ func (r *fitnessRepo) GetDailySummary(ctx context.Context, userID int64, date ti
 }
 
 func (r *fitnessRepo) UpsertDailySummary(ctx context.Context, summary *biz.DailySummary) error {
+	// 序列化详情为JSON
+	dietDetailsJSON, err := json.Marshal(summary.DietDetails)
+	if err != nil {
+		return err
+	}
+	
+	exerciseDetailsJSON, err := json.Marshal(summary.ExerciseDetails)
+	if err != nil {
+		return err
+	}
+
 	po := &DailySummary{
-		UserID:      summary.UserID,
-		SummaryDate: summary.SummaryDate,
-		TotalIntake: summary.TotalIntake,
-		TotalBurned: summary.TotalBurned,
-		BMR:         summary.BMR,
-		TDEE:        summary.TDEE,
-		NetCalories: summary.NetCalories,
-		WeightKg:    summary.WeightKg,
+		UserID:          summary.UserID,
+		SummaryDate:     summary.SummaryDate,
+		TotalIntake:     summary.TotalIntake,
+		TotalBurned:     summary.TotalBurned,
+		BMR:             summary.BMR,
+		TDEE:            summary.TDEE,
+		NetCalories:     summary.NetCalories,
+		WeightKg:        summary.WeightKg,
+		DietDetails:     string(dietDetailsJSON),
+		ExerciseDetails: string(exerciseDetailsJSON),
+		Notes:           summary.Notes,
 	}
 
 	// 使用ON CONFLICT DO UPDATE (PostgreSQL)
 	return r.data.DB(ctx).
 		Exec(`
-			INSERT INTO daily_summaries (user_id, summary_date, total_intake, total_burned, bmr, tdee, net_calories, weight_kg)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+			INSERT INTO daily_summaries (user_id, summary_date, total_intake, total_burned, bmr, tdee, net_calories, weight_kg, diet_details, exercise_details, notes)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT (user_id, summary_date)
 			DO UPDATE SET
 				total_intake = EXCLUDED.total_intake,
@@ -405,8 +423,11 @@ func (r *fitnessRepo) UpsertDailySummary(ctx context.Context, summary *biz.Daily
 				tdee = EXCLUDED.tdee,
 				net_calories = EXCLUDED.net_calories,
 				weight_kg = EXCLUDED.weight_kg,
+				diet_details = EXCLUDED.diet_details,
+				exercise_details = EXCLUDED.exercise_details,
+				notes = EXCLUDED.notes,
 				update_time = CURRENT_TIMESTAMP
-		`, po.UserID, po.SummaryDate.Format("2006-01-02"), po.TotalIntake, po.TotalBurned, po.BMR, po.TDEE, po.NetCalories, po.WeightKg).Error
+		`, po.UserID, po.SummaryDate.Format("2006-01-02"), po.TotalIntake, po.TotalBurned, po.BMR, po.TDEE, po.NetCalories, po.WeightKg, po.DietDetails, po.ExerciseDetails, po.Notes).Error
 }
 
 func (r *fitnessRepo) GetDateRangeSummaries(ctx context.Context, userID int64, startDate, endDate time.Time) ([]*biz.DailySummary, error) {
@@ -524,18 +545,42 @@ func (r *fitnessRepo) exerciseRecordsToDomain(pos []ExerciseRecord) []*biz.Exerc
 }
 
 func (r *fitnessRepo) dailySummaryToDomain(po *DailySummary) *biz.DailySummary {
+	// 反序列化详情
+	var dietDetails []biz.DietDetail
+	if po.DietDetails != "" && po.DietDetails != "[]" {
+		if err := json.Unmarshal([]byte(po.DietDetails), &dietDetails); err != nil {
+			r.log.Errorf("failed to unmarshal diet details: %v", err)
+			dietDetails = []biz.DietDetail{}
+		}
+	} else {
+		dietDetails = []biz.DietDetail{}
+	}
+	
+	var exerciseDetails []biz.ExerciseDetail
+	if po.ExerciseDetails != "" && po.ExerciseDetails != "[]" {
+		if err := json.Unmarshal([]byte(po.ExerciseDetails), &exerciseDetails); err != nil {
+			r.log.Errorf("failed to unmarshal exercise details: %v", err)
+			exerciseDetails = []biz.ExerciseDetail{}
+		}
+	} else {
+		exerciseDetails = []biz.ExerciseDetail{}
+	}
+	
 	return &biz.DailySummary{
-		ID:          po.ID,
-		UserID:      po.UserID,
-		SummaryDate: po.SummaryDate,
-		TotalIntake: po.TotalIntake,
-		TotalBurned: po.TotalBurned,
-		BMR:         po.BMR,
-		TDEE:        po.TDEE,
-		NetCalories: po.NetCalories,
-		WeightKg:    po.WeightKg,
-		CreatedAt:   po.CreateTime,
-		UpdatedAt:   po.UpdateTime,
+		ID:              po.ID,
+		UserID:          po.UserID,
+		SummaryDate:     po.SummaryDate,
+		TotalIntake:     po.TotalIntake,
+		TotalBurned:     po.TotalBurned,
+		BMR:             po.BMR,
+		TDEE:            po.TDEE,
+		NetCalories:     po.NetCalories,
+		WeightKg:        po.WeightKg,
+		DietDetails:     dietDetails,
+		ExerciseDetails: exerciseDetails,
+		Notes:           po.Notes,
+		CreatedAt:       po.CreateTime,
+		UpdatedAt:       po.UpdateTime,
 	}
 }
 
