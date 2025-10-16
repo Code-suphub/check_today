@@ -282,3 +282,71 @@ func (uc *MenstrualUsecase) validateRecord(record *MenstrualRecord) error {
 
 	return nil
 }
+
+// MenstrualStatisticsData 经期统计数据点
+type MenstrualStatisticsData struct {
+	Date         string
+	PeriodLength int32
+	CycleLength  int32
+}
+
+// GetStatistics 获取经期统计数据
+func (uc *MenstrualUsecase) GetStatistics(ctx context.Context, userID int64, limit int32) ([]MenstrualStatisticsData, float32, float32, error) {
+	if limit <= 0 {
+		limit = 12 // 默认返回最近12条记录
+	}
+
+	// 获取记录（按时间倒序）
+	records, _, err := uc.repo.GetByUserID(ctx, userID, nil, nil, limit)
+	if err != nil {
+		return nil, 0, 0, err
+	}
+
+	if len(records) == 0 {
+		return []MenstrualStatisticsData{}, 0, 0, nil
+	}
+
+	// 构建统计数据
+	var data []MenstrualStatisticsData
+	var totalPeriodLength float32
+	var totalCycleLength float32
+	var periodCount int32
+	var cycleCount int32
+
+	// 逆序遍历，让最早的记录在前面
+	for i := len(records) - 1; i >= 0; i-- {
+		record := records[i]
+		
+		// 只统计有效的完整记录
+		if record.PeriodLength != nil && *record.PeriodLength > 0 {
+			item := MenstrualStatisticsData{
+				Date:         record.StartDate,
+				PeriodLength: *record.PeriodLength,
+			}
+			
+			if record.CycleLength != nil && *record.CycleLength > 0 {
+				item.CycleLength = *record.CycleLength
+				totalCycleLength += float32(*record.CycleLength)
+				cycleCount++
+			}
+			
+			data = append(data, item)
+			totalPeriodLength += float32(*record.PeriodLength)
+			periodCount++
+		}
+	}
+
+	// 计算平均值
+	var avgPeriodLength float32
+	var avgCycleLength float32
+	
+	if periodCount > 0 {
+		avgPeriodLength = totalPeriodLength / float32(periodCount)
+	}
+	
+	if cycleCount > 0 {
+		avgCycleLength = totalCycleLength / float32(cycleCount)
+	}
+
+	return data, avgPeriodLength, avgCycleLength, nil
+}

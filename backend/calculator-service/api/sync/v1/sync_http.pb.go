@@ -23,10 +23,13 @@ const _ = http.SupportPackageIsVersion1
 const OperationSyncServiceCreateShareGroup = "/api.sync.v1.SyncService/CreateShareGroup"
 const OperationSyncServiceDeleteMenstrualRecord = "/api.sync.v1.SyncService/DeleteMenstrualRecord"
 const OperationSyncServiceGetMenstrualRecords = "/api.sync.v1.SyncService/GetMenstrualRecords"
+const OperationSyncServiceGetMenstrualStatistics = "/api.sync.v1.SyncService/GetMenstrualStatistics"
 const OperationSyncServiceGetShareGroupMembers = "/api.sync.v1.SyncService/GetShareGroupMembers"
 const OperationSyncServiceGetSharedMenstrualRecords = "/api.sync.v1.SyncService/GetSharedMenstrualRecords"
+const OperationSyncServiceGetUserProfile = "/api.sync.v1.SyncService/GetUserProfile"
 const OperationSyncServiceJoinShareGroup = "/api.sync.v1.SyncService/JoinShareGroup"
 const OperationSyncServiceLeaveShareGroup = "/api.sync.v1.SyncService/LeaveShareGroup"
+const OperationSyncServiceUpdateUserProfile = "/api.sync.v1.SyncService/UpdateUserProfile"
 const OperationSyncServiceUploadMenstrualRecords = "/api.sync.v1.SyncService/UploadMenstrualRecords"
 
 type SyncServiceHTTPServer interface {
@@ -36,14 +39,20 @@ type SyncServiceHTTPServer interface {
 	DeleteMenstrualRecord(context.Context, *DeleteMenstrualRecordRequest) (*emptypb.Empty, error)
 	// GetMenstrualRecords GetMenstrualRecords 获取月经记录（需要认证）
 	GetMenstrualRecords(context.Context, *GetMenstrualRecordsRequest) (*GetMenstrualRecordsReply, error)
+	// GetMenstrualStatistics GetMenstrualStatistics 获取经期统计数据（需要认证）
+	GetMenstrualStatistics(context.Context, *GetMenstrualStatisticsRequest) (*GetMenstrualStatisticsReply, error)
 	// GetShareGroupMembers GetShareGroupMembers 获取共享组成员（需要认证）
 	GetShareGroupMembers(context.Context, *GetShareGroupMembersRequest) (*GetShareGroupMembersReply, error)
 	// GetSharedMenstrualRecords GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
 	GetSharedMenstrualRecords(context.Context, *GetSharedMenstrualRecordsRequest) (*GetSharedMenstrualRecordsReply, error)
+	// GetUserProfile GetUserProfile 获取用户信息（需要认证）
+	GetUserProfile(context.Context, *emptypb.Empty) (*GetUserProfileReply, error)
 	// JoinShareGroup JoinShareGroup 加入共享组（需要认证）
 	JoinShareGroup(context.Context, *JoinShareGroupRequest) (*JoinShareGroupReply, error)
 	// LeaveShareGroup LeaveShareGroup 离开共享组（需要认证）
 	LeaveShareGroup(context.Context, *LeaveShareGroupRequest) (*emptypb.Empty, error)
+	// UpdateUserProfile UpdateUserProfile 更新用户信息（需要认证）
+	UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UpdateUserProfileReply, error)
 	// UploadMenstrualRecords UploadMenstrualRecords 上传月经记录（需要认证）
 	UploadMenstrualRecords(context.Context, *UploadMenstrualRecordsRequest) (*UploadMenstrualRecordsReply, error)
 }
@@ -58,6 +67,9 @@ func RegisterSyncServiceHTTPServer(s *http.Server, srv SyncServiceHTTPServer) {
 	r.POST("/api/v1/sync/share-group/leave", _SyncService_LeaveShareGroup0_HTTP_Handler(srv))
 	r.GET("/api/v1/sync/share-group/{group_id}/members", _SyncService_GetShareGroupMembers0_HTTP_Handler(srv))
 	r.GET("/api/v1/sync/menstrual/shared", _SyncService_GetSharedMenstrualRecords0_HTTP_Handler(srv))
+	r.GET("/api/v1/sync/menstrual/statistics", _SyncService_GetMenstrualStatistics0_HTTP_Handler(srv))
+	r.GET("/api/v1/sync/user/profile", _SyncService_GetUserProfile0_HTTP_Handler(srv))
+	r.PUT("/api/v1/sync/user/profile", _SyncService_UpdateUserProfile0_HTTP_Handler(srv))
 }
 
 func _SyncService_UploadMenstrualRecords0_HTTP_Handler(srv SyncServiceHTTPServer) func(ctx http.Context) error {
@@ -230,6 +242,66 @@ func _SyncService_GetSharedMenstrualRecords0_HTTP_Handler(srv SyncServiceHTTPSer
 	}
 }
 
+func _SyncService_GetMenstrualStatistics0_HTTP_Handler(srv SyncServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetMenstrualStatisticsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSyncServiceGetMenstrualStatistics)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMenstrualStatistics(ctx, req.(*GetMenstrualStatisticsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetMenstrualStatisticsReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SyncService_GetUserProfile0_HTTP_Handler(srv SyncServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in emptypb.Empty
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSyncServiceGetUserProfile)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetUserProfile(ctx, req.(*emptypb.Empty))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetUserProfileReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _SyncService_UpdateUserProfile0_HTTP_Handler(srv SyncServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateUserProfileRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationSyncServiceUpdateUserProfile)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateUserProfile(ctx, req.(*UpdateUserProfileRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateUserProfileReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type SyncServiceHTTPClient interface {
 	// CreateShareGroup CreateShareGroup 创建共享组（需要认证）
 	CreateShareGroup(ctx context.Context, req *CreateShareGroupRequest, opts ...http.CallOption) (rsp *CreateShareGroupReply, err error)
@@ -237,14 +309,20 @@ type SyncServiceHTTPClient interface {
 	DeleteMenstrualRecord(ctx context.Context, req *DeleteMenstrualRecordRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// GetMenstrualRecords GetMenstrualRecords 获取月经记录（需要认证）
 	GetMenstrualRecords(ctx context.Context, req *GetMenstrualRecordsRequest, opts ...http.CallOption) (rsp *GetMenstrualRecordsReply, err error)
+	// GetMenstrualStatistics GetMenstrualStatistics 获取经期统计数据（需要认证）
+	GetMenstrualStatistics(ctx context.Context, req *GetMenstrualStatisticsRequest, opts ...http.CallOption) (rsp *GetMenstrualStatisticsReply, err error)
 	// GetShareGroupMembers GetShareGroupMembers 获取共享组成员（需要认证）
 	GetShareGroupMembers(ctx context.Context, req *GetShareGroupMembersRequest, opts ...http.CallOption) (rsp *GetShareGroupMembersReply, err error)
 	// GetSharedMenstrualRecords GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
 	GetSharedMenstrualRecords(ctx context.Context, req *GetSharedMenstrualRecordsRequest, opts ...http.CallOption) (rsp *GetSharedMenstrualRecordsReply, err error)
+	// GetUserProfile GetUserProfile 获取用户信息（需要认证）
+	GetUserProfile(ctx context.Context, req *emptypb.Empty, opts ...http.CallOption) (rsp *GetUserProfileReply, err error)
 	// JoinShareGroup JoinShareGroup 加入共享组（需要认证）
 	JoinShareGroup(ctx context.Context, req *JoinShareGroupRequest, opts ...http.CallOption) (rsp *JoinShareGroupReply, err error)
 	// LeaveShareGroup LeaveShareGroup 离开共享组（需要认证）
 	LeaveShareGroup(ctx context.Context, req *LeaveShareGroupRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// UpdateUserProfile UpdateUserProfile 更新用户信息（需要认证）
+	UpdateUserProfile(ctx context.Context, req *UpdateUserProfileRequest, opts ...http.CallOption) (rsp *UpdateUserProfileReply, err error)
 	// UploadMenstrualRecords UploadMenstrualRecords 上传月经记录（需要认证）
 	UploadMenstrualRecords(ctx context.Context, req *UploadMenstrualRecordsRequest, opts ...http.CallOption) (rsp *UploadMenstrualRecordsReply, err error)
 }
@@ -299,6 +377,20 @@ func (c *SyncServiceHTTPClientImpl) GetMenstrualRecords(ctx context.Context, in 
 	return &out, nil
 }
 
+// GetMenstrualStatistics GetMenstrualStatistics 获取经期统计数据（需要认证）
+func (c *SyncServiceHTTPClientImpl) GetMenstrualStatistics(ctx context.Context, in *GetMenstrualStatisticsRequest, opts ...http.CallOption) (*GetMenstrualStatisticsReply, error) {
+	var out GetMenstrualStatisticsReply
+	pattern := "/api/v1/sync/menstrual/statistics"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationSyncServiceGetMenstrualStatistics))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetShareGroupMembers GetShareGroupMembers 获取共享组成员（需要认证）
 func (c *SyncServiceHTTPClientImpl) GetShareGroupMembers(ctx context.Context, in *GetShareGroupMembersRequest, opts ...http.CallOption) (*GetShareGroupMembersReply, error) {
 	var out GetShareGroupMembersReply
@@ -319,6 +411,20 @@ func (c *SyncServiceHTTPClientImpl) GetSharedMenstrualRecords(ctx context.Contex
 	pattern := "/api/v1/sync/menstrual/shared"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationSyncServiceGetSharedMenstrualRecords))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetUserProfile GetUserProfile 获取用户信息（需要认证）
+func (c *SyncServiceHTTPClientImpl) GetUserProfile(ctx context.Context, in *emptypb.Empty, opts ...http.CallOption) (*GetUserProfileReply, error) {
+	var out GetUserProfileReply
+	pattern := "/api/v1/sync/user/profile"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationSyncServiceGetUserProfile))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -349,6 +455,20 @@ func (c *SyncServiceHTTPClientImpl) LeaveShareGroup(ctx context.Context, in *Lea
 	opts = append(opts, http.Operation(OperationSyncServiceLeaveShareGroup))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateUserProfile UpdateUserProfile 更新用户信息（需要认证）
+func (c *SyncServiceHTTPClientImpl) UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...http.CallOption) (*UpdateUserProfileReply, error) {
+	var out UpdateUserProfileReply
+	pattern := "/api/v1/sync/user/profile"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationSyncServiceUpdateUserProfile))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

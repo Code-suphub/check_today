@@ -7,6 +7,7 @@ import 'dayjs/locale/zh-cn'
 import Layout from './components/Layout'
 import TaxCalculator from './pages/TaxCalculator'
 import MenstrualCalculator from './pages/MenstrualCalculator'
+import UserSettings from './pages/UserSettings'
 import './App.css'
 
 // 配置dayjs为中文
@@ -29,6 +30,7 @@ function App() {
             <Route path="/" element={<Navigate to="/tax-calculator" replace />} />
             <Route path="/tax-calculator" element={<TaxCalculator />} />
             <Route path="/menstrual-calculator" element={<MenstrualCalculator />} />
+            <Route path="/settings" element={<UserSettings />} />
           </Routes>
         </Layout>
       </BrowserRouter>

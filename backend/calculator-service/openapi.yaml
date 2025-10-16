@@ -878,6 +878,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.sync.v1.GetSharedMenstrualRecordsReply'
+    /api/v1/sync/menstrual/statistics:
+        get:
+            tags:
+                - SyncService
+            description: GetMenstrualStatistics 获取经期统计数据（需要认证）
+            operationId: SyncService_GetMenstrualStatistics
+            parameters:
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.GetMenstrualStatisticsReply'
     /api/v1/sync/menstrual/upload:
         post:
             tags:
@@ -970,6 +989,37 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.sync.v1.GetShareGroupMembersReply'
+    /api/v1/sync/user/profile:
+        get:
+            tags:
+                - SyncService
+            description: GetUserProfile 获取用户信息（需要认证）
+            operationId: SyncService_GetUserProfile
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.GetUserProfileReply'
+        put:
+            tags:
+                - SyncService
+            description: UpdateUserProfile 更新用户信息（需要认证）
+            operationId: SyncService_UpdateUserProfile
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.sync.v1.UpdateUserProfileRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.sync.v1.UpdateUserProfileReply'
     /api/v1/user/info:
         get:
             tags:
@@ -2590,6 +2640,23 @@ components:
                     items:
                         $ref: '#/components/schemas/api.sync.v1.DailyStatus'
             description: GetMenstrualRecordsReply 获取月经记录响应
+        api.sync.v1.GetMenstrualStatisticsReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.MenstrualStatisticsData'
+                avgPeriodLength:
+                    type: number
+                    format: float
+                avgCycleLength:
+                    type: number
+                    format: float
+                totalRecords:
+                    type: integer
+                    format: int32
+            description: GetMenstrualStatisticsReply 获取经期统计数据响应
         api.sync.v1.GetShareGroupMembersReply:
             type: object
             properties:
@@ -2609,6 +2676,12 @@ components:
                     type: integer
                     format: int32
             description: GetSharedMenstrualRecordsReply 获取共享的月经记录响应
+        api.sync.v1.GetUserProfileReply:
+            type: object
+            properties:
+                profile:
+                    $ref: '#/components/schemas/api.sync.v1.UserProfile'
+            description: GetUserProfileReply 获取用户信息响应
         api.sync.v1.JoinShareGroupReply:
             type: object
             properties:
@@ -2677,6 +2750,18 @@ components:
                 notes:
                     type: string
             description: MenstrualRecordInput 月经记录输入
+        api.sync.v1.MenstrualStatisticsData:
+            type: object
+            properties:
+                date:
+                    type: string
+                periodLength:
+                    type: integer
+                    format: int32
+                cycleLength:
+                    type: integer
+                    format: int32
+            description: MenstrualStatisticsData 经期统计数据点
         api.sync.v1.ShareGroup:
             type: object
             properties:
@@ -2712,6 +2797,27 @@ components:
                 joinedAt:
                     type: string
             description: ShareGroupMember 共享组成员
+        api.sync.v1.UpdateUserProfileReply:
+            type: object
+            properties:
+                profile:
+                    $ref: '#/components/schemas/api.sync.v1.UserProfile'
+                message:
+                    type: string
+            description: UpdateUserProfileReply 更新用户信息响应
+        api.sync.v1.UpdateUserProfileRequest:
+            type: object
+            properties:
+                age:
+                    type: integer
+                    format: int32
+                height:
+                    type: number
+                    format: float
+                weight:
+                    type: number
+                    format: float
+            description: UpdateUserProfileRequest 更新用户信息请求
         api.sync.v1.UploadMenstrualRecordsReply:
             type: object
             properties:
@@ -2734,6 +2840,30 @@ components:
                     items:
                         $ref: '#/components/schemas/api.sync.v1.MenstrualRecordInput'
             description: UploadMenstrualRecordsRequest 上传月经记录请求
+        api.sync.v1.UserProfile:
+            type: object
+            properties:
+                userId:
+                    type: string
+                age:
+                    type: integer
+                    format: int32
+                height:
+                    type: number
+                    format: float
+                weight:
+                    type: number
+                    format: float
+                bmi:
+                    type: number
+                    format: float
+                bmiCategory:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: UserProfile 用户信息
         api.user.v1.RefreshTokenReply:
             type: object
             properties:

@@ -68,6 +68,28 @@ service SyncService {
       get: "/api/v1/sync/menstrual/shared"
     };
   }
+
+  // GetMenstrualStatistics 获取经期统计数据（需要认证）
+  rpc GetMenstrualStatistics (GetMenstrualStatisticsRequest) returns (GetMenstrualStatisticsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/sync/menstrual/statistics"
+    };
+  }
+
+  // GetUserProfile 获取用户信息（需要认证）
+  rpc GetUserProfile (google.protobuf.Empty) returns (GetUserProfileReply) {
+    option (google.api.http) = {
+      get: "/api/v1/sync/user/profile"
+    };
+  }
+
+  // UpdateUserProfile 更新用户信息（需要认证）
+  rpc UpdateUserProfile (UpdateUserProfileRequest) returns (UpdateUserProfileReply) {
+    option (google.api.http) = {
+      put: "/api/v1/sync/user/profile"
+      body: "*"
+    };
+  }
 }
 
 // MenstrualRecord 月经记录
@@ -214,4 +236,58 @@ message GetSharedMenstrualRecordsRequest {
 message GetSharedMenstrualRecordsReply {
   repeated MenstrualRecord records = 1;  // 记录列表
   int32 total_count = 2;                 // 总数量
+}
+
+// ==================== 经期统计相关 ====================
+
+// GetMenstrualStatisticsRequest 获取经期统计数据请求
+message GetMenstrualStatisticsRequest {
+  optional int32 limit = 1;              // 限制返回的记录数（默认12）
+}
+
+// MenstrualStatisticsData 经期统计数据点
+message MenstrualStatisticsData {
+  string date = 1;                       // 日期（经期开始日期）
+  int32 period_length = 2;               // 经期持续时间（天）
+  int32 cycle_length = 3;                // 周期长度（天，距离上次经期的间隔）
+}
+
+// GetMenstrualStatisticsReply 获取经期统计数据响应
+message GetMenstrualStatisticsReply {
+  repeated MenstrualStatisticsData data = 1;  // 统计数据点
+  float avg_period_length = 2;                // 平均经期长度
+  float avg_cycle_length = 3;                 // 平均周期长度
+  int32 total_records = 4;                    // 总记录数
+}
+
+// ==================== 用户信息相关 ====================
+
+// UserProfile 用户信息
+message UserProfile {
+  int64 user_id = 1;                     // 用户ID
+  optional int32 age = 2;                // 年龄
+  optional float height = 3;             // 身高（cm）
+  optional float weight = 4;             // 体重（kg）
+  optional float bmi = 5;                // BMI（自动计算）
+  optional string bmi_category = 6;      // BMI分类（偏瘦/正常/偏胖/肥胖）
+  string created_at = 7;                 // 创建时间
+  string updated_at = 8;                 // 更新时间
+}
+
+// GetUserProfileReply 获取用户信息响应
+message GetUserProfileReply {
+  UserProfile profile = 1;               // 用户信息
+}
+
+// UpdateUserProfileRequest 更新用户信息请求
+message UpdateUserProfileRequest {
+  optional int32 age = 1;                // 年龄
+  optional float height = 2;             // 身高（cm）
+  optional float weight = 3;             // 体重（kg）
+}
+
+// UpdateUserProfileReply 更新用户信息响应
+message UpdateUserProfileReply {
+  UserProfile profile = 1;               // 更新后的用户信息
+  string message = 2;                    // 响应消息
 }

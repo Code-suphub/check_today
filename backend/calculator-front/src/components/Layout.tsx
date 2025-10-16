@@ -5,6 +5,7 @@ import {
   CalculatorOutlined,
   HeartOutlined,
   DollarOutlined,
+  SettingOutlined,
 } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 
@@ -34,6 +35,11 @@ const items: MenuItem[] = [
         label: '经期管理',
       },
     ],
+  },
+  {
+    key: '/settings',
+    icon: <SettingOutlined />,
+    label: '个人设置',
   },
 ]
 

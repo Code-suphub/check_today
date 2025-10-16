@@ -53,4 +53,19 @@ export const predictNextPeriod = () => {
   return api.post('/prediction/menstrual/predict')
 }
 
+// 经期统计API
+export const getMenstrualStatistics = (limit?: number) => {
+  const params = limit ? { limit } : {}
+  return api.get('/sync/menstrual/statistics', { params })
+}
+
+// 用户信息API
+export const getUserProfile = () => {
+  return api.get('/sync/user/profile')
+}
+
+export const updateUserProfile = (data: {age?: number, height?: number, weight?: number}) => {
+  return api.put('/sync/user/profile', data)
+}
+
 export default api

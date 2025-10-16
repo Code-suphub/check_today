@@ -17,17 +17,19 @@ import (
 type SyncService struct {
 	pb.UnimplementedSyncServiceServer
 
-	uc       *biz.MenstrualUsecase
-	salaryUc *biz.SalaryUsecase
-	log      *log.Helper
+	uc            *biz.MenstrualUsecase
+	salaryUc      *biz.SalaryUsecase
+	userProfileUc *biz.UserProfileUsecase
+	log           *log.Helper
 }
 
 // NewSyncService 创建数据同步服务
-func NewSyncService(uc *biz.MenstrualUsecase, salaryUc *biz.SalaryUsecase, logger log.Logger) *SyncService {
+func NewSyncService(uc *biz.MenstrualUsecase, salaryUc *biz.SalaryUsecase, userProfileUc *biz.UserProfileUsecase, logger log.Logger) *SyncService {
 	return &SyncService{
-		uc:       uc,
-		salaryUc: salaryUc,
-		log:      log.NewHelper(log.With(logger, "module", "service/sync")),
+		uc:            uc,
+		salaryUc:      salaryUc,
+		userProfileUc: userProfileUc,
+		log:           log.NewHelper(log.With(logger, "module", "service/sync")),
 	}
 }
 
@@ -762,6 +764,115 @@ skipCycleCalculation:
 			result = append(result, status)
 		}
 	}
-	
+
 	return result
+}
+
+// GetMenstrualStatistics 获取经期统计数据
+func (s *SyncService) GetMenstrualStatistics(ctx context.Context, req *pb.GetMenstrualStatisticsRequest) (*pb.GetMenstrualStatisticsReply, error) {
+	// 从 context 中获取用户 ID
+	userID, ok := middleware.GetUserID(ctx)
+	if !ok {
+		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
+	}
+
+	limit := int32(12) // 默认12条
+	if req.Limit != nil && *req.Limit > 0 {
+		limit = *req.Limit
+	}
+
+	// 获取统计数据
+	data, avgPeriodLength, avgCycleLength, err := s.uc.GetStatistics(ctx, userID, limit)
+	if err != nil {
+		s.log.Errorf("get menstrual statistics error: %v", err)
+		return nil, errors.InternalServer("GET_STATISTICS_FAILED", err.Error())
+	}
+
+	// 转换为 proto 格式
+	pbData := make([]*pb.MenstrualStatisticsData, 0, len(data))
+	for _, item := range data {
+		pbData = append(pbData, &pb.MenstrualStatisticsData{
+			Date:         item.Date,
+			PeriodLength: item.PeriodLength,
+			CycleLength:  item.CycleLength,
+		})
+	}
+
+	return &pb.GetMenstrualStatisticsReply{
+		Data:             pbData,
+		AvgPeriodLength:  avgPeriodLength,
+		AvgCycleLength:   avgCycleLength,
+		TotalRecords:     int32(len(data)),
+	}, nil
+}
+
+// GetUserProfile 获取用户信息
+func (s *SyncService) GetUserProfile(ctx context.Context, req *emptypb.Empty) (*pb.GetUserProfileReply, error) {
+	// 从 context 中获取用户 ID
+	userID, ok := middleware.GetUserID(ctx)
+	if !ok {
+		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
+	}
+
+	// 获取用户信息
+	profile, err := s.userProfileUc.GetProfile(ctx, userID)
+	if err != nil {
+		s.log.Errorf("get user profile error: %v", err)
+		return nil, errors.InternalServer("GET_PROFILE_FAILED", err.Error())
+	}
+
+	// 计算BMI
+	bmi := profile.CalculateBMI()
+	bmiCategory := profile.GetBMICategory()
+
+	pbProfile := &pb.UserProfile{
+		UserId:      profile.UserID,
+		Age:         profile.Age,
+		Height:      profile.Height,
+		Weight:      profile.Weight,
+		Bmi:         bmi,
+		BmiCategory: &bmiCategory,
+		CreatedAt:   profile.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		UpdatedAt:   profile.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+	}
+
+	return &pb.GetUserProfileReply{
+		Profile: pbProfile,
+	}, nil
+}
+
+// UpdateUserProfile 更新用户信息
+func (s *SyncService) UpdateUserProfile(ctx context.Context, req *pb.UpdateUserProfileRequest) (*pb.UpdateUserProfileReply, error) {
+	// 从 context 中获取用户 ID
+	userID, ok := middleware.GetUserID(ctx)
+	if !ok {
+		return nil, errors.Unauthorized("UNAUTHORIZED", "用户未登录")
+	}
+
+	// 更新用户信息
+	profile, err := s.userProfileUc.UpdateProfile(ctx, userID, req.Age, req.Height, req.Weight)
+	if err != nil {
+		s.log.Errorf("update user profile error: %v", err)
+		return nil, errors.InternalServer("UPDATE_PROFILE_FAILED", err.Error())
+	}
+
+	// 计算BMI
+	bmi := profile.CalculateBMI()
+	bmiCategory := profile.GetBMICategory()
+
+	pbProfile := &pb.UserProfile{
+		UserId:      profile.UserID,
+		Age:         profile.Age,
+		Height:      profile.Height,
+		Weight:      profile.Weight,
+		Bmi:         bmi,
+		BmiCategory: &bmiCategory,
+		CreatedAt:   profile.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		UpdatedAt:   profile.UpdatedAt.Format("2006-01-02T15:04:05Z07:00"),
+	}
+
+	return &pb.UpdateUserProfileReply{
+		Profile: pbProfile,
+		Message: "更新成功",
+	}, nil
 }

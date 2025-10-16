@@ -28,6 +28,9 @@ const (
 	SyncService_LeaveShareGroup_FullMethodName           = "/api.sync.v1.SyncService/LeaveShareGroup"
 	SyncService_GetShareGroupMembers_FullMethodName      = "/api.sync.v1.SyncService/GetShareGroupMembers"
 	SyncService_GetSharedMenstrualRecords_FullMethodName = "/api.sync.v1.SyncService/GetSharedMenstrualRecords"
+	SyncService_GetMenstrualStatistics_FullMethodName    = "/api.sync.v1.SyncService/GetMenstrualStatistics"
+	SyncService_GetUserProfile_FullMethodName            = "/api.sync.v1.SyncService/GetUserProfile"
+	SyncService_UpdateUserProfile_FullMethodName         = "/api.sync.v1.SyncService/UpdateUserProfile"
 )
 
 // SyncServiceClient is the client API for SyncService service.
@@ -50,6 +53,12 @@ type SyncServiceClient interface {
 	GetShareGroupMembers(ctx context.Context, in *GetShareGroupMembersRequest, opts ...grpc.CallOption) (*GetShareGroupMembersReply, error)
 	// GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
 	GetSharedMenstrualRecords(ctx context.Context, in *GetSharedMenstrualRecordsRequest, opts ...grpc.CallOption) (*GetSharedMenstrualRecordsReply, error)
+	// GetMenstrualStatistics 获取经期统计数据（需要认证）
+	GetMenstrualStatistics(ctx context.Context, in *GetMenstrualStatisticsRequest, opts ...grpc.CallOption) (*GetMenstrualStatisticsReply, error)
+	// GetUserProfile 获取用户信息（需要认证）
+	GetUserProfile(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetUserProfileReply, error)
+	// UpdateUserProfile 更新用户信息（需要认证）
+	UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...grpc.CallOption) (*UpdateUserProfileReply, error)
 }
 
 type syncServiceClient struct {
@@ -132,6 +141,33 @@ func (c *syncServiceClient) GetSharedMenstrualRecords(ctx context.Context, in *G
 	return out, nil
 }
 
+func (c *syncServiceClient) GetMenstrualStatistics(ctx context.Context, in *GetMenstrualStatisticsRequest, opts ...grpc.CallOption) (*GetMenstrualStatisticsReply, error) {
+	out := new(GetMenstrualStatisticsReply)
+	err := c.cc.Invoke(ctx, SyncService_GetMenstrualStatistics_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *syncServiceClient) GetUserProfile(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetUserProfileReply, error) {
+	out := new(GetUserProfileReply)
+	err := c.cc.Invoke(ctx, SyncService_GetUserProfile_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *syncServiceClient) UpdateUserProfile(ctx context.Context, in *UpdateUserProfileRequest, opts ...grpc.CallOption) (*UpdateUserProfileReply, error) {
+	out := new(UpdateUserProfileReply)
+	err := c.cc.Invoke(ctx, SyncService_UpdateUserProfile_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SyncServiceServer is the server API for SyncService service.
 // All implementations must embed UnimplementedSyncServiceServer
 // for forward compatibility
@@ -152,6 +188,12 @@ type SyncServiceServer interface {
 	GetShareGroupMembers(context.Context, *GetShareGroupMembersRequest) (*GetShareGroupMembersReply, error)
 	// GetSharedMenstrualRecords 获取共享的月经记录（需要认证）
 	GetSharedMenstrualRecords(context.Context, *GetSharedMenstrualRecordsRequest) (*GetSharedMenstrualRecordsReply, error)
+	// GetMenstrualStatistics 获取经期统计数据（需要认证）
+	GetMenstrualStatistics(context.Context, *GetMenstrualStatisticsRequest) (*GetMenstrualStatisticsReply, error)
+	// GetUserProfile 获取用户信息（需要认证）
+	GetUserProfile(context.Context, *emptypb.Empty) (*GetUserProfileReply, error)
+	// UpdateUserProfile 更新用户信息（需要认证）
+	UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UpdateUserProfileReply, error)
 	mustEmbedUnimplementedSyncServiceServer()
 }
 
@@ -182,6 +224,15 @@ func (UnimplementedSyncServiceServer) GetShareGroupMembers(context.Context, *Get
 }
 func (UnimplementedSyncServiceServer) GetSharedMenstrualRecords(context.Context, *GetSharedMenstrualRecordsRequest) (*GetSharedMenstrualRecordsReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetSharedMenstrualRecords not implemented")
+}
+func (UnimplementedSyncServiceServer) GetMenstrualStatistics(context.Context, *GetMenstrualStatisticsRequest) (*GetMenstrualStatisticsReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMenstrualStatistics not implemented")
+}
+func (UnimplementedSyncServiceServer) GetUserProfile(context.Context, *emptypb.Empty) (*GetUserProfileReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserProfile not implemented")
+}
+func (UnimplementedSyncServiceServer) UpdateUserProfile(context.Context, *UpdateUserProfileRequest) (*UpdateUserProfileReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateUserProfile not implemented")
 }
 func (UnimplementedSyncServiceServer) mustEmbedUnimplementedSyncServiceServer() {}
 
@@ -340,6 +391,60 @@ func _SyncService_GetSharedMenstrualRecords_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SyncService_GetMenstrualStatistics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMenstrualStatisticsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SyncServiceServer).GetMenstrualStatistics(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SyncService_GetMenstrualStatistics_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SyncServiceServer).GetMenstrualStatistics(ctx, req.(*GetMenstrualStatisticsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SyncService_GetUserProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SyncServiceServer).GetUserProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SyncService_GetUserProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SyncServiceServer).GetUserProfile(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _SyncService_UpdateUserProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateUserProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SyncServiceServer).UpdateUserProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SyncService_UpdateUserProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SyncServiceServer).UpdateUserProfile(ctx, req.(*UpdateUserProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SyncService_ServiceDesc is the grpc.ServiceDesc for SyncService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -378,6 +483,18 @@ var SyncService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSharedMenstrualRecords",
 			Handler:    _SyncService_GetSharedMenstrualRecords_Handler,
+		},
+		{
+			MethodName: "GetMenstrualStatistics",
+			Handler:    _SyncService_GetMenstrualStatistics_Handler,
+		},
+		{
+			MethodName: "GetUserProfile",
+			Handler:    _SyncService_GetUserProfile_Handler,
+		},
+		{
+			MethodName: "UpdateUserProfile",
+			Handler:    _SyncService_UpdateUserProfile_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

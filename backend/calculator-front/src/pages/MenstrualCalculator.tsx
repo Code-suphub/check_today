@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import { 
-  Card, message, Row, Col, Alert, Calendar, Badge, Modal, Space, Statistic, Button 
+  Card, message, Row, Col, Alert, Calendar, Badge, Modal, Space, Statistic, Button, Tabs 
 } from 'antd'
-import type { CalendarProps, BadgeProps } from 'antd'
-import { ClockCircleOutlined } from '@ant-design/icons'
+import type { CalendarProps, BadgeProps, TabsProps } from 'antd'
+import { ClockCircleOutlined, LineChartOutlined, CalendarOutlined } from '@ant-design/icons'
 import dayjs, { Dayjs } from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
-import { saveMenstrualRecord, getMenstrualRecords } from '../services/api'
+import ReactECharts from 'echarts-for-react'
+import { saveMenstrualRecord, getMenstrualRecords, getMenstrualStatistics } from '../services/api'
 
 dayjs.extend(isBetween)
 
@@ -34,6 +35,12 @@ interface PredictionResult {
   fertileWindowEnd: string
 }
 
+interface StatisticsData {
+  date: string
+  periodLength: number
+  cycleLength: number
+}
+
 const MenstrualCalculator = () => {
   const [loading, setLoading] = useState(false)
   const [records, setRecords] = useState<MenstrualRecord[]>([])
@@ -43,6 +50,13 @@ const MenstrualCalculator = () => {
   const [modalVisible, setModalVisible] = useState(false)
   const [modalDate, setModalDate] = useState<Dayjs | null>(null)
   const [currentPeriodStart, setCurrentPeriodStart] = useState<string | null>(null)
+  const [activeTab, setActiveTab] = useState('calendar')
+  const [statistics, setStatistics] = useState<{
+    data: StatisticsData[]
+    avgPeriodLength: number
+    avgCycleLength: number
+    totalRecords: number
+  } | null>(null)
 
   // 当选择的日期变化时，重新获取该月份的数据
   useEffect(() => {
@@ -54,6 +68,12 @@ const MenstrualCalculator = () => {
       handlePredict()
     }
   }, [records])
+
+  useEffect(() => {
+    if (activeTab === 'statistics') {
+      fetchStatistics()
+    }
+  }, [activeTab])
 
   const fetchRecords = async (date?: string) => {
     try {
@@ -70,6 +90,15 @@ const MenstrualCalculator = () => {
       }
     } catch (error) {
       console.error('获取记录失败', error)
+    }
+  }
+
+  const fetchStatistics = async () => {
+    try {
+      const res = await getMenstrualStatistics(12)
+      setStatistics(res.data)
+    } catch (error: any) {
+      message.error('获取统计数据失败: ' + (error.response?.data?.message || error.message))
     }
   }
 
@@ -278,28 +307,124 @@ const MenstrualCalculator = () => {
 
   const modalDateStatus = modalDate ? getDateStatus(modalDate) : null
 
-  return (
-    <div>
-      <Row gutter={16} style={{ marginBottom: 16 }}>
-        <Col span={24}>
-          <Alert
-            message="使用说明"
-            description={
-              <div>
-                <p>• <strong>点击日期</strong>可标记经期开始或结束</p>
-                <p>• <strong>经期开始</strong>：点击第一天标记开始</p>
-                <p>• <strong>经期结束</strong>：点击最后一天标记结束</p>
-                <p>• 自动计算经期天数并进行预测</p>
-              </div>
-            }
-            type="info"
-            showIcon
-            icon={<ClockCircleOutlined />}
-          />
-        </Col>
-      </Row>
+  // 图表配置
+  const getChartOption = () => {
+    if (!statistics || statistics.data.length === 0) {
+      return null
+    }
 
-      <Row gutter={16}>
+    const dates = statistics.data.map(d => dayjs(d.date).format('MM-DD'))
+    const periodLengths = statistics.data.map(d => d.periodLength)
+    const cycleLengths = statistics.data.map(d => d.cycleLength)
+
+    return {
+      title: {
+        text: '经期统计趋势',
+        left: 'center'
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'cross'
+        }
+      },
+      legend: {
+        data: ['经期长度（天）', '周期长度（天）'],
+        top: '10%'
+      },
+      grid: {
+        left: '3%',
+        right: '4%',
+        bottom: '10%',
+        top: '20%',
+        containLabel: true
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: dates,
+        name: '日期'
+      },
+      yAxis: {
+        type: 'value',
+        name: '天数'
+      },
+      series: [
+        {
+          name: '经期长度（天）',
+          type: 'line',
+          data: periodLengths,
+          smooth: true,
+          itemStyle: {
+            color: '#ff4d4f'
+          },
+          markLine: {
+            data: [
+              {
+                type: 'average',
+                name: '平均值',
+                label: {
+                  formatter: `平均: ${statistics.avgPeriodLength.toFixed(1)}天`
+                }
+              }
+            ]
+          }
+        },
+        {
+          name: '周期长度（天）',
+          type: 'line',
+          data: cycleLengths,
+          smooth: true,
+          itemStyle: {
+            color: '#1890ff'
+          },
+          markLine: {
+            data: [
+              {
+                type: 'average',
+                name: '平均值',
+                label: {
+                  formatter: `平均: ${statistics.avgCycleLength.toFixed(1)}天`
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+
+  const tabItems: TabsProps['items'] = [
+    {
+      key: 'calendar',
+      label: (
+        <span>
+          <CalendarOutlined />
+          日历视图
+        </span>
+      ),
+      children: (
+        <>
+          <Row gutter={16} style={{ marginBottom: 16 }}>
+            <Col span={24}>
+              <Alert
+                message="使用说明"
+                description={
+                  <div>
+                    <p>• <strong>点击日期</strong>可标记经期开始或结束</p>
+                    <p>• <strong>经期开始</strong>：点击第一天标记开始</p>
+                    <p>• <strong>经期结束</strong>：点击最后一天标记结束</p>
+                    <p>• 自动计算经期天数并进行预测</p>
+                  </div>
+                }
+                type="info"
+                showIcon
+                icon={<ClockCircleOutlined />}
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
         <Col span={18}>
           <Card title="月经周期日历">
             <Calendar 
@@ -380,6 +505,105 @@ const MenstrualCalculator = () => {
           </Card>
         </Col>
       </Row>
+        </>
+      )
+    },
+    {
+      key: 'statistics',
+      label: (
+        <span>
+          <LineChartOutlined />
+          统计分析
+        </span>
+      ),
+      children: (
+        <div>
+          <Row gutter={16} style={{ marginBottom: 16 }}>
+            <Col span={24}>
+              <Alert
+                message="数据说明"
+                description="展示最近12次经期记录的持续时间和间隔时间趋势，帮助您了解自己的月经规律"
+                type="info"
+                showIcon
+              />
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={18}>
+              <Card title="经期趋势图">
+                {statistics && statistics.data.length > 0 ? (
+                  <ReactECharts
+                    option={getChartOption() || {}}
+                    style={{ height: '400px' }}
+                    notMerge={true}
+                    lazyUpdate={true}
+                  />
+                ) : (
+                  <div style={{ textAlign: 'center', padding: '100px 0', color: '#999' }}>
+                    <p>暂无数据</p>
+                    <p>请先记录至少一次完整的经期数据</p>
+                  </div>
+                )}
+              </Card>
+            </Col>
+
+            <Col span={6}>
+              <Card title="统计数据">
+                <Space direction="vertical" style={{ width: '100%' }} size="large">
+                  <Statistic
+                    title="平均经期长度"
+                    value={statistics?.avgPeriodLength.toFixed(1) || 0}
+                    suffix="天"
+                    precision={1}
+                    valueStyle={{ color: '#ff4d4f' }}
+                  />
+                  <Statistic
+                    title="平均周期长度"
+                    value={statistics?.avgCycleLength.toFixed(1) || 0}
+                    suffix="天"
+                    precision={1}
+                    valueStyle={{ color: '#1890ff' }}
+                  />
+                  <Statistic
+                    title="记录总数"
+                    value={statistics?.totalRecords || 0}
+                    suffix="次"
+                    valueStyle={{ color: '#52c41a' }}
+                  />
+
+                  {statistics && statistics.totalRecords > 0 && (
+                    <Alert
+                      message="健康提示"
+                      description={
+                        <div>
+                          {statistics.avgCycleLength < 21 && <p>⚠️ 周期偏短，建议咨询医生</p>}
+                          {statistics.avgCycleLength > 35 && <p>⚠️ 周期偏长，建议咨询医生</p>}
+                          {statistics.avgCycleLength >= 21 && statistics.avgCycleLength <= 35 && <p>✅ 周期正常</p>}
+                        </div>
+                      }
+                      type={statistics.avgCycleLength >= 21 && statistics.avgCycleLength <= 35 ? 'success' : 'warning'}
+                      showIcon
+                    />
+                  )}
+                </Space>
+              </Card>
+            </Col>
+          </Row>
+        </div>
+      )
+    }
+  ]
+
+  return (
+    <div>
+      <Tabs 
+        activeKey={activeTab} 
+        onChange={setActiveTab} 
+        items={tabItems}
+        size="large"
+        style={{ marginBottom: 16 }}
+      />
 
       {/* 日期标记弹窗 */}
       <Modal
