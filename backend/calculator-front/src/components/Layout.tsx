@@ -34,6 +34,10 @@ const items: MenuItem[] = [
         key: '/menstrual-calculator',
         label: '经期管理',
       },
+      {
+        key: '/weight-loss',
+        label: '减肥计算器',
+      },
     ],
   },
   {

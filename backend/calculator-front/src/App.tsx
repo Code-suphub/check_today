@@ -7,6 +7,7 @@ import 'dayjs/locale/zh-cn'
 import Layout from './components/Layout'
 import TaxCalculator from './pages/TaxCalculator'
 import MenstrualCalculator from './pages/MenstrualCalculator'
+import WeightLossCalculator from './pages/WeightLossCalculator'
 import UserSettings from './pages/UserSettings'
 import './App.css'
 
@@ -30,6 +31,7 @@ function App() {
             <Route path="/" element={<Navigate to="/tax-calculator" replace />} />
             <Route path="/tax-calculator" element={<TaxCalculator />} />
             <Route path="/menstrual-calculator" element={<MenstrualCalculator />} />
+            <Route path="/weight-loss" element={<WeightLossCalculator />} />
             <Route path="/settings" element={<UserSettings />} />
           </Routes>
         </Layout>

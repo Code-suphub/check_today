@@ -729,6 +729,391 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.calculator.v1.DeleteTaxBracketReply'
+    /api/v1/fitness/bmr:
+        post:
+            tags:
+                - FitnessService
+            description: CalculateBMR 计算基础代谢率
+            operationId: FitnessService_CalculateBMR
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.CalculateBMRRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.CalculateBMRReply'
+    /api/v1/fitness/daily-summary:
+        get:
+            tags:
+                - FitnessService
+            description: GetDailySummary 获取每日汇总
+            operationId: FitnessService_GetDailySummary
+            parameters:
+                - name: date
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.GetDailySummaryReply'
+    /api/v1/fitness/diet-records:
+        get:
+            tags:
+                - FitnessService
+            description: ListDietRecords 获取饮食记录列表
+            operationId: FitnessService_ListDietRecords
+            parameters:
+                - name: date
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListDietRecordsReply'
+        post:
+            tags:
+                - FitnessService
+            description: AddDietRecord 添加饮食记录
+            operationId: FitnessService_AddDietRecord
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.AddDietRecordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.AddDietRecordReply'
+    /api/v1/fitness/diet-records/{id}:
+        put:
+            tags:
+                - FitnessService
+            description: UpdateDietRecord 更新饮食记录
+            operationId: FitnessService_UpdateDietRecord
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.UpdateDietRecordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.UpdateDietRecordReply'
+        delete:
+            tags:
+                - FitnessService
+            description: DeleteDietRecord 删除饮食记录
+            operationId: FitnessService_DeleteDietRecord
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/fitness/exercise-records:
+        get:
+            tags:
+                - FitnessService
+            description: ListExerciseRecords 获取运动记录列表
+            operationId: FitnessService_ListExerciseRecords
+            parameters:
+                - name: date
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListExerciseRecordsReply'
+        post:
+            tags:
+                - FitnessService
+            description: AddExerciseRecord 添加运动记录
+            operationId: FitnessService_AddExerciseRecord
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.AddExerciseRecordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.AddExerciseRecordReply'
+    /api/v1/fitness/exercise-records/{id}:
+        put:
+            tags:
+                - FitnessService
+            description: UpdateExerciseRecord 更新运动记录
+            operationId: FitnessService_UpdateExerciseRecord
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.UpdateExerciseRecordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.UpdateExerciseRecordReply'
+        delete:
+            tags:
+                - FitnessService
+            description: DeleteExerciseRecord 删除运动记录
+            operationId: FitnessService_DeleteExerciseRecord
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+    /api/v1/fitness/exercises:
+        get:
+            tags:
+                - FitnessService
+            description: ListExercises 获取运动列表
+            operationId: FitnessService_ListExercises
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListExercisesReply'
+    /api/v1/fitness/exercises/categories:
+        get:
+            tags:
+                - FitnessService
+            description: ListExerciseCategories 获取运动分类列表（必须在GetExercise之前，避免路由冲突）
+            operationId: FitnessService_ListExerciseCategories
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListExerciseCategoriesReply'
+    /api/v1/fitness/exercises/search:
+        get:
+            tags:
+                - FitnessService
+            description: SearchExercises 搜索运动（必须在GetExercise之前，避免路由冲突）
+            operationId: FitnessService_SearchExercises
+            parameters:
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.SearchExercisesReply'
+    /api/v1/fitness/exercises/{id}:
+        get:
+            tags:
+                - FitnessService
+            description: GetExercise 获取运动详情（动态路径必须放在最后）
+            operationId: FitnessService_GetExercise
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.GetExerciseReply'
+    /api/v1/fitness/foods:
+        get:
+            tags:
+                - FitnessService
+            description: ListFoods 获取食品列表
+            operationId: FitnessService_ListFoods
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListFoodsReply'
+    /api/v1/fitness/foods/categories:
+        get:
+            tags:
+                - FitnessService
+            description: ListFoodCategories 获取食品分类列表（必须在GetFood之前，避免路由冲突）
+            operationId: FitnessService_ListFoodCategories
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.ListFoodCategoriesReply'
+    /api/v1/fitness/foods/search:
+        get:
+            tags:
+                - FitnessService
+            description: SearchFoods 搜索食品（必须在GetFood之前，避免路由冲突）
+            operationId: FitnessService_SearchFoods
+            parameters:
+                - name: keyword
+                  in: query
+                  schema:
+                    type: string
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.SearchFoodsReply'
+    /api/v1/fitness/foods/{id}:
+        get:
+            tags:
+                - FitnessService
+            description: GetFood 获取食品详情（动态路径必须放在最后）
+            operationId: FitnessService_GetFood
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.GetFoodReply'
+    /api/v1/fitness/statistics:
+        get:
+            tags:
+                - FitnessService
+            description: GetDateRangeStatistics 获取日期范围统计
+            operationId: FitnessService_GetDateRangeStatistics
+            parameters:
+                - name: startDate
+                  in: query
+                  schema:
+                    type: string
+                - name: endDate
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.GetDateRangeStatisticsReply'
     /api/v1/prediction/accuracy:
         post:
             tags:
@@ -2463,6 +2848,373 @@ components:
                     items:
                         $ref: '#/components/schemas/api.calculator.v1.MonthlySummary'
             description: YearSummary 年度汇总
+        api.fitness.v1.AddDietRecordReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                calories:
+                    type: number
+                    format: double
+                message:
+                    type: string
+        api.fitness.v1.AddDietRecordRequest:
+            type: object
+            properties:
+                recordDate:
+                    type: string
+                mealType:
+                    type: string
+                foodId:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+        api.fitness.v1.AddExerciseRecordReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                caloriesBurned:
+                    type: number
+                    format: double
+                message:
+                    type: string
+        api.fitness.v1.AddExerciseRecordRequest:
+            type: object
+            properties:
+                recordDate:
+                    type: string
+                exerciseId:
+                    type: string
+                durationMinutes:
+                    type: integer
+                    format: int32
+                distanceKm:
+                    type: number
+                    format: double
+                reps:
+                    type: integer
+                    format: int32
+                weightKg:
+                    type: number
+                    format: double
+        api.fitness.v1.CalculateBMRReply:
+            type: object
+            properties:
+                bmr:
+                    type: number
+                    format: double
+                tdeeSedentary:
+                    type: number
+                    format: double
+                tdeeLight:
+                    type: number
+                    format: double
+                tdeeModerate:
+                    type: number
+                    format: double
+                tdeeActive:
+                    type: number
+                    format: double
+                tdeeVeryActive:
+                    type: number
+                    format: double
+                formulaUsed:
+                    type: string
+        api.fitness.v1.CalculateBMRRequest:
+            type: object
+            properties:
+                age:
+                    type: integer
+                    format: int32
+                weight:
+                    type: number
+                    format: double
+                height:
+                    type: number
+                    format: double
+                gender:
+                    type: string
+        api.fitness.v1.DailySummary:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                summaryDate:
+                    type: string
+                totalIntake:
+                    type: number
+                    format: double
+                totalBurned:
+                    type: number
+                    format: double
+                bmr:
+                    type: number
+                    format: double
+                tdee:
+                    type: number
+                    format: double
+                netCalories:
+                    type: number
+                    format: double
+                weightKg:
+                    type: number
+                    format: double
+        api.fitness.v1.DietRecord:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                recordDate:
+                    type: string
+                mealType:
+                    type: string
+                foodId:
+                    type: string
+                foodName:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+                calories:
+                    type: number
+                    format: double
+                protein:
+                    type: number
+                    format: double
+                fat:
+                    type: number
+                    format: double
+                carb:
+                    type: number
+                    format: double
+                createdAt:
+                    type: string
+        api.fitness.v1.Exercise:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                category:
+                    type: string
+                metValue:
+                    type: number
+                    format: double
+                unitType:
+                    type: string
+                canHaveWeight:
+                    type: boolean
+                description:
+                    type: string
+        api.fitness.v1.ExerciseRecord:
+            type: object
+            properties:
+                id:
+                    type: string
+                userId:
+                    type: string
+                recordDate:
+                    type: string
+                exerciseId:
+                    type: string
+                exerciseName:
+                    type: string
+                durationMinutes:
+                    type: integer
+                    format: int32
+                distanceKm:
+                    type: number
+                    format: double
+                reps:
+                    type: integer
+                    format: int32
+                weightKg:
+                    type: number
+                    format: double
+                caloriesBurned:
+                    type: number
+                    format: double
+                createdAt:
+                    type: string
+        api.fitness.v1.Food:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                category:
+                    type: string
+                kcalPer100g:
+                    type: number
+                    format: double
+                proteinPer100g:
+                    type: number
+                    format: double
+                fatPer100g:
+                    type: number
+                    format: double
+                carbPer100g:
+                    type: number
+                    format: double
+                description:
+                    type: string
+        api.fitness.v1.GetDailySummaryReply:
+            type: object
+            properties:
+                summary:
+                    $ref: '#/components/schemas/api.fitness.v1.DailySummary'
+        api.fitness.v1.GetDateRangeStatisticsReply:
+            type: object
+            properties:
+                summaries:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.DailySummary'
+                avgIntake:
+                    type: number
+                    format: double
+                avgBurned:
+                    type: number
+                    format: double
+                avgBmr:
+                    type: number
+                    format: double
+                avgNet:
+                    type: number
+                    format: double
+        api.fitness.v1.GetExerciseReply:
+            type: object
+            properties:
+                exercise:
+                    $ref: '#/components/schemas/api.fitness.v1.Exercise'
+        api.fitness.v1.GetFoodReply:
+            type: object
+            properties:
+                food:
+                    $ref: '#/components/schemas/api.fitness.v1.Food'
+        api.fitness.v1.ListDietRecordsReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.DietRecord'
+                totalCalories:
+                    type: number
+                    format: double
+        api.fitness.v1.ListExerciseCategoriesReply:
+            type: object
+            properties:
+                categories:
+                    type: array
+                    items:
+                        type: string
+        api.fitness.v1.ListExerciseRecordsReply:
+            type: object
+            properties:
+                records:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.ExerciseRecord'
+                totalCaloriesBurned:
+                    type: number
+                    format: double
+        api.fitness.v1.ListExercisesReply:
+            type: object
+            properties:
+                exercises:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.Exercise'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        api.fitness.v1.ListFoodCategoriesReply:
+            type: object
+            properties:
+                categories:
+                    type: array
+                    items:
+                        type: string
+        api.fitness.v1.ListFoodsReply:
+            type: object
+            properties:
+                foods:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.Food'
+                total:
+                    type: integer
+                    format: int32
+                page:
+                    type: integer
+                    format: int32
+                pageSize:
+                    type: integer
+                    format: int32
+        api.fitness.v1.SearchExercisesReply:
+            type: object
+            properties:
+                exercises:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.Exercise'
+        api.fitness.v1.SearchFoodsReply:
+            type: object
+            properties:
+                foods:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.fitness.v1.Food'
+        api.fitness.v1.UpdateDietRecordReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        api.fitness.v1.UpdateDietRecordRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                amount:
+                    type: number
+                    format: double
+        api.fitness.v1.UpdateExerciseRecordReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        api.fitness.v1.UpdateExerciseRecordRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                durationMinutes:
+                    type: integer
+                    format: int32
+                distanceKm:
+                    type: number
+                    format: double
+                reps:
+                    type: integer
+                    format: int32
+                weightKg:
+                    type: number
+                    format: double
         api.prediction.v1.GetPredictionHistoryReply:
             type: object
             properties:
@@ -3052,6 +3804,8 @@ tags:
       description: ArticleService 文章服务
     - name: CalculatorService
       description: CalculatorService 计算器服务
+    - name: FitnessService
+      description: FitnessService 健身减肥服务
     - name: Greeter
       description: The greeting service definition.
     - name: PredictionService

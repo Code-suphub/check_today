@@ -6,6 +6,7 @@ import (
 	adminv1 "calculator-service/api/admin/v1"
 	articlev1 "calculator-service/api/article/v1"
 	calculatorv1 "calculator-service/api/calculator/v1"
+	fitnessv1 "calculator-service/api/fitness/v1"
 	v1 "calculator-service/api/helloworld/v1"
 	predictionv1 "calculator-service/api/prediction/v1"
 	syncv1 "calculator-service/api/sync/v1"
@@ -23,7 +24,7 @@ import (
 )
 
 // NewHTTPServer new an HTTP server.
-func NewHTTPServer(c *conf.Server, jwtConf *conf.Data_JWT, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, visit *service.VisitService, logger log.Logger) *http.Server {
+func NewHTTPServer(c *conf.Server, jwtConf *conf.Data_JWT, greeter *service.GreeterService, user *service.UserService, sync *service.SyncService, prediction *service.PredictionService, calculator *service.CalculatorService, article *service.ArticleService, admin *service.AdminService, visit *service.VisitService, fitness *service.FitnessService, logger log.Logger) *http.Server {
 	// 创建 JWT 管理器
 	jwtManager := jwt.NewJWTManager(jwtConf.Secret, int(jwtConf.ExpireHours))
 	
@@ -79,5 +80,6 @@ func NewHTTPServer(c *conf.Server, jwtConf *conf.Data_JWT, greeter *service.Gree
 	articlev1.RegisterArticleServiceHTTPServer(srv, article)
 	adminv1.RegisterAdminServiceHTTPServer(srv, admin)
 	visitv1.RegisterVisitServiceHTTPServer(srv, visit)
+	fitnessv1.RegisterFitnessServiceHTTPServer(srv, fitness)
 	return srv
 }

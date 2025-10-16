@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { 
-  Card, message, Row, Col, Alert, Calendar, Badge, Modal, Space, Statistic, Button, Tabs 
+  Card, message, Row, Col, Alert, Calendar, Badge, Modal, Space, Statistic, Button, Tabs, List, Tag, Empty 
 } from 'antd'
 import type { CalendarProps, BadgeProps, TabsProps } from 'antd'
-import { ClockCircleOutlined, LineChartOutlined, CalendarOutlined } from '@ant-design/icons'
+import { ClockCircleOutlined, LineChartOutlined, CalendarOutlined, ReadOutlined, EyeOutlined, LikeOutlined } from '@ant-design/icons'
 import dayjs, { Dayjs } from 'dayjs'
 import isBetween from 'dayjs/plugin/isBetween'
 import ReactECharts from 'echarts-for-react'
-import { saveMenstrualRecord, getMenstrualRecords, getMenstrualStatistics } from '../services/api'
+import { saveMenstrualRecord, getMenstrualRecords, getMenstrualStatistics, getArticles, getArticle, incrementArticleView, likeArticle } from '../services/api'
 
 dayjs.extend(isBetween)
 
@@ -41,6 +41,24 @@ interface StatisticsData {
   cycleLength: number
 }
 
+interface Article {
+  id: number
+  title: string
+  author: string
+  coverImage?: string
+  summary: string
+  category: string
+  tags: string[]
+  viewCount: number
+  likeCount: number
+  publishedAt: string
+}
+
+interface ArticleDetail extends Article {
+  content: string
+  contentHtml?: string
+}
+
 const MenstrualCalculator = () => {
   const [loading, setLoading] = useState(false)
   const [records, setRecords] = useState<MenstrualRecord[]>([])
@@ -57,6 +75,10 @@ const MenstrualCalculator = () => {
     avgCycleLength: number
     totalRecords: number
   } | null>(null)
+  const [articles, setArticles] = useState<Article[]>([])
+  const [articleDetail, setArticleDetail] = useState<ArticleDetail | null>(null)
+  const [articleModalVisible, setArticleModalVisible] = useState(false)
+  const [articleLoading, setArticleLoading] = useState(false)
 
   // 当选择的日期变化时，重新获取该月份的数据
   useEffect(() => {
@@ -72,6 +94,8 @@ const MenstrualCalculator = () => {
   useEffect(() => {
     if (activeTab === 'statistics') {
       fetchStatistics()
+    } else if (activeTab === 'articles') {
+      fetchArticles()
     }
   }, [activeTab])
 
@@ -99,6 +123,51 @@ const MenstrualCalculator = () => {
       setStatistics(res.data)
     } catch (error: any) {
       message.error('获取统计数据失败: ' + (error.response?.data?.message || error.message))
+    }
+  }
+
+  const fetchArticles = async () => {
+    setArticleLoading(true)
+    try {
+      const res = await getArticles({ category: 'menstrual', pageSize: 20 })
+      setArticles(res.data.articles || [])
+    } catch (error: any) {
+      message.error('获取文章失败: ' + (error.response?.data?.message || error.message))
+    } finally {
+      setArticleLoading(false)
+    }
+  }
+
+  const handleArticleClick = async (id: number) => {
+    setArticleLoading(true)
+    try {
+      const res = await getArticle(id)
+      setArticleDetail(res.data.article)
+      setArticleModalVisible(true)
+      // 增加阅读量
+      await incrementArticleView(id)
+      // 刷新列表以更新阅读量
+      fetchArticles()
+    } catch (error: any) {
+      message.error('获取文章详情失败: ' + (error.response?.data?.message || error.message))
+    } finally {
+      setArticleLoading(false)
+    }
+  }
+
+  const handleArticleLike = async (id: number) => {
+    try {
+      await likeArticle(id)
+      message.success('点赞成功')
+      // 刷新列表
+      fetchArticles()
+      // 如果详情已打开，也刷新详情
+      if (articleDetail && articleDetail.id === id) {
+        const res = await getArticle(id)
+        setArticleDetail(res.data.article)
+      }
+    } catch (error: any) {
+      message.error('点赞失败: ' + (error.response?.data?.message || error.message))
     }
   }
 
@@ -592,6 +661,89 @@ const MenstrualCalculator = () => {
           </Row>
         </div>
       )
+    },
+    {
+      key: 'articles',
+      label: (
+        <span>
+          <ReadOutlined />
+          经期科普
+        </span>
+      ),
+      children: (
+        <div>
+          <Row gutter={16} style={{ marginBottom: 16 }}>
+            <Col span={24}>
+              <Alert
+                message="健康知识"
+                description="这里为您提供专业的经期健康知识、保健建议和常见问题解答"
+                type="info"
+                showIcon
+              />
+            </Col>
+          </Row>
+
+          <Row>
+            <Col span={24}>
+              <Card>
+                {articles.length === 0 && !articleLoading ? (
+                  <Empty description="暂无文章" />
+                ) : (
+                  <List
+                    loading={articleLoading}
+                    dataSource={articles}
+                    renderItem={(article) => (
+                      <List.Item
+                        key={article.id}
+                        actions={[
+                          <Space key="stats">
+                            <EyeOutlined /> {article.viewCount}
+                          </Space>,
+                          <Button
+                            key="like"
+                            type="text"
+                            icon={<LikeOutlined />}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              handleArticleLike(article.id)
+                            }}
+                          >
+                            {article.likeCount}
+                          </Button>,
+                        ]}
+                        style={{ cursor: 'pointer' }}
+                        onClick={() => handleArticleClick(article.id)}
+                      >
+                        <List.Item.Meta
+                          title={
+                            <Space>
+                              <span>{article.title}</span>
+                              {article.tags.map((tag) => (
+                                <Tag key={tag} color="blue">
+                                  {tag}
+                                </Tag>
+                              ))}
+                            </Space>
+                          }
+                          description={
+                            <div>
+                              <div>{article.summary}</div>
+                              <div style={{ marginTop: 8, color: '#999', fontSize: '12px' }}>
+                                作者：{article.author} | 发布时间：
+                                {dayjs(article.publishedAt).format('YYYY-MM-DD')}
+                              </div>
+                            </div>
+                          }
+                        />
+                      </List.Item>
+                    )}
+                  />
+                )}
+              </Card>
+            </Col>
+          </Row>
+        </div>
+      )
     }
   ]
 
@@ -665,6 +817,60 @@ const MenstrualCalculator = () => {
             )
           })()}
         </Space>
+      </Modal>
+
+      {/* 文章详情Modal */}
+      <Modal
+        title={articleDetail?.title}
+        open={articleModalVisible}
+        onCancel={() => setArticleModalVisible(false)}
+        footer={[
+          <Button
+            key="like"
+            type="primary"
+            icon={<LikeOutlined />}
+            onClick={() => articleDetail && handleArticleLike(articleDetail.id)}
+          >
+            点赞 ({articleDetail?.likeCount || 0})
+          </Button>,
+          <Button key="close" onClick={() => setArticleModalVisible(false)}>
+            关闭
+          </Button>,
+        ]}
+        width={800}
+      >
+        {articleDetail && (
+          <div>
+            <div style={{ marginBottom: 16, color: '#999', fontSize: '12px' }}>
+              <Space>
+                <span>作者：{articleDetail.author}</span>
+                <span>发布时间：{dayjs(articleDetail.publishedAt).format('YYYY-MM-DD HH:mm')}</span>
+                <span><EyeOutlined /> {articleDetail.viewCount}</span>
+              </Space>
+            </div>
+            {articleDetail.tags.length > 0 && (
+              <div style={{ marginBottom: 16 }}>
+                {articleDetail.tags.map((tag) => (
+                  <Tag key={tag} color="blue">
+                    {tag}
+                  </Tag>
+                ))}
+              </div>
+            )}
+            <div
+              style={{
+                minHeight: '300px',
+                padding: '16px',
+                background: '#f5f5f5',
+                borderRadius: '4px',
+                lineHeight: '1.8',
+              }}
+              dangerouslySetInnerHTML={{
+                __html: articleDetail.contentHtml || articleDetail.content,
+              }}
+            />
+          </div>
+        )}
       </Modal>
     </div>
   )

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Card, Form, InputNumber, Button, message, Statistic, Row, Col, Alert, Divider } from 'antd'
-import { UserOutlined, SaveOutlined } from '@ant-design/icons'
-import { getUserProfile, updateUserProfile } from '../services/api'
+import { Card, Form, InputNumber, Button, message, Statistic, Row, Col, Alert, Divider, Space } from 'antd'
+import { UserOutlined, SaveOutlined, FireOutlined } from '@ant-design/icons'
+import { getUserProfile, updateUserProfile, calculateBMR } from '../services/api'
 
 interface UserProfile {
   userId: string
@@ -20,9 +20,12 @@ const UserSettings = () => {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [bmi, setBmi] = useState<number | null>(null)
   const [bmiCategory, setBmiCategory] = useState<string>('未知')
+  const [bmr, setBmr] = useState<number | null>(null)
+  const [tdee, setTdee] = useState<any>(null)
 
   useEffect(() => {
     fetchProfile()
+    fetchBMR()
   }, [])
 
   // 实时计算BMI
@@ -61,6 +64,23 @@ const UserSettings = () => {
     }
   }
 
+  const fetchBMR = async () => {
+    try {
+      const res = await calculateBMR()
+      const bmrData = res.data
+      setBmr(bmrData.bmr)
+      setTdee({
+        sedentary: bmrData.tdeeSedentary,
+        light: bmrData.tdeeLight,
+        moderate: bmrData.tdeeModerate,
+        active: bmrData.tdeeActive,
+        veryActive: bmrData.tdeeVeryActive
+      })
+    } catch (error: any) {
+      console.error('获取BMR失败:', error)
+    }
+  }
+
   const handleSubmit = async (values: any) => {
     setLoading(true)
     try {
@@ -73,6 +93,9 @@ const UserSettings = () => {
         setBmi(updatedProfile.bmi)
         setBmiCategory(updatedProfile.bmiCategory || '未知')
       }
+      
+      // 更新BMR
+      await fetchBMR()
     } catch (error: any) {
       message.error('保存失败: ' + (error.response?.data?.message || error.message))
     } finally {
@@ -293,6 +316,67 @@ const UserSettings = () => {
                   showIcon
                 />
               </>
+            )}
+          </Card>
+
+          <Card title={<><FireOutlined /> 基础代谢 (BMR)</>} style={{ marginTop: 16 }}>
+            {bmr !== null ? (
+              <>
+                <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                  <Statistic
+                    title="您的基础代谢率"
+                    value={bmr}
+                    suffix="kcal/天"
+                    precision={0}
+                    valueStyle={{ 
+                      color: '#1890ff',
+                      fontSize: '36px',
+                      fontWeight: 'bold'
+                    }}
+                  />
+                </div>
+                <Divider />
+                {tdee && (
+                  <div>
+                    <h4>每日总能量消耗 (TDEE)</h4>
+                    <Space direction="vertical" style={{ width: '100%' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>久坐不动：</span>
+                        <span style={{ fontWeight: 'bold' }}>{Math.round(tdee.sedentary)} kcal</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>轻度活动：</span>
+                        <span style={{ fontWeight: 'bold' }}>{Math.round(tdee.light)} kcal</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>中度活动：</span>
+                        <span style={{ fontWeight: 'bold' }}>{Math.round(tdee.moderate)} kcal</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>高度活动：</span>
+                        <span style={{ fontWeight: 'bold' }}>{Math.round(tdee.active)} kcal</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>极度活动：</span>
+                        <span style={{ fontWeight: 'bold' }}>{Math.round(tdee.veryActive)} kcal</span>
+                      </div>
+                    </Space>
+                  </div>
+                )}
+                <Divider />
+                <Alert
+                  message="说明"
+                  description="基础代谢率(BMR)是您的身体在完全休息状态下维持生命所需的最低热量。TDEE是您每日的总能量消耗，包括基础代谢和日常活动。"
+                  type="info"
+                  showIcon
+                  style={{ fontSize: '12px' }}
+                />
+              </>
+            ) : (
+              <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
+                <p>请完善个人信息</p>
+                <p>系统将自动计算基础代谢率</p>
+              </div>
             )}
           </Card>
 

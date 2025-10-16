@@ -1,0 +1,414 @@
+syntax = "proto3";
+
+package api.fitness.v1;
+
+option go_package = "calculator-service/api/fitness/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+// FitnessService 健身减肥服务
+service FitnessService {
+  // ==================== 食品管理 ====================
+  
+  // ListFoods 获取食品列表
+  rpc ListFoods (ListFoodsRequest) returns (ListFoodsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/foods"
+    };
+  }
+
+  // SearchFoods 搜索食品（必须在GetFood之前，避免路由冲突）
+  rpc SearchFoods (SearchFoodsRequest) returns (SearchFoodsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/foods/search"
+    };
+  }
+
+  // ListFoodCategories 获取食品分类列表（必须在GetFood之前，避免路由冲突）
+  rpc ListFoodCategories (google.protobuf.Empty) returns (ListFoodCategoriesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/foods/categories"
+    };
+  }
+
+  // GetFood 获取食品详情（动态路径必须放在最后）
+  rpc GetFood (GetFoodRequest) returns (GetFoodReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/foods/{id}"
+    };
+  }
+
+  // ==================== 运动管理 ====================
+  
+  // ListExercises 获取运动列表
+  rpc ListExercises (ListExercisesRequest) returns (ListExercisesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/exercises"
+    };
+  }
+
+  // SearchExercises 搜索运动（必须在GetExercise之前，避免路由冲突）
+  rpc SearchExercises (SearchExercisesRequest) returns (SearchExercisesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/exercises/search"
+    };
+  }
+
+  // ListExerciseCategories 获取运动分类列表（必须在GetExercise之前，避免路由冲突）
+  rpc ListExerciseCategories (google.protobuf.Empty) returns (ListExerciseCategoriesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/exercises/categories"
+    };
+  }
+
+  // GetExercise 获取运动详情（动态路径必须放在最后）
+  rpc GetExercise (GetExerciseRequest) returns (GetExerciseReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/exercises/{id}"
+    };
+  }
+
+  // ==================== 饮食记录 ====================
+  
+  // AddDietRecord 添加饮食记录
+  rpc AddDietRecord (AddDietRecordRequest) returns (AddDietRecordReply) {
+    option (google.api.http) = {
+      post: "/api/v1/fitness/diet-records"
+      body: "*"
+    };
+  }
+
+  // UpdateDietRecord 更新饮食记录
+  rpc UpdateDietRecord (UpdateDietRecordRequest) returns (UpdateDietRecordReply) {
+    option (google.api.http) = {
+      put: "/api/v1/fitness/diet-records/{id}"
+      body: "*"
+    };
+  }
+
+  // DeleteDietRecord 删除饮食记录
+  rpc DeleteDietRecord (DeleteDietRecordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/fitness/diet-records/{id}"
+    };
+  }
+
+  // ListDietRecords 获取饮食记录列表
+  rpc ListDietRecords (ListDietRecordsRequest) returns (ListDietRecordsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/diet-records"
+    };
+  }
+
+  // ==================== 运动记录 ====================
+  
+  // AddExerciseRecord 添加运动记录
+  rpc AddExerciseRecord (AddExerciseRecordRequest) returns (AddExerciseRecordReply) {
+    option (google.api.http) = {
+      post: "/api/v1/fitness/exercise-records"
+      body: "*"
+    };
+  }
+
+  // UpdateExerciseRecord 更新运动记录
+  rpc UpdateExerciseRecord (UpdateExerciseRecordRequest) returns (UpdateExerciseRecordReply) {
+    option (google.api.http) = {
+      put: "/api/v1/fitness/exercise-records/{id}"
+      body: "*"
+    };
+  }
+
+  // DeleteExerciseRecord 删除运动记录
+  rpc DeleteExerciseRecord (DeleteExerciseRecordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/fitness/exercise-records/{id}"
+    };
+  }
+
+  // ListExerciseRecords 获取运动记录列表
+  rpc ListExerciseRecords (ListExerciseRecordsRequest) returns (ListExerciseRecordsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/exercise-records"
+    };
+  }
+
+  // ==================== 每日汇总 ====================
+  
+  // GetDailySummary 获取每日汇总
+  rpc GetDailySummary (GetDailySummaryRequest) returns (GetDailySummaryReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/daily-summary"
+    };
+  }
+
+  // GetDateRangeStatistics 获取日期范围统计
+  rpc GetDateRangeStatistics (GetDateRangeStatisticsRequest) returns (GetDateRangeStatisticsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/fitness/statistics"
+    };
+  }
+
+  // CalculateBMR 计算基础代谢率
+  rpc CalculateBMR (CalculateBMRRequest) returns (CalculateBMRReply) {
+    option (google.api.http) = {
+      post: "/api/v1/fitness/bmr"
+      body: "*"
+    };
+  }
+}
+
+// ==================== 食品相关消息 ====================
+
+message Food {
+  int64 id = 1;                         // 食品ID
+  string name = 2;                      // 食品名称
+  string category = 3;                  // 食品类别
+  double kcal_per_100g = 4;            // 每100g热量
+  optional double protein_per_100g = 5; // 每100g蛋白质
+  optional double fat_per_100g = 6;     // 每100g脂肪
+  optional double carb_per_100g = 7;    // 每100g碳水
+  optional string description = 8;      // 描述
+}
+
+message ListFoodsRequest {
+  optional int32 page = 1;              // 页码
+  optional int32 page_size = 2;         // 每页数量
+  optional string category = 3;         // 类别筛选
+}
+
+message ListFoodsReply {
+  repeated Food foods = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetFoodRequest {
+  int64 id = 1;
+}
+
+message GetFoodReply {
+  Food food = 1;
+}
+
+message SearchFoodsRequest {
+  string keyword = 1;                   // 搜索关键词
+  optional string category = 2;         // 类别筛选
+  optional int32 limit = 3;             // 返回数量限制
+}
+
+message SearchFoodsReply {
+  repeated Food foods = 1;
+}
+
+message ListFoodCategoriesReply {
+  repeated string categories = 1;
+}
+
+// ==================== 运动相关消息 ====================
+
+message Exercise {
+  int64 id = 1;                         // 运动ID
+  string name = 2;                      // 运动名称
+  string category = 3;                  // 运动类别
+  double met_value = 4;                 // MET值
+  string unit_type = 5;                 // 计量单位类型
+  bool can_have_weight = 6;             // 是否可负重
+  optional string description = 7;      // 描述
+}
+
+message ListExercisesRequest {
+  optional int32 page = 1;
+  optional int32 page_size = 2;
+  optional string category = 3;
+}
+
+message ListExercisesReply {
+  repeated Exercise exercises = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GetExerciseRequest {
+  int64 id = 1;
+}
+
+message GetExerciseReply {
+  Exercise exercise = 1;
+}
+
+message SearchExercisesRequest {
+  string keyword = 1;
+  optional string category = 2;
+  optional int32 limit = 3;
+}
+
+message SearchExercisesReply {
+  repeated Exercise exercises = 1;
+}
+
+message ListExerciseCategoriesReply {
+  repeated string categories = 1;
+}
+
+// ==================== 饮食记录相关消息 ====================
+
+message DietRecord {
+  int64 id = 1;                         // 记录ID
+  int64 user_id = 2;                    // 用户ID
+  string record_date = 3;               // 记录日期
+  string meal_type = 4;                 // 餐次类型
+  int64 food_id = 5;                    // 食品ID
+  string food_name = 6;                 // 食品名称
+  double amount = 7;                    // 食用量(g)
+  double calories = 8;                  // 总热量
+  optional double protein = 9;          // 总蛋白质
+  optional double fat = 10;             // 总脂肪
+  optional double carb = 11;            // 总碳水
+  string created_at = 12;               // 创建时间
+}
+
+message AddDietRecordRequest {
+  string record_date = 1;               // 记录日期 YYYY-MM-DD
+  string meal_type = 2;                 // breakfast, lunch, dinner, snack
+  int64 food_id = 3;                    // 食品ID
+  double amount = 4;                    // 食用量(g)
+}
+
+message AddDietRecordReply {
+  int64 id = 1;
+  double calories = 2;                  // 计算出的热量
+  string message = 3;
+}
+
+message UpdateDietRecordRequest {
+  int64 id = 1;
+  optional double amount = 2;           // 更新食用量
+}
+
+message UpdateDietRecordReply {
+  string message = 1;
+}
+
+message DeleteDietRecordRequest {
+  int64 id = 1;
+}
+
+message ListDietRecordsRequest {
+  string date = 1;                      // 查询日期 YYYY-MM-DD
+}
+
+message ListDietRecordsReply {
+  repeated DietRecord records = 1;
+  double total_calories = 2;            // 当日总摄入热量
+}
+
+// ==================== 运动记录相关消息 ====================
+
+message ExerciseRecord {
+  int64 id = 1;
+  int64 user_id = 2;
+  string record_date = 3;
+  int64 exercise_id = 4;
+  string exercise_name = 5;
+  optional int32 duration_minutes = 6;  // 时长(分钟)
+  optional double distance_km = 7;      // 距离(公里)
+  optional int32 reps = 8;              // 次数
+  optional double weight_kg = 9;        // 负重(kg)
+  double calories_burned = 10;          // 消耗热量
+  string created_at = 11;
+}
+
+message AddExerciseRecordRequest {
+  string record_date = 1;
+  int64 exercise_id = 2;
+  optional int32 duration_minutes = 3;
+  optional double distance_km = 4;
+  optional int32 reps = 5;
+  optional double weight_kg = 6;
+}
+
+message AddExerciseRecordReply {
+  int64 id = 1;
+  double calories_burned = 2;
+  string message = 3;
+}
+
+message UpdateExerciseRecordRequest {
+  int64 id = 1;
+  optional int32 duration_minutes = 2;
+  optional double distance_km = 3;
+  optional int32 reps = 4;
+  optional double weight_kg = 5;
+}
+
+message UpdateExerciseRecordReply {
+  string message = 1;
+}
+
+message DeleteExerciseRecordRequest {
+  int64 id = 1;
+}
+
+message ListExerciseRecordsRequest {
+  string date = 1;
+}
+
+message ListExerciseRecordsReply {
+  repeated ExerciseRecord records = 1;
+  double total_calories_burned = 2;
+}
+
+// ==================== 每日汇总相关消息 ====================
+
+message DailySummary {
+  int64 id = 1;
+  int64 user_id = 2;
+  string summary_date = 3;
+  double total_intake = 4;              // 总摄入
+  double total_burned = 5;              // 总消耗
+  double bmr = 6;                       // 基础代谢
+  double tdee = 7;                      // 总能量消耗
+  double net_calories = 8;              // 净热量
+  optional double weight_kg = 9;        // 当日体重
+}
+
+message GetDailySummaryRequest {
+  string date = 1;                      // YYYY-MM-DD
+}
+
+message GetDailySummaryReply {
+  DailySummary summary = 1;
+}
+
+message GetDateRangeStatisticsRequest {
+  string start_date = 1;                // YYYY-MM-DD
+  string end_date = 2;                  // YYYY-MM-DD
+}
+
+message GetDateRangeStatisticsReply {
+  repeated DailySummary summaries = 1;
+  double avg_intake = 2;
+  double avg_burned = 3;
+  double avg_bmr = 4;
+  double avg_net = 5;
+}
+
+message CalculateBMRRequest {
+  optional int32 age = 1;
+  optional double weight = 2;           // kg
+  optional double height = 3;           // cm
+  optional string gender = 4;           // male/female
+}
+
+message CalculateBMRReply {
+  double bmr = 1;
+  double tdee_sedentary = 2;            // 久坐
+  double tdee_light = 3;                // 轻度活动
+  double tdee_moderate = 4;             // 中度活动
+  double tdee_active = 5;               // 高度活动
+  double tdee_very_active = 6;          // 极度活动
+  string formula_used = 7;              // 使用的公式
+}

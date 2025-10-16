@@ -59,7 +59,10 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger log.Logger) (*
 	visitService := service.NewVisitService(visitUsecase, logger)
 	grpcServer := server.NewGRPCServer(confServer, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, visitService, logger)
 	data_JWT := server.NewJWTConfig(confData)
-	httpServer := server.NewHTTPServer(confServer, data_JWT, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, visitService, logger)
+	fitnessRepo := data.NewFitnessRepo(dataData, logger)
+	fitnessUsecase := biz.NewFitnessUsecase(fitnessRepo, userProfileRepo, logger)
+	fitnessService := service.NewFitnessService(fitnessUsecase)
+	httpServer := server.NewHTTPServer(confServer, data_JWT, greeterService, userService, syncService, predictionService, calculatorService, articleService, adminService, visitService, fitnessService, logger)
 	app := newApp(logger, grpcServer, httpServer)
 	return app, func() {
 		cleanup()
