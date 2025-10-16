@@ -119,6 +119,26 @@ message GetMenstrualRecordsRequest {
 message GetMenstrualRecordsReply {
   repeated MenstrualRecord records = 1;  // 记录列表
   int32 total_count = 2;                 // 总数量
+  repeated DailyStatus daily_status = 3; // 每日状态（当月）
+}
+
+// DailyStatus 每日状态
+message DailyStatus {
+  string date = 1;                       // 日期 YYYY-MM-DD
+  bool can_record_start = 2;             // 是否可以记录为经期开始
+  bool can_record_end = 3;               // 是否可以记录为经期结束
+  optional int64 active_record_id = 4;   // 当天活跃的记录ID（如果有）
+  PeriodPhase phase = 5;                 // 当前所处周期阶段
+}
+
+// PeriodPhase 周期阶段枚举
+enum PeriodPhase {
+  PHASE_UNKNOWN = 0;           // 未知（数据不足）
+  PHASE_MENSTRUATION = 1;      // 经期
+  PHASE_FOLLICULAR_SAFE = 2;   // 前安全期（卵泡期安全期）
+  PHASE_FERTILE = 3;           // 易孕期
+  PHASE_OVULATION = 4;         // 排卵日
+  PHASE_LUTEAL_SAFE = 5;       // 后安全期（黄体期安全期）
 }
 
 // DeleteMenstrualRecordRequest 删除月经记录请求

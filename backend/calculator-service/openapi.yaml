@@ -326,6 +326,43 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.user.v1.WechatLoginReply'
+    /api/v1/calculator/city-rates:
+        get:
+            tags:
+                - CalculatorService
+            description: ListAllCityRates 获取所有城市费率列表
+            operationId: CalculatorService_ListAllCityRates
+            parameters:
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.ListAllCityRatesReply'
+        post:
+            tags:
+                - CalculatorService
+            description: CreateCityRate 创建城市费率
+            operationId: CalculatorService_CreateCityRate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CreateCityRateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CreateCityRateReply'
     /api/v1/calculator/city-rates/{cityCode}:
         get:
             tags:
@@ -350,6 +387,80 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.calculator.v1.GetCityRatesReply'
+    /api/v1/calculator/city-rates/{id}:
+        put:
+            tags:
+                - CalculatorService
+            description: UpdateCityRate 更新城市费率
+            operationId: CalculatorService_UpdateCityRate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.UpdateCityRateRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.UpdateCityRateReply'
+        delete:
+            tags:
+                - CalculatorService
+            description: DeleteCityRate 删除城市费率
+            operationId: CalculatorService_DeleteCityRate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.DeleteCityRateReply'
+    /api/v1/calculator/menstrual-config:
+        get:
+            tags:
+                - CalculatorService
+            description: GetMenstrualConfig 获取经期预测配置
+            operationId: CalculatorService_GetMenstrualConfig
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetMenstrualConfigReply'
+        put:
+            tags:
+                - CalculatorService
+            description: UpdateMenstrualConfig 更新经期预测配置
+            operationId: CalculatorService_UpdateMenstrualConfig
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.UpdateMenstrualConfigRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.UpdateMenstrualConfigReply'
     /api/v1/calculator/salary:
         post:
             tags:
@@ -369,6 +480,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.calculator.v1.CalculateSalaryReply'
+    /api/v1/calculator/salary/annual:
+        post:
+            tags:
+                - CalculatorService
+            description: CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+            operationId: CalculatorService_CalculateAnnualSalary
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CalculateAnnualSalaryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CalculateAnnualSalaryReply'
     /api/v1/calculator/salary/export/{year}:
         get:
             tags:
@@ -505,6 +635,100 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.calculator.v1.GetYearSummaryReply'
+    /api/v1/calculator/tax-brackets:
+        get:
+            tags:
+                - CalculatorService
+            description: |-
+                个税阶梯配置管理
+                 GetTaxBrackets 获取个税阶梯配置
+            operationId: CalculatorService_GetTaxBrackets
+            parameters:
+                - name: category
+                  in: query
+                  schema:
+                    type: string
+                - name: subCategory
+                  in: query
+                  schema:
+                    type: string
+                - name: year
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetTaxBracketsReply'
+        post:
+            tags:
+                - CalculatorService
+            description: CreateTaxBracket 创建个税阶梯配置
+            operationId: CalculatorService_CreateTaxBracket
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CreateTaxBracketRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CreateTaxBracketReply'
+    /api/v1/calculator/tax-brackets/{id}:
+        put:
+            tags:
+                - CalculatorService
+            description: UpdateTaxBracket 更新个税阶梯配置
+            operationId: CalculatorService_UpdateTaxBracket
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.UpdateTaxBracketRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.UpdateTaxBracketReply'
+        delete:
+            tags:
+                - CalculatorService
+            description: DeleteTaxBracket 删除个税阶梯配置
+            operationId: CalculatorService_DeleteTaxBracket
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.DeleteTaxBracketReply'
     /api/v1/prediction/accuracy:
         post:
             tags:
@@ -1301,6 +1525,108 @@ components:
                 publishedAt:
                     type: string
             description: UpdateArticleRequest 更新文章请求
+        api.calculator.v1.AnnualSummary:
+            type: object
+            properties:
+                totalIncome:
+                    type: number
+                    format: float
+                totalPersonalTax:
+                    type: number
+                    format: float
+                totalNetSalary:
+                    type: number
+                    format: float
+                totalPersonalInsurance:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                totalCompanyInsurance:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                averageMonthlyNet:
+                    type: number
+                    format: float
+            description: AnnualSummary 年度汇总
+        api.calculator.v1.CalculateAnnualSalaryReply:
+            type: object
+            properties:
+                monthlyDetails:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.SalaryDetail'
+                annualSummary:
+                    $ref: '#/components/schemas/api.calculator.v1.AnnualSummary'
+            description: CalculateAnnualSalaryReply 计算年度薪资响应
+        api.calculator.v1.CalculateAnnualSalaryRequest:
+            type: object
+            properties:
+                cityCode:
+                    type: string
+                monthlySalary:
+                    type: number
+                    format: float
+                yearEndBonus:
+                    type: number
+                    format: float
+                housingFundRate:
+                    type: number
+                    description: 公积金和年金
+                    format: float
+                supplementaryFundRate:
+                    type: number
+                    format: float
+                annuityRate:
+                    type: number
+                    format: float
+                childrenEducation:
+                    type: number
+                    description: 专项附加扣除（每月固定）
+                    format: float
+                continuingEducation:
+                    type: number
+                    format: float
+                housingLoanInterest:
+                    type: number
+                    format: float
+                housingRent:
+                    type: number
+                    format: float
+                elderlyCare:
+                    type: number
+                    format: float
+                customPensionPersonalRate:
+                    type: number
+                    description: 自定义税率
+                    format: float
+                customPensionCompanyRate:
+                    type: number
+                    format: float
+                customMedicalPersonalRate:
+                    type: number
+                    format: float
+                customMedicalCompanyRate:
+                    type: number
+                    format: float
+                customUnemploymentPersonalRate:
+                    type: number
+                    format: float
+                customUnemploymentCompanyRate:
+                    type: number
+                    format: float
+                customInjuryCompanyRate:
+                    type: number
+                    format: float
+                customMaternityCompanyRate:
+                    type: number
+                    format: float
+                yearEndBonusDistribution:
+                    type: object
+                    additionalProperties:
+                        type: number
+                        format: float
+                    description: 年终奖分布信息
+                yearEndBonusMonth:
+                    type: integer
+                    format: int32
+            description: CalculateAnnualSalaryRequest 计算年度薪资请求
         api.calculator.v1.CalculateSalaryReply:
             type: object
             properties:
@@ -1321,9 +1647,6 @@ components:
                 otherIncome:
                     type: number
                     format: float
-                month:
-                    type: integer
-                    format: int32
                 housingFundRate:
                     type: number
                     format: float
@@ -1351,8 +1674,109 @@ components:
                 accumulatedTax:
                     type: number
                     format: float
+                childrenEducation:
+                    type: number
+                    description: 专项附加扣除
+                    format: float
+                continuingEducation:
+                    type: number
+                    format: float
+                seriousIllness:
+                    type: number
+                    format: float
+                housingLoanInterest:
+                    type: number
+                    format: float
+                housingRent:
+                    type: number
+                    format: float
+                elderlyCare:
+                    type: number
+                    format: float
+                customPensionPersonalRate:
+                    type: number
+                    description: 自定义税率（如果不传则使用城市默认税率）
+                    format: float
+                customPensionCompanyRate:
+                    type: number
+                    format: float
+                customMedicalPersonalRate:
+                    type: number
+                    format: float
+                customMedicalCompanyRate:
+                    type: number
+                    format: float
+                customUnemploymentPersonalRate:
+                    type: number
+                    format: float
+                customUnemploymentCompanyRate:
+                    type: number
+                    format: float
+                customInjuryCompanyRate:
+                    type: number
+                    format: float
+                customMaternityCompanyRate:
+                    type: number
+                    format: float
             description: CalculateSalaryRequest 计算薪资请求
         api.calculator.v1.CityRates:
+            type: object
+            properties:
+                id:
+                    type: string
+                cityCode:
+                    type: string
+                cityName:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                baseMin:
+                    type: number
+                    format: float
+                baseMax:
+                    type: number
+                    format: float
+                pensionPersonalRate:
+                    type: number
+                    format: float
+                pensionCompanyRate:
+                    type: number
+                    format: float
+                medicalPersonalRate:
+                    type: number
+                    format: float
+                medicalCompanyRate:
+                    type: number
+                    format: float
+                unemploymentPersonalRate:
+                    type: number
+                    format: float
+                unemploymentCompanyRate:
+                    type: number
+                    format: float
+                injuryCompanyRate:
+                    type: number
+                    format: float
+                maternityCompanyRate:
+                    type: number
+                    format: float
+                housingFundRateMin:
+                    type: number
+                    format: float
+                housingFundRateMax:
+                    type: number
+                    format: float
+            description: CityRates 城市费率
+        api.calculator.v1.CreateCityRateReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+            description: CreateCityRateReply 创建城市费率响应
+        api.calculator.v1.CreateCityRateRequest:
             type: object
             properties:
                 cityCode:
@@ -1398,7 +1822,59 @@ components:
                 housingFundRateMax:
                     type: number
                     format: float
-            description: CityRates 城市费率
+            description: CreateCityRateRequest 创建城市费率请求
+        api.calculator.v1.CreateTaxBracketReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+            description: CreateTaxBracketReply 创建个税阶梯配置响应
+        api.calculator.v1.CreateTaxBracketRequest:
+            type: object
+            properties:
+                category:
+                    type: string
+                subCategory:
+                    type: string
+                name:
+                    type: string
+                bracketOrder:
+                    type: integer
+                    format: int32
+                minIncome:
+                    type: number
+                    format: float
+                maxIncome:
+                    type: number
+                    format: float
+                taxRate:
+                    type: number
+                    format: float
+                quickDeduction:
+                    type: number
+                    format: float
+                description:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+            description: CreateTaxBracketRequest 创建个税阶梯配置请求
+        api.calculator.v1.DeleteCityRateReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: DeleteCityRateReply 删除城市费率响应
+        api.calculator.v1.DeleteTaxBracketReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: DeleteTaxBracketReply 删除个税阶梯配置响应
         api.calculator.v1.ExportYearDataReply:
             type: object
             properties:
@@ -1424,6 +1900,12 @@ components:
                 breakdown:
                     $ref: '#/components/schemas/api.calculator.v1.InsuranceBreakdown'
             description: GetInsuranceBreakdownReply 获取五险一金明细响应
+        api.calculator.v1.GetMenstrualConfigReply:
+            type: object
+            properties:
+                config:
+                    $ref: '#/components/schemas/api.calculator.v1.MenstrualConfig'
+            description: GetMenstrualConfigReply 获取经期预测配置响应
         api.calculator.v1.GetMultiYearComparisonReply:
             type: object
             properties:
@@ -1443,6 +1925,17 @@ components:
                     type: integer
                     format: int32
             description: GetSalaryRecordsReply 获取薪资记录响应
+        api.calculator.v1.GetTaxBracketsReply:
+            type: object
+            properties:
+                brackets:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.TaxBracket'
+                total:
+                    type: integer
+                    format: int32
+            description: GetTaxBracketsReply 获取个税阶梯配置响应
         api.calculator.v1.GetYearSummaryReply:
             type: object
             properties:
@@ -1533,6 +2026,47 @@ components:
                     type: number
                     format: float
             description: InsuranceDetail 保险详情
+        api.calculator.v1.ListAllCityRatesReply:
+            type: object
+            properties:
+                rates:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.CityRates'
+                total:
+                    type: integer
+                    format: int32
+            description: ListAllCityRatesReply 获取所有城市费率响应
+        api.calculator.v1.MenstrualConfig:
+            type: object
+            properties:
+                id:
+                    type: string
+                defaultPeriodLength:
+                    type: integer
+                    format: int32
+                defaultCycleLength:
+                    type: integer
+                    format: int32
+                fertileDaysBefore:
+                    type: integer
+                    format: int32
+                fertileDaysAfter:
+                    type: integer
+                    format: int32
+                safePeriodRatioBefore:
+                    type: integer
+                    format: int32
+                safePeriodRatioAfter:
+                    type: integer
+                    format: int32
+                description:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: MenstrualConfig 经期预测配置
         api.calculator.v1.MonthlyInsuranceBreakdown:
             type: object
             properties:
@@ -1601,6 +2135,19 @@ components:
                 yearEndBonusNet:
                     type: number
                     format: float
+                totalSpecialDeduction:
+                    type: number
+                    description: 专项附加扣除汇总
+                    format: float
+                accumulatedPersonalInsurance:
+                    allOf:
+                        - $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                    description: 累积值（从1月到当前月的累计）
+                accumulatedCompanyInsurance:
+                    $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
+                accumulatedIncome:
+                    type: number
+                    format: float
             description: SalaryDetail 薪资详情
         api.calculator.v1.SalaryRecord:
             type: object
@@ -1644,6 +2191,171 @@ components:
                 detail:
                     $ref: '#/components/schemas/api.calculator.v1.SalaryDetail'
             description: SaveSalaryRecordRequest 保存薪资记录请求
+        api.calculator.v1.TaxBracket:
+            type: object
+            properties:
+                id:
+                    type: string
+                category:
+                    type: string
+                subCategory:
+                    type: string
+                name:
+                    type: string
+                bracketOrder:
+                    type: integer
+                    format: int32
+                minIncome:
+                    type: number
+                    format: float
+                maxIncome:
+                    type: number
+                    format: float
+                taxRate:
+                    type: number
+                    format: float
+                quickDeduction:
+                    type: number
+                    format: float
+                description:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+            description: TaxBracket 个税阶梯配置
+        api.calculator.v1.UpdateCityRateReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: UpdateCityRateReply 更新城市费率响应
+        api.calculator.v1.UpdateCityRateRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                cityCode:
+                    type: string
+                cityName:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                baseMin:
+                    type: number
+                    format: float
+                baseMax:
+                    type: number
+                    format: float
+                pensionPersonalRate:
+                    type: number
+                    format: float
+                pensionCompanyRate:
+                    type: number
+                    format: float
+                medicalPersonalRate:
+                    type: number
+                    format: float
+                medicalCompanyRate:
+                    type: number
+                    format: float
+                unemploymentPersonalRate:
+                    type: number
+                    format: float
+                unemploymentCompanyRate:
+                    type: number
+                    format: float
+                injuryCompanyRate:
+                    type: number
+                    format: float
+                maternityCompanyRate:
+                    type: number
+                    format: float
+                housingFundRateMin:
+                    type: number
+                    format: float
+                housingFundRateMax:
+                    type: number
+                    format: float
+            description: UpdateCityRateRequest 更新城市费率请求
+        api.calculator.v1.UpdateMenstrualConfigReply:
+            type: object
+            properties:
+                message:
+                    type: string
+                config:
+                    $ref: '#/components/schemas/api.calculator.v1.MenstrualConfig'
+            description: UpdateMenstrualConfigReply 更新经期预测配置响应
+        api.calculator.v1.UpdateMenstrualConfigRequest:
+            type: object
+            properties:
+                defaultPeriodLength:
+                    type: integer
+                    format: int32
+                defaultCycleLength:
+                    type: integer
+                    format: int32
+                fertileDaysBefore:
+                    type: integer
+                    format: int32
+                fertileDaysAfter:
+                    type: integer
+                    format: int32
+                safePeriodRatioBefore:
+                    type: integer
+                    format: int32
+                safePeriodRatioAfter:
+                    type: integer
+                    format: int32
+                description:
+                    type: string
+            description: UpdateMenstrualConfigRequest 更新经期预测配置请求
+        api.calculator.v1.UpdateTaxBracketReply:
+            type: object
+            properties:
+                message:
+                    type: string
+            description: UpdateTaxBracketReply 更新个税阶梯配置响应
+        api.calculator.v1.UpdateTaxBracketRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                category:
+                    type: string
+                subCategory:
+                    type: string
+                name:
+                    type: string
+                bracketOrder:
+                    type: integer
+                    format: int32
+                minIncome:
+                    type: number
+                    format: float
+                maxIncome:
+                    type: number
+                    format: float
+                taxRate:
+                    type: number
+                    format: float
+                quickDeduction:
+                    type: number
+                    format: float
+                description:
+                    type: string
+                year:
+                    type: integer
+                    format: int32
+                status:
+                    type: string
+            description: UpdateTaxBracketRequest 更新个税阶梯配置请求
         api.calculator.v1.YearComparison:
             type: object
             properties:
@@ -1848,6 +2560,21 @@ components:
                 groupType:
                     type: string
             description: CreateShareGroupRequest 创建共享组请求
+        api.sync.v1.DailyStatus:
+            type: object
+            properties:
+                date:
+                    type: string
+                canRecordStart:
+                    type: boolean
+                canRecordEnd:
+                    type: boolean
+                activeRecordId:
+                    type: string
+                phase:
+                    type: integer
+                    format: enum
+            description: DailyStatus 每日状态
         api.sync.v1.GetMenstrualRecordsReply:
             type: object
             properties:
@@ -1858,6 +2585,10 @@ components:
                 totalCount:
                     type: integer
                     format: int32
+                dailyStatus:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.sync.v1.DailyStatus'
             description: GetMenstrualRecordsReply 获取月经记录响应
         api.sync.v1.GetShareGroupMembersReply:
             type: object

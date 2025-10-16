@@ -13,9 +13,11 @@ import (
 
 // 错误定义
 var (
-	ErrCityRatesNotFound = errors.New("city insurance rates not found")
-	ErrInvalidYear       = errors.New("invalid year")
-	ErrInvalidSalaryData = errors.New("invalid salary data")
+	ErrCityRatesNotFound       = errors.New("city insurance rates not found")
+	ErrInvalidYear             = errors.New("invalid year")
+	ErrInvalidSalaryData       = errors.New("invalid salary data")
+	ErrTaxBracketNotFound      = errors.New("tax bracket not found")
+	ErrMenstrualConfigNotFound = errors.New("menstrual config not found")
 )
 
 // SalaryRecord 薪资记录领域模型
@@ -140,6 +142,60 @@ type InsuranceDetail struct {
 	Total            float64
 }
 
+// CityRates 城市税率领域模型
+type CityRates struct {
+	ID                       int64
+	CityCode                 string
+	CityName                 string
+	Year                     int
+	BaseMin                  float64
+	BaseMax                  float64
+	PensionPersonalRate      float64
+	PensionCompanyRate       float64
+	MedicalPersonalRate      float64
+	MedicalCompanyRate       float64
+	UnemploymentPersonalRate float64
+	UnemploymentCompanyRate  float64
+	InjuryCompanyRate        float64
+	MaternityCompanyRate     float64
+	HousingFundRateMin       float64
+	HousingFundRateMax       float64
+	CreatedAt                time.Time
+	UpdatedAt                time.Time
+}
+
+// TaxBracket 个税阶梯配置领域模型
+type TaxBracket struct {
+	ID             int64
+	Category       string     // 大类（如：tax_calculation）
+	SubCategory    string     // 小类（如：personal_income_tax）
+	Name           string     // 阶梯名称
+	BracketOrder   int        // 阶梯序号
+	MinIncome      float64    // 最低收入
+	MaxIncome      float64    // 最高收入（-1表示无上限）
+	TaxRate        float64    // 税率
+	QuickDeduction float64    // 速算扣除数
+	Description    *string    // 说明（可选）
+	Year           int        // 适用年份
+	Status         *string    // 状态（active/inactive）
+	CreatedAt      time.Time  // 创建时间
+	UpdatedAt      time.Time  // 更新时间
+}
+
+// MenstrualConfig 经期预测配置领域模型
+type MenstrualConfig struct {
+	ID                    int64      // 配置ID
+	DefaultPeriodLength   int32      // 默认经期长度（天）
+	DefaultCycleLength    int32      // 默认周期长度（天）
+	FertileDaysBefore     int32      // 排卵日前的易孕期天数
+	FertileDaysAfter      int32      // 排卵日后的易孕期天数
+	SafePeriodRatioBefore int32      // 前安全期占比（百分比）
+	SafePeriodRatioAfter  int32      // 后安全期占比（百分比）
+	Description           string     // 配置说明
+	CreatedAt             time.Time  // 创建时间
+	UpdatedAt             time.Time  // 更新时间
+}
+
 // SalaryRecordRepo 薪资记录仓库接口
 type SalaryRecordRepo interface {
 	// 薪资记录管理
@@ -152,6 +208,25 @@ type SalaryRecordRepo interface {
 	// 城市费率管理
 	GetCityRates(ctx context.Context, cityCode string, year int) (*algorithm.InsuranceRates, error)
 	ListCities(ctx context.Context) ([]string, error)
+	ListAllCityRates(ctx context.Context, year int) ([]*algorithm.InsuranceRates, error)
+	ListAllCityRatesWithID(ctx context.Context, year int) ([]*CityRates, error) // 返回带ID的完整数据，用于管理
+	
+	// 城市税率CRUD
+	CreateCityRate(ctx context.Context, cityRate *CityRates) (int64, error)
+	UpdateCityRate(ctx context.Context, cityRate *CityRates) error
+	DeleteCityRate(ctx context.Context, id int64) error
+	GetCityRateByID(ctx context.Context, id int64) (*CityRates, error)
+	
+	// 个税阶梯配置CRUD
+	GetTaxBrackets(ctx context.Context, category, subCategory *string, year *int32, status *string) ([]*TaxBracket, error)
+	CreateTaxBracket(ctx context.Context, bracket *TaxBracket) (int64, error)
+	UpdateTaxBracket(ctx context.Context, bracket *TaxBracket) error
+	DeleteTaxBracket(ctx context.Context, id int64) error
+	GetTaxBracketByID(ctx context.Context, id int64) (*TaxBracket, error)
+	
+	// 经期预测配置管理
+	GetMenstrualConfig(ctx context.Context) (*MenstrualConfig, error)
+	UpdateMenstrualConfig(ctx context.Context, config *MenstrualConfig) error
 }
 
 // SalaryUsecase 薪资计算用例
@@ -272,6 +347,38 @@ func (uc *SalaryUsecase) GetCityRates(ctx context.Context, cityCode string, year
 	return rates, nil
 }
 
+// ListAllCityRates 获取所有城市费率列表
+func (uc *SalaryUsecase) ListAllCityRates(ctx context.Context, year *int) ([]*algorithm.InsuranceRates, error) {
+	currentYear := time.Now().Year()
+	if year == nil {
+		year = &currentYear
+	}
+	
+	rates, err := uc.repo.ListAllCityRates(ctx, *year)
+	if err != nil {
+		uc.log.Errorf("list all city rates error: %v", err)
+		return nil, err
+	}
+	
+	return rates, nil
+}
+
+// ListAllCityRatesWithID 获取所有城市费率列表（带ID，用于管理）
+func (uc *SalaryUsecase) ListAllCityRatesWithID(ctx context.Context, year *int) ([]*CityRates, error) {
+	currentYear := time.Now().Year()
+	if year == nil {
+		year = &currentYear
+	}
+	
+	rates, err := uc.repo.ListAllCityRatesWithID(ctx, *year)
+	if err != nil {
+		uc.log.Errorf("list all city rates with id error: %v", err)
+		return nil, err
+	}
+	
+	return rates, nil
+}
+
 // GetYearSummary 获取年度汇总
 func (uc *SalaryUsecase) GetYearSummary(ctx context.Context, userID int64, year int) (*YearSummary, error) {
 	if year < 2020 || year > 2100 {
@@ -375,4 +482,143 @@ func (uc *SalaryUsecase) GenerateExportData(ctx context.Context, userID int64, y
 
 func (uc *SalaryUsecase) generateExportFileName(userID int64, year int) string {
 	return fmt.Sprintf("salary_report_%d_%d.xlsx", userID, year)
+}
+
+// CityRates CRUD 业务方法
+
+// CreateCityRate 创建城市税率
+func (uc *SalaryUsecase) CreateCityRate(ctx context.Context, cityRate *CityRates) (int64, error) {
+	// 验证数据
+	if cityRate.CityCode == "" || cityRate.CityName == "" {
+		return 0, errors.New("city code and name are required")
+	}
+	if cityRate.Year < 2020 || cityRate.Year > 2100 {
+		return 0, ErrInvalidYear
+	}
+	
+	// 设置创建时间
+	now := time.Now()
+	cityRate.CreatedAt = now
+	cityRate.UpdatedAt = now
+	
+	return uc.repo.CreateCityRate(ctx, cityRate)
+}
+
+// UpdateCityRate 更新城市税率
+func (uc *SalaryUsecase) UpdateCityRate(ctx context.Context, cityRate *CityRates) error {
+	// 验证数据
+	if cityRate.ID <= 0 {
+		return errors.New("invalid city rate ID")
+	}
+	if cityRate.CityCode == "" || cityRate.CityName == "" {
+		return errors.New("city code and name are required")
+	}
+	if cityRate.Year < 2020 || cityRate.Year > 2100 {
+		return ErrInvalidYear
+	}
+	
+	// 设置更新时间
+	cityRate.UpdatedAt = time.Now()
+	
+	return uc.repo.UpdateCityRate(ctx, cityRate)
+}
+
+// DeleteCityRate 删除城市税率
+func (uc *SalaryUsecase) DeleteCityRate(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return errors.New("invalid city rate ID")
+	}
+	
+	return uc.repo.DeleteCityRate(ctx, id)
+}
+
+// TaxBracket CRUD 业务方法
+
+// GetTaxBrackets 获取个税阶梯配置
+func (uc *SalaryUsecase) GetTaxBrackets(ctx context.Context, category, subCategory *string, year *int32, status *string) ([]*TaxBracket, error) {
+	return uc.repo.GetTaxBrackets(ctx, category, subCategory, year, status)
+}
+
+// CreateTaxBracket 创建个税阶梯配置
+func (uc *SalaryUsecase) CreateTaxBracket(ctx context.Context, bracket *TaxBracket) (int64, error) {
+	// 验证数据
+	if bracket.Category == "" || bracket.SubCategory == "" || bracket.Name == "" {
+		return 0, errors.New("category, sub_category and name are required")
+	}
+	if bracket.Year < 2020 || bracket.Year > 2100 {
+		return 0, ErrInvalidYear
+	}
+	
+	// 设置创建时间
+	now := time.Now()
+	bracket.CreatedAt = now
+	bracket.UpdatedAt = now
+	
+	// 设置默认状态
+	if bracket.Status == nil {
+		defaultStatus := "active"
+		bracket.Status = &defaultStatus
+	}
+	
+	return uc.repo.CreateTaxBracket(ctx, bracket)
+}
+
+// UpdateTaxBracket 更新个税阶梯配置
+func (uc *SalaryUsecase) UpdateTaxBracket(ctx context.Context, bracket *TaxBracket) error {
+	// 验证数据
+	if bracket.ID <= 0 {
+		return errors.New("invalid tax bracket ID")
+	}
+	if bracket.Category == "" || bracket.SubCategory == "" || bracket.Name == "" {
+		return errors.New("category, sub_category and name are required")
+	}
+	if bracket.Year < 2020 || bracket.Year > 2100 {
+		return ErrInvalidYear
+	}
+	
+	// 设置更新时间
+	bracket.UpdatedAt = time.Now()
+	
+	return uc.repo.UpdateTaxBracket(ctx, bracket)
+}
+
+// DeleteTaxBracket 删除个税阶梯配置
+func (uc *SalaryUsecase) DeleteTaxBracket(ctx context.Context, id int64) error {
+	if id <= 0 {
+		return errors.New("invalid tax bracket ID")
+	}
+	
+	return uc.repo.DeleteTaxBracket(ctx, id)
+}
+
+// ==================== 经期预测配置相关 ====================
+
+// GetMenstrualConfig 获取经期预测配置
+func (uc *SalaryUsecase) GetMenstrualConfig(ctx context.Context) (*MenstrualConfig, error) {
+	return uc.repo.GetMenstrualConfig(ctx)
+}
+
+// UpdateMenstrualConfig 更新经期预测配置
+func (uc *SalaryUsecase) UpdateMenstrualConfig(ctx context.Context, config *MenstrualConfig) error {
+	// 验证数据
+	if config.DefaultPeriodLength <= 0 || config.DefaultPeriodLength > 15 {
+		return errors.New("default period length must be between 1 and 15 days")
+	}
+	if config.DefaultCycleLength < 21 || config.DefaultCycleLength > 45 {
+		return errors.New("default cycle length must be between 21 and 45 days")
+	}
+	if config.FertileDaysBefore < 0 || config.FertileDaysBefore > 10 {
+		return errors.New("fertile days before must be between 0 and 10")
+	}
+	if config.FertileDaysAfter < 0 || config.FertileDaysAfter > 5 {
+		return errors.New("fertile days after must be between 0 and 5")
+	}
+	if config.SafePeriodRatioBefore+config.SafePeriodRatioAfter != 100 {
+		return errors.New("safe period ratios must sum to 100")
+	}
+	
+	// 设置更新时间
+	config.UpdatedAt = time.Now()
+	
+	return uc.repo.UpdateMenstrualConfig(ctx, config)
 }

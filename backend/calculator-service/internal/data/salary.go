@@ -2,7 +2,9 @@ package data
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"sort"
 	"time"
 
 	"calculator-service/internal/biz"
@@ -104,6 +106,69 @@ type CityInsuranceRate struct {
 // TableName 表名
 func (CityInsuranceRate) TableName() string {
 	return "city_insurance_rates"
+}
+
+// Config 统一配置表模型
+type Config struct {
+	ID         int64          `gorm:"primaryKey;autoIncrement" json:"id"`
+	Category   string         `gorm:"type:varchar(50);not null;index:idx_category_calculator" json:"category"`
+	Calculator string         `gorm:"type:varchar(50);not null;index:idx_category_calculator" json:"calculator"`
+	ConfigData json.RawMessage `gorm:"type:jsonb;not null;column:config_data" json:"config_data"`
+	CreateTime time.Time      `gorm:"type:timestamp with time zone;default:CURRENT_TIMESTAMP;column:create_time" json:"create_time"`
+	UpdateTime time.Time      `gorm:"type:timestamp with time zone;default:CURRENT_TIMESTAMP;column:update_time" json:"update_time"`
+	DeleteAt   *time.Time     `gorm:"type:timestamp with time zone;index;column:delete_at" json:"delete_at,omitempty"`
+}
+
+// TableName 表名
+func (Config) TableName() string {
+	return "config"
+}
+
+// CityRateConfig 城市税率配置结构（存储在config_data中）
+type CityRateConfig struct {
+	ID                       int64   `json:"id"`
+	CityCode                 string  `json:"city_code"`
+	CityName                 string  `json:"city_name"`
+	Year                     int     `json:"year"`
+	BaseMin                  float64 `json:"base_min"`
+	BaseMax                  float64 `json:"base_max"`
+	PensionPersonalRate      float64 `json:"pension_personal_rate"`
+	PensionCompanyRate       float64 `json:"pension_company_rate"`
+	MedicalPersonalRate      float64 `json:"medical_personal_rate"`
+	MedicalCompanyRate       float64 `json:"medical_company_rate"`
+	UnemploymentPersonalRate float64 `json:"unemployment_personal_rate"`
+	UnemploymentCompanyRate  float64 `json:"unemployment_company_rate"`
+	InjuryCompanyRate        float64 `json:"injury_company_rate"`
+	MaternityCompanyRate     float64 `json:"maternity_company_rate"`
+	HousingFundRateMin       float64 `json:"housing_fund_rate_min"`
+	HousingFundRateMax       float64 `json:"housing_fund_rate_max"`
+}
+
+// TaxBracketConfig 个税阶梯配置结构（存储在config_data中）
+type TaxBracketConfig struct {
+	ID             int64   `json:"id"`
+	Category       string  `json:"category"`
+	SubCategory    string  `json:"sub_category"`
+	Name           string  `json:"name"`
+	BracketOrder   int     `json:"bracket_order"`
+	MinIncome      float64 `json:"min_income"`
+	MaxIncome      float64 `json:"max_income"`
+	TaxRate        float64 `json:"tax_rate"`
+	QuickDeduction float64 `json:"quick_deduction"`
+	Description    *string `json:"description,omitempty"`
+	Year           int     `json:"year"`
+	Status         *string `json:"status,omitempty"`
+}
+
+// MenstrualConfigData 经期预测配置结构（存储在config_data中）
+type MenstrualConfigData struct {
+	DefaultPeriodLength    int32  `json:"default_period_length"`     // 默认经期长度（天）
+	DefaultCycleLength     int32  `json:"default_cycle_length"`      // 默认周期长度（天）
+	FertileDaysBefore      int32  `json:"fertile_days_before"`       // 排卵日前的易孕期天数
+	FertileDaysAfter       int32  `json:"fertile_days_after"`        // 排卵日后的易孕期天数
+	SafePeriodRatioBefore  int32  `json:"safe_period_ratio_before"`  // 前安全期占比（百分比）
+	SafePeriodRatioAfter   int32  `json:"safe_period_ratio_after"`   // 后安全期占比（百分比）
+	Description            string `json:"description"`               // 配置说明
 }
 
 // salaryRecordRepo 薪资记录仓库
@@ -262,48 +327,202 @@ func (r *salaryRecordRepo) GetYearSummary(ctx context.Context, userID int64, yea
 	return summary, nil
 }
 
-// GetCityRates 获取城市费率
+// GetCityRates 获取城市费率（从config表读取）
 func (r *salaryRecordRepo) GetCityRates(ctx context.Context, cityCode string, year int) (*algorithm.InsuranceRates, error) {
-	var po CityInsuranceRate
+	// 从config表查询城市费率配置
+	var configs []Config
 	if err := r.data.DB(ctx).
-		Where("city_code = ? AND year = ?", cityCode, year).
-		First(&po).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, biz.ErrCityRatesNotFound
-		}
+		Where("category = ? AND calculator = ? AND delete_at IS NULL", 
+			"insurance_calculation", "city_rates").
+		Find(&configs).Error; err != nil {
+		r.log.Errorf("get city rates from config error: %v", err)
 		return nil, err
 	}
 	
-	return &algorithm.InsuranceRates{
-		CityCode:                 po.CityCode,
-		CityName:                 po.CityName,
-		Year:                     po.Year,
-		BaseMin:                  po.BaseMin,
-		BaseMax:                  po.BaseMax,
-		PensionPersonalRate:      po.PensionPersonalRate,
-		PensionCompanyRate:       po.PensionCompanyRate,
-		MedicalPersonalRate:      po.MedicalPersonalRate,
-		MedicalCompanyRate:       po.MedicalCompanyRate,
-		UnemploymentPersonalRate: po.UnemploymentPersonalRate,
-		UnemploymentCompanyRate:  po.UnemploymentCompanyRate,
-		InjuryCompanyRate:        po.InjuryCompanyRate,
-		MaternityCompanyRate:     0, // 数据库表中不存在此字段，设置为0
-		HousingFundRateMin:       po.HousingFundRateMin,
-		HousingFundRateMax:       po.HousingFundRateMax,
-	}, nil
+	// 解析配置并查找匹配的城市费率
+	for _, config := range configs {
+		var configData CityRateConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			r.log.Errorf("unmarshal city rate config error: %v", err)
+			continue
+		}
+		
+		// 检查城市代码和年份是否匹配
+		if configData.CityCode == cityCode && configData.Year == year {
+			return &algorithm.InsuranceRates{
+				CityCode:                 configData.CityCode,
+				CityName:                 configData.CityName,
+				Year:                     configData.Year,
+				BaseMin:                  configData.BaseMin,
+				BaseMax:                  configData.BaseMax,
+				PensionPersonalRate:      configData.PensionPersonalRate,
+				PensionCompanyRate:       configData.PensionCompanyRate,
+				MedicalPersonalRate:      configData.MedicalPersonalRate,
+				MedicalCompanyRate:       configData.MedicalCompanyRate,
+				UnemploymentPersonalRate: configData.UnemploymentPersonalRate,
+				UnemploymentCompanyRate:  configData.UnemploymentCompanyRate,
+				InjuryCompanyRate:        configData.InjuryCompanyRate,
+				MaternityCompanyRate:     configData.MaternityCompanyRate,
+				HousingFundRateMin:       configData.HousingFundRateMin,
+				HousingFundRateMax:       configData.HousingFundRateMax,
+			}, nil
+		}
+	}
+	
+	// 如果找不到指定城市的费率，尝试获取默认费率
+	for _, config := range configs {
+		var configData CityRateConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			continue
+		}
+		
+		if configData.CityCode == "default" && configData.Year == year {
+			return &algorithm.InsuranceRates{
+				CityCode:                 configData.CityCode,
+				CityName:                 configData.CityName,
+				Year:                     configData.Year,
+				BaseMin:                  configData.BaseMin,
+				BaseMax:                  configData.BaseMax,
+				PensionPersonalRate:      configData.PensionPersonalRate,
+				PensionCompanyRate:       configData.PensionCompanyRate,
+				MedicalPersonalRate:      configData.MedicalPersonalRate,
+				MedicalCompanyRate:       configData.MedicalCompanyRate,
+				UnemploymentPersonalRate: configData.UnemploymentPersonalRate,
+				UnemploymentCompanyRate:  configData.UnemploymentCompanyRate,
+				InjuryCompanyRate:        configData.InjuryCompanyRate,
+				MaternityCompanyRate:     configData.MaternityCompanyRate,
+				HousingFundRateMin:       configData.HousingFundRateMin,
+				HousingFundRateMax:       configData.HousingFundRateMax,
+			}, nil
+		}
+	}
+	
+	return nil, biz.ErrCityRatesNotFound
 }
 
-// ListCities 获取城市列表
+// ListCities 获取城市列表（从config表读取）
 func (r *salaryRecordRepo) ListCities(ctx context.Context) ([]string, error) {
-	var cities []string
+	// 从config表查询城市费率配置
+	var configs []Config
 	if err := r.data.DB(ctx).
-		Model(&CityInsuranceRate{}).
-		Distinct("city_code").
-		Pluck("city_code", &cities).Error; err != nil {
+		Where("category = ? AND calculator = ? AND delete_at IS NULL", 
+			"insurance_calculation", "city_rates").
+		Find(&configs).Error; err != nil {
 		return nil, err
+	}
+	
+	// 解析配置并提取城市代码（去重）
+	citySet := make(map[string]bool)
+	for _, config := range configs {
+		var configData CityRateConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			r.log.Errorf("unmarshal city rate config error: %v", err)
+			continue
+		}
+		citySet[configData.CityCode] = true
+	}
+	
+	cities := make([]string, 0, len(citySet))
+	for city := range citySet {
+		cities = append(cities, city)
 	}
 	
 	return cities, nil
+}
+
+// ListAllCityRates 获取所有城市费率（从config表读取）
+func (r *salaryRecordRepo) ListAllCityRates(ctx context.Context, year int) ([]*algorithm.InsuranceRates, error) {
+	// 从config表查询城市费率配置
+	var configs []Config
+	if err := r.data.DB(ctx).
+		Where("category = ? AND calculator = ? AND delete_at IS NULL", 
+			"insurance_calculation", "city_rates").
+		Order("id ASC").
+		Find(&configs).Error; err != nil {
+		return nil, err
+	}
+	
+	// 解析配置并过滤指定年份的数据
+	rates := make([]*algorithm.InsuranceRates, 0)
+	for _, config := range configs {
+		var configData CityRateConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			r.log.Errorf("unmarshal city rate config error: %v", err)
+			continue
+		}
+		
+		// 只返回指定年份的数据
+		if configData.Year == year {
+			rates = append(rates, &algorithm.InsuranceRates{
+				CityCode:                 configData.CityCode,
+				CityName:                 configData.CityName,
+				Year:                     configData.Year,
+				BaseMin:                  configData.BaseMin,
+				BaseMax:                  configData.BaseMax,
+				PensionPersonalRate:      configData.PensionPersonalRate,
+				PensionCompanyRate:       configData.PensionCompanyRate,
+				MedicalPersonalRate:      configData.MedicalPersonalRate,
+				MedicalCompanyRate:       configData.MedicalCompanyRate,
+				UnemploymentPersonalRate: configData.UnemploymentPersonalRate,
+				UnemploymentCompanyRate:  configData.UnemploymentCompanyRate,
+				InjuryCompanyRate:        configData.InjuryCompanyRate,
+				MaternityCompanyRate:     configData.MaternityCompanyRate,
+				HousingFundRateMin:       configData.HousingFundRateMin,
+				HousingFundRateMax:       configData.HousingFundRateMax,
+			})
+		}
+	}
+	
+	return rates, nil
+}
+
+// ListAllCityRatesWithID 获取所有城市费率（带ID，用于管理）
+func (r *salaryRecordRepo) ListAllCityRatesWithID(ctx context.Context, year int) ([]*biz.CityRates, error) {
+	// 从config表查询城市费率配置
+	var configs []Config
+	if err := r.data.DB(ctx).
+		Where("category = ? AND calculator = ? AND delete_at IS NULL", 
+			"insurance_calculation", "city_rates").
+		Order("id ASC").
+		Find(&configs).Error; err != nil {
+		return nil, err
+	}
+	
+	// 解析配置并过滤指定年份的数据
+	rates := make([]*biz.CityRates, 0)
+	for _, config := range configs {
+		var configData CityRateConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			r.log.Errorf("unmarshal city rate config error: %v", err)
+			continue
+		}
+		
+		// 只返回指定年份的数据
+		if configData.Year == year {
+			rates = append(rates, &biz.CityRates{
+				ID:                       config.ID,
+				CityCode:                 configData.CityCode,
+				CityName:                 configData.CityName,
+				Year:                     configData.Year,
+				BaseMin:                  configData.BaseMin,
+				BaseMax:                  configData.BaseMax,
+				PensionPersonalRate:      configData.PensionPersonalRate,
+				PensionCompanyRate:       configData.PensionCompanyRate,
+				MedicalPersonalRate:      configData.MedicalPersonalRate,
+				MedicalCompanyRate:       configData.MedicalCompanyRate,
+				UnemploymentPersonalRate: configData.UnemploymentPersonalRate,
+				UnemploymentCompanyRate:  configData.UnemploymentCompanyRate,
+				InjuryCompanyRate:        configData.InjuryCompanyRate,
+				MaternityCompanyRate:     configData.MaternityCompanyRate,
+				HousingFundRateMin:       configData.HousingFundRateMin,
+				HousingFundRateMax:       configData.HousingFundRateMax,
+				CreatedAt:                config.CreateTime,
+				UpdatedAt:                config.UpdateTime,
+			})
+		}
+	}
+	
+	return rates, nil
 }
 
 // GetInsuranceBreakdown 获取五险一金明细
@@ -431,4 +650,474 @@ func (r *salaryRecordRepo) toDomainList(pos []SalaryRecord) []*biz.SalaryRecord 
 		result = append(result, r.toDomain(&pos[i]))
 	}
 	return result
+}
+
+// CityRates CRUD 数据层实现
+
+// CreateCityRate 创建城市税率
+func (r *salaryRecordRepo) CreateCityRate(ctx context.Context, cityRate *biz.CityRates) (int64, error) {
+	// 将城市税率数据序列化为JSON
+	configData := CityRateConfig{
+		ID:                       cityRate.ID,
+		CityCode:                 cityRate.CityCode,
+		CityName:                 cityRate.CityName,
+		Year:                     cityRate.Year,
+		BaseMin:                  cityRate.BaseMin,
+		BaseMax:                  cityRate.BaseMax,
+		PensionPersonalRate:      cityRate.PensionPersonalRate,
+		PensionCompanyRate:       cityRate.PensionCompanyRate,
+		MedicalPersonalRate:      cityRate.MedicalPersonalRate,
+		MedicalCompanyRate:       cityRate.MedicalCompanyRate,
+		UnemploymentPersonalRate: cityRate.UnemploymentPersonalRate,
+		UnemploymentCompanyRate:  cityRate.UnemploymentCompanyRate,
+		InjuryCompanyRate:        cityRate.InjuryCompanyRate,
+		MaternityCompanyRate:     cityRate.MaternityCompanyRate,
+		HousingFundRateMin:       cityRate.HousingFundRateMin,
+		HousingFundRateMax:       cityRate.HousingFundRateMax,
+	}
+	
+	configDataBytes, err := json.Marshal(configData)
+	if err != nil {
+		r.log.Errorf("marshal city rate config error: %v", err)
+		return 0, err
+	}
+	
+	// 创建配置记录
+	config := &Config{
+		Category:   "insurance_calculation",
+		Calculator: "city_rates",
+		ConfigData: configDataBytes,
+		CreateTime: time.Now(),
+		UpdateTime: time.Now(),
+	}
+	
+	if err := r.data.DB(ctx).Create(config).Error; err != nil {
+		r.log.Errorf("create city rate config error: %v", err)
+		return 0, err
+	}
+	
+	// 更新配置数据中的ID
+	configData.ID = config.ID
+	configDataBytes, _ = json.Marshal(configData)
+	config.ConfigData = configDataBytes
+	if err := r.data.DB(ctx).Save(config).Error; err != nil {
+		r.log.Errorf("update city rate config id error: %v", err)
+		return 0, err
+	}
+	
+	return config.ID, nil
+}
+
+// UpdateCityRate 更新城市税率
+func (r *salaryRecordRepo) UpdateCityRate(ctx context.Context, cityRate *biz.CityRates) error {
+	// 查找配置记录
+	var config Config
+	if err := r.data.DB(ctx).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			cityRate.ID, "insurance_calculation", "city_rates").
+		First(&config).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return biz.ErrCityRatesNotFound
+		}
+		return err
+	}
+	
+	// 更新配置数据
+	configData := CityRateConfig{
+		ID:                       cityRate.ID,
+		CityCode:                 cityRate.CityCode,
+		CityName:                 cityRate.CityName,
+		Year:                     cityRate.Year,
+		BaseMin:                  cityRate.BaseMin,
+		BaseMax:                  cityRate.BaseMax,
+		PensionPersonalRate:      cityRate.PensionPersonalRate,
+		PensionCompanyRate:       cityRate.PensionCompanyRate,
+		MedicalPersonalRate:      cityRate.MedicalPersonalRate,
+		MedicalCompanyRate:       cityRate.MedicalCompanyRate,
+		UnemploymentPersonalRate: cityRate.UnemploymentPersonalRate,
+		UnemploymentCompanyRate:  cityRate.UnemploymentCompanyRate,
+		InjuryCompanyRate:        cityRate.InjuryCompanyRate,
+		MaternityCompanyRate:     cityRate.MaternityCompanyRate,
+		HousingFundRateMin:       cityRate.HousingFundRateMin,
+		HousingFundRateMax:       cityRate.HousingFundRateMax,
+	}
+	
+	configDataBytes, err := json.Marshal(configData)
+	if err != nil {
+		r.log.Errorf("marshal city rate config error: %v", err)
+		return err
+	}
+	
+	config.ConfigData = configDataBytes
+	config.UpdateTime = time.Now()
+	
+	if err := r.data.DB(ctx).Save(&config).Error; err != nil {
+		r.log.Errorf("update city rate config error: %v", err)
+		return err
+	}
+	
+	return nil
+}
+
+// DeleteCityRate 删除城市税率（软删除）
+func (r *salaryRecordRepo) DeleteCityRate(ctx context.Context, id int64) error {
+	now := time.Now()
+	result := r.data.DB(ctx).
+		Model(&Config{}).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			id, "insurance_calculation", "city_rates").
+		Update("delete_at", &now)
+	
+	if result.Error != nil {
+		r.log.Errorf("delete city rate config error: %v", result.Error)
+		return result.Error
+	}
+	
+	if result.RowsAffected == 0 {
+		return biz.ErrCityRatesNotFound
+	}
+	
+	return nil
+}
+
+// GetCityRateByID 根据ID获取城市税率
+func (r *salaryRecordRepo) GetCityRateByID(ctx context.Context, id int64) (*biz.CityRates, error) {
+	var config Config
+	if err := r.data.DB(ctx).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			id, "insurance_calculation", "city_rates").
+		First(&config).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, biz.ErrCityRatesNotFound
+		}
+		return nil, err
+	}
+	
+	// 解析配置数据
+	var configData CityRateConfig
+	if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+		r.log.Errorf("unmarshal city rate config error: %v", err)
+		return nil, err
+	}
+	
+	return &biz.CityRates{
+		ID:                       config.ID,
+		CityCode:                 configData.CityCode,
+		CityName:                 configData.CityName,
+		Year:                     configData.Year,
+		BaseMin:                  configData.BaseMin,
+		BaseMax:                  configData.BaseMax,
+		PensionPersonalRate:      configData.PensionPersonalRate,
+		PensionCompanyRate:       configData.PensionCompanyRate,
+		MedicalPersonalRate:      configData.MedicalPersonalRate,
+		MedicalCompanyRate:       configData.MedicalCompanyRate,
+		UnemploymentPersonalRate: configData.UnemploymentPersonalRate,
+		UnemploymentCompanyRate:  configData.UnemploymentCompanyRate,
+		InjuryCompanyRate:        configData.InjuryCompanyRate,
+		MaternityCompanyRate:     configData.MaternityCompanyRate,
+		HousingFundRateMin:       configData.HousingFundRateMin,
+		HousingFundRateMax:       configData.HousingFundRateMax,
+		CreatedAt:                config.CreateTime,
+		UpdatedAt:                config.UpdateTime,
+	}, nil
+}
+
+// TaxBracket CRUD 数据层实现
+
+// GetTaxBrackets 获取个税阶梯配置
+func (r *salaryRecordRepo) GetTaxBrackets(ctx context.Context, category, subCategory *string, year *int32, status *string) ([]*biz.TaxBracket, error) {
+	// 查询配置记录
+	query := r.data.DB(ctx).
+		Where("category = ? AND calculator = ? AND delete_at IS NULL", 
+			"tax_calculation", "personal_income_tax")
+	
+	var configs []Config
+	if err := query.Order("id ASC").Find(&configs).Error; err != nil {
+		r.log.Errorf("get tax brackets error: %v", err)
+		return nil, err
+	}
+	
+	// 解析配置数据并过滤
+	brackets := make([]*biz.TaxBracket, 0)
+	for _, config := range configs {
+		var configData TaxBracketConfig
+		if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+			r.log.Errorf("unmarshal tax bracket config error: %v", err)
+			continue
+		}
+		
+		// 应用过滤条件
+		if category != nil && configData.Category != *category {
+			continue
+		}
+		if subCategory != nil && configData.SubCategory != *subCategory {
+			continue
+		}
+		if year != nil && configData.Year != int(*year) {
+			continue
+		}
+		if status != nil && (configData.Status == nil || *configData.Status != *status) {
+			continue
+		}
+		
+		brackets = append(brackets, &biz.TaxBracket{
+			ID:             config.ID,
+			Category:       configData.Category,
+			SubCategory:    configData.SubCategory,
+			Name:           configData.Name,
+			BracketOrder:   configData.BracketOrder,
+			MinIncome:      configData.MinIncome,
+			MaxIncome:      configData.MaxIncome,
+			TaxRate:        configData.TaxRate,
+			QuickDeduction: configData.QuickDeduction,
+			Description:    configData.Description,
+			Year:           configData.Year,
+			Status:         configData.Status,
+			CreatedAt:      config.CreateTime,
+			UpdatedAt:      config.UpdateTime,
+		})
+	}
+	
+	// 按照bracket_order排序
+	sort.Slice(brackets, func(i, j int) bool {
+		return brackets[i].BracketOrder < brackets[j].BracketOrder
+	})
+	
+	return brackets, nil
+}
+
+// CreateTaxBracket 创建个税阶梯配置
+func (r *salaryRecordRepo) CreateTaxBracket(ctx context.Context, bracket *biz.TaxBracket) (int64, error) {
+	// 将个税阶梯数据序列化为JSON
+	configData := TaxBracketConfig{
+		ID:             bracket.ID,
+		Category:       bracket.Category,
+		SubCategory:    bracket.SubCategory,
+		Name:           bracket.Name,
+		BracketOrder:   bracket.BracketOrder,
+		MinIncome:      bracket.MinIncome,
+		MaxIncome:      bracket.MaxIncome,
+		TaxRate:        bracket.TaxRate,
+		QuickDeduction: bracket.QuickDeduction,
+		Description:    bracket.Description,
+		Year:           bracket.Year,
+		Status:         bracket.Status,
+	}
+	
+	configDataBytes, err := json.Marshal(configData)
+	if err != nil {
+		r.log.Errorf("marshal tax bracket config error: %v", err)
+		return 0, err
+	}
+	
+	// 创建配置记录
+	config := &Config{
+		Category:   "tax_calculation",
+		Calculator: "personal_income_tax",
+		ConfigData: configDataBytes,
+		CreateTime: time.Now(),
+		UpdateTime: time.Now(),
+	}
+	
+	if err := r.data.DB(ctx).Create(config).Error; err != nil {
+		r.log.Errorf("create tax bracket config error: %v", err)
+		return 0, err
+	}
+	
+	// 更新配置数据中的ID
+	configData.ID = config.ID
+	configDataBytes, _ = json.Marshal(configData)
+	config.ConfigData = configDataBytes
+	if err := r.data.DB(ctx).Save(config).Error; err != nil {
+		r.log.Errorf("update tax bracket config id error: %v", err)
+		return 0, err
+	}
+	
+	return config.ID, nil
+}
+
+// UpdateTaxBracket 更新个税阶梯配置
+func (r *salaryRecordRepo) UpdateTaxBracket(ctx context.Context, bracket *biz.TaxBracket) error {
+	// 查找配置记录
+	var config Config
+	if err := r.data.DB(ctx).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			bracket.ID, "tax_calculation", "personal_income_tax").
+		First(&config).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return biz.ErrTaxBracketNotFound
+		}
+		return err
+	}
+	
+	// 更新配置数据
+	configData := TaxBracketConfig{
+		ID:             bracket.ID,
+		Category:       bracket.Category,
+		SubCategory:    bracket.SubCategory,
+		Name:           bracket.Name,
+		BracketOrder:   bracket.BracketOrder,
+		MinIncome:      bracket.MinIncome,
+		MaxIncome:      bracket.MaxIncome,
+		TaxRate:        bracket.TaxRate,
+		QuickDeduction: bracket.QuickDeduction,
+		Description:    bracket.Description,
+		Year:           bracket.Year,
+		Status:         bracket.Status,
+	}
+	
+	configDataBytes, err := json.Marshal(configData)
+	if err != nil {
+		r.log.Errorf("marshal tax bracket config error: %v", err)
+		return err
+	}
+	
+	config.ConfigData = configDataBytes
+	config.UpdateTime = time.Now()
+	
+	if err := r.data.DB(ctx).Save(&config).Error; err != nil {
+		r.log.Errorf("update tax bracket config error: %v", err)
+		return err
+	}
+	
+	return nil
+}
+
+// DeleteTaxBracket 删除个税阶梯配置（软删除）
+func (r *salaryRecordRepo) DeleteTaxBracket(ctx context.Context, id int64) error {
+	now := time.Now()
+	result := r.data.DB(ctx).
+		Model(&Config{}).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			id, "tax_calculation", "personal_income_tax").
+		Update("delete_at", &now)
+	
+	if result.Error != nil {
+		r.log.Errorf("delete tax bracket config error: %v", result.Error)
+		return result.Error
+	}
+	
+	if result.RowsAffected == 0 {
+		return biz.ErrTaxBracketNotFound
+	}
+	
+	return nil
+}
+
+// GetTaxBracketByID 根据ID获取个税阶梯配置
+func (r *salaryRecordRepo) GetTaxBracketByID(ctx context.Context, id int64) (*biz.TaxBracket, error) {
+	var config Config
+	if err := r.data.DB(ctx).
+		Where("id = ? AND category = ? AND calculator = ? AND delete_at IS NULL", 
+			id, "tax_calculation", "personal_income_tax").
+		First(&config).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, biz.ErrTaxBracketNotFound
+		}
+		return nil, err
+	}
+	
+	// 解析配置数据
+	var configData TaxBracketConfig
+	if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+		r.log.Errorf("unmarshal tax bracket config error: %v", err)
+		return nil, err
+	}
+	
+	return &biz.TaxBracket{
+		ID:             config.ID,
+		Category:       configData.Category,
+		SubCategory:    configData.SubCategory,
+		Name:           configData.Name,
+		BracketOrder:   configData.BracketOrder,
+		MinIncome:      configData.MinIncome,
+		MaxIncome:      configData.MaxIncome,
+		TaxRate:        configData.TaxRate,
+		QuickDeduction: configData.QuickDeduction,
+		Description:    configData.Description,
+		Year:           configData.Year,
+		Status:         configData.Status,
+		CreatedAt:      config.CreateTime,
+		UpdatedAt:      config.UpdateTime,
+	}, nil
+}
+
+// ==================== 经期预测配置相关 ====================
+
+// GetMenstrualConfig 获取经期预测配置
+func (r *salaryRecordRepo) GetMenstrualConfig(ctx context.Context) (*biz.MenstrualConfig, error) {
+	var config Config
+	if err := r.data.DB(ctx).
+		Where("category = ? AND calculator = ? AND delete_at IS NULL",
+			"menstrual_prediction", "menstrual_config").
+		First(&config).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, biz.ErrMenstrualConfigNotFound
+		}
+		r.log.Errorf("get menstrual config error: %v", err)
+		return nil, err
+	}
+
+	// 解析配置数据
+	var configData MenstrualConfigData
+	if err := json.Unmarshal(config.ConfigData, &configData); err != nil {
+		r.log.Errorf("unmarshal menstrual config error: %v", err)
+		return nil, err
+	}
+
+	return &biz.MenstrualConfig{
+		ID:                    config.ID,
+		DefaultPeriodLength:   configData.DefaultPeriodLength,
+		DefaultCycleLength:    configData.DefaultCycleLength,
+		FertileDaysBefore:     configData.FertileDaysBefore,
+		FertileDaysAfter:      configData.FertileDaysAfter,
+		SafePeriodRatioBefore: configData.SafePeriodRatioBefore,
+		SafePeriodRatioAfter:  configData.SafePeriodRatioAfter,
+		Description:           configData.Description,
+		CreatedAt:             config.CreateTime,
+		UpdatedAt:             config.UpdateTime,
+	}, nil
+}
+
+// UpdateMenstrualConfig 更新经期预测配置
+func (r *salaryRecordRepo) UpdateMenstrualConfig(ctx context.Context, config *biz.MenstrualConfig) error {
+	// 查找现有配置
+	var existingConfig Config
+	if err := r.data.DB(ctx).
+		Where("category = ? AND calculator = ? AND delete_at IS NULL",
+			"menstrual_prediction", "menstrual_config").
+		First(&existingConfig).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return biz.ErrMenstrualConfigNotFound
+		}
+		r.log.Errorf("get menstrual config error: %v", err)
+		return err
+	}
+
+	// 构建新的配置数据
+	configData := MenstrualConfigData{
+		DefaultPeriodLength:   config.DefaultPeriodLength,
+		DefaultCycleLength:    config.DefaultCycleLength,
+		FertileDaysBefore:     config.FertileDaysBefore,
+		FertileDaysAfter:      config.FertileDaysAfter,
+		SafePeriodRatioBefore: config.SafePeriodRatioBefore,
+		SafePeriodRatioAfter:  config.SafePeriodRatioAfter,
+		Description:           config.Description,
+	}
+
+	// 序列化配置数据
+	configJSON, err := json.Marshal(configData)
+	if err != nil {
+		r.log.Errorf("marshal menstrual config error: %v", err)
+		return err
+	}
+
+	// 更新数据库
+	existingConfig.ConfigData = configJSON
+	if err := r.data.DB(ctx).Save(&existingConfig).Error; err != nil {
+		r.log.Errorf("update menstrual config error: %v", err)
+		return err
+	}
+
+	return nil
 }

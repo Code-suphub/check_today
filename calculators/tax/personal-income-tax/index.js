@@ -3,11 +3,14 @@
  * 功能完整的个人所得税计算应用
  */
 
+const taxCalculatorApi = require('../../../services/tax-calculator-api');
+
 Page({
   data: {
     loading: true,
     activeTab: 0, // 当前激活的标签页
     showConfigModal: false, // 配置弹窗显示状态
+    useBackendApi: false, // 是否使用后端API计算
 
     // 月度计算表单
     monthlyForm: {
@@ -637,20 +640,95 @@ Page({
       return;
     }
 
-    const result = this.performMonthlyCalculation(parseFloat(salary), deductions);
-    
-    this.setData({
-      monthlyResult: {
-        ...result,
-        calculated: true,
-        showDetails: false
-      }
+    // 根据配置选择计算方式
+    if (this.data.useBackendApi) {
+      this.calculateMonthlyWithApi(parseFloat(salary), deductions);
+    } else {
+      const result = this.performMonthlyCalculation(parseFloat(salary), deductions);
+      
+      this.setData({
+        monthlyResult: {
+          ...result,
+          calculated: true,
+          showDetails: false
+        }
+      });
+
+      wx.showToast({
+        title: '计算完成',
+        icon: 'success'
+      });
+    }
+  },
+
+  // 使用后端API进行月度计算
+  async calculateMonthlyWithApi(salary, deductions) {
+    wx.showLoading({
+      title: '计算中...',
+      mask: true
     });
 
-    wx.showToast({
-      title: '计算完成',
-      icon: 'success'
-    });
+    try {
+      const cityCode = taxCalculatorApi.convertCityCode(this.data.advancedConfig.selectedCity);
+      const currentMonth = new Date().getMonth() + 1;
+      
+      // 构建API请求参数
+      const params = {
+        cityCode: cityCode,
+        baseSalary: salary,
+        month: currentMonth,
+        housingFundRate: this.data.advancedConfig.customRates.housingFund.personal / 100,
+        hasSupplementaryFund: this.data.advancedConfig.hasSupplementaryFund,
+        supplementaryFundRate: this.data.advancedConfig.hasSupplementaryFund ? 
+          this.data.advancedConfig.supplementaryFundRates.personal / 100 : 0
+      };
+
+      // 调用API
+      const apiResponse = await taxCalculatorApi.calculateSalary(params);
+      
+      // 转换响应格式
+      const result = taxCalculatorApi.convertApiResponseToMiniapp(apiResponse);
+      
+      if (result) {
+        this.setData({
+          monthlyResult: {
+            ...result,
+            calculated: true,
+            showDetails: false,
+            apiSource: true // 标记为API计算结果
+          }
+        });
+
+        wx.showToast({
+          title: '计算完成（API）',
+          icon: 'success'
+        });
+      } else {
+        throw new Error('API响应格式错误');
+      }
+    } catch (error) {
+      console.error('API计算失败:', error);
+      wx.showModal({
+        title: '计算失败',
+        content: `后端API计算失败: ${error.message || '未知错误'}，已切换回本地计算`,
+        showCancel: false,
+        success: () => {
+          // 失败后降级到本地计算
+          const result = this.performMonthlyCalculation(salary, deductions);
+          
+          this.setData({
+            monthlyResult: {
+              ...result,
+              calculated: true,
+              showDetails: false,
+              apiSource: false
+            }
+          });
+        }
+      });
+    } finally {
+      wx.hideLoading();
+    }
   },
 
   // 执行月度计算
@@ -1617,5 +1695,18 @@ Page({
       path: '/calculators/tax/personal-income-tax/index',
       imageUrl: ''
     };
+  },
+
+  // 切换后端API计算模式
+  toggleBackendApi(e) {
+    const useApi = e.detail.value;
+    this.setData({
+      useBackendApi: useApi
+    });
+    
+    wx.showToast({
+      title: useApi ? '已启用后端API' : '已关闭后端API',
+      icon: 'success'
+    });
   }
 });

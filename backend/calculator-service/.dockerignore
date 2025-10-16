@@ -1,8 +1,4 @@
-# Git
-.git
-.gitignore
-
-# Build artifacts
+# Binary
 bin/
 *.exe
 *.exe~
@@ -11,14 +7,9 @@ bin/
 *.dylib
 
 # Test files
-*_test.go
-test/
-coverage/
-*.out
-
-# Documentation
-*.md
-docs/
+*.test
+coverage.txt
+coverage.html
 
 # IDE
 .vscode/
@@ -31,14 +22,33 @@ docs/
 .DS_Store
 Thumbs.db
 
-# Dependencies
-vendor/
+# Git
+.git/
+.gitignore
+.gitattributes
 
-# Environment
-.env
-.env.local
+# Documentation
+*.md
+!README.md
+docs/
 
-# Docker
-Dockerfile
-docker-compose.yml
-.dockerignore
+# Logs
+*.log
+*.out
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+
+# Scripts (keep only necessary ones)
+scripts/*.sh
+!scripts/schema.sql
+!scripts/insert_beijing_rates.sql
+
+# Third party
+third_party/
+
+# Generated files (注意：api/ 目录包含编译所需的 proto 生成代码，不应排除)
+# api/  # 不要排除 api 目录
+wire_gen.go

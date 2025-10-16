@@ -1,0 +1,39 @@
+import { useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { ConfigProvider } from 'antd'
+import zhCN from 'antd/locale/zh_CN'
+import dayjs from 'dayjs'
+import 'dayjs/locale/zh-cn'
+import Layout from './components/Layout'
+import TaxCalculator from './pages/TaxCalculator'
+import MenstrualCalculator from './pages/MenstrualCalculator'
+import './App.css'
+
+// 配置dayjs为中文
+dayjs.locale('zh-cn')
+
+function App() {
+  useEffect(() => {
+    // 自动设置测试Token
+    const testToken = 'test-token-for-development-only-do-not-use-in-production'
+    if (!localStorage.getItem('token')) {
+      localStorage.setItem('token', testToken)
+    }
+  }, [])
+
+  return (
+    <ConfigProvider locale={zhCN}>
+      <BrowserRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Navigate to="/tax-calculator" replace />} />
+            <Route path="/tax-calculator" element={<TaxCalculator />} />
+            <Route path="/menstrual-calculator" element={<MenstrualCalculator />} />
+          </Routes>
+        </Layout>
+      </BrowserRouter>
+    </ConfigProvider>
+  )
+}
+
+export default App

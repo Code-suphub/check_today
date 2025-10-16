@@ -75,7 +75,16 @@
             />
           </view>
 
-
+          <!-- 后端API开关 -->
+          <view class="form-group switch-group">
+            <text class="label">使用后端API计算</text>
+            <switch 
+              class="switch" 
+              checked="{{useBackendApi}}" 
+              bindchange="toggleBackendApi"
+            />
+            <text class="hint">开启后将调用后端服务进行计算</text>
+          </view>
 
           <!-- 操作按钮 -->
           <view class="action-buttons">

@@ -67,6 +67,17 @@ type CalculateInput struct {
 	// 累计数据（用于个税累计预扣法）
 	AccumulatedSalary float64 // 累计工资薪金
 	AccumulatedTax    float64 // 累计已缴税额
+	
+	// 专项附加扣除（每月扣除额）
+	ChildrenEducation     float64 // 子女教育（每月1000元/人）
+	ContinuingEducation   float64 // 继续教育（每月400元或3600元/年）
+	SeriousIllness        float64 // 大病医疗（年度汇算，最高80000元）
+	HousingLoanInterest   float64 // 住房贷款利息（每月1000元）
+	HousingRent           float64 // 住房租金（每月800-1500元）
+	ElderlyCare           float64 // 赡养老人（每月2000元或3000元）
+	
+	// 自定义税率（如果提供则覆盖城市默认税率）
+	CustomRates *InsuranceRates // 自定义税率（可选，nil表示使用城市默认税率）
 }
 
 // CalculateOutput 计算输出结果
@@ -110,6 +121,9 @@ type CalculateOutput struct {
 	// 年终奖相关（如果有）
 	YearEndBonusTax  float64 // 年终奖个税
 	YearEndBonusNet  float64 // 年终奖实发
+	
+	// 专项附加扣除
+	TotalSpecialDeduction float64 // 专项附加扣除总额
 }
 
 // SalaryCalculator 五险一金计算器
@@ -131,16 +145,25 @@ func (c *SalaryCalculator) Calculate(input *CalculateInput) (*CalculateOutput, e
 		return nil, err
 	}
 	
-	// 2. 计算总收入
-	totalIncome := input.BaseSalary + input.Bonus + input.OtherIncome
+	// 2. 确定使用的税率（优先使用自定义税率）
+	rates := c.rates
+	if input.CustomRates != nil {
+		rates = input.CustomRates
+	}
 	
-	// 3. 确定缴费基数
+	// 3. 计算总收入（包含年终奖）
+	totalIncome := input.BaseSalary + input.Bonus + input.OtherIncome
+	if input.YearEndBonus > 0 {
+		totalIncome += input.YearEndBonus
+	}
+	
+	// 4. 确定缴费基数
 	insuranceBase := c.getInsuranceBase(input.BaseSalary)
 	
-	// 4. 计算个人五险一金
-	personalPension := c.round(insuranceBase * c.rates.PensionPersonalRate)
-	personalMedical := c.round(insuranceBase * c.rates.MedicalPersonalRate)
-	personalUnemployment := c.round(insuranceBase * c.rates.UnemploymentPersonalRate)
+	// 5. 计算个人五险一金
+	personalPension := c.round(insuranceBase * rates.PensionPersonalRate)
+	personalMedical := c.round(insuranceBase * rates.MedicalPersonalRate)
+	personalUnemployment := c.round(insuranceBase * rates.UnemploymentPersonalRate)
 	personalHousingFund := c.round(insuranceBase * input.HousingFundRate)
 	
 	// 补充公积金和年金
@@ -155,12 +178,12 @@ func (c *SalaryCalculator) Calculate(input *CalculateInput) (*CalculateOutput, e
 	personalInsuranceTotal := personalPension + personalMedical + personalUnemployment + 
 		personalHousingFund + personalSupplementaryFund + personalAnnuity
 	
-	// 5. 计算企业五险一金
-	companyPension := c.round(insuranceBase * c.rates.PensionCompanyRate)
-	companyMedical := c.round(insuranceBase * c.rates.MedicalCompanyRate)
-	companyUnemployment := c.round(insuranceBase * c.rates.UnemploymentCompanyRate)
-	companyInjury := c.round(insuranceBase * c.rates.InjuryCompanyRate)
-	companyMaternity := c.round(insuranceBase * c.rates.MaternityCompanyRate)
+	// 6. 计算企业五险一金
+	companyPension := c.round(insuranceBase * rates.PensionCompanyRate)
+	companyMedical := c.round(insuranceBase * rates.MedicalCompanyRate)
+	companyUnemployment := c.round(insuranceBase * rates.UnemploymentCompanyRate)
+	companyInjury := c.round(insuranceBase * rates.InjuryCompanyRate)
+	companyMaternity := c.round(insuranceBase * rates.MaternityCompanyRate)
 	companyHousingFund := c.round(insuranceBase * input.HousingFundRate)
 	
 	var companySupplementaryFund, companyAnnuity float64
@@ -176,15 +199,19 @@ func (c *SalaryCalculator) Calculate(input *CalculateInput) (*CalculateOutput, e
 		companyInjury + companyMaternity + companyHousingFund + 
 		companySupplementaryFund + companyAnnuity
 	
-	// 6. 计算应纳税所得额
-	// 应纳税所得额 = 月收入 - 五险一金个人部分 - 起征点（5000元）- 专项附加扣除（这里暂不考虑）
-	monthlyDeduction := 5000.0 // 起征点
-	taxableIncome := totalIncome - personalInsuranceTotal - monthlyDeduction
+	// 6. 计算专项附加扣除总额
+	totalSpecialDeduction := input.ChildrenEducation + input.ContinuingEducation + 
+		input.SeriousIllness + input.HousingLoanInterest + input.HousingRent + input.ElderlyCare
 	
-	// 7. 计算个税（累计预扣法）
+	// 7. 计算应纳税所得额
+	// 应纳税所得额 = 月收入 - 五险一金个人部分 - 起征点（5000元）- 专项附加扣除
+	monthlyDeduction := 5000.0 // 起征点
+	taxableIncome := totalIncome - personalInsuranceTotal - monthlyDeduction - totalSpecialDeduction
+	
+	// 8. 计算个税（累计预扣法）
 	personalTax, accumulatedTax := c.calculatePersonalTax(input, taxableIncome)
 	
-	// 8. 计算实发工资
+	// 9. 计算实发工资
 	netSalary := totalIncome - personalInsuranceTotal - personalTax
 	
 	output := &CalculateOutput{
@@ -216,6 +243,8 @@ func (c *SalaryCalculator) Calculate(input *CalculateInput) (*CalculateOutput, e
 		
 		NetSalary:        netSalary,
 		InsuranceBase:    insuranceBase,
+		
+		TotalSpecialDeduction: totalSpecialDeduction,
 	}
 	
 	// 9. 如果有年终奖，计算年终奖个税

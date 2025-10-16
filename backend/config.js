@@ -84,6 +84,18 @@ const API_PATHS = {
   // 测试相关
   TEST: {
     PING: '/test/ping'                         // 测试连接
+  },
+  
+  // 计算器相关
+  CALCULATOR: {
+    SALARY: '/api/v1/calculator/salary',                    // 计算薪资
+    SAVE_RECORD: '/api/v1/calculator/salary/save',         // 保存薪资记录
+    GET_RECORDS: '/api/v1/calculator/salary/records',      // 获取薪资记录
+    CITY_RATES: '/api/v1/calculator/city-rates',           // 获取城市费率
+    YEAR_SUMMARY: '/api/v1/calculator/salary/year-summary', // 获取年度汇总
+    MULTI_YEAR: '/api/v1/calculator/salary/multi-year-comparison', // 多年度对比
+    INSURANCE_BREAKDOWN: '/api/v1/calculator/salary/insurance-breakdown', // 五险一金明细
+    EXPORT_YEAR: '/api/v1/calculator/salary/export'        // 导出年度数据
   }
 };
 
@@ -133,5 +145,6 @@ module.exports = {
   getAuthUrl: (endpoint) => getApiUrl('AUTH', endpoint),
   getUserUrl: (endpoint) => getApiUrl('USER', endpoint),
   getPasswordUrl: (endpoint) => getApiUrl('PASSWORD', endpoint),
-  getTestUrl: (endpoint) => getApiUrl('TEST', endpoint)
+  getTestUrl: (endpoint) => getApiUrl('TEST', endpoint),
+  getCalculatorUrl: (endpoint) => getApiUrl('CALCULATOR', endpoint)
 };

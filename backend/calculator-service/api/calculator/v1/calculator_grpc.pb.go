@@ -23,10 +23,21 @@ const (
 	CalculatorService_SaveSalaryRecord_FullMethodName       = "/api.calculator.v1.CalculatorService/SaveSalaryRecord"
 	CalculatorService_GetSalaryRecords_FullMethodName       = "/api.calculator.v1.CalculatorService/GetSalaryRecords"
 	CalculatorService_GetCityRates_FullMethodName           = "/api.calculator.v1.CalculatorService/GetCityRates"
+	CalculatorService_ListAllCityRates_FullMethodName       = "/api.calculator.v1.CalculatorService/ListAllCityRates"
+	CalculatorService_CreateCityRate_FullMethodName         = "/api.calculator.v1.CalculatorService/CreateCityRate"
+	CalculatorService_UpdateCityRate_FullMethodName         = "/api.calculator.v1.CalculatorService/UpdateCityRate"
+	CalculatorService_DeleteCityRate_FullMethodName         = "/api.calculator.v1.CalculatorService/DeleteCityRate"
+	CalculatorService_GetTaxBrackets_FullMethodName         = "/api.calculator.v1.CalculatorService/GetTaxBrackets"
+	CalculatorService_CreateTaxBracket_FullMethodName       = "/api.calculator.v1.CalculatorService/CreateTaxBracket"
+	CalculatorService_UpdateTaxBracket_FullMethodName       = "/api.calculator.v1.CalculatorService/UpdateTaxBracket"
+	CalculatorService_DeleteTaxBracket_FullMethodName       = "/api.calculator.v1.CalculatorService/DeleteTaxBracket"
+	CalculatorService_GetMenstrualConfig_FullMethodName     = "/api.calculator.v1.CalculatorService/GetMenstrualConfig"
+	CalculatorService_UpdateMenstrualConfig_FullMethodName  = "/api.calculator.v1.CalculatorService/UpdateMenstrualConfig"
 	CalculatorService_GetYearSummary_FullMethodName         = "/api.calculator.v1.CalculatorService/GetYearSummary"
 	CalculatorService_GetMultiYearComparison_FullMethodName = "/api.calculator.v1.CalculatorService/GetMultiYearComparison"
 	CalculatorService_GetInsuranceBreakdown_FullMethodName  = "/api.calculator.v1.CalculatorService/GetInsuranceBreakdown"
 	CalculatorService_ExportYearData_FullMethodName         = "/api.calculator.v1.CalculatorService/ExportYearData"
+	CalculatorService_CalculateAnnualSalary_FullMethodName  = "/api.calculator.v1.CalculatorService/CalculateAnnualSalary"
 )
 
 // CalculatorServiceClient is the client API for CalculatorService service.
@@ -41,6 +52,27 @@ type CalculatorServiceClient interface {
 	GetSalaryRecords(ctx context.Context, in *GetSalaryRecordsRequest, opts ...grpc.CallOption) (*GetSalaryRecordsReply, error)
 	// GetCityRates 获取城市费率
 	GetCityRates(ctx context.Context, in *GetCityRatesRequest, opts ...grpc.CallOption) (*GetCityRatesReply, error)
+	// ListAllCityRates 获取所有城市费率列表
+	ListAllCityRates(ctx context.Context, in *ListAllCityRatesRequest, opts ...grpc.CallOption) (*ListAllCityRatesReply, error)
+	// CreateCityRate 创建城市费率
+	CreateCityRate(ctx context.Context, in *CreateCityRateRequest, opts ...grpc.CallOption) (*CreateCityRateReply, error)
+	// UpdateCityRate 更新城市费率
+	UpdateCityRate(ctx context.Context, in *UpdateCityRateRequest, opts ...grpc.CallOption) (*UpdateCityRateReply, error)
+	// DeleteCityRate 删除城市费率
+	DeleteCityRate(ctx context.Context, in *DeleteCityRateRequest, opts ...grpc.CallOption) (*DeleteCityRateReply, error)
+	// 个税阶梯配置管理
+	// GetTaxBrackets 获取个税阶梯配置
+	GetTaxBrackets(ctx context.Context, in *GetTaxBracketsRequest, opts ...grpc.CallOption) (*GetTaxBracketsReply, error)
+	// CreateTaxBracket 创建个税阶梯配置
+	CreateTaxBracket(ctx context.Context, in *CreateTaxBracketRequest, opts ...grpc.CallOption) (*CreateTaxBracketReply, error)
+	// UpdateTaxBracket 更新个税阶梯配置
+	UpdateTaxBracket(ctx context.Context, in *UpdateTaxBracketRequest, opts ...grpc.CallOption) (*UpdateTaxBracketReply, error)
+	// DeleteTaxBracket 删除个税阶梯配置
+	DeleteTaxBracket(ctx context.Context, in *DeleteTaxBracketRequest, opts ...grpc.CallOption) (*DeleteTaxBracketReply, error)
+	// GetMenstrualConfig 获取经期预测配置
+	GetMenstrualConfig(ctx context.Context, in *GetMenstrualConfigRequest, opts ...grpc.CallOption) (*GetMenstrualConfigReply, error)
+	// UpdateMenstrualConfig 更新经期预测配置
+	UpdateMenstrualConfig(ctx context.Context, in *UpdateMenstrualConfigRequest, opts ...grpc.CallOption) (*UpdateMenstrualConfigReply, error)
 	// GetYearSummary 获取年度薪资汇总
 	GetYearSummary(ctx context.Context, in *GetYearSummaryRequest, opts ...grpc.CallOption) (*GetYearSummaryReply, error)
 	// GetMultiYearComparison 获取多年度对比数据
@@ -49,6 +81,8 @@ type CalculatorServiceClient interface {
 	GetInsuranceBreakdown(ctx context.Context, in *GetInsuranceBreakdownRequest, opts ...grpc.CallOption) (*GetInsuranceBreakdownReply, error)
 	// ExportYearData 导出年度数据（Excel）
 	ExportYearData(ctx context.Context, in *ExportYearDataRequest, opts ...grpc.CallOption) (*ExportYearDataReply, error)
+	// CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+	CalculateAnnualSalary(ctx context.Context, in *CalculateAnnualSalaryRequest, opts ...grpc.CallOption) (*CalculateAnnualSalaryReply, error)
 }
 
 type calculatorServiceClient struct {
@@ -95,6 +129,96 @@ func (c *calculatorServiceClient) GetCityRates(ctx context.Context, in *GetCityR
 	return out, nil
 }
 
+func (c *calculatorServiceClient) ListAllCityRates(ctx context.Context, in *ListAllCityRatesRequest, opts ...grpc.CallOption) (*ListAllCityRatesReply, error) {
+	out := new(ListAllCityRatesReply)
+	err := c.cc.Invoke(ctx, CalculatorService_ListAllCityRates_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) CreateCityRate(ctx context.Context, in *CreateCityRateRequest, opts ...grpc.CallOption) (*CreateCityRateReply, error) {
+	out := new(CreateCityRateReply)
+	err := c.cc.Invoke(ctx, CalculatorService_CreateCityRate_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) UpdateCityRate(ctx context.Context, in *UpdateCityRateRequest, opts ...grpc.CallOption) (*UpdateCityRateReply, error) {
+	out := new(UpdateCityRateReply)
+	err := c.cc.Invoke(ctx, CalculatorService_UpdateCityRate_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) DeleteCityRate(ctx context.Context, in *DeleteCityRateRequest, opts ...grpc.CallOption) (*DeleteCityRateReply, error) {
+	out := new(DeleteCityRateReply)
+	err := c.cc.Invoke(ctx, CalculatorService_DeleteCityRate_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) GetTaxBrackets(ctx context.Context, in *GetTaxBracketsRequest, opts ...grpc.CallOption) (*GetTaxBracketsReply, error) {
+	out := new(GetTaxBracketsReply)
+	err := c.cc.Invoke(ctx, CalculatorService_GetTaxBrackets_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) CreateTaxBracket(ctx context.Context, in *CreateTaxBracketRequest, opts ...grpc.CallOption) (*CreateTaxBracketReply, error) {
+	out := new(CreateTaxBracketReply)
+	err := c.cc.Invoke(ctx, CalculatorService_CreateTaxBracket_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) UpdateTaxBracket(ctx context.Context, in *UpdateTaxBracketRequest, opts ...grpc.CallOption) (*UpdateTaxBracketReply, error) {
+	out := new(UpdateTaxBracketReply)
+	err := c.cc.Invoke(ctx, CalculatorService_UpdateTaxBracket_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) DeleteTaxBracket(ctx context.Context, in *DeleteTaxBracketRequest, opts ...grpc.CallOption) (*DeleteTaxBracketReply, error) {
+	out := new(DeleteTaxBracketReply)
+	err := c.cc.Invoke(ctx, CalculatorService_DeleteTaxBracket_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) GetMenstrualConfig(ctx context.Context, in *GetMenstrualConfigRequest, opts ...grpc.CallOption) (*GetMenstrualConfigReply, error) {
+	out := new(GetMenstrualConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_GetMenstrualConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) UpdateMenstrualConfig(ctx context.Context, in *UpdateMenstrualConfigRequest, opts ...grpc.CallOption) (*UpdateMenstrualConfigReply, error) {
+	out := new(UpdateMenstrualConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_UpdateMenstrualConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *calculatorServiceClient) GetYearSummary(ctx context.Context, in *GetYearSummaryRequest, opts ...grpc.CallOption) (*GetYearSummaryReply, error) {
 	out := new(GetYearSummaryReply)
 	err := c.cc.Invoke(ctx, CalculatorService_GetYearSummary_FullMethodName, in, out, opts...)
@@ -131,6 +255,15 @@ func (c *calculatorServiceClient) ExportYearData(ctx context.Context, in *Export
 	return out, nil
 }
 
+func (c *calculatorServiceClient) CalculateAnnualSalary(ctx context.Context, in *CalculateAnnualSalaryRequest, opts ...grpc.CallOption) (*CalculateAnnualSalaryReply, error) {
+	out := new(CalculateAnnualSalaryReply)
+	err := c.cc.Invoke(ctx, CalculatorService_CalculateAnnualSalary_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CalculatorServiceServer is the server API for CalculatorService service.
 // All implementations must embed UnimplementedCalculatorServiceServer
 // for forward compatibility
@@ -143,6 +276,27 @@ type CalculatorServiceServer interface {
 	GetSalaryRecords(context.Context, *GetSalaryRecordsRequest) (*GetSalaryRecordsReply, error)
 	// GetCityRates 获取城市费率
 	GetCityRates(context.Context, *GetCityRatesRequest) (*GetCityRatesReply, error)
+	// ListAllCityRates 获取所有城市费率列表
+	ListAllCityRates(context.Context, *ListAllCityRatesRequest) (*ListAllCityRatesReply, error)
+	// CreateCityRate 创建城市费率
+	CreateCityRate(context.Context, *CreateCityRateRequest) (*CreateCityRateReply, error)
+	// UpdateCityRate 更新城市费率
+	UpdateCityRate(context.Context, *UpdateCityRateRequest) (*UpdateCityRateReply, error)
+	// DeleteCityRate 删除城市费率
+	DeleteCityRate(context.Context, *DeleteCityRateRequest) (*DeleteCityRateReply, error)
+	// 个税阶梯配置管理
+	// GetTaxBrackets 获取个税阶梯配置
+	GetTaxBrackets(context.Context, *GetTaxBracketsRequest) (*GetTaxBracketsReply, error)
+	// CreateTaxBracket 创建个税阶梯配置
+	CreateTaxBracket(context.Context, *CreateTaxBracketRequest) (*CreateTaxBracketReply, error)
+	// UpdateTaxBracket 更新个税阶梯配置
+	UpdateTaxBracket(context.Context, *UpdateTaxBracketRequest) (*UpdateTaxBracketReply, error)
+	// DeleteTaxBracket 删除个税阶梯配置
+	DeleteTaxBracket(context.Context, *DeleteTaxBracketRequest) (*DeleteTaxBracketReply, error)
+	// GetMenstrualConfig 获取经期预测配置
+	GetMenstrualConfig(context.Context, *GetMenstrualConfigRequest) (*GetMenstrualConfigReply, error)
+	// UpdateMenstrualConfig 更新经期预测配置
+	UpdateMenstrualConfig(context.Context, *UpdateMenstrualConfigRequest) (*UpdateMenstrualConfigReply, error)
 	// GetYearSummary 获取年度薪资汇总
 	GetYearSummary(context.Context, *GetYearSummaryRequest) (*GetYearSummaryReply, error)
 	// GetMultiYearComparison 获取多年度对比数据
@@ -151,6 +305,8 @@ type CalculatorServiceServer interface {
 	GetInsuranceBreakdown(context.Context, *GetInsuranceBreakdownRequest) (*GetInsuranceBreakdownReply, error)
 	// ExportYearData 导出年度数据（Excel）
 	ExportYearData(context.Context, *ExportYearDataRequest) (*ExportYearDataReply, error)
+	// CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+	CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error)
 	mustEmbedUnimplementedCalculatorServiceServer()
 }
 
@@ -170,6 +326,36 @@ func (UnimplementedCalculatorServiceServer) GetSalaryRecords(context.Context, *G
 func (UnimplementedCalculatorServiceServer) GetCityRates(context.Context, *GetCityRatesRequest) (*GetCityRatesReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetCityRates not implemented")
 }
+func (UnimplementedCalculatorServiceServer) ListAllCityRates(context.Context, *ListAllCityRatesRequest) (*ListAllCityRatesReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListAllCityRates not implemented")
+}
+func (UnimplementedCalculatorServiceServer) CreateCityRate(context.Context, *CreateCityRateRequest) (*CreateCityRateReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateCityRate not implemented")
+}
+func (UnimplementedCalculatorServiceServer) UpdateCityRate(context.Context, *UpdateCityRateRequest) (*UpdateCityRateReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateCityRate not implemented")
+}
+func (UnimplementedCalculatorServiceServer) DeleteCityRate(context.Context, *DeleteCityRateRequest) (*DeleteCityRateReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteCityRate not implemented")
+}
+func (UnimplementedCalculatorServiceServer) GetTaxBrackets(context.Context, *GetTaxBracketsRequest) (*GetTaxBracketsReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetTaxBrackets not implemented")
+}
+func (UnimplementedCalculatorServiceServer) CreateTaxBracket(context.Context, *CreateTaxBracketRequest) (*CreateTaxBracketReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateTaxBracket not implemented")
+}
+func (UnimplementedCalculatorServiceServer) UpdateTaxBracket(context.Context, *UpdateTaxBracketRequest) (*UpdateTaxBracketReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateTaxBracket not implemented")
+}
+func (UnimplementedCalculatorServiceServer) DeleteTaxBracket(context.Context, *DeleteTaxBracketRequest) (*DeleteTaxBracketReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteTaxBracket not implemented")
+}
+func (UnimplementedCalculatorServiceServer) GetMenstrualConfig(context.Context, *GetMenstrualConfigRequest) (*GetMenstrualConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMenstrualConfig not implemented")
+}
+func (UnimplementedCalculatorServiceServer) UpdateMenstrualConfig(context.Context, *UpdateMenstrualConfigRequest) (*UpdateMenstrualConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateMenstrualConfig not implemented")
+}
 func (UnimplementedCalculatorServiceServer) GetYearSummary(context.Context, *GetYearSummaryRequest) (*GetYearSummaryReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetYearSummary not implemented")
 }
@@ -181,6 +367,9 @@ func (UnimplementedCalculatorServiceServer) GetInsuranceBreakdown(context.Contex
 }
 func (UnimplementedCalculatorServiceServer) ExportYearData(context.Context, *ExportYearDataRequest) (*ExportYearDataReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ExportYearData not implemented")
+}
+func (UnimplementedCalculatorServiceServer) CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CalculateAnnualSalary not implemented")
 }
 func (UnimplementedCalculatorServiceServer) mustEmbedUnimplementedCalculatorServiceServer() {}
 
@@ -267,6 +456,186 @@ func _CalculatorService_GetCityRates_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CalculatorService_ListAllCityRates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAllCityRatesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).ListAllCityRates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_ListAllCityRates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).ListAllCityRates(ctx, req.(*ListAllCityRatesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_CreateCityRate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateCityRateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).CreateCityRate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_CreateCityRate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).CreateCityRate(ctx, req.(*CreateCityRateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_UpdateCityRate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCityRateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).UpdateCityRate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_UpdateCityRate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).UpdateCityRate(ctx, req.(*UpdateCityRateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_DeleteCityRate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCityRateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).DeleteCityRate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_DeleteCityRate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).DeleteCityRate(ctx, req.(*DeleteCityRateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_GetTaxBrackets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetTaxBracketsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).GetTaxBrackets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_GetTaxBrackets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).GetTaxBrackets(ctx, req.(*GetTaxBracketsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_CreateTaxBracket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateTaxBracketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).CreateTaxBracket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_CreateTaxBracket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).CreateTaxBracket(ctx, req.(*CreateTaxBracketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_UpdateTaxBracket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateTaxBracketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).UpdateTaxBracket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_UpdateTaxBracket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).UpdateTaxBracket(ctx, req.(*UpdateTaxBracketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_DeleteTaxBracket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteTaxBracketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).DeleteTaxBracket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_DeleteTaxBracket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).DeleteTaxBracket(ctx, req.(*DeleteTaxBracketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_GetMenstrualConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMenstrualConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).GetMenstrualConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_GetMenstrualConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).GetMenstrualConfig(ctx, req.(*GetMenstrualConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_UpdateMenstrualConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMenstrualConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).UpdateMenstrualConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_UpdateMenstrualConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).UpdateMenstrualConfig(ctx, req.(*UpdateMenstrualConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CalculatorService_GetYearSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetYearSummaryRequest)
 	if err := dec(in); err != nil {
@@ -339,6 +708,24 @@ func _CalculatorService_ExportYearData_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CalculatorService_CalculateAnnualSalary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalculateAnnualSalaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).CalculateAnnualSalary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_CalculateAnnualSalary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).CalculateAnnualSalary(ctx, req.(*CalculateAnnualSalaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CalculatorService_ServiceDesc is the grpc.ServiceDesc for CalculatorService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -363,6 +750,46 @@ var CalculatorService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CalculatorService_GetCityRates_Handler,
 		},
 		{
+			MethodName: "ListAllCityRates",
+			Handler:    _CalculatorService_ListAllCityRates_Handler,
+		},
+		{
+			MethodName: "CreateCityRate",
+			Handler:    _CalculatorService_CreateCityRate_Handler,
+		},
+		{
+			MethodName: "UpdateCityRate",
+			Handler:    _CalculatorService_UpdateCityRate_Handler,
+		},
+		{
+			MethodName: "DeleteCityRate",
+			Handler:    _CalculatorService_DeleteCityRate_Handler,
+		},
+		{
+			MethodName: "GetTaxBrackets",
+			Handler:    _CalculatorService_GetTaxBrackets_Handler,
+		},
+		{
+			MethodName: "CreateTaxBracket",
+			Handler:    _CalculatorService_CreateTaxBracket_Handler,
+		},
+		{
+			MethodName: "UpdateTaxBracket",
+			Handler:    _CalculatorService_UpdateTaxBracket_Handler,
+		},
+		{
+			MethodName: "DeleteTaxBracket",
+			Handler:    _CalculatorService_DeleteTaxBracket_Handler,
+		},
+		{
+			MethodName: "GetMenstrualConfig",
+			Handler:    _CalculatorService_GetMenstrualConfig_Handler,
+		},
+		{
+			MethodName: "UpdateMenstrualConfig",
+			Handler:    _CalculatorService_UpdateMenstrualConfig_Handler,
+		},
+		{
 			MethodName: "GetYearSummary",
 			Handler:    _CalculatorService_GetYearSummary_Handler,
 		},
@@ -377,6 +804,10 @@ var CalculatorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExportYearData",
 			Handler:    _CalculatorService_ExportYearData_Handler,
+		},
+		{
+			MethodName: "CalculateAnnualSalary",
+			Handler:    _CalculatorService_CalculateAnnualSalary_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -10,9 +10,10 @@ import {
   message,
   Space,
   Tag,
+  Popconfirm,
 } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
-import { getCityRates, getCityList, updateCityRate, createCityRate } from '../services/api'
+import { getAllCityRates, updateCityRate, createCityRate, deleteCityRate } from '../services/api'
 
 interface CityRate {
   id: number
@@ -28,6 +29,7 @@ interface CityRate {
   unemploymentPersonalRate: number
   unemploymentCompanyRate: number
   injuryCompanyRate: number
+  maternityCompanyRate: number
   housingFundRateMin: number
   housingFundRateMax: number
 }
@@ -46,18 +48,26 @@ const CityRates = () => {
   const fetchData = async () => {
     setLoading(true)
     try {
-      // 这里需要实现获取所有城市费率的接口
-      // 暂时使用模拟数据
-      const cities = ['110000', '310000', '440100', '440300', '330100']
-      const ratesPromises = cities.map((code) => getCityRates(code))
-      const results = await Promise.allSettled(ratesPromises)
-      
-      const rates = results
-        .filter((r) => r.status === 'fulfilled')
-        .map((r: any, index) => ({
-          id: index + 1,
-          ...r.value.rates,
-        }))
+      // 使用新的批量查询接口
+      const result: any = await getAllCityRates(2025)
+      const rates = (result.rates || []).map((rate: any) => ({
+        id: Number(rate.id) || rate.id, // 使用后端返回的真实ID
+        cityCode: rate.cityCode,
+        cityName: rate.cityName,
+        year: rate.year,
+        baseMin: rate.baseMin,
+        baseMax: rate.baseMax,
+        pensionPersonalRate: rate.pensionPersonalRate,
+        pensionCompanyRate: rate.pensionCompanyRate,
+        medicalPersonalRate: rate.medicalPersonalRate,
+        medicalCompanyRate: rate.medicalCompanyRate,
+        unemploymentPersonalRate: rate.unemploymentPersonalRate,
+        unemploymentCompanyRate: rate.unemploymentCompanyRate,
+        injuryCompanyRate: rate.injuryCompanyRate,
+        maternityCompanyRate: rate.maternityCompanyRate || 0,
+        housingFundRateMin: rate.housingFundRateMin,
+        housingFundRateMax: rate.housingFundRateMax,
+      }))
       
       setData(rates)
     } catch (error) {
@@ -85,10 +95,22 @@ const CityRates = () => {
       unemploymentPersonalRate: record.unemploymentPersonalRate * 100,
       unemploymentCompanyRate: record.unemploymentCompanyRate * 100,
       injuryCompanyRate: record.injuryCompanyRate * 100,
+      maternityCompanyRate: record.maternityCompanyRate * 100,
       housingFundRateMin: record.housingFundRateMin * 100,
       housingFundRateMax: record.housingFundRateMax * 100,
     })
     setModalVisible(true)
+  }
+
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteCityRate(id)
+      message.success('删除成功')
+      fetchData()
+    } catch (error) {
+      console.error('删除失败:', error)
+      message.error('删除失败')
+    }
   }
 
   const handleSubmit = async () => {
@@ -105,6 +127,7 @@ const CityRates = () => {
         unemploymentPersonalRate: values.unemploymentPersonalRate / 100,
         unemploymentCompanyRate: values.unemploymentCompanyRate / 100,
         injuryCompanyRate: values.injuryCompanyRate / 100,
+        maternityCompanyRate: values.maternityCompanyRate / 100,
         housingFundRateMin: values.housingFundRateMin / 100,
         housingFundRateMax: values.housingFundRateMax / 100,
       }
@@ -197,6 +220,13 @@ const CityRates = () => {
       render: (rate: number) => `${(rate * 100).toFixed(2)}%`,
     },
     {
+      title: '生育保险',
+      dataIndex: 'maternityCompanyRate',
+      key: 'maternityCompanyRate',
+      width: 120,
+      render: (rate: number) => `${(rate * 100).toFixed(2)}%`,
+    },
+    {
       title: '公积金比例',
       key: 'housingFund',
       width: 180,
@@ -211,7 +241,7 @@ const CityRates = () => {
     {
       title: '操作',
       key: 'action',
-      width: 100,
+      width: 150,
       fixed: 'right' as const,
       render: (_: any, record: CityRate) => (
         <Space>
@@ -222,6 +252,20 @@ const CityRates = () => {
           >
             编辑
           </Button>
+          <Popconfirm
+            title="确定要删除这个城市税率配置吗？"
+            onConfirm={() => handleDelete(record.id)}
+            okText="确定"
+            cancelText="取消"
+          >
+            <Button
+              type="link"
+              icon={<DeleteOutlined />}
+              danger
+            >
+              删除
+            </Button>
+          </Popconfirm>
         </Space>
       ),
     },
@@ -428,6 +472,21 @@ const CityRates = () => {
             <InputNumber
               style={{ width: '100%' }}
               placeholder="企业工伤保险比例"
+              min={0}
+              max={100}
+              step={0.01}
+              addonAfter="%"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="maternityCompanyRate"
+            label="生育保险比例（%，企业承担）"
+            rules={[{ required: true, message: '请输入生育保险比例' }]}
+          >
+            <InputNumber
+              style={{ width: '100%' }}
+              placeholder="企业生育保险比例"
               min={0}
               max={100}
               step={0.01}

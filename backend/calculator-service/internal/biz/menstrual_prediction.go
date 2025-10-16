@@ -2,6 +2,7 @@ package biz
 
 import (
 	"context"
+	"log"
 	"strconv"
 	"time"
 
@@ -16,21 +17,29 @@ func (uc *MenstrualUsecase) PredictNextPeriod(ctx context.Context, userID int64,
 		return nil, false, err
 	}
 
-	if len(records) < 3 {
+	if len(records) == 0 {
 		return nil, false, algorithm.ErrNotEnoughData
 	}
 
 	// 转换为算法需要的格式
 	algoRecords := make([]algorithm.MenstrualRecord, 0, len(records))
 	for _, r := range records {
+		// 尝试多种日期格式
 		startDate, err := time.Parse("2006-01-02", r.StartDate)
 		if err != nil {
-			continue
+			startDate, err = time.Parse(time.RFC3339, r.StartDate)
+			if err != nil {
+				log.Printf("WARN: Failed to parse startDate: %s, error: %v\n", r.StartDate, err)
+				continue
+			}
 		}
 
 		var endDate time.Time
 		if r.EndDate != nil {
-			endDate, _ = time.Parse("2006-01-02", *r.EndDate)
+			endDate, err = time.Parse("2006-01-02", *r.EndDate)
+			if err != nil {
+				endDate, _ = time.Parse(time.RFC3339, *r.EndDate)
+			}
 		}
 
 		var periodLength int
@@ -53,15 +62,47 @@ func (uc *MenstrualUsecase) PredictNextPeriod(ctx context.Context, userID int64,
 		})
 	}
 
-	// 创建预测器
-	predictor := algorithm.NewMenstrualPredictor(algoRecords)
-
-	// 执行预测
+	// 使用高级算法（支持任何数量的记录）
 	var result *algorithm.PredictionResult
+	
+	// 构建用户画像
+	var profile *algorithm.UserProfile
 	if age != nil && *age > 0 {
-		result, err = predictor.PredictWithAge(int(*age))
+		profile = &algorithm.UserProfile{
+			Age: int(*age),
+			// TODO: 从用户信息获取体重和身高
+		}
+	}
+	
+	// 使用高级预测算法
+	advPredictor := algorithm.NewAdvancedMenstrualPredictor(algoRecords, profile)
+	advResult, err := advPredictor.Predict()
+	if err != nil {
+		// 如果高级算法失败，尝试降级到简单算法（仅当记录>=3时）
+		if len(algoRecords) >= 3 {
+			predictor := algorithm.NewMenstrualPredictor(algoRecords)
+			if age != nil && *age > 0 {
+				result, err = predictor.PredictWithAge(int(*age))
+			} else {
+				result, err = predictor.Predict()
+			}
+		}
+		// 如果还是失败，返回错误
+		if err != nil || result == nil {
+			return nil, false, err
+		}
 	} else {
-		result, err = predictor.Predict()
+		// 转换高级预测结果为标准结果格式
+		result = &algorithm.PredictionResult{
+			PredictedStartDate:     advResult.PredictedStartDate,
+			PredictedEndDate:       advResult.PredictedEndDate,
+			ConfidenceLevel:        advResult.ConfidenceLevel,
+			AverageCycleLength:     advResult.AverageCycleLength,
+			AveragePeriodLength:    advResult.AveragePeriodLength,
+			DataPointsCount:        advResult.DataPointsCount,
+			CalculationMethod:      advResult.PredictionMethod,
+			CycleStandardDeviation: advResult.CycleStdDev,
+		}
 	}
 
 	if err != nil {
@@ -70,14 +111,18 @@ func (uc *MenstrualUsecase) PredictNextPeriod(ctx context.Context, userID int64,
 
 	// 保存预测历史（异步，不影响返回）
 	go func() {
+		ageValue := int32(0)
+		if age != nil {
+			ageValue = *age
+		}
 		prediction := &PredictionHistory{
 			UserID:         userID,
 			PredictionType: "next_period",
 			PredictionDate: time.Now(),
 			PredictedDate:  result.PredictedStartDate,
-			CycleLength:    0, // 这里无法访问avgCycleLength
-			PeriodLength:   0, // 这里无法访问avgPeriodLength
-			Age:            0, // TODO: 从用户信息获取年龄
+			CycleLength:    int32(result.AverageCycleLength),
+			PeriodLength:   int32(result.AveragePeriodLength),
+			Age:            ageValue,
 		}
 		_ = uc.repo.SavePredictionHistory(context.Background(), prediction)
 	}()

@@ -29,7 +29,7 @@ const Users = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const result = await getUsers({ page, page_size: pageSize, keyword })
+      const result: any = await getUsers({ page, page_size: pageSize, keyword })
       setUsers(result.users || [])
       setTotal(result.total || 0)
     } catch (error) {

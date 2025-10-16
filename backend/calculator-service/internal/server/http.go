@@ -46,6 +46,7 @@ func NewHTTPServer(c *conf.Server, jwtConf *conf.Data_JWT, greeter *service.Gree
 	}
 	
 	var opts = []http.ServerOption{
+		http.Filter(middleware.CORSFilter()), // 在Filter级别添加CORS处理
 		http.Middleware(
 			recovery.Recovery(),
 			// 使用 selector 为特定路径添加 JWT 认证

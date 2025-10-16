@@ -1,0 +1,97 @@
+version: '3.8'
+
+services:
+  # Go 后端服务
+  calculator-service:
+    build:
+      context: ./backend/calculator-service
+      dockerfile: Dockerfile
+    container_name: calculator-service
+    restart: unless-stopped
+    ports:
+      - "10001:10001"  # HTTP
+      - "9000:9000"    # gRPC
+    environment:
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./backend/calculator-service/configs:/app/configs
+    networks:
+      - calculator-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:10001/api/v1/admin/dashboard"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 管理后台前端
+  admin-frontend:
+    build:
+      context: ./backend/admin-front
+      dockerfile: Dockerfile
+    container_name: admin-frontend
+    restart: unless-stopped
+    ports:
+      - "10010:80"  # 映射到 10010 端口
+    depends_on:
+      - calculator-service
+    networks:
+      - calculator-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 计算器前端
+  calculator-frontend:
+    build:
+      context: ./backend/calculator-front
+      dockerfile: Dockerfile
+    container_name: calculator-frontend
+    restart: unless-stopped
+    ports:
+      - "10020:80"  # 映射到 10020 端口
+    depends_on:
+      - calculator-service
+    networks:
+      - calculator-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  calculator-network:
+    driver: bridge
+
+# 注意：数据库和Redis使用已有的外部服务（47.97.77.163）
+# 如果需要本地化数据库，可以添加：
+# 
+# postgres:
+#   image: postgres:15-alpine
+#   container_name: calculator-postgres
+#   restart: unless-stopped
+#   environment:
+#     POSTGRES_DB: calculator_db
+#     POSTGRES_USER: calculator_user
+#     POSTGRES_PASSWORD: Calculator@2025!
+#   volumes:
+#     - postgres_data:/var/lib/postgresql/data
+#     - ./backend/calculator-service/scripts:/docker-entrypoint-initdb.d
+#   ports:
+#     - "5432:5432"
+#   networks:
+#     - calculator-network
+#
+# redis:
+#   image: redis:7-alpine
+#   container_name: calculator-redis
+#   restart: unless-stopped
+#   ports:
+#     - "6379:6379"
+#   networks:
+#     - calculator-network
+#
+# volumes:
+#   postgres_data:

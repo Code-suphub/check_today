@@ -45,7 +45,7 @@ const Dashboard = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const result = await getDashboard()
+      const result: any = await getDashboard()
       setData(result)
     } catch (error) {
       message.error('获取数据失败')

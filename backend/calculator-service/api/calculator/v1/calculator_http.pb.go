@@ -19,32 +19,66 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationCalculatorServiceCalculateAnnualSalary = "/api.calculator.v1.CalculatorService/CalculateAnnualSalary"
 const OperationCalculatorServiceCalculateSalary = "/api.calculator.v1.CalculatorService/CalculateSalary"
+const OperationCalculatorServiceCreateCityRate = "/api.calculator.v1.CalculatorService/CreateCityRate"
+const OperationCalculatorServiceCreateTaxBracket = "/api.calculator.v1.CalculatorService/CreateTaxBracket"
+const OperationCalculatorServiceDeleteCityRate = "/api.calculator.v1.CalculatorService/DeleteCityRate"
+const OperationCalculatorServiceDeleteTaxBracket = "/api.calculator.v1.CalculatorService/DeleteTaxBracket"
 const OperationCalculatorServiceExportYearData = "/api.calculator.v1.CalculatorService/ExportYearData"
 const OperationCalculatorServiceGetCityRates = "/api.calculator.v1.CalculatorService/GetCityRates"
 const OperationCalculatorServiceGetInsuranceBreakdown = "/api.calculator.v1.CalculatorService/GetInsuranceBreakdown"
+const OperationCalculatorServiceGetMenstrualConfig = "/api.calculator.v1.CalculatorService/GetMenstrualConfig"
 const OperationCalculatorServiceGetMultiYearComparison = "/api.calculator.v1.CalculatorService/GetMultiYearComparison"
 const OperationCalculatorServiceGetSalaryRecords = "/api.calculator.v1.CalculatorService/GetSalaryRecords"
+const OperationCalculatorServiceGetTaxBrackets = "/api.calculator.v1.CalculatorService/GetTaxBrackets"
 const OperationCalculatorServiceGetYearSummary = "/api.calculator.v1.CalculatorService/GetYearSummary"
+const OperationCalculatorServiceListAllCityRates = "/api.calculator.v1.CalculatorService/ListAllCityRates"
 const OperationCalculatorServiceSaveSalaryRecord = "/api.calculator.v1.CalculatorService/SaveSalaryRecord"
+const OperationCalculatorServiceUpdateCityRate = "/api.calculator.v1.CalculatorService/UpdateCityRate"
+const OperationCalculatorServiceUpdateMenstrualConfig = "/api.calculator.v1.CalculatorService/UpdateMenstrualConfig"
+const OperationCalculatorServiceUpdateTaxBracket = "/api.calculator.v1.CalculatorService/UpdateTaxBracket"
 
 type CalculatorServiceHTTPServer interface {
+	// CalculateAnnualSalary CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+	CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error)
 	// CalculateSalary CalculateSalary 计算月度五险一金和个税
 	CalculateSalary(context.Context, *CalculateSalaryRequest) (*CalculateSalaryReply, error)
+	// CreateCityRate CreateCityRate 创建城市费率
+	CreateCityRate(context.Context, *CreateCityRateRequest) (*CreateCityRateReply, error)
+	// CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
+	CreateTaxBracket(context.Context, *CreateTaxBracketRequest) (*CreateTaxBracketReply, error)
+	// DeleteCityRate DeleteCityRate 删除城市费率
+	DeleteCityRate(context.Context, *DeleteCityRateRequest) (*DeleteCityRateReply, error)
+	// DeleteTaxBracket DeleteTaxBracket 删除个税阶梯配置
+	DeleteTaxBracket(context.Context, *DeleteTaxBracketRequest) (*DeleteTaxBracketReply, error)
 	// ExportYearData ExportYearData 导出年度数据（Excel）
 	ExportYearData(context.Context, *ExportYearDataRequest) (*ExportYearDataReply, error)
 	// GetCityRates GetCityRates 获取城市费率
 	GetCityRates(context.Context, *GetCityRatesRequest) (*GetCityRatesReply, error)
 	// GetInsuranceBreakdown GetInsuranceBreakdown 获取五险一金明细统计
 	GetInsuranceBreakdown(context.Context, *GetInsuranceBreakdownRequest) (*GetInsuranceBreakdownReply, error)
+	// GetMenstrualConfig GetMenstrualConfig 获取经期预测配置
+	GetMenstrualConfig(context.Context, *GetMenstrualConfigRequest) (*GetMenstrualConfigReply, error)
 	// GetMultiYearComparison GetMultiYearComparison 获取多年度对比数据
 	GetMultiYearComparison(context.Context, *GetMultiYearComparisonRequest) (*GetMultiYearComparisonReply, error)
 	// GetSalaryRecords GetSalaryRecords 获取薪资计算历史
 	GetSalaryRecords(context.Context, *GetSalaryRecordsRequest) (*GetSalaryRecordsReply, error)
+	// GetTaxBrackets 个税阶梯配置管理
+	// GetTaxBrackets 获取个税阶梯配置
+	GetTaxBrackets(context.Context, *GetTaxBracketsRequest) (*GetTaxBracketsReply, error)
 	// GetYearSummary GetYearSummary 获取年度薪资汇总
 	GetYearSummary(context.Context, *GetYearSummaryRequest) (*GetYearSummaryReply, error)
+	// ListAllCityRates ListAllCityRates 获取所有城市费率列表
+	ListAllCityRates(context.Context, *ListAllCityRatesRequest) (*ListAllCityRatesReply, error)
 	// SaveSalaryRecord SaveSalaryRecord 保存薪资计算记录
 	SaveSalaryRecord(context.Context, *SaveSalaryRecordRequest) (*SaveSalaryRecordReply, error)
+	// UpdateCityRate UpdateCityRate 更新城市费率
+	UpdateCityRate(context.Context, *UpdateCityRateRequest) (*UpdateCityRateReply, error)
+	// UpdateMenstrualConfig UpdateMenstrualConfig 更新经期预测配置
+	UpdateMenstrualConfig(context.Context, *UpdateMenstrualConfigRequest) (*UpdateMenstrualConfigReply, error)
+	// UpdateTaxBracket UpdateTaxBracket 更新个税阶梯配置
+	UpdateTaxBracket(context.Context, *UpdateTaxBracketRequest) (*UpdateTaxBracketReply, error)
 }
 
 func RegisterCalculatorServiceHTTPServer(s *http.Server, srv CalculatorServiceHTTPServer) {
@@ -53,10 +87,21 @@ func RegisterCalculatorServiceHTTPServer(s *http.Server, srv CalculatorServiceHT
 	r.POST("/api/v1/calculator/salary/save", _CalculatorService_SaveSalaryRecord0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/records", _CalculatorService_GetSalaryRecords0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/city-rates/{city_code}", _CalculatorService_GetCityRates0_HTTP_Handler(srv))
+	r.GET("/api/v1/calculator/city-rates", _CalculatorService_ListAllCityRates0_HTTP_Handler(srv))
+	r.POST("/api/v1/calculator/city-rates", _CalculatorService_CreateCityRate0_HTTP_Handler(srv))
+	r.PUT("/api/v1/calculator/city-rates/{id}", _CalculatorService_UpdateCityRate0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/calculator/city-rates/{id}", _CalculatorService_DeleteCityRate0_HTTP_Handler(srv))
+	r.GET("/api/v1/calculator/tax-brackets", _CalculatorService_GetTaxBrackets0_HTTP_Handler(srv))
+	r.POST("/api/v1/calculator/tax-brackets", _CalculatorService_CreateTaxBracket0_HTTP_Handler(srv))
+	r.PUT("/api/v1/calculator/tax-brackets/{id}", _CalculatorService_UpdateTaxBracket0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/calculator/tax-brackets/{id}", _CalculatorService_DeleteTaxBracket0_HTTP_Handler(srv))
+	r.GET("/api/v1/calculator/menstrual-config", _CalculatorService_GetMenstrualConfig0_HTTP_Handler(srv))
+	r.PUT("/api/v1/calculator/menstrual-config", _CalculatorService_UpdateMenstrualConfig0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/year-summary", _CalculatorService_GetYearSummary0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/multi-year-comparison", _CalculatorService_GetMultiYearComparison0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/insurance-breakdown", _CalculatorService_GetInsuranceBreakdown0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/export/{year}", _CalculatorService_ExportYearData0_HTTP_Handler(srv))
+	r.POST("/api/v1/calculator/salary/annual", _CalculatorService_CalculateAnnualSalary0_HTTP_Handler(srv))
 }
 
 func _CalculatorService_CalculateSalary0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
@@ -144,6 +189,223 @@ func _CalculatorService_GetCityRates0_HTTP_Handler(srv CalculatorServiceHTTPServ
 	}
 }
 
+func _CalculatorService_ListAllCityRates0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListAllCityRatesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceListAllCityRates)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListAllCityRates(ctx, req.(*ListAllCityRatesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListAllCityRatesReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_CreateCityRate0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateCityRateRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceCreateCityRate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateCityRate(ctx, req.(*CreateCityRateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateCityRateReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_UpdateCityRate0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateCityRateRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceUpdateCityRate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateCityRate(ctx, req.(*UpdateCityRateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateCityRateReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_DeleteCityRate0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteCityRateRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceDeleteCityRate)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteCityRate(ctx, req.(*DeleteCityRateRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteCityRateReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_GetTaxBrackets0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetTaxBracketsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceGetTaxBrackets)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetTaxBrackets(ctx, req.(*GetTaxBracketsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetTaxBracketsReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_CreateTaxBracket0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateTaxBracketRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceCreateTaxBracket)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateTaxBracket(ctx, req.(*CreateTaxBracketRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateTaxBracketReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_UpdateTaxBracket0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateTaxBracketRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceUpdateTaxBracket)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateTaxBracket(ctx, req.(*UpdateTaxBracketRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateTaxBracketReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_DeleteTaxBracket0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteTaxBracketRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceDeleteTaxBracket)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteTaxBracket(ctx, req.(*DeleteTaxBracketRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteTaxBracketReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_GetMenstrualConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetMenstrualConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceGetMenstrualConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMenstrualConfig(ctx, req.(*GetMenstrualConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetMenstrualConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_UpdateMenstrualConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateMenstrualConfigRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceUpdateMenstrualConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateMenstrualConfig(ctx, req.(*UpdateMenstrualConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateMenstrualConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _CalculatorService_GetYearSummary0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in GetYearSummaryRequest
@@ -223,23 +485,68 @@ func _CalculatorService_ExportYearData0_HTTP_Handler(srv CalculatorServiceHTTPSe
 	}
 }
 
+func _CalculatorService_CalculateAnnualSalary0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CalculateAnnualSalaryRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceCalculateAnnualSalary)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CalculateAnnualSalary(ctx, req.(*CalculateAnnualSalaryRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CalculateAnnualSalaryReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CalculatorServiceHTTPClient interface {
+	// CalculateAnnualSalary CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+	CalculateAnnualSalary(ctx context.Context, req *CalculateAnnualSalaryRequest, opts ...http.CallOption) (rsp *CalculateAnnualSalaryReply, err error)
 	// CalculateSalary CalculateSalary 计算月度五险一金和个税
 	CalculateSalary(ctx context.Context, req *CalculateSalaryRequest, opts ...http.CallOption) (rsp *CalculateSalaryReply, err error)
+	// CreateCityRate CreateCityRate 创建城市费率
+	CreateCityRate(ctx context.Context, req *CreateCityRateRequest, opts ...http.CallOption) (rsp *CreateCityRateReply, err error)
+	// CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
+	CreateTaxBracket(ctx context.Context, req *CreateTaxBracketRequest, opts ...http.CallOption) (rsp *CreateTaxBracketReply, err error)
+	// DeleteCityRate DeleteCityRate 删除城市费率
+	DeleteCityRate(ctx context.Context, req *DeleteCityRateRequest, opts ...http.CallOption) (rsp *DeleteCityRateReply, err error)
+	// DeleteTaxBracket DeleteTaxBracket 删除个税阶梯配置
+	DeleteTaxBracket(ctx context.Context, req *DeleteTaxBracketRequest, opts ...http.CallOption) (rsp *DeleteTaxBracketReply, err error)
 	// ExportYearData ExportYearData 导出年度数据（Excel）
 	ExportYearData(ctx context.Context, req *ExportYearDataRequest, opts ...http.CallOption) (rsp *ExportYearDataReply, err error)
 	// GetCityRates GetCityRates 获取城市费率
 	GetCityRates(ctx context.Context, req *GetCityRatesRequest, opts ...http.CallOption) (rsp *GetCityRatesReply, err error)
 	// GetInsuranceBreakdown GetInsuranceBreakdown 获取五险一金明细统计
 	GetInsuranceBreakdown(ctx context.Context, req *GetInsuranceBreakdownRequest, opts ...http.CallOption) (rsp *GetInsuranceBreakdownReply, err error)
+	// GetMenstrualConfig GetMenstrualConfig 获取经期预测配置
+	GetMenstrualConfig(ctx context.Context, req *GetMenstrualConfigRequest, opts ...http.CallOption) (rsp *GetMenstrualConfigReply, err error)
 	// GetMultiYearComparison GetMultiYearComparison 获取多年度对比数据
 	GetMultiYearComparison(ctx context.Context, req *GetMultiYearComparisonRequest, opts ...http.CallOption) (rsp *GetMultiYearComparisonReply, err error)
 	// GetSalaryRecords GetSalaryRecords 获取薪资计算历史
 	GetSalaryRecords(ctx context.Context, req *GetSalaryRecordsRequest, opts ...http.CallOption) (rsp *GetSalaryRecordsReply, err error)
+	// GetTaxBrackets 个税阶梯配置管理
+	// GetTaxBrackets 获取个税阶梯配置
+	GetTaxBrackets(ctx context.Context, req *GetTaxBracketsRequest, opts ...http.CallOption) (rsp *GetTaxBracketsReply, err error)
 	// GetYearSummary GetYearSummary 获取年度薪资汇总
 	GetYearSummary(ctx context.Context, req *GetYearSummaryRequest, opts ...http.CallOption) (rsp *GetYearSummaryReply, err error)
+	// ListAllCityRates ListAllCityRates 获取所有城市费率列表
+	ListAllCityRates(ctx context.Context, req *ListAllCityRatesRequest, opts ...http.CallOption) (rsp *ListAllCityRatesReply, err error)
 	// SaveSalaryRecord SaveSalaryRecord 保存薪资计算记录
 	SaveSalaryRecord(ctx context.Context, req *SaveSalaryRecordRequest, opts ...http.CallOption) (rsp *SaveSalaryRecordReply, err error)
+	// UpdateCityRate UpdateCityRate 更新城市费率
+	UpdateCityRate(ctx context.Context, req *UpdateCityRateRequest, opts ...http.CallOption) (rsp *UpdateCityRateReply, err error)
+	// UpdateMenstrualConfig UpdateMenstrualConfig 更新经期预测配置
+	UpdateMenstrualConfig(ctx context.Context, req *UpdateMenstrualConfigRequest, opts ...http.CallOption) (rsp *UpdateMenstrualConfigReply, err error)
+	// UpdateTaxBracket UpdateTaxBracket 更新个税阶梯配置
+	UpdateTaxBracket(ctx context.Context, req *UpdateTaxBracketRequest, opts ...http.CallOption) (rsp *UpdateTaxBracketReply, err error)
 }
 
 type CalculatorServiceHTTPClientImpl struct {
@@ -250,6 +557,20 @@ func NewCalculatorServiceHTTPClient(client *http.Client) CalculatorServiceHTTPCl
 	return &CalculatorServiceHTTPClientImpl{client}
 }
 
+// CalculateAnnualSalary CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+func (c *CalculatorServiceHTTPClientImpl) CalculateAnnualSalary(ctx context.Context, in *CalculateAnnualSalaryRequest, opts ...http.CallOption) (*CalculateAnnualSalaryReply, error) {
+	var out CalculateAnnualSalaryReply
+	pattern := "/api/v1/calculator/salary/annual"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceCalculateAnnualSalary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CalculateSalary CalculateSalary 计算月度五险一金和个税
 func (c *CalculatorServiceHTTPClientImpl) CalculateSalary(ctx context.Context, in *CalculateSalaryRequest, opts ...http.CallOption) (*CalculateSalaryReply, error) {
 	var out CalculateSalaryReply
@@ -258,6 +579,62 @@ func (c *CalculatorServiceHTTPClientImpl) CalculateSalary(ctx context.Context, i
 	opts = append(opts, http.Operation(OperationCalculatorServiceCalculateSalary))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateCityRate CreateCityRate 创建城市费率
+func (c *CalculatorServiceHTTPClientImpl) CreateCityRate(ctx context.Context, in *CreateCityRateRequest, opts ...http.CallOption) (*CreateCityRateReply, error) {
+	var out CreateCityRateReply
+	pattern := "/api/v1/calculator/city-rates"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceCreateCityRate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
+func (c *CalculatorServiceHTTPClientImpl) CreateTaxBracket(ctx context.Context, in *CreateTaxBracketRequest, opts ...http.CallOption) (*CreateTaxBracketReply, error) {
+	var out CreateTaxBracketReply
+	pattern := "/api/v1/calculator/tax-brackets"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceCreateTaxBracket))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteCityRate DeleteCityRate 删除城市费率
+func (c *CalculatorServiceHTTPClientImpl) DeleteCityRate(ctx context.Context, in *DeleteCityRateRequest, opts ...http.CallOption) (*DeleteCityRateReply, error) {
+	var out DeleteCityRateReply
+	pattern := "/api/v1/calculator/city-rates/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceDeleteCityRate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteTaxBracket DeleteTaxBracket 删除个税阶梯配置
+func (c *CalculatorServiceHTTPClientImpl) DeleteTaxBracket(ctx context.Context, in *DeleteTaxBracketRequest, opts ...http.CallOption) (*DeleteTaxBracketReply, error) {
+	var out DeleteTaxBracketReply
+	pattern := "/api/v1/calculator/tax-brackets/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceDeleteTaxBracket))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -306,6 +683,20 @@ func (c *CalculatorServiceHTTPClientImpl) GetInsuranceBreakdown(ctx context.Cont
 	return &out, nil
 }
 
+// GetMenstrualConfig GetMenstrualConfig 获取经期预测配置
+func (c *CalculatorServiceHTTPClientImpl) GetMenstrualConfig(ctx context.Context, in *GetMenstrualConfigRequest, opts ...http.CallOption) (*GetMenstrualConfigReply, error) {
+	var out GetMenstrualConfigReply
+	pattern := "/api/v1/calculator/menstrual-config"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceGetMenstrualConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetMultiYearComparison GetMultiYearComparison 获取多年度对比数据
 func (c *CalculatorServiceHTTPClientImpl) GetMultiYearComparison(ctx context.Context, in *GetMultiYearComparisonRequest, opts ...http.CallOption) (*GetMultiYearComparisonReply, error) {
 	var out GetMultiYearComparisonReply
@@ -334,12 +725,41 @@ func (c *CalculatorServiceHTTPClientImpl) GetSalaryRecords(ctx context.Context, 
 	return &out, nil
 }
 
+// GetTaxBrackets 个税阶梯配置管理
+// GetTaxBrackets 获取个税阶梯配置
+func (c *CalculatorServiceHTTPClientImpl) GetTaxBrackets(ctx context.Context, in *GetTaxBracketsRequest, opts ...http.CallOption) (*GetTaxBracketsReply, error) {
+	var out GetTaxBracketsReply
+	pattern := "/api/v1/calculator/tax-brackets"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceGetTaxBrackets))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetYearSummary GetYearSummary 获取年度薪资汇总
 func (c *CalculatorServiceHTTPClientImpl) GetYearSummary(ctx context.Context, in *GetYearSummaryRequest, opts ...http.CallOption) (*GetYearSummaryReply, error) {
 	var out GetYearSummaryReply
 	pattern := "/api/v1/calculator/salary/year-summary"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationCalculatorServiceGetYearSummary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAllCityRates ListAllCityRates 获取所有城市费率列表
+func (c *CalculatorServiceHTTPClientImpl) ListAllCityRates(ctx context.Context, in *ListAllCityRatesRequest, opts ...http.CallOption) (*ListAllCityRatesReply, error) {
+	var out ListAllCityRatesReply
+	pattern := "/api/v1/calculator/city-rates"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceListAllCityRates))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -356,6 +776,48 @@ func (c *CalculatorServiceHTTPClientImpl) SaveSalaryRecord(ctx context.Context, 
 	opts = append(opts, http.Operation(OperationCalculatorServiceSaveSalaryRecord))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateCityRate UpdateCityRate 更新城市费率
+func (c *CalculatorServiceHTTPClientImpl) UpdateCityRate(ctx context.Context, in *UpdateCityRateRequest, opts ...http.CallOption) (*UpdateCityRateReply, error) {
+	var out UpdateCityRateReply
+	pattern := "/api/v1/calculator/city-rates/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceUpdateCityRate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateMenstrualConfig UpdateMenstrualConfig 更新经期预测配置
+func (c *CalculatorServiceHTTPClientImpl) UpdateMenstrualConfig(ctx context.Context, in *UpdateMenstrualConfigRequest, opts ...http.CallOption) (*UpdateMenstrualConfigReply, error) {
+	var out UpdateMenstrualConfigReply
+	pattern := "/api/v1/calculator/menstrual-config"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceUpdateMenstrualConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateTaxBracket UpdateTaxBracket 更新个税阶梯配置
+func (c *CalculatorServiceHTTPClientImpl) UpdateTaxBracket(ctx context.Context, in *UpdateTaxBracketRequest, opts ...http.CallOption) (*UpdateTaxBracketReply, error) {
+	var out UpdateTaxBracketReply
+	pattern := "/api/v1/calculator/tax-brackets/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceUpdateTaxBracket))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

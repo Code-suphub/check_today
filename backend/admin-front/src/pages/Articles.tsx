@@ -38,7 +38,7 @@ const Articles = () => {
   const fetchData = async () => {
     try {
       setLoading(true)
-      const result = await getArticles({ page, page_size: pageSize })
+      const result: any = await getArticles({ page, page_size: pageSize })
       setArticles(result.articles || [])
       setTotal(result.total || 0)
     } catch (error) {

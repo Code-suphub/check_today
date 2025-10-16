@@ -38,6 +38,82 @@ service CalculatorService {
     };
   }
 
+  // ListAllCityRates 获取所有城市费率列表
+  rpc ListAllCityRates (ListAllCityRatesRequest) returns (ListAllCityRatesReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/city-rates"
+    };
+  }
+  
+  // CreateCityRate 创建城市费率
+  rpc CreateCityRate (CreateCityRateRequest) returns (CreateCityRateReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/city-rates"
+      body: "*"
+    };
+  }
+  
+  // UpdateCityRate 更新城市费率
+  rpc UpdateCityRate (UpdateCityRateRequest) returns (UpdateCityRateReply) {
+    option (google.api.http) = {
+      put: "/api/v1/calculator/city-rates/{id}"
+      body: "*"
+    };
+  }
+  
+  // DeleteCityRate 删除城市费率
+  rpc DeleteCityRate (DeleteCityRateRequest) returns (DeleteCityRateReply) {
+    option (google.api.http) = {
+      delete: "/api/v1/calculator/city-rates/{id}"
+    };
+  }
+  
+  // 个税阶梯配置管理
+  // GetTaxBrackets 获取个税阶梯配置
+  rpc GetTaxBrackets (GetTaxBracketsRequest) returns (GetTaxBracketsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/tax-brackets"
+    };
+  }
+  
+  // CreateTaxBracket 创建个税阶梯配置
+  rpc CreateTaxBracket (CreateTaxBracketRequest) returns (CreateTaxBracketReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/tax-brackets"
+      body: "*"
+    };
+  }
+  
+  // UpdateTaxBracket 更新个税阶梯配置
+  rpc UpdateTaxBracket (UpdateTaxBracketRequest) returns (UpdateTaxBracketReply) {
+    option (google.api.http) = {
+      put: "/api/v1/calculator/tax-brackets/{id}"
+      body: "*"
+    };
+  }
+  
+  // DeleteTaxBracket 删除个税阶梯配置
+  rpc DeleteTaxBracket (DeleteTaxBracketRequest) returns (DeleteTaxBracketReply) {
+    option (google.api.http) = {
+      delete: "/api/v1/calculator/tax-brackets/{id}"
+    };
+  }
+
+  // GetMenstrualConfig 获取经期预测配置
+  rpc GetMenstrualConfig (GetMenstrualConfigRequest) returns (GetMenstrualConfigReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/menstrual-config"
+    };
+  }
+
+  // UpdateMenstrualConfig 更新经期预测配置
+  rpc UpdateMenstrualConfig (UpdateMenstrualConfigRequest) returns (UpdateMenstrualConfigReply) {
+    option (google.api.http) = {
+      put: "/api/v1/calculator/menstrual-config"
+      body: "*"
+    };
+  }
+
   // GetYearSummary 获取年度薪资汇总
   rpc GetYearSummary (GetYearSummaryRequest) returns (GetYearSummaryReply) {
     option (google.api.http) = {
@@ -65,6 +141,14 @@ service CalculatorService {
       get: "/api/v1/calculator/salary/export/{year}"
     };
   }
+  
+  // CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
+  rpc CalculateAnnualSalary (CalculateAnnualSalaryRequest) returns (CalculateAnnualSalaryReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/salary/annual"
+      body: "*"
+    };
+  }
 }
 
 // CalculateSalaryRequest 计算薪资请求
@@ -73,22 +157,39 @@ message CalculateSalaryRequest {
   float base_salary = 2;                // 基本工资
   optional float bonus = 3;             // 奖金
   optional float other_income = 4;      // 其他收入
-  int32 month = 5;                      // 月份（1-12）
-  float housing_fund_rate = 6;          // 公积金比例（0.05-0.12）
+  float housing_fund_rate = 5;          // 公积金比例（0.05-0.12）
   
   // 可选项
-  optional bool has_supplementary_fund = 7;     // 是否有补充公积金
-  optional float supplementary_fund_rate = 8;   // 补充公积金比例
-  optional bool has_annuity = 9;                // 是否有企业年金
-  optional float annuity_rate = 10;             // 企业年金比例
+  optional bool has_supplementary_fund = 6;     // 是否有补充公积金
+  optional float supplementary_fund_rate = 7;   // 补充公积金比例
+  optional bool has_annuity = 8;                // 是否有企业年金
+  optional float annuity_rate = 9;              // 企业年金比例
   
   // 年终奖
-  optional float year_end_bonus = 11;           // 年终奖
-  optional string year_end_bonus_type = 12;     // 年终奖计税方式：separate/combined
+  optional float year_end_bonus = 10;           // 年终奖
+  optional string year_end_bonus_type = 11;     // 年终奖计税方式：separate/combined
   
   // 累计数据（用于个税累计预扣法）
-  optional float accumulated_salary = 13;       // 累计工资薪金
-  optional float accumulated_tax = 14;          // 累计已缴税额
+  optional float accumulated_salary = 12;       // 累计工资薪金
+  optional float accumulated_tax = 13;          // 累计已缴税额
+  
+  // 专项附加扣除
+  optional float children_education = 14;       // 子女教育（每月1000元/人）
+  optional float continuing_education = 15;     // 继续教育（每月400元或3600元/年）
+  optional float serious_illness = 16;          // 大病医疗（年度汇算，最高80000元）
+  optional float housing_loan_interest = 17;    // 住房贷款利息（每月1000元）
+  optional float housing_rent = 18;             // 住房租金（每月800-1500元）
+  optional float elderly_care = 19;             // 赡养老人（每月2000元或3000元）
+  
+  // 自定义税率（如果不传则使用城市默认税率）
+  optional float custom_pension_personal_rate = 21;       // 自定义养老保险个人比例
+  optional float custom_pension_company_rate = 22;        // 自定义养老保险公司比例
+  optional float custom_medical_personal_rate = 23;       // 自定义医疗保险个人比例
+  optional float custom_medical_company_rate = 24;        // 自定义医疗保险公司比例
+  optional float custom_unemployment_personal_rate = 25;  // 自定义失业保险个人比例
+  optional float custom_unemployment_company_rate = 26;   // 自定义失业保险公司比例
+  optional float custom_injury_company_rate = 27;         // 自定义工伤保险公司比例
+  optional float custom_maternity_company_rate = 28;      // 自定义生育保险公司比例
 }
 
 // CalculateSalaryReply 计算薪资响应
@@ -115,6 +216,14 @@ message SalaryDetail {
   // 年终奖（如果有）
   optional float year_end_bonus_tax = 11;   // 年终奖个税
   optional float year_end_bonus_net = 12;   // 年终奖实发
+  
+  // 专项附加扣除汇总
+  optional float total_special_deduction = 13;  // 专项附加扣除总额
+  
+  // 累积值（从1月到当前月的累计）
+  optional InsuranceDetail accumulated_personal_insurance = 14;  // 累计个人五险一金
+  optional InsuranceDetail accumulated_company_insurance = 15;   // 累计公司五险一金
+  optional float accumulated_income = 16;                        // 累计收入
 }
 
 // InsuranceDetail 保险详情
@@ -179,8 +288,20 @@ message GetCityRatesReply {
   CityRates rates = 1;                  // 费率信息
 }
 
+// ListAllCityRatesRequest 获取所有城市费率请求
+message ListAllCityRatesRequest {
+  optional int32 year = 1;              // 年份（可选，默认当前年份）
+}
+
+// ListAllCityRatesReply 获取所有城市费率响应
+message ListAllCityRatesReply {
+  repeated CityRates rates = 1;         // 费率列表
+  int32 total = 2;                      // 总数
+}
+
 // CityRates 城市费率
 message CityRates {
+  int64 id = 16;                        // 配置ID（用于更新和删除）
   string city_code = 1;                 // 城市代码
   string city_name = 2;                 // 城市名称
   int32 year = 3;                       // 年份
@@ -312,4 +433,244 @@ message ExportYearDataReply {
   string file_name = 2;                 // 文件名
   int32 file_size = 3;                  // 文件大小（字节）
   string expires_at = 4;                // 过期时间
+}
+
+// CalculateAnnualSalaryRequest 计算年度薪资请求
+message CalculateAnnualSalaryRequest {
+  string city_code = 1;                 // 城市代码
+  float monthly_salary = 2;             // 月薪（固定月薪）
+  optional float year_end_bonus = 3;    // 年终奖
+  
+  // 公积金和年金
+  float housing_fund_rate = 4;          // 公积金比例
+  optional float supplementary_fund_rate = 5;   // 补充公积金比例
+  optional float annuity_rate = 6;              // 企业年金比例
+  
+  // 专项附加扣除（每月固定）
+  optional float children_education = 7;
+  optional float continuing_education = 8;
+  optional float housing_loan_interest = 9;
+  optional float housing_rent = 10;
+  optional float elderly_care = 11;
+  
+  // 自定义税率
+  optional float custom_pension_personal_rate = 12;
+  optional float custom_pension_company_rate = 13;
+  optional float custom_medical_personal_rate = 14;
+  optional float custom_medical_company_rate = 15;
+  optional float custom_unemployment_personal_rate = 16;
+  optional float custom_unemployment_company_rate = 17;
+  optional float custom_injury_company_rate = 18;
+  optional float custom_maternity_company_rate = 19;
+  
+  // 年终奖分布信息
+  map<int32, float> year_end_bonus_distribution = 20; // 年终奖分布 {月份: 金额}
+  optional int32 year_end_bonus_month = 21;           // 主要年终奖月份（用于个税优化）
+}
+
+// CalculateAnnualSalaryReply 计算年度薪资响应
+message CalculateAnnualSalaryReply {
+  repeated SalaryDetail monthly_details = 1;  // 12个月的详细数据
+  AnnualSummary annual_summary = 2;           // 年度汇总
+}
+
+// AnnualSummary 年度汇总
+message AnnualSummary {
+  float total_income = 1;               // 年度总收入
+  float total_personal_tax = 2;         // 年度总个税
+  float total_net_salary = 3;           // 年度实发工资
+  InsuranceDetail total_personal_insurance = 4;  // 年度个人五险一金总计
+  InsuranceDetail total_company_insurance = 5;   // 年度公司五险一金总计
+  float average_monthly_net = 6;        // 月均实发
+}
+
+// 城市税率CRUD消息定义
+
+// CreateCityRateRequest 创建城市费率请求
+message CreateCityRateRequest {
+  string city_code = 1;                 // 城市代码
+  string city_name = 2;                 // 城市名称
+  int32 year = 3;                       // 年份
+  float base_min = 4;                   // 缴费基数下限
+  float base_max = 5;                   // 缴费基数上限
+  float pension_personal_rate = 6;      // 养老保险-个人费率
+  float pension_company_rate = 7;       // 养老保险-企业费率
+  float medical_personal_rate = 8;      // 医疗保险-个人费率
+  float medical_company_rate = 9;       // 医疗保险-企业费率
+  float unemployment_personal_rate = 10; // 失业保险-个人费率
+  float unemployment_company_rate = 11; // 失业保险-企业费率
+  float injury_company_rate = 12;       // 工伤保险-企业费率
+  float maternity_company_rate = 13;    // 生育保险-企业费率
+  float housing_fund_rate_min = 14;     // 住房公积金费率下限
+  float housing_fund_rate_max = 15;     // 住房公积金费率上限
+}
+
+// CreateCityRateReply 创建城市费率响应
+message CreateCityRateReply {
+  int64 id = 1;                         // 新创建记录的ID
+  string message = 2;                   // 响应消息
+}
+
+// UpdateCityRateRequest 更新城市费率请求
+message UpdateCityRateRequest {
+  int64 id = 1;                         // 要更新的记录ID
+  string city_code = 2;                 // 城市代码
+  string city_name = 3;                 // 城市名称
+  int32 year = 4;                       // 年份
+  float base_min = 5;                   // 缴费基数下限
+  float base_max = 6;                   // 缴费基数上限
+  float pension_personal_rate = 7;      // 养老保险-个人费率
+  float pension_company_rate = 8;       // 养老保险-企业费率
+  float medical_personal_rate = 9;      // 医疗保险-个人费率
+  float medical_company_rate = 10;      // 医疗保险-企业费率
+  float unemployment_personal_rate = 11; // 失业保险-个人费率
+  float unemployment_company_rate = 12; // 失业保险-企业费率
+  float injury_company_rate = 13;       // 工伤保险-企业费率
+  float maternity_company_rate = 14;    // 生育保险-企业费率
+  float housing_fund_rate_min = 15;     // 住房公积金费率下限
+  float housing_fund_rate_max = 16;     // 住房公积金费率上限
+}
+
+// UpdateCityRateReply 更新城市费率响应
+message UpdateCityRateReply {
+  string message = 1;                   // 响应消息
+}
+
+// DeleteCityRateRequest 删除城市费率请求
+message DeleteCityRateRequest {
+  int64 id = 1;                         // 要删除的记录ID
+}
+
+// DeleteCityRateReply 删除城市费率响应
+message DeleteCityRateReply {
+  string message = 1;                   // 响应消息
+}
+
+// 个税阶梯配置消息定义
+
+// TaxBracket 个税阶梯配置
+message TaxBracket {
+  int64 id = 1;                         // ID
+  string category = 2;                  // 大类（如：tax_calculation）
+  string sub_category = 3;              // 小类（如：personal_income_tax）
+  string name = 4;                      // 阶梯名称
+  int32 bracket_order = 5;              // 阶梯序号
+  float min_income = 6;                 // 最低收入
+  float max_income = 7;                 // 最高收入（-1表示无上限）
+  float tax_rate = 8;                   // 税率
+  float quick_deduction = 9;            // 速算扣除数
+  string description = 10;              // 说明
+  int32 year = 11;                      // 适用年份
+  string status = 12;                   // 状态（active/inactive）
+  string created_at = 13;               // 创建时间
+  string updated_at = 14;               // 更新时间
+}
+
+// GetTaxBracketsRequest 获取个税阶梯配置请求
+message GetTaxBracketsRequest {
+  optional string category = 1;         // 大类过滤
+  optional string sub_category = 2;     // 小类过滤
+  optional int32 year = 3;              // 年份过滤
+  optional string status = 4;           // 状态过滤
+}
+
+// GetTaxBracketsReply 获取个税阶梯配置响应
+message GetTaxBracketsReply {
+  repeated TaxBracket brackets = 1;     // 个税阶梯列表
+  int32 total = 2;                      // 总数
+}
+
+// CreateTaxBracketRequest 创建个税阶梯配置请求
+message CreateTaxBracketRequest {
+  string category = 1;                  // 大类
+  string sub_category = 2;              // 小类
+  string name = 3;                      // 阶梯名称
+  int32 bracket_order = 4;              // 阶梯序号
+  float min_income = 5;                 // 最低收入
+  float max_income = 6;                 // 最高收入
+  float tax_rate = 7;                   // 税率
+  float quick_deduction = 8;            // 速算扣除数
+  optional string description = 9;      // 说明
+  int32 year = 10;                      // 适用年份
+  optional string status = 11;          // 状态
+}
+
+// CreateTaxBracketReply 创建个税阶梯配置响应
+message CreateTaxBracketReply {
+  int64 id = 1;                         // 新创建记录的ID
+  string message = 2;                   // 响应消息
+}
+
+// UpdateTaxBracketRequest 更新个税阶梯配置请求
+message UpdateTaxBracketRequest {
+  int64 id = 1;                         // 要更新的记录ID
+  string category = 2;                  // 大类
+  string sub_category = 3;              // 小类
+  string name = 4;                      // 阶梯名称
+  int32 bracket_order = 5;              // 阶梯序号
+  float min_income = 6;                 // 最低收入
+  float max_income = 7;                 // 最高收入
+  float tax_rate = 8;                   // 税率
+  float quick_deduction = 9;            // 速算扣除数
+  optional string description = 10;     // 说明
+  int32 year = 11;                      // 适用年份
+  optional string status = 12;          // 状态
+}
+
+// UpdateTaxBracketReply 更新个税阶梯配置响应
+message UpdateTaxBracketReply {
+  string message = 1;                   // 响应消息
+}
+
+// DeleteTaxBracketRequest 删除个税阶梯配置请求
+message DeleteTaxBracketRequest {
+  int64 id = 1;                         // 要删除的记录ID
+}
+
+// DeleteTaxBracketReply 删除个税阶梯配置响应
+message DeleteTaxBracketReply {
+  string message = 1;                   // 响应消息
+}
+
+// ==================== 经期预测配置相关 ====================
+
+// MenstrualConfig 经期预测配置
+message MenstrualConfig {
+  int64 id = 1;                         // 配置ID
+  int32 default_period_length = 2;      // 默认经期长度（天）
+  int32 default_cycle_length = 3;       // 默认周期长度（天）
+  int32 fertile_days_before = 4;        // 排卵日前的易孕期天数
+  int32 fertile_days_after = 5;         // 排卵日后的易孕期天数
+  int32 safe_period_ratio_before = 6;   // 前安全期占比（百分比）
+  int32 safe_period_ratio_after = 7;    // 后安全期占比（百分比）
+  string description = 8;               // 配置说明
+  string created_at = 9;                // 创建时间
+  string updated_at = 10;               // 更新时间
+}
+
+// GetMenstrualConfigRequest 获取经期预测配置请求
+message GetMenstrualConfigRequest {
+  // 无需参数，获取当前配置
+}
+
+// GetMenstrualConfigReply 获取经期预测配置响应
+message GetMenstrualConfigReply {
+  MenstrualConfig config = 1;           // 配置信息
+}
+
+// UpdateMenstrualConfigRequest 更新经期预测配置请求
+message UpdateMenstrualConfigRequest {
+  int32 default_period_length = 1;      // 默认经期长度（天）
+  int32 default_cycle_length = 2;       // 默认周期长度（天）
+  int32 fertile_days_before = 3;        // 排卵日前的易孕期天数
+  int32 fertile_days_after = 4;         // 排卵日后的易孕期天数
+  int32 safe_period_ratio_before = 5;   // 前安全期占比（百分比）
+  int32 safe_period_ratio_after = 6;    // 后安全期占比（百分比）
+  string description = 7;               // 配置说明
+}
+
+// UpdateMenstrualConfigReply 更新经期预测配置响应
+message UpdateMenstrualConfigReply {
+  string message = 1;                   // 响应消息
+  MenstrualConfig config = 2;           // 更新后的配置
 }

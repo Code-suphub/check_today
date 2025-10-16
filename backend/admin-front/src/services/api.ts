@@ -67,6 +67,12 @@ export const getCityRates = (cityCode: string) => {
   return api.get(`/calculator/city-rates/${cityCode}`)
 }
 
+// 获取所有城市费率列表
+export const getAllCityRates = (year?: number) => {
+  const params = year ? { year } : {}
+  return api.get('/calculator/city-rates', { params })
+}
+
 export const getCityList = () => {
   return api.get('/calculator/cities')
 }

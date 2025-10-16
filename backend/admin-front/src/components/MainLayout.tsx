@@ -6,6 +6,8 @@ import {
   UserOutlined,
   FileTextOutlined,
   SettingOutlined,
+  CalculatorOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -39,6 +41,16 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       key: '/city-rates',
       icon: <SettingOutlined />,
       label: '城市税率配置',
+    },
+    {
+      key: '/tax-brackets',
+      icon: <CalculatorOutlined />,
+      label: '个税阶梯管理',
+    },
+    {
+      key: '/menstrual-config',
+      icon: <CalendarOutlined />,
+      label: '经期预测配置',
     },
   ]
 
