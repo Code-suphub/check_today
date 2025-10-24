@@ -7,6 +7,7 @@ import type { TabsProps } from 'antd'
 import { PlusOutlined, LineChartOutlined, CalendarOutlined } from '@ant-design/icons'
 import dayjs, { Dayjs } from 'dayjs'
 import ReactECharts from 'echarts-for-react'
+import LazySelect from '../components/LazySelect'
 import { 
   listFoods, searchFoods, listExercises, searchExercises,
   addDietRecord, listDietRecords, updateDietRecord, deleteDietRecord,
@@ -790,28 +791,21 @@ const WeightLossCalculator = () => {
 
           <div>
             <div style={{ marginBottom: 8 }}>选择食品：</div>
-            <Select
-              showSearch
+            <LazySelect
               placeholder="搜索或选择食品"
               value={selectedFoodId || undefined}
               onChange={handleFoodSelect}
-              onSearch={handleFoodSearch}
-              filterOption={false}
-              notFoundContent={foodSearching ? <Spin size="small" /> : '暂无数据'}
+              category={selectedFoodCategory}
+              fetchData={async (params) => {
+                const res = params.keyword 
+                  ? await searchFoods(params.keyword, params.category, params.pageSize)
+                  : await listFoods({ page: params.page, pageSize: params.pageSize, category: params.category })
+                return {
+                  data: res.data.foods || [],
+                  total: res.data.total || (res.data.foods?.length || 0)
+                }
+              }}
               style={{ width: '100%' }}
-              options={foods.map(food => ({
-                label: (
-                  <Space>
-                    <Tag color="blue">{food.category}</Tag>
-                    <span>{food.name}</span>
-                    <span style={{ color: '#999', fontSize: '12px' }}>
-                      {food.kcalPer100g} kcal/100g
-                    </span>
-                  </Space>
-                ),
-                value: food.id,
-                key: food.id
-              }))}
             />
           </div>
 
@@ -870,26 +864,28 @@ const WeightLossCalculator = () => {
 
           <div>
             <div style={{ marginBottom: 8 }}>选择运动：</div>
-            <Select
-              showSearch
+            <LazySelect
               placeholder="搜索或选择运动"
               value={selectedExerciseId || undefined}
               onChange={handleExerciseSelect}
-              onSearch={handleExerciseSearch}
-              filterOption={false}
-              notFoundContent={exerciseSearching ? <Spin size="small" /> : '暂无数据'}
+              category={selectedExerciseCategory}
+              fetchData={async (params) => {
+                const res = params.keyword
+                  ? await searchExercises(params.keyword, params.category, params.pageSize)
+                  : await listExercises({ page: params.page, pageSize: params.pageSize, category: params.category })
+                return {
+                  data: res.data.exercises || [],
+                  total: res.data.total || (res.data.exercises?.length || 0)
+                }
+              }}
+              renderLabel={(exercise) => (
+                <Space>
+                  <Tag color="green">{exercise.category}</Tag>
+                  <span>{exercise.name}</span>
+                  {exercise.canHaveWeight && <Tag color="orange">可负重</Tag>}
+                </Space>
+              )}
               style={{ width: '100%' }}
-              options={exercises.map(exercise => ({
-                label: (
-                  <Space>
-                    <Tag color="green">{exercise.category}</Tag>
-                    <span>{exercise.name}</span>
-                    {exercise.canHaveWeight && <Tag color="orange">可负重</Tag>}
-                  </Space>
-                ),
-                value: exercise.id,
-                key: exercise.id
-              }))}
             />
           </div>
 

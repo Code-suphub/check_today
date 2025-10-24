@@ -7,6 +7,8 @@ import Articles from './pages/Articles'
 import CityRates from './pages/CityRates'
 import TaxBrackets from './pages/TaxBrackets'
 import MenstrualConfig from './pages/MenstrualConfig'
+import FitnessConfig from './pages/FitnessConfig'
+import MortgageConfig from './pages/MortgageConfig'
 import './App.css'
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
         <Route path="/city-rates" element={<CityRates />} />
         <Route path="/tax-brackets" element={<TaxBrackets />} />
         <Route path="/menstrual-config" element={<MenstrualConfig />} />
+        <Route path="/fitness-config" element={<FitnessConfig />} />
+        <Route path="/mortgage-config" element={<MortgageConfig />} />
       </Routes>
     </MainLayout>
   )

@@ -39,6 +39,29 @@ service FitnessService {
     };
   }
 
+  // CreateFood 创建食品（管理员）
+  rpc CreateFood (CreateFoodRequest) returns (CreateFoodReply) {
+    option (google.api.http) = {
+      post: "/api/v1/fitness/foods"
+      body: "*"
+    };
+  }
+
+  // UpdateFood 更新食品（管理员）
+  rpc UpdateFood (UpdateFoodRequest) returns (UpdateFoodReply) {
+    option (google.api.http) = {
+      put: "/api/v1/fitness/foods/{id}"
+      body: "*"
+    };
+  }
+
+  // DeleteFood 删除食品（管理员）
+  rpc DeleteFood (DeleteFoodRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/fitness/foods/{id}"
+    };
+  }
+
   // ==================== 运动管理 ====================
   
   // ListExercises 获取运动列表
@@ -66,6 +89,29 @@ service FitnessService {
   rpc GetExercise (GetExerciseRequest) returns (GetExerciseReply) {
     option (google.api.http) = {
       get: "/api/v1/fitness/exercises/{id}"
+    };
+  }
+
+  // CreateExercise 创建运动（管理员）
+  rpc CreateExercise (CreateExerciseRequest) returns (CreateExerciseReply) {
+    option (google.api.http) = {
+      post: "/api/v1/fitness/exercises"
+      body: "*"
+    };
+  }
+
+  // UpdateExercise 更新运动（管理员）
+  rpc UpdateExercise (UpdateExerciseRequest) returns (UpdateExerciseReply) {
+    option (google.api.http) = {
+      put: "/api/v1/fitness/exercises/{id}"
+      body: "*"
+    };
+  }
+
+  // DeleteExercise 删除运动（管理员）
+  rpc DeleteExercise (DeleteExerciseRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v1/fitness/exercises/{id}"
     };
   }
 
@@ -206,6 +252,43 @@ message ListFoodCategoriesReply {
   repeated string categories = 1;
 }
 
+// CreateFood 创建食品请求
+message CreateFoodRequest {
+  string name = 1;                      // 食品名称
+  string category = 2;                  // 类别
+  double kcal_per_100g = 3;             // 热量
+  optional double protein_per_100g = 4; // 蛋白质
+  optional double fat_per_100g = 5;     // 脂肪
+  optional double carb_per_100g = 6;    // 碳水化合物
+  optional string description = 7;       // 描述
+}
+
+message CreateFoodReply {
+  int64 id = 1;
+  string message = 2;
+}
+
+// UpdateFood 更新食品请求
+message UpdateFoodRequest {
+  int64 id = 1;                         // 食品ID
+  optional string name = 2;             // 食品名称
+  optional string category = 3;         // 类别
+  optional double kcal_per_100g = 4;    // 热量
+  optional double protein_per_100g = 5; // 蛋白质
+  optional double fat_per_100g = 6;     // 脂肪
+  optional double carb_per_100g = 7;    // 碳水化合物
+  optional string description = 8;       // 描述
+}
+
+message UpdateFoodReply {
+  string message = 1;
+}
+
+// DeleteFood 删除食品请求
+message DeleteFoodRequest {
+  int64 id = 1;                         // 食品ID
+}
+
 // ==================== 运动相关消息 ====================
 
 message Exercise {
@@ -251,6 +334,41 @@ message SearchExercisesReply {
 
 message ListExerciseCategoriesReply {
   repeated string categories = 1;
+}
+
+// CreateExercise 创建运动请求
+message CreateExerciseRequest {
+  string name = 1;                      // 运动名称
+  string category = 2;                  // 类别
+  double met_value = 3;                 // MET值
+  string unit_type = 4;                 // 计量单位类型
+  bool can_have_weight = 5;             // 是否可负重
+  optional string description = 6;       // 描述
+}
+
+message CreateExerciseReply {
+  int64 id = 1;
+  string message = 2;
+}
+
+// UpdateExercise 更新运动请求
+message UpdateExerciseRequest {
+  int64 id = 1;                         // 运动ID
+  optional string name = 2;             // 运动名称
+  optional string category = 3;         // 类别
+  optional double met_value = 4;        // MET值
+  optional string unit_type = 5;        // 计量单位类型
+  optional bool can_have_weight = 6;    // 是否可负重
+  optional string description = 7;       // 描述
+}
+
+message UpdateExerciseReply {
+  string message = 1;
+}
+
+// DeleteExercise 删除运动请求
+message DeleteExerciseRequest {
+  int64 id = 1;                         // 运动ID
 }
 
 // ==================== 饮食记录相关消息 ====================

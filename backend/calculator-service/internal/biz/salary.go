@@ -231,15 +231,17 @@ type SalaryRecordRepo interface {
 
 // SalaryUsecase 薪资计算用例
 type SalaryUsecase struct {
-	repo SalaryRecordRepo
-	log  *log.Helper
+	repo         SalaryRecordRepo
+	mortgageRepo MortgageRepo
+	log          *log.Helper
 }
 
 // NewSalaryUsecase 创建薪资计算用例
-func NewSalaryUsecase(repo SalaryRecordRepo, logger log.Logger) *SalaryUsecase {
+func NewSalaryUsecase(repo SalaryRecordRepo, mortgageRepo MortgageRepo, logger log.Logger) *SalaryUsecase {
 	return &SalaryUsecase{
-		repo: repo,
-		log:  log.NewHelper(log.With(logger, "module", "biz/salary")),
+		repo:         repo,
+		mortgageRepo: mortgageRepo,
+		log:          log.NewHelper(log.With(logger, "module", "biz/salary")),
 	}
 }
 

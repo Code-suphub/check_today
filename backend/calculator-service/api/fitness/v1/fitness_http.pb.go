@@ -23,8 +23,12 @@ const _ = http.SupportPackageIsVersion1
 const OperationFitnessServiceAddDietRecord = "/api.fitness.v1.FitnessService/AddDietRecord"
 const OperationFitnessServiceAddExerciseRecord = "/api.fitness.v1.FitnessService/AddExerciseRecord"
 const OperationFitnessServiceCalculateBMR = "/api.fitness.v1.FitnessService/CalculateBMR"
+const OperationFitnessServiceCreateExercise = "/api.fitness.v1.FitnessService/CreateExercise"
+const OperationFitnessServiceCreateFood = "/api.fitness.v1.FitnessService/CreateFood"
 const OperationFitnessServiceDeleteDietRecord = "/api.fitness.v1.FitnessService/DeleteDietRecord"
+const OperationFitnessServiceDeleteExercise = "/api.fitness.v1.FitnessService/DeleteExercise"
 const OperationFitnessServiceDeleteExerciseRecord = "/api.fitness.v1.FitnessService/DeleteExerciseRecord"
+const OperationFitnessServiceDeleteFood = "/api.fitness.v1.FitnessService/DeleteFood"
 const OperationFitnessServiceGetDailySummary = "/api.fitness.v1.FitnessService/GetDailySummary"
 const OperationFitnessServiceGetDateRangeStatistics = "/api.fitness.v1.FitnessService/GetDateRangeStatistics"
 const OperationFitnessServiceGetExercise = "/api.fitness.v1.FitnessService/GetExercise"
@@ -38,7 +42,9 @@ const OperationFitnessServiceListFoods = "/api.fitness.v1.FitnessService/ListFoo
 const OperationFitnessServiceSearchExercises = "/api.fitness.v1.FitnessService/SearchExercises"
 const OperationFitnessServiceSearchFoods = "/api.fitness.v1.FitnessService/SearchFoods"
 const OperationFitnessServiceUpdateDietRecord = "/api.fitness.v1.FitnessService/UpdateDietRecord"
+const OperationFitnessServiceUpdateExercise = "/api.fitness.v1.FitnessService/UpdateExercise"
 const OperationFitnessServiceUpdateExerciseRecord = "/api.fitness.v1.FitnessService/UpdateExerciseRecord"
+const OperationFitnessServiceUpdateFood = "/api.fitness.v1.FitnessService/UpdateFood"
 
 type FitnessServiceHTTPServer interface {
 	// AddDietRecord AddDietRecord 添加饮食记录
@@ -47,10 +53,18 @@ type FitnessServiceHTTPServer interface {
 	AddExerciseRecord(context.Context, *AddExerciseRecordRequest) (*AddExerciseRecordReply, error)
 	// CalculateBMR CalculateBMR 计算基础代谢率
 	CalculateBMR(context.Context, *CalculateBMRRequest) (*CalculateBMRReply, error)
+	// CreateExercise CreateExercise 创建运动（管理员）
+	CreateExercise(context.Context, *CreateExerciseRequest) (*CreateExerciseReply, error)
+	// CreateFood CreateFood 创建食品（管理员）
+	CreateFood(context.Context, *CreateFoodRequest) (*CreateFoodReply, error)
 	// DeleteDietRecord DeleteDietRecord 删除饮食记录
 	DeleteDietRecord(context.Context, *DeleteDietRecordRequest) (*emptypb.Empty, error)
+	// DeleteExercise DeleteExercise 删除运动（管理员）
+	DeleteExercise(context.Context, *DeleteExerciseRequest) (*emptypb.Empty, error)
 	// DeleteExerciseRecord DeleteExerciseRecord 删除运动记录
 	DeleteExerciseRecord(context.Context, *DeleteExerciseRecordRequest) (*emptypb.Empty, error)
+	// DeleteFood DeleteFood 删除食品（管理员）
+	DeleteFood(context.Context, *DeleteFoodRequest) (*emptypb.Empty, error)
 	// GetDailySummary GetDailySummary 获取每日汇总
 	GetDailySummary(context.Context, *GetDailySummaryRequest) (*GetDailySummaryReply, error)
 	// GetDateRangeStatistics GetDateRangeStatistics 获取日期范围统计
@@ -77,8 +91,12 @@ type FitnessServiceHTTPServer interface {
 	SearchFoods(context.Context, *SearchFoodsRequest) (*SearchFoodsReply, error)
 	// UpdateDietRecord UpdateDietRecord 更新饮食记录
 	UpdateDietRecord(context.Context, *UpdateDietRecordRequest) (*UpdateDietRecordReply, error)
+	// UpdateExercise UpdateExercise 更新运动（管理员）
+	UpdateExercise(context.Context, *UpdateExerciseRequest) (*UpdateExerciseReply, error)
 	// UpdateExerciseRecord UpdateExerciseRecord 更新运动记录
 	UpdateExerciseRecord(context.Context, *UpdateExerciseRecordRequest) (*UpdateExerciseRecordReply, error)
+	// UpdateFood UpdateFood 更新食品（管理员）
+	UpdateFood(context.Context, *UpdateFoodRequest) (*UpdateFoodReply, error)
 }
 
 func RegisterFitnessServiceHTTPServer(s *http.Server, srv FitnessServiceHTTPServer) {
@@ -87,10 +105,16 @@ func RegisterFitnessServiceHTTPServer(s *http.Server, srv FitnessServiceHTTPServ
 	r.GET("/api/v1/fitness/foods/search", _FitnessService_SearchFoods0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/foods/categories", _FitnessService_ListFoodCategories0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/foods/{id}", _FitnessService_GetFood0_HTTP_Handler(srv))
+	r.POST("/api/v1/fitness/foods", _FitnessService_CreateFood0_HTTP_Handler(srv))
+	r.PUT("/api/v1/fitness/foods/{id}", _FitnessService_UpdateFood0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/fitness/foods/{id}", _FitnessService_DeleteFood0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/exercises", _FitnessService_ListExercises0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/exercises/search", _FitnessService_SearchExercises0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/exercises/categories", _FitnessService_ListExerciseCategories0_HTTP_Handler(srv))
 	r.GET("/api/v1/fitness/exercises/{id}", _FitnessService_GetExercise0_HTTP_Handler(srv))
+	r.POST("/api/v1/fitness/exercises", _FitnessService_CreateExercise0_HTTP_Handler(srv))
+	r.PUT("/api/v1/fitness/exercises/{id}", _FitnessService_UpdateExercise0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/fitness/exercises/{id}", _FitnessService_DeleteExercise0_HTTP_Handler(srv))
 	r.POST("/api/v1/fitness/diet-records", _FitnessService_AddDietRecord0_HTTP_Handler(srv))
 	r.PUT("/api/v1/fitness/diet-records/{id}", _FitnessService_UpdateDietRecord0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/fitness/diet-records/{id}", _FitnessService_DeleteDietRecord0_HTTP_Handler(srv))
@@ -183,6 +207,75 @@ func _FitnessService_GetFood0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ct
 	}
 }
 
+func _FitnessService_CreateFood0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateFoodRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceCreateFood)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateFood(ctx, req.(*CreateFoodRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateFoodReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FitnessService_UpdateFood0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateFoodRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceUpdateFood)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateFood(ctx, req.(*UpdateFoodRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateFoodReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FitnessService_DeleteFood0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteFoodRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceDeleteFood)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteFood(ctx, req.(*DeleteFoodRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _FitnessService_ListExercises0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListExercisesRequest
@@ -258,6 +351,75 @@ func _FitnessService_GetExercise0_HTTP_Handler(srv FitnessServiceHTTPServer) fun
 			return err
 		}
 		reply := out.(*GetExerciseReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FitnessService_CreateExercise0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateExerciseRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceCreateExercise)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateExercise(ctx, req.(*CreateExerciseRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateExerciseReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FitnessService_UpdateExercise0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateExerciseRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceUpdateExercise)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateExercise(ctx, req.(*UpdateExerciseRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateExerciseReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FitnessService_DeleteExercise0_HTTP_Handler(srv FitnessServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteExerciseRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFitnessServiceDeleteExercise)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteExercise(ctx, req.(*DeleteExerciseRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*emptypb.Empty)
 		return ctx.Result(200, reply)
 	}
 }
@@ -505,10 +667,18 @@ type FitnessServiceHTTPClient interface {
 	AddExerciseRecord(ctx context.Context, req *AddExerciseRecordRequest, opts ...http.CallOption) (rsp *AddExerciseRecordReply, err error)
 	// CalculateBMR CalculateBMR 计算基础代谢率
 	CalculateBMR(ctx context.Context, req *CalculateBMRRequest, opts ...http.CallOption) (rsp *CalculateBMRReply, err error)
+	// CreateExercise CreateExercise 创建运动（管理员）
+	CreateExercise(ctx context.Context, req *CreateExerciseRequest, opts ...http.CallOption) (rsp *CreateExerciseReply, err error)
+	// CreateFood CreateFood 创建食品（管理员）
+	CreateFood(ctx context.Context, req *CreateFoodRequest, opts ...http.CallOption) (rsp *CreateFoodReply, err error)
 	// DeleteDietRecord DeleteDietRecord 删除饮食记录
 	DeleteDietRecord(ctx context.Context, req *DeleteDietRecordRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// DeleteExercise DeleteExercise 删除运动（管理员）
+	DeleteExercise(ctx context.Context, req *DeleteExerciseRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// DeleteExerciseRecord DeleteExerciseRecord 删除运动记录
 	DeleteExerciseRecord(ctx context.Context, req *DeleteExerciseRecordRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
+	// DeleteFood DeleteFood 删除食品（管理员）
+	DeleteFood(ctx context.Context, req *DeleteFoodRequest, opts ...http.CallOption) (rsp *emptypb.Empty, err error)
 	// GetDailySummary GetDailySummary 获取每日汇总
 	GetDailySummary(ctx context.Context, req *GetDailySummaryRequest, opts ...http.CallOption) (rsp *GetDailySummaryReply, err error)
 	// GetDateRangeStatistics GetDateRangeStatistics 获取日期范围统计
@@ -535,8 +705,12 @@ type FitnessServiceHTTPClient interface {
 	SearchFoods(ctx context.Context, req *SearchFoodsRequest, opts ...http.CallOption) (rsp *SearchFoodsReply, err error)
 	// UpdateDietRecord UpdateDietRecord 更新饮食记录
 	UpdateDietRecord(ctx context.Context, req *UpdateDietRecordRequest, opts ...http.CallOption) (rsp *UpdateDietRecordReply, err error)
+	// UpdateExercise UpdateExercise 更新运动（管理员）
+	UpdateExercise(ctx context.Context, req *UpdateExerciseRequest, opts ...http.CallOption) (rsp *UpdateExerciseReply, err error)
 	// UpdateExerciseRecord UpdateExerciseRecord 更新运动记录
 	UpdateExerciseRecord(ctx context.Context, req *UpdateExerciseRecordRequest, opts ...http.CallOption) (rsp *UpdateExerciseRecordReply, err error)
+	// UpdateFood UpdateFood 更新食品（管理员）
+	UpdateFood(ctx context.Context, req *UpdateFoodRequest, opts ...http.CallOption) (rsp *UpdateFoodReply, err error)
 }
 
 type FitnessServiceHTTPClientImpl struct {
@@ -589,6 +763,34 @@ func (c *FitnessServiceHTTPClientImpl) CalculateBMR(ctx context.Context, in *Cal
 	return &out, nil
 }
 
+// CreateExercise CreateExercise 创建运动（管理员）
+func (c *FitnessServiceHTTPClientImpl) CreateExercise(ctx context.Context, in *CreateExerciseRequest, opts ...http.CallOption) (*CreateExerciseReply, error) {
+	var out CreateExerciseReply
+	pattern := "/api/v1/fitness/exercises"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFitnessServiceCreateExercise))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateFood CreateFood 创建食品（管理员）
+func (c *FitnessServiceHTTPClientImpl) CreateFood(ctx context.Context, in *CreateFoodRequest, opts ...http.CallOption) (*CreateFoodReply, error) {
+	var out CreateFoodReply
+	pattern := "/api/v1/fitness/foods"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFitnessServiceCreateFood))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DeleteDietRecord DeleteDietRecord 删除饮食记录
 func (c *FitnessServiceHTTPClientImpl) DeleteDietRecord(ctx context.Context, in *DeleteDietRecordRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
@@ -603,12 +805,40 @@ func (c *FitnessServiceHTTPClientImpl) DeleteDietRecord(ctx context.Context, in 
 	return &out, nil
 }
 
+// DeleteExercise DeleteExercise 删除运动（管理员）
+func (c *FitnessServiceHTTPClientImpl) DeleteExercise(ctx context.Context, in *DeleteExerciseRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/api/v1/fitness/exercises/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationFitnessServiceDeleteExercise))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DeleteExerciseRecord DeleteExerciseRecord 删除运动记录
 func (c *FitnessServiceHTTPClientImpl) DeleteExerciseRecord(ctx context.Context, in *DeleteExerciseRecordRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
 	var out emptypb.Empty
 	pattern := "/api/v1/fitness/exercise-records/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFitnessServiceDeleteExerciseRecord))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteFood DeleteFood 删除食品（管理员）
+func (c *FitnessServiceHTTPClientImpl) DeleteFood(ctx context.Context, in *DeleteFoodRequest, opts ...http.CallOption) (*emptypb.Empty, error) {
+	var out emptypb.Empty
+	pattern := "/api/v1/fitness/foods/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationFitnessServiceDeleteFood))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
@@ -799,12 +1029,40 @@ func (c *FitnessServiceHTTPClientImpl) UpdateDietRecord(ctx context.Context, in 
 	return &out, nil
 }
 
+// UpdateExercise UpdateExercise 更新运动（管理员）
+func (c *FitnessServiceHTTPClientImpl) UpdateExercise(ctx context.Context, in *UpdateExerciseRequest, opts ...http.CallOption) (*UpdateExerciseReply, error) {
+	var out UpdateExerciseReply
+	pattern := "/api/v1/fitness/exercises/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFitnessServiceUpdateExercise))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // UpdateExerciseRecord UpdateExerciseRecord 更新运动记录
 func (c *FitnessServiceHTTPClientImpl) UpdateExerciseRecord(ctx context.Context, in *UpdateExerciseRecordRequest, opts ...http.CallOption) (*UpdateExerciseRecordReply, error) {
 	var out UpdateExerciseRecordReply
 	pattern := "/api/v1/fitness/exercise-records/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFitnessServiceUpdateExerciseRecord))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateFood UpdateFood 更新食品（管理员）
+func (c *FitnessServiceHTTPClientImpl) UpdateFood(ctx context.Context, in *UpdateFoodRequest, opts ...http.CallOption) (*UpdateFoodReply, error) {
+	var out UpdateFoodReply
+	pattern := "/api/v1/fitness/foods/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFitnessServiceUpdateFood))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {

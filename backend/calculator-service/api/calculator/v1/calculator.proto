@@ -149,6 +149,53 @@ service CalculatorService {
       body: "*"
     };
   }
+  
+  // ==================== 房贷计算器 ====================
+  
+  // CalculateMortgage 计算房贷
+  rpc CalculateMortgage (CalculateMortgageRequest) returns (CalculateMortgageReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/mortgage"
+      body: "*"
+    };
+  }
+  
+  // GetMortgageConfig 获取城市房贷配置
+  rpc GetMortgageConfig (GetMortgageConfigRequest) returns (GetMortgageConfigReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/mortgage/config/{city_code}"
+    };
+  }
+  
+  // ListMortgageConfigs 获取所有城市房贷配置
+  rpc ListMortgageConfigs (ListMortgageConfigsRequest) returns (ListMortgageConfigsReply) {
+    option (google.api.http) = {
+      get: "/api/v1/calculator/mortgage/configs"
+    };
+  }
+  
+  // CreateMortgageConfig 创建城市房贷配置
+  rpc CreateMortgageConfig (CreateMortgageConfigRequest) returns (CreateMortgageConfigReply) {
+    option (google.api.http) = {
+      post: "/api/v1/calculator/mortgage/configs"
+      body: "*"
+    };
+  }
+  
+  // UpdateMortgageConfig 更新城市房贷配置
+  rpc UpdateMortgageConfig (UpdateMortgageConfigRequest) returns (UpdateMortgageConfigReply) {
+    option (google.api.http) = {
+      put: "/api/v1/calculator/mortgage/configs/{id}"
+      body: "*"
+    };
+  }
+  
+  // DeleteMortgageConfig 删除城市房贷配置
+  rpc DeleteMortgageConfig (DeleteMortgageConfigRequest) returns (DeleteMortgageConfigReply) {
+    option (google.api.http) = {
+      delete: "/api/v1/calculator/mortgage/configs/{id}"
+    };
+  }
 }
 
 // CalculateSalaryRequest 计算薪资请求
@@ -673,4 +720,121 @@ message UpdateMenstrualConfigRequest {
 message UpdateMenstrualConfigReply {
   string message = 1;                   // 响应消息
   MenstrualConfig config = 2;           // 更新后的配置
+}
+
+// ==================== 房贷计算器消息定义 ====================
+
+// 计算房贷请求
+message CalculateMortgageRequest {
+  string city_code = 1;                // 城市代码
+  bool is_first_house = 2;             // 是否首套房
+  double house_price = 3;              // 房价
+  double down_payment = 4;             // 首付
+  double provident_fund_amount = 5;    // 公积金贷款金额
+  double commercial_amount = 6;        // 商业贷款金额
+  optional double provident_fund_rate = 7;  // 公积金利率（用户可调整）
+  optional double commercial_rate = 8;      // 商业利率（用户可调整）
+  int32 loan_years = 9;                // 贷款年限
+  string repayment_method = 10;        // 还款方式: equal_principal(等额本金), equal_installment(等额本息)
+}
+
+// 计算房贷响应
+message CalculateMortgageReply {
+  MortgageResult provident_fund = 1;   // 公积金贷款结果
+  MortgageResult commercial = 2;       // 商业贷款结果
+  MortgageResult total = 3;            // 总计
+  repeated MonthlyPayment monthly_details = 4;  // 每月还款明细（前12个月）
+  string message = 5;                  // 提示信息
+}
+
+// 贷款结果
+message MortgageResult {
+  double loan_amount = 1;              // 贷款金额
+  double monthly_payment = 2;          // 月还款额（首月）
+  double total_payment = 3;            // 总还款额
+  double total_interest = 4;           // 总利息
+  double total_principal = 5;          // 总本金
+}
+
+// 每月还款明细
+message MonthlyPayment {
+  int32 month = 1;                     // 第几月
+  double payment = 2;                  // 还款额
+  double principal = 3;                // 本金
+  double interest = 4;                 // 利息
+  double remaining = 5;                // 剩余本金
+}
+
+// 获取房贷配置请求
+message GetMortgageConfigRequest {
+  string city_code = 1;
+}
+
+// 房贷配置响应
+message GetMortgageConfigReply {
+  int64 id = 1;
+  string city_name = 2;
+  string city_code = 3;
+  HouseTypeConfig first_house = 4;    // 首套房配置
+  HouseTypeConfig second_house = 5;   // 二套房配置
+}
+
+// 房屋类型配置（首套/二套）
+message HouseTypeConfig {
+  LoanConfig provident_fund = 1;
+  LoanConfig commercial = 2;
+}
+
+// 贷款配置
+message LoanConfig {
+  double max_loan_amount = 1;         // 最高贷款额度
+  double max_loan_ratio = 2;          // 最高贷款比例
+  double interest_rate = 3;           // 利率
+  string description = 4;             // 说明
+}
+
+// 获取所有城市房贷配置
+message ListMortgageConfigsRequest {
+  optional int32 page = 1;
+  optional int32 page_size = 2;
+}
+
+message ListMortgageConfigsReply {
+  repeated GetMortgageConfigReply configs = 1;
+  int32 total = 2;
+}
+
+// 创建房贷配置
+message CreateMortgageConfigRequest {
+  string city_name = 1;
+  string city_code = 2;
+  HouseTypeConfig first_house = 3;
+  HouseTypeConfig second_house = 4;
+}
+
+message CreateMortgageConfigReply {
+  int64 id = 1;
+  string message = 2;
+}
+
+// 更新房贷配置
+message UpdateMortgageConfigRequest {
+  int64 id = 1;
+  optional string city_name = 2;
+  optional string city_code = 3;
+  optional HouseTypeConfig first_house = 4;
+  optional HouseTypeConfig second_house = 5;
+}
+
+message UpdateMortgageConfigReply {
+  string message = 1;
+}
+
+// 删除房贷配置
+message DeleteMortgageConfigRequest {
+  int64 id = 1;
+}
+
+message DeleteMortgageConfigReply {
+  string message = 1;
 }

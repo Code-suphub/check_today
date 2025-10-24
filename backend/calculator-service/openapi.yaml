@@ -461,6 +461,129 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.calculator.v1.UpdateMenstrualConfigReply'
+    /api/v1/calculator/mortgage:
+        post:
+            tags:
+                - CalculatorService
+            description: CalculateMortgage 计算房贷
+            operationId: CalculatorService_CalculateMortgage
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CalculateMortgageRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CalculateMortgageReply'
+    /api/v1/calculator/mortgage/config/{cityCode}:
+        get:
+            tags:
+                - CalculatorService
+            description: GetMortgageConfig 获取城市房贷配置
+            operationId: CalculatorService_GetMortgageConfig
+            parameters:
+                - name: cityCode
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.GetMortgageConfigReply'
+    /api/v1/calculator/mortgage/configs:
+        get:
+            tags:
+                - CalculatorService
+            description: ListMortgageConfigs 获取所有城市房贷配置
+            operationId: CalculatorService_ListMortgageConfigs
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.ListMortgageConfigsReply'
+        post:
+            tags:
+                - CalculatorService
+            description: CreateMortgageConfig 创建城市房贷配置
+            operationId: CalculatorService_CreateMortgageConfig
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.CreateMortgageConfigRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.CreateMortgageConfigReply'
+    /api/v1/calculator/mortgage/configs/{id}:
+        put:
+            tags:
+                - CalculatorService
+            description: UpdateMortgageConfig 更新城市房贷配置
+            operationId: CalculatorService_UpdateMortgageConfig
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.calculator.v1.UpdateMortgageConfigRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.UpdateMortgageConfigReply'
+        delete:
+            tags:
+                - CalculatorService
+            description: DeleteMortgageConfig 删除城市房贷配置
+            operationId: CalculatorService_DeleteMortgageConfig
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.calculator.v1.DeleteMortgageConfigReply'
     /api/v1/calculator/salary:
         post:
             tags:
@@ -954,6 +1077,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.fitness.v1.ListExercisesReply'
+        post:
+            tags:
+                - FitnessService
+            description: CreateExercise 创建运动（管理员）
+            operationId: FitnessService_CreateExercise
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.CreateExerciseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.CreateExerciseReply'
     /api/v1/fitness/exercises/categories:
         get:
             tags:
@@ -1013,6 +1154,45 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.fitness.v1.GetExerciseReply'
+        put:
+            tags:
+                - FitnessService
+            description: UpdateExercise 更新运动（管理员）
+            operationId: FitnessService_UpdateExercise
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.UpdateExerciseRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.UpdateExerciseReply'
+        delete:
+            tags:
+                - FitnessService
+            description: DeleteExercise 删除运动（管理员）
+            operationId: FitnessService_DeleteExercise
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/v1/fitness/foods:
         get:
             tags:
@@ -1041,6 +1221,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.fitness.v1.ListFoodsReply'
+        post:
+            tags:
+                - FitnessService
+            description: CreateFood 创建食品（管理员）
+            operationId: FitnessService_CreateFood
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.CreateFoodRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.CreateFoodReply'
     /api/v1/fitness/foods/categories:
         get:
             tags:
@@ -1100,6 +1298,45 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/api.fitness.v1.GetFoodReply'
+        put:
+            tags:
+                - FitnessService
+            description: UpdateFood 更新食品（管理员）
+            operationId: FitnessService_UpdateFood
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/api.fitness.v1.UpdateFoodRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/api.fitness.v1.UpdateFoodReply'
+        delete:
+            tags:
+                - FitnessService
+            description: DeleteFood 删除食品（管理员）
+            operationId: FitnessService_DeleteFood
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content: {}
     /api/v1/fitness/statistics:
         get:
             tags:
@@ -2070,6 +2307,53 @@ components:
                     type: integer
                     format: int32
             description: CalculateAnnualSalaryRequest 计算年度薪资请求
+        api.calculator.v1.CalculateMortgageReply:
+            type: object
+            properties:
+                providentFund:
+                    $ref: '#/components/schemas/api.calculator.v1.MortgageResult'
+                commercial:
+                    $ref: '#/components/schemas/api.calculator.v1.MortgageResult'
+                total:
+                    $ref: '#/components/schemas/api.calculator.v1.MortgageResult'
+                monthlyDetails:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.MonthlyPayment'
+                message:
+                    type: string
+            description: 计算房贷响应
+        api.calculator.v1.CalculateMortgageRequest:
+            type: object
+            properties:
+                cityCode:
+                    type: string
+                isFirstHouse:
+                    type: boolean
+                housePrice:
+                    type: number
+                    format: double
+                downPayment:
+                    type: number
+                    format: double
+                providentFundAmount:
+                    type: number
+                    format: double
+                commercialAmount:
+                    type: number
+                    format: double
+                providentFundRate:
+                    type: number
+                    format: double
+                commercialRate:
+                    type: number
+                    format: double
+                loanYears:
+                    type: integer
+                    format: int32
+                repaymentMethod:
+                    type: string
+            description: 计算房贷请求
         api.calculator.v1.CalculateSalaryReply:
             type: object
             properties:
@@ -2266,6 +2550,25 @@ components:
                     type: number
                     format: float
             description: CreateCityRateRequest 创建城市费率请求
+        api.calculator.v1.CreateMortgageConfigReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        api.calculator.v1.CreateMortgageConfigRequest:
+            type: object
+            properties:
+                cityName:
+                    type: string
+                cityCode:
+                    type: string
+                firstHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+                secondHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+            description: 创建房贷配置
         api.calculator.v1.CreateTaxBracketReply:
             type: object
             properties:
@@ -2312,6 +2615,11 @@ components:
                 message:
                     type: string
             description: DeleteCityRateReply 删除城市费率响应
+        api.calculator.v1.DeleteMortgageConfigReply:
+            type: object
+            properties:
+                message:
+                    type: string
         api.calculator.v1.DeleteTaxBracketReply:
             type: object
             properties:
@@ -2349,6 +2657,20 @@ components:
                 config:
                     $ref: '#/components/schemas/api.calculator.v1.MenstrualConfig'
             description: GetMenstrualConfigReply 获取经期预测配置响应
+        api.calculator.v1.GetMortgageConfigReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                cityName:
+                    type: string
+                cityCode:
+                    type: string
+                firstHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+                secondHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+            description: 房贷配置响应
         api.calculator.v1.GetMultiYearComparisonReply:
             type: object
             properties:
@@ -2385,6 +2707,14 @@ components:
                 summary:
                     $ref: '#/components/schemas/api.calculator.v1.YearSummary'
             description: GetYearSummaryReply 获取年度汇总响应
+        api.calculator.v1.HouseTypeConfig:
+            type: object
+            properties:
+                providentFund:
+                    $ref: '#/components/schemas/api.calculator.v1.LoanConfig'
+                commercial:
+                    $ref: '#/components/schemas/api.calculator.v1.LoanConfig'
+            description: 房屋类型配置（首套/二套）
         api.calculator.v1.InsuranceBreakdown:
             type: object
             properties:
@@ -2480,6 +2810,31 @@ components:
                     type: integer
                     format: int32
             description: ListAllCityRatesReply 获取所有城市费率响应
+        api.calculator.v1.ListMortgageConfigsReply:
+            type: object
+            properties:
+                configs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/api.calculator.v1.GetMortgageConfigReply'
+                total:
+                    type: integer
+                    format: int32
+        api.calculator.v1.LoanConfig:
+            type: object
+            properties:
+                maxLoanAmount:
+                    type: number
+                    format: double
+                maxLoanRatio:
+                    type: number
+                    format: double
+                interestRate:
+                    type: number
+                    format: double
+                description:
+                    type: string
+            description: 贷款配置
         api.calculator.v1.MenstrualConfig:
             type: object
             properties:
@@ -2521,6 +2876,25 @@ components:
                 company:
                     $ref: '#/components/schemas/api.calculator.v1.InsuranceDetail'
             description: MonthlyInsuranceBreakdown 月度五险一金明细
+        api.calculator.v1.MonthlyPayment:
+            type: object
+            properties:
+                month:
+                    type: integer
+                    format: int32
+                payment:
+                    type: number
+                    format: double
+                principal:
+                    type: number
+                    format: double
+                interest:
+                    type: number
+                    format: double
+                remaining:
+                    type: number
+                    format: double
+            description: 每月还款明细
         api.calculator.v1.MonthlySummary:
             type: object
             properties:
@@ -2540,6 +2914,25 @@ components:
                     type: number
                     format: float
             description: MonthlySummary 月度汇总
+        api.calculator.v1.MortgageResult:
+            type: object
+            properties:
+                loanAmount:
+                    type: number
+                    format: double
+                monthlyPayment:
+                    type: number
+                    format: double
+                totalPayment:
+                    type: number
+                    format: double
+                totalInterest:
+                    type: number
+                    format: double
+                totalPrincipal:
+                    type: number
+                    format: double
+            description: 贷款结果
         api.calculator.v1.SalaryDetail:
             type: object
             properties:
@@ -2759,6 +3152,25 @@ components:
                 description:
                     type: string
             description: UpdateMenstrualConfigRequest 更新经期预测配置请求
+        api.calculator.v1.UpdateMortgageConfigReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        api.calculator.v1.UpdateMortgageConfigRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                cityName:
+                    type: string
+                cityCode:
+                    type: string
+                firstHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+                secondHouse:
+                    $ref: '#/components/schemas/api.calculator.v1.HouseTypeConfig'
+            description: 更新房贷配置
         api.calculator.v1.UpdateTaxBracketReply:
             type: object
             properties:
@@ -2944,6 +3356,59 @@ components:
                     format: double
                 gender:
                     type: string
+        api.fitness.v1.CreateExerciseReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        api.fitness.v1.CreateExerciseRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                category:
+                    type: string
+                metValue:
+                    type: number
+                    format: double
+                unitType:
+                    type: string
+                canHaveWeight:
+                    type: boolean
+                description:
+                    type: string
+            description: CreateExercise 创建运动请求
+        api.fitness.v1.CreateFoodReply:
+            type: object
+            properties:
+                id:
+                    type: string
+                message:
+                    type: string
+        api.fitness.v1.CreateFoodRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                category:
+                    type: string
+                kcalPer100g:
+                    type: number
+                    format: double
+                proteinPer100g:
+                    type: number
+                    format: double
+                fatPer100g:
+                    type: number
+                    format: double
+                carbPer100g:
+                    type: number
+                    format: double
+                description:
+                    type: string
+            description: CreateFood 创建食品请求
         api.fitness.v1.DailySummary:
             type: object
             properties:
@@ -3227,6 +3692,59 @@ components:
                 weightKg:
                     type: number
                     format: double
+        api.fitness.v1.UpdateExerciseReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        api.fitness.v1.UpdateExerciseRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                category:
+                    type: string
+                metValue:
+                    type: number
+                    format: double
+                unitType:
+                    type: string
+                canHaveWeight:
+                    type: boolean
+                description:
+                    type: string
+            description: UpdateExercise 更新运动请求
+        api.fitness.v1.UpdateFoodReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        api.fitness.v1.UpdateFoodRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                category:
+                    type: string
+                kcalPer100g:
+                    type: number
+                    format: double
+                proteinPer100g:
+                    type: number
+                    format: double
+                fatPer100g:
+                    type: number
+                    format: double
+                carbPer100g:
+                    type: number
+                    format: double
+                description:
+                    type: string
+            description: UpdateFood 更新食品请求
         api.prediction.v1.GetPredictionHistoryReply:
             type: object
             properties:

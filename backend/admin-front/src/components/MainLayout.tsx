@@ -8,6 +8,8 @@ import {
   SettingOutlined,
   CalculatorOutlined,
   CalendarOutlined,
+  HeartOutlined,
+  HomeOutlined,
 } from '@ant-design/icons'
 
 const { Header, Sider, Content } = Layout
@@ -51,6 +53,16 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       key: '/menstrual-config',
       icon: <CalendarOutlined />,
       label: '经期预测配置',
+    },
+    {
+      key: '/fitness-config',
+      icon: <HeartOutlined />,
+      label: '减肥计算器配置',
+    },
+    {
+      key: '/mortgage-config',
+      icon: <HomeOutlined />,
+      label: '房贷配置管理',
     },
   ]
 

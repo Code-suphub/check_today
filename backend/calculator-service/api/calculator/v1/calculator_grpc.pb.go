@@ -38,6 +38,12 @@ const (
 	CalculatorService_GetInsuranceBreakdown_FullMethodName  = "/api.calculator.v1.CalculatorService/GetInsuranceBreakdown"
 	CalculatorService_ExportYearData_FullMethodName         = "/api.calculator.v1.CalculatorService/ExportYearData"
 	CalculatorService_CalculateAnnualSalary_FullMethodName  = "/api.calculator.v1.CalculatorService/CalculateAnnualSalary"
+	CalculatorService_CalculateMortgage_FullMethodName      = "/api.calculator.v1.CalculatorService/CalculateMortgage"
+	CalculatorService_GetMortgageConfig_FullMethodName      = "/api.calculator.v1.CalculatorService/GetMortgageConfig"
+	CalculatorService_ListMortgageConfigs_FullMethodName    = "/api.calculator.v1.CalculatorService/ListMortgageConfigs"
+	CalculatorService_CreateMortgageConfig_FullMethodName   = "/api.calculator.v1.CalculatorService/CreateMortgageConfig"
+	CalculatorService_UpdateMortgageConfig_FullMethodName   = "/api.calculator.v1.CalculatorService/UpdateMortgageConfig"
+	CalculatorService_DeleteMortgageConfig_FullMethodName   = "/api.calculator.v1.CalculatorService/DeleteMortgageConfig"
 )
 
 // CalculatorServiceClient is the client API for CalculatorService service.
@@ -83,6 +89,18 @@ type CalculatorServiceClient interface {
 	ExportYearData(ctx context.Context, in *ExportYearDataRequest, opts ...grpc.CallOption) (*ExportYearDataReply, error)
 	// CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
 	CalculateAnnualSalary(ctx context.Context, in *CalculateAnnualSalaryRequest, opts ...grpc.CallOption) (*CalculateAnnualSalaryReply, error)
+	// CalculateMortgage 计算房贷
+	CalculateMortgage(ctx context.Context, in *CalculateMortgageRequest, opts ...grpc.CallOption) (*CalculateMortgageReply, error)
+	// GetMortgageConfig 获取城市房贷配置
+	GetMortgageConfig(ctx context.Context, in *GetMortgageConfigRequest, opts ...grpc.CallOption) (*GetMortgageConfigReply, error)
+	// ListMortgageConfigs 获取所有城市房贷配置
+	ListMortgageConfigs(ctx context.Context, in *ListMortgageConfigsRequest, opts ...grpc.CallOption) (*ListMortgageConfigsReply, error)
+	// CreateMortgageConfig 创建城市房贷配置
+	CreateMortgageConfig(ctx context.Context, in *CreateMortgageConfigRequest, opts ...grpc.CallOption) (*CreateMortgageConfigReply, error)
+	// UpdateMortgageConfig 更新城市房贷配置
+	UpdateMortgageConfig(ctx context.Context, in *UpdateMortgageConfigRequest, opts ...grpc.CallOption) (*UpdateMortgageConfigReply, error)
+	// DeleteMortgageConfig 删除城市房贷配置
+	DeleteMortgageConfig(ctx context.Context, in *DeleteMortgageConfigRequest, opts ...grpc.CallOption) (*DeleteMortgageConfigReply, error)
 }
 
 type calculatorServiceClient struct {
@@ -264,6 +282,60 @@ func (c *calculatorServiceClient) CalculateAnnualSalary(ctx context.Context, in 
 	return out, nil
 }
 
+func (c *calculatorServiceClient) CalculateMortgage(ctx context.Context, in *CalculateMortgageRequest, opts ...grpc.CallOption) (*CalculateMortgageReply, error) {
+	out := new(CalculateMortgageReply)
+	err := c.cc.Invoke(ctx, CalculatorService_CalculateMortgage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) GetMortgageConfig(ctx context.Context, in *GetMortgageConfigRequest, opts ...grpc.CallOption) (*GetMortgageConfigReply, error) {
+	out := new(GetMortgageConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_GetMortgageConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) ListMortgageConfigs(ctx context.Context, in *ListMortgageConfigsRequest, opts ...grpc.CallOption) (*ListMortgageConfigsReply, error) {
+	out := new(ListMortgageConfigsReply)
+	err := c.cc.Invoke(ctx, CalculatorService_ListMortgageConfigs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) CreateMortgageConfig(ctx context.Context, in *CreateMortgageConfigRequest, opts ...grpc.CallOption) (*CreateMortgageConfigReply, error) {
+	out := new(CreateMortgageConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_CreateMortgageConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) UpdateMortgageConfig(ctx context.Context, in *UpdateMortgageConfigRequest, opts ...grpc.CallOption) (*UpdateMortgageConfigReply, error) {
+	out := new(UpdateMortgageConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_UpdateMortgageConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *calculatorServiceClient) DeleteMortgageConfig(ctx context.Context, in *DeleteMortgageConfigRequest, opts ...grpc.CallOption) (*DeleteMortgageConfigReply, error) {
+	out := new(DeleteMortgageConfigReply)
+	err := c.cc.Invoke(ctx, CalculatorService_DeleteMortgageConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CalculatorServiceServer is the server API for CalculatorService service.
 // All implementations must embed UnimplementedCalculatorServiceServer
 // for forward compatibility
@@ -307,6 +379,18 @@ type CalculatorServiceServer interface {
 	ExportYearData(context.Context, *ExportYearDataRequest) (*ExportYearDataReply, error)
 	// CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
 	CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error)
+	// CalculateMortgage 计算房贷
+	CalculateMortgage(context.Context, *CalculateMortgageRequest) (*CalculateMortgageReply, error)
+	// GetMortgageConfig 获取城市房贷配置
+	GetMortgageConfig(context.Context, *GetMortgageConfigRequest) (*GetMortgageConfigReply, error)
+	// ListMortgageConfigs 获取所有城市房贷配置
+	ListMortgageConfigs(context.Context, *ListMortgageConfigsRequest) (*ListMortgageConfigsReply, error)
+	// CreateMortgageConfig 创建城市房贷配置
+	CreateMortgageConfig(context.Context, *CreateMortgageConfigRequest) (*CreateMortgageConfigReply, error)
+	// UpdateMortgageConfig 更新城市房贷配置
+	UpdateMortgageConfig(context.Context, *UpdateMortgageConfigRequest) (*UpdateMortgageConfigReply, error)
+	// DeleteMortgageConfig 删除城市房贷配置
+	DeleteMortgageConfig(context.Context, *DeleteMortgageConfigRequest) (*DeleteMortgageConfigReply, error)
 	mustEmbedUnimplementedCalculatorServiceServer()
 }
 
@@ -370,6 +454,24 @@ func (UnimplementedCalculatorServiceServer) ExportYearData(context.Context, *Exp
 }
 func (UnimplementedCalculatorServiceServer) CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CalculateAnnualSalary not implemented")
+}
+func (UnimplementedCalculatorServiceServer) CalculateMortgage(context.Context, *CalculateMortgageRequest) (*CalculateMortgageReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CalculateMortgage not implemented")
+}
+func (UnimplementedCalculatorServiceServer) GetMortgageConfig(context.Context, *GetMortgageConfigRequest) (*GetMortgageConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMortgageConfig not implemented")
+}
+func (UnimplementedCalculatorServiceServer) ListMortgageConfigs(context.Context, *ListMortgageConfigsRequest) (*ListMortgageConfigsReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMortgageConfigs not implemented")
+}
+func (UnimplementedCalculatorServiceServer) CreateMortgageConfig(context.Context, *CreateMortgageConfigRequest) (*CreateMortgageConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateMortgageConfig not implemented")
+}
+func (UnimplementedCalculatorServiceServer) UpdateMortgageConfig(context.Context, *UpdateMortgageConfigRequest) (*UpdateMortgageConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateMortgageConfig not implemented")
+}
+func (UnimplementedCalculatorServiceServer) DeleteMortgageConfig(context.Context, *DeleteMortgageConfigRequest) (*DeleteMortgageConfigReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteMortgageConfig not implemented")
 }
 func (UnimplementedCalculatorServiceServer) mustEmbedUnimplementedCalculatorServiceServer() {}
 
@@ -726,6 +828,114 @@ func _CalculatorService_CalculateAnnualSalary_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CalculatorService_CalculateMortgage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CalculateMortgageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).CalculateMortgage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_CalculateMortgage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).CalculateMortgage(ctx, req.(*CalculateMortgageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_GetMortgageConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMortgageConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).GetMortgageConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_GetMortgageConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).GetMortgageConfig(ctx, req.(*GetMortgageConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_ListMortgageConfigs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMortgageConfigsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).ListMortgageConfigs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_ListMortgageConfigs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).ListMortgageConfigs(ctx, req.(*ListMortgageConfigsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_CreateMortgageConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateMortgageConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).CreateMortgageConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_CreateMortgageConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).CreateMortgageConfig(ctx, req.(*CreateMortgageConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_UpdateMortgageConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMortgageConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).UpdateMortgageConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_UpdateMortgageConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).UpdateMortgageConfig(ctx, req.(*UpdateMortgageConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CalculatorService_DeleteMortgageConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteMortgageConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CalculatorServiceServer).DeleteMortgageConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CalculatorService_DeleteMortgageConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CalculatorServiceServer).DeleteMortgageConfig(ctx, req.(*DeleteMortgageConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CalculatorService_ServiceDesc is the grpc.ServiceDesc for CalculatorService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -808,6 +1018,30 @@ var CalculatorService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CalculateAnnualSalary",
 			Handler:    _CalculatorService_CalculateAnnualSalary_Handler,
+		},
+		{
+			MethodName: "CalculateMortgage",
+			Handler:    _CalculatorService_CalculateMortgage_Handler,
+		},
+		{
+			MethodName: "GetMortgageConfig",
+			Handler:    _CalculatorService_GetMortgageConfig_Handler,
+		},
+		{
+			MethodName: "ListMortgageConfigs",
+			Handler:    _CalculatorService_ListMortgageConfigs_Handler,
+		},
+		{
+			MethodName: "CreateMortgageConfig",
+			Handler:    _CalculatorService_CreateMortgageConfig_Handler,
+		},
+		{
+			MethodName: "UpdateMortgageConfig",
+			Handler:    _CalculatorService_UpdateMortgageConfig_Handler,
+		},
+		{
+			MethodName: "DeleteMortgageConfig",
+			Handler:    _CalculatorService_DeleteMortgageConfig_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -460,6 +460,156 @@ func (s *FitnessService) GetDateRangeStatistics(ctx context.Context, req *pb.Get
 	}, nil
 }
 
+// ==================== 食品管理（CRUD） ====================
+
+func (s *FitnessService) CreateFood(ctx context.Context, req *pb.CreateFoodRequest) (*pb.CreateFoodReply, error) {
+	// TODO: 添加管理员权限检查
+	
+	food := &biz.Food{
+		Name:           req.Name,
+		Category:       req.Category,
+		KcalPer100g:    req.KcalPer_100G,
+		ProteinPer100g: req.GetProteinPer_100G(),
+		FatPer100g:     req.GetFatPer_100G(),
+		CarbPer100g:    req.GetCarbPer_100G(),
+		Description:    req.GetDescription(),
+	}
+	
+	createdFood, err := s.uc.CreateFood(ctx, food)
+	if err != nil {
+		return nil, errors.InternalServer("CREATE_FOOD_FAILED", err.Error())
+	}
+	
+	return &pb.CreateFoodReply{
+		Id:      createdFood.ID,
+		Message: "创建成功",
+	}, nil
+}
+
+func (s *FitnessService) UpdateFood(ctx context.Context, req *pb.UpdateFoodRequest) (*pb.UpdateFoodReply, error) {
+	// TODO: 添加管理员权限检查
+	
+	food := &biz.Food{
+		ID: req.Id,
+	}
+	
+	if req.Name != nil {
+		food.Name = *req.Name
+	}
+	if req.Category != nil {
+		food.Category = *req.Category
+	}
+	if req.KcalPer_100G != nil {
+		food.KcalPer100g = *req.KcalPer_100G
+	}
+	if req.ProteinPer_100G != nil {
+		food.ProteinPer100g = *req.ProteinPer_100G
+	}
+	if req.FatPer_100G != nil {
+		food.FatPer100g = *req.FatPer_100G
+	}
+	if req.CarbPer_100G != nil {
+		food.CarbPer100g = *req.CarbPer_100G
+	}
+	if req.Description != nil {
+		food.Description = *req.Description
+	}
+	
+	err := s.uc.UpdateFood(ctx, food)
+	if err != nil {
+		return nil, errors.InternalServer("UPDATE_FOOD_FAILED", err.Error())
+	}
+	
+	return &pb.UpdateFoodReply{
+		Message: "更新成功",
+	}, nil
+}
+
+func (s *FitnessService) DeleteFood(ctx context.Context, req *pb.DeleteFoodRequest) (*emptypb.Empty, error) {
+	// TODO: 添加管理员权限检查
+	
+	err := s.uc.DeleteFood(ctx, req.Id)
+	if err != nil {
+		return nil, errors.InternalServer("DELETE_FOOD_FAILED", err.Error())
+	}
+	
+	return &emptypb.Empty{}, nil
+}
+
+// ==================== 运动管理（CRUD） ====================
+
+func (s *FitnessService) CreateExercise(ctx context.Context, req *pb.CreateExerciseRequest) (*pb.CreateExerciseReply, error) {
+	// TODO: 添加管理员权限检查
+	
+	exercise := &biz.Exercise{
+		Name:          req.Name,
+		Category:      req.Category,
+		MetValue:      req.MetValue,
+		UnitType:      req.UnitType,
+		CanHaveWeight: req.CanHaveWeight,
+		Description:   req.GetDescription(),
+	}
+	
+	createdExercise, err := s.uc.CreateExercise(ctx, exercise)
+	if err != nil {
+		return nil, errors.InternalServer("CREATE_EXERCISE_FAILED", err.Error())
+	}
+	
+	return &pb.CreateExerciseReply{
+		Id:      createdExercise.ID,
+		Message: "创建成功",
+	}, nil
+}
+
+func (s *FitnessService) UpdateExercise(ctx context.Context, req *pb.UpdateExerciseRequest) (*pb.UpdateExerciseReply, error) {
+	// TODO: 添加管理员权限检查
+	
+	exercise := &biz.Exercise{
+		ID: req.Id,
+	}
+	
+	if req.Name != nil {
+		exercise.Name = *req.Name
+	}
+	if req.Category != nil {
+		exercise.Category = *req.Category
+	}
+	if req.MetValue != nil {
+		exercise.MetValue = *req.MetValue
+	}
+	if req.UnitType != nil {
+		exercise.UnitType = *req.UnitType
+	}
+	if req.CanHaveWeight != nil {
+		exercise.CanHaveWeight = *req.CanHaveWeight
+	}
+	if req.Description != nil {
+		exercise.Description = *req.Description
+	}
+	
+	err := s.uc.UpdateExercise(ctx, exercise)
+	if err != nil {
+		return nil, errors.InternalServer("UPDATE_EXERCISE_FAILED", err.Error())
+	}
+	
+	return &pb.UpdateExerciseReply{
+		Message: "更新成功",
+	}, nil
+}
+
+func (s *FitnessService) DeleteExercise(ctx context.Context, req *pb.DeleteExerciseRequest) (*emptypb.Empty, error) {
+	// TODO: 添加管理员权限检查
+	
+	err := s.uc.DeleteExercise(ctx, req.Id)
+	if err != nil {
+		return nil, errors.InternalServer("DELETE_EXERCISE_FAILED", err.Error())
+	}
+	
+	return &emptypb.Empty{}, nil
+}
+
+// ==================== BMR计算 ====================
+
 func (s *FitnessService) CalculateBMR(ctx context.Context, req *pb.CalculateBMRRequest) (*pb.CalculateBMRReply, error) {
 	userID, ok := middleware.GetUserID(ctx)
 	if !ok {

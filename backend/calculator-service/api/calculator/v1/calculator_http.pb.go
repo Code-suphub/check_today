@@ -20,36 +20,48 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationCalculatorServiceCalculateAnnualSalary = "/api.calculator.v1.CalculatorService/CalculateAnnualSalary"
+const OperationCalculatorServiceCalculateMortgage = "/api.calculator.v1.CalculatorService/CalculateMortgage"
 const OperationCalculatorServiceCalculateSalary = "/api.calculator.v1.CalculatorService/CalculateSalary"
 const OperationCalculatorServiceCreateCityRate = "/api.calculator.v1.CalculatorService/CreateCityRate"
+const OperationCalculatorServiceCreateMortgageConfig = "/api.calculator.v1.CalculatorService/CreateMortgageConfig"
 const OperationCalculatorServiceCreateTaxBracket = "/api.calculator.v1.CalculatorService/CreateTaxBracket"
 const OperationCalculatorServiceDeleteCityRate = "/api.calculator.v1.CalculatorService/DeleteCityRate"
+const OperationCalculatorServiceDeleteMortgageConfig = "/api.calculator.v1.CalculatorService/DeleteMortgageConfig"
 const OperationCalculatorServiceDeleteTaxBracket = "/api.calculator.v1.CalculatorService/DeleteTaxBracket"
 const OperationCalculatorServiceExportYearData = "/api.calculator.v1.CalculatorService/ExportYearData"
 const OperationCalculatorServiceGetCityRates = "/api.calculator.v1.CalculatorService/GetCityRates"
 const OperationCalculatorServiceGetInsuranceBreakdown = "/api.calculator.v1.CalculatorService/GetInsuranceBreakdown"
 const OperationCalculatorServiceGetMenstrualConfig = "/api.calculator.v1.CalculatorService/GetMenstrualConfig"
+const OperationCalculatorServiceGetMortgageConfig = "/api.calculator.v1.CalculatorService/GetMortgageConfig"
 const OperationCalculatorServiceGetMultiYearComparison = "/api.calculator.v1.CalculatorService/GetMultiYearComparison"
 const OperationCalculatorServiceGetSalaryRecords = "/api.calculator.v1.CalculatorService/GetSalaryRecords"
 const OperationCalculatorServiceGetTaxBrackets = "/api.calculator.v1.CalculatorService/GetTaxBrackets"
 const OperationCalculatorServiceGetYearSummary = "/api.calculator.v1.CalculatorService/GetYearSummary"
 const OperationCalculatorServiceListAllCityRates = "/api.calculator.v1.CalculatorService/ListAllCityRates"
+const OperationCalculatorServiceListMortgageConfigs = "/api.calculator.v1.CalculatorService/ListMortgageConfigs"
 const OperationCalculatorServiceSaveSalaryRecord = "/api.calculator.v1.CalculatorService/SaveSalaryRecord"
 const OperationCalculatorServiceUpdateCityRate = "/api.calculator.v1.CalculatorService/UpdateCityRate"
 const OperationCalculatorServiceUpdateMenstrualConfig = "/api.calculator.v1.CalculatorService/UpdateMenstrualConfig"
+const OperationCalculatorServiceUpdateMortgageConfig = "/api.calculator.v1.CalculatorService/UpdateMortgageConfig"
 const OperationCalculatorServiceUpdateTaxBracket = "/api.calculator.v1.CalculatorService/UpdateTaxBracket"
 
 type CalculatorServiceHTTPServer interface {
 	// CalculateAnnualSalary CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
 	CalculateAnnualSalary(context.Context, *CalculateAnnualSalaryRequest) (*CalculateAnnualSalaryReply, error)
+	// CalculateMortgage CalculateMortgage 计算房贷
+	CalculateMortgage(context.Context, *CalculateMortgageRequest) (*CalculateMortgageReply, error)
 	// CalculateSalary CalculateSalary 计算月度五险一金和个税
 	CalculateSalary(context.Context, *CalculateSalaryRequest) (*CalculateSalaryReply, error)
 	// CreateCityRate CreateCityRate 创建城市费率
 	CreateCityRate(context.Context, *CreateCityRateRequest) (*CreateCityRateReply, error)
+	// CreateMortgageConfig CreateMortgageConfig 创建城市房贷配置
+	CreateMortgageConfig(context.Context, *CreateMortgageConfigRequest) (*CreateMortgageConfigReply, error)
 	// CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
 	CreateTaxBracket(context.Context, *CreateTaxBracketRequest) (*CreateTaxBracketReply, error)
 	// DeleteCityRate DeleteCityRate 删除城市费率
 	DeleteCityRate(context.Context, *DeleteCityRateRequest) (*DeleteCityRateReply, error)
+	// DeleteMortgageConfig DeleteMortgageConfig 删除城市房贷配置
+	DeleteMortgageConfig(context.Context, *DeleteMortgageConfigRequest) (*DeleteMortgageConfigReply, error)
 	// DeleteTaxBracket DeleteTaxBracket 删除个税阶梯配置
 	DeleteTaxBracket(context.Context, *DeleteTaxBracketRequest) (*DeleteTaxBracketReply, error)
 	// ExportYearData ExportYearData 导出年度数据（Excel）
@@ -60,6 +72,8 @@ type CalculatorServiceHTTPServer interface {
 	GetInsuranceBreakdown(context.Context, *GetInsuranceBreakdownRequest) (*GetInsuranceBreakdownReply, error)
 	// GetMenstrualConfig GetMenstrualConfig 获取经期预测配置
 	GetMenstrualConfig(context.Context, *GetMenstrualConfigRequest) (*GetMenstrualConfigReply, error)
+	// GetMortgageConfig GetMortgageConfig 获取城市房贷配置
+	GetMortgageConfig(context.Context, *GetMortgageConfigRequest) (*GetMortgageConfigReply, error)
 	// GetMultiYearComparison GetMultiYearComparison 获取多年度对比数据
 	GetMultiYearComparison(context.Context, *GetMultiYearComparisonRequest) (*GetMultiYearComparisonReply, error)
 	// GetSalaryRecords GetSalaryRecords 获取薪资计算历史
@@ -71,12 +85,16 @@ type CalculatorServiceHTTPServer interface {
 	GetYearSummary(context.Context, *GetYearSummaryRequest) (*GetYearSummaryReply, error)
 	// ListAllCityRates ListAllCityRates 获取所有城市费率列表
 	ListAllCityRates(context.Context, *ListAllCityRatesRequest) (*ListAllCityRatesReply, error)
+	// ListMortgageConfigs ListMortgageConfigs 获取所有城市房贷配置
+	ListMortgageConfigs(context.Context, *ListMortgageConfigsRequest) (*ListMortgageConfigsReply, error)
 	// SaveSalaryRecord SaveSalaryRecord 保存薪资计算记录
 	SaveSalaryRecord(context.Context, *SaveSalaryRecordRequest) (*SaveSalaryRecordReply, error)
 	// UpdateCityRate UpdateCityRate 更新城市费率
 	UpdateCityRate(context.Context, *UpdateCityRateRequest) (*UpdateCityRateReply, error)
 	// UpdateMenstrualConfig UpdateMenstrualConfig 更新经期预测配置
 	UpdateMenstrualConfig(context.Context, *UpdateMenstrualConfigRequest) (*UpdateMenstrualConfigReply, error)
+	// UpdateMortgageConfig UpdateMortgageConfig 更新城市房贷配置
+	UpdateMortgageConfig(context.Context, *UpdateMortgageConfigRequest) (*UpdateMortgageConfigReply, error)
 	// UpdateTaxBracket UpdateTaxBracket 更新个税阶梯配置
 	UpdateTaxBracket(context.Context, *UpdateTaxBracketRequest) (*UpdateTaxBracketReply, error)
 }
@@ -102,6 +120,12 @@ func RegisterCalculatorServiceHTTPServer(s *http.Server, srv CalculatorServiceHT
 	r.GET("/api/v1/calculator/salary/insurance-breakdown", _CalculatorService_GetInsuranceBreakdown0_HTTP_Handler(srv))
 	r.GET("/api/v1/calculator/salary/export/{year}", _CalculatorService_ExportYearData0_HTTP_Handler(srv))
 	r.POST("/api/v1/calculator/salary/annual", _CalculatorService_CalculateAnnualSalary0_HTTP_Handler(srv))
+	r.POST("/api/v1/calculator/mortgage", _CalculatorService_CalculateMortgage0_HTTP_Handler(srv))
+	r.GET("/api/v1/calculator/mortgage/config/{city_code}", _CalculatorService_GetMortgageConfig0_HTTP_Handler(srv))
+	r.GET("/api/v1/calculator/mortgage/configs", _CalculatorService_ListMortgageConfigs0_HTTP_Handler(srv))
+	r.POST("/api/v1/calculator/mortgage/configs", _CalculatorService_CreateMortgageConfig0_HTTP_Handler(srv))
+	r.PUT("/api/v1/calculator/mortgage/configs/{id}", _CalculatorService_UpdateMortgageConfig0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/calculator/mortgage/configs/{id}", _CalculatorService_DeleteMortgageConfig0_HTTP_Handler(srv))
 }
 
 func _CalculatorService_CalculateSalary0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
@@ -507,17 +531,155 @@ func _CalculatorService_CalculateAnnualSalary0_HTTP_Handler(srv CalculatorServic
 	}
 }
 
+func _CalculatorService_CalculateMortgage0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CalculateMortgageRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceCalculateMortgage)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CalculateMortgage(ctx, req.(*CalculateMortgageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CalculateMortgageReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_GetMortgageConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetMortgageConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceGetMortgageConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMortgageConfig(ctx, req.(*GetMortgageConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetMortgageConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_ListMortgageConfigs0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListMortgageConfigsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceListMortgageConfigs)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMortgageConfigs(ctx, req.(*ListMortgageConfigsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListMortgageConfigsReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_CreateMortgageConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateMortgageConfigRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceCreateMortgageConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateMortgageConfig(ctx, req.(*CreateMortgageConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreateMortgageConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_UpdateMortgageConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UpdateMortgageConfigRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceUpdateMortgageConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UpdateMortgageConfig(ctx, req.(*UpdateMortgageConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UpdateMortgageConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _CalculatorService_DeleteMortgageConfig0_HTTP_Handler(srv CalculatorServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteMortgageConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationCalculatorServiceDeleteMortgageConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteMortgageConfig(ctx, req.(*DeleteMortgageConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteMortgageConfigReply)
+		return ctx.Result(200, reply)
+	}
+}
+
 type CalculatorServiceHTTPClient interface {
 	// CalculateAnnualSalary CalculateAnnualSalary 计算年度薪资（输入月薪和年终奖，计算全年12个月明细）
 	CalculateAnnualSalary(ctx context.Context, req *CalculateAnnualSalaryRequest, opts ...http.CallOption) (rsp *CalculateAnnualSalaryReply, err error)
+	// CalculateMortgage CalculateMortgage 计算房贷
+	CalculateMortgage(ctx context.Context, req *CalculateMortgageRequest, opts ...http.CallOption) (rsp *CalculateMortgageReply, err error)
 	// CalculateSalary CalculateSalary 计算月度五险一金和个税
 	CalculateSalary(ctx context.Context, req *CalculateSalaryRequest, opts ...http.CallOption) (rsp *CalculateSalaryReply, err error)
 	// CreateCityRate CreateCityRate 创建城市费率
 	CreateCityRate(ctx context.Context, req *CreateCityRateRequest, opts ...http.CallOption) (rsp *CreateCityRateReply, err error)
+	// CreateMortgageConfig CreateMortgageConfig 创建城市房贷配置
+	CreateMortgageConfig(ctx context.Context, req *CreateMortgageConfigRequest, opts ...http.CallOption) (rsp *CreateMortgageConfigReply, err error)
 	// CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
 	CreateTaxBracket(ctx context.Context, req *CreateTaxBracketRequest, opts ...http.CallOption) (rsp *CreateTaxBracketReply, err error)
 	// DeleteCityRate DeleteCityRate 删除城市费率
 	DeleteCityRate(ctx context.Context, req *DeleteCityRateRequest, opts ...http.CallOption) (rsp *DeleteCityRateReply, err error)
+	// DeleteMortgageConfig DeleteMortgageConfig 删除城市房贷配置
+	DeleteMortgageConfig(ctx context.Context, req *DeleteMortgageConfigRequest, opts ...http.CallOption) (rsp *DeleteMortgageConfigReply, err error)
 	// DeleteTaxBracket DeleteTaxBracket 删除个税阶梯配置
 	DeleteTaxBracket(ctx context.Context, req *DeleteTaxBracketRequest, opts ...http.CallOption) (rsp *DeleteTaxBracketReply, err error)
 	// ExportYearData ExportYearData 导出年度数据（Excel）
@@ -528,6 +690,8 @@ type CalculatorServiceHTTPClient interface {
 	GetInsuranceBreakdown(ctx context.Context, req *GetInsuranceBreakdownRequest, opts ...http.CallOption) (rsp *GetInsuranceBreakdownReply, err error)
 	// GetMenstrualConfig GetMenstrualConfig 获取经期预测配置
 	GetMenstrualConfig(ctx context.Context, req *GetMenstrualConfigRequest, opts ...http.CallOption) (rsp *GetMenstrualConfigReply, err error)
+	// GetMortgageConfig GetMortgageConfig 获取城市房贷配置
+	GetMortgageConfig(ctx context.Context, req *GetMortgageConfigRequest, opts ...http.CallOption) (rsp *GetMortgageConfigReply, err error)
 	// GetMultiYearComparison GetMultiYearComparison 获取多年度对比数据
 	GetMultiYearComparison(ctx context.Context, req *GetMultiYearComparisonRequest, opts ...http.CallOption) (rsp *GetMultiYearComparisonReply, err error)
 	// GetSalaryRecords GetSalaryRecords 获取薪资计算历史
@@ -539,12 +703,16 @@ type CalculatorServiceHTTPClient interface {
 	GetYearSummary(ctx context.Context, req *GetYearSummaryRequest, opts ...http.CallOption) (rsp *GetYearSummaryReply, err error)
 	// ListAllCityRates ListAllCityRates 获取所有城市费率列表
 	ListAllCityRates(ctx context.Context, req *ListAllCityRatesRequest, opts ...http.CallOption) (rsp *ListAllCityRatesReply, err error)
+	// ListMortgageConfigs ListMortgageConfigs 获取所有城市房贷配置
+	ListMortgageConfigs(ctx context.Context, req *ListMortgageConfigsRequest, opts ...http.CallOption) (rsp *ListMortgageConfigsReply, err error)
 	// SaveSalaryRecord SaveSalaryRecord 保存薪资计算记录
 	SaveSalaryRecord(ctx context.Context, req *SaveSalaryRecordRequest, opts ...http.CallOption) (rsp *SaveSalaryRecordReply, err error)
 	// UpdateCityRate UpdateCityRate 更新城市费率
 	UpdateCityRate(ctx context.Context, req *UpdateCityRateRequest, opts ...http.CallOption) (rsp *UpdateCityRateReply, err error)
 	// UpdateMenstrualConfig UpdateMenstrualConfig 更新经期预测配置
 	UpdateMenstrualConfig(ctx context.Context, req *UpdateMenstrualConfigRequest, opts ...http.CallOption) (rsp *UpdateMenstrualConfigReply, err error)
+	// UpdateMortgageConfig UpdateMortgageConfig 更新城市房贷配置
+	UpdateMortgageConfig(ctx context.Context, req *UpdateMortgageConfigRequest, opts ...http.CallOption) (rsp *UpdateMortgageConfigReply, err error)
 	// UpdateTaxBracket UpdateTaxBracket 更新个税阶梯配置
 	UpdateTaxBracket(ctx context.Context, req *UpdateTaxBracketRequest, opts ...http.CallOption) (rsp *UpdateTaxBracketReply, err error)
 }
@@ -563,6 +731,20 @@ func (c *CalculatorServiceHTTPClientImpl) CalculateAnnualSalary(ctx context.Cont
 	pattern := "/api/v1/calculator/salary/annual"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationCalculatorServiceCalculateAnnualSalary))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CalculateMortgage CalculateMortgage 计算房贷
+func (c *CalculatorServiceHTTPClientImpl) CalculateMortgage(ctx context.Context, in *CalculateMortgageRequest, opts ...http.CallOption) (*CalculateMortgageReply, error) {
+	var out CalculateMortgageReply
+	pattern := "/api/v1/calculator/mortgage"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceCalculateMortgage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -599,6 +781,20 @@ func (c *CalculatorServiceHTTPClientImpl) CreateCityRate(ctx context.Context, in
 	return &out, nil
 }
 
+// CreateMortgageConfig CreateMortgageConfig 创建城市房贷配置
+func (c *CalculatorServiceHTTPClientImpl) CreateMortgageConfig(ctx context.Context, in *CreateMortgageConfigRequest, opts ...http.CallOption) (*CreateMortgageConfigReply, error) {
+	var out CreateMortgageConfigReply
+	pattern := "/api/v1/calculator/mortgage/configs"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceCreateMortgageConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CreateTaxBracket CreateTaxBracket 创建个税阶梯配置
 func (c *CalculatorServiceHTTPClientImpl) CreateTaxBracket(ctx context.Context, in *CreateTaxBracketRequest, opts ...http.CallOption) (*CreateTaxBracketReply, error) {
 	var out CreateTaxBracketReply
@@ -619,6 +815,20 @@ func (c *CalculatorServiceHTTPClientImpl) DeleteCityRate(ctx context.Context, in
 	pattern := "/api/v1/calculator/city-rates/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationCalculatorServiceDeleteCityRate))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteMortgageConfig DeleteMortgageConfig 删除城市房贷配置
+func (c *CalculatorServiceHTTPClientImpl) DeleteMortgageConfig(ctx context.Context, in *DeleteMortgageConfigRequest, opts ...http.CallOption) (*DeleteMortgageConfigReply, error) {
+	var out DeleteMortgageConfigReply
+	pattern := "/api/v1/calculator/mortgage/configs/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceDeleteMortgageConfig))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
@@ -689,6 +899,20 @@ func (c *CalculatorServiceHTTPClientImpl) GetMenstrualConfig(ctx context.Context
 	pattern := "/api/v1/calculator/menstrual-config"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationCalculatorServiceGetMenstrualConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetMortgageConfig GetMortgageConfig 获取城市房贷配置
+func (c *CalculatorServiceHTTPClientImpl) GetMortgageConfig(ctx context.Context, in *GetMortgageConfigRequest, opts ...http.CallOption) (*GetMortgageConfigReply, error) {
+	var out GetMortgageConfigReply
+	pattern := "/api/v1/calculator/mortgage/config/{city_code}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceGetMortgageConfig))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -768,6 +992,20 @@ func (c *CalculatorServiceHTTPClientImpl) ListAllCityRates(ctx context.Context, 
 	return &out, nil
 }
 
+// ListMortgageConfigs ListMortgageConfigs 获取所有城市房贷配置
+func (c *CalculatorServiceHTTPClientImpl) ListMortgageConfigs(ctx context.Context, in *ListMortgageConfigsRequest, opts ...http.CallOption) (*ListMortgageConfigsReply, error) {
+	var out ListMortgageConfigsReply
+	pattern := "/api/v1/calculator/mortgage/configs"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationCalculatorServiceListMortgageConfigs))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SaveSalaryRecord SaveSalaryRecord 保存薪资计算记录
 func (c *CalculatorServiceHTTPClientImpl) SaveSalaryRecord(ctx context.Context, in *SaveSalaryRecordRequest, opts ...http.CallOption) (*SaveSalaryRecordReply, error) {
 	var out SaveSalaryRecordReply
@@ -802,6 +1040,20 @@ func (c *CalculatorServiceHTTPClientImpl) UpdateMenstrualConfig(ctx context.Cont
 	pattern := "/api/v1/calculator/menstrual-config"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationCalculatorServiceUpdateMenstrualConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateMortgageConfig UpdateMortgageConfig 更新城市房贷配置
+func (c *CalculatorServiceHTTPClientImpl) UpdateMortgageConfig(ctx context.Context, in *UpdateMortgageConfigRequest, opts ...http.CallOption) (*UpdateMortgageConfigReply, error) {
+	var out UpdateMortgageConfigReply
+	pattern := "/api/v1/calculator/mortgage/configs/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationCalculatorServiceUpdateMortgageConfig))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {

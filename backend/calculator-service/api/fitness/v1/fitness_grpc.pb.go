@@ -24,10 +24,16 @@ const (
 	FitnessService_SearchFoods_FullMethodName            = "/api.fitness.v1.FitnessService/SearchFoods"
 	FitnessService_ListFoodCategories_FullMethodName     = "/api.fitness.v1.FitnessService/ListFoodCategories"
 	FitnessService_GetFood_FullMethodName                = "/api.fitness.v1.FitnessService/GetFood"
+	FitnessService_CreateFood_FullMethodName             = "/api.fitness.v1.FitnessService/CreateFood"
+	FitnessService_UpdateFood_FullMethodName             = "/api.fitness.v1.FitnessService/UpdateFood"
+	FitnessService_DeleteFood_FullMethodName             = "/api.fitness.v1.FitnessService/DeleteFood"
 	FitnessService_ListExercises_FullMethodName          = "/api.fitness.v1.FitnessService/ListExercises"
 	FitnessService_SearchExercises_FullMethodName        = "/api.fitness.v1.FitnessService/SearchExercises"
 	FitnessService_ListExerciseCategories_FullMethodName = "/api.fitness.v1.FitnessService/ListExerciseCategories"
 	FitnessService_GetExercise_FullMethodName            = "/api.fitness.v1.FitnessService/GetExercise"
+	FitnessService_CreateExercise_FullMethodName         = "/api.fitness.v1.FitnessService/CreateExercise"
+	FitnessService_UpdateExercise_FullMethodName         = "/api.fitness.v1.FitnessService/UpdateExercise"
+	FitnessService_DeleteExercise_FullMethodName         = "/api.fitness.v1.FitnessService/DeleteExercise"
 	FitnessService_AddDietRecord_FullMethodName          = "/api.fitness.v1.FitnessService/AddDietRecord"
 	FitnessService_UpdateDietRecord_FullMethodName       = "/api.fitness.v1.FitnessService/UpdateDietRecord"
 	FitnessService_DeleteDietRecord_FullMethodName       = "/api.fitness.v1.FitnessService/DeleteDietRecord"
@@ -53,6 +59,12 @@ type FitnessServiceClient interface {
 	ListFoodCategories(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListFoodCategoriesReply, error)
 	// GetFood 获取食品详情（动态路径必须放在最后）
 	GetFood(ctx context.Context, in *GetFoodRequest, opts ...grpc.CallOption) (*GetFoodReply, error)
+	// CreateFood 创建食品（管理员）
+	CreateFood(ctx context.Context, in *CreateFoodRequest, opts ...grpc.CallOption) (*CreateFoodReply, error)
+	// UpdateFood 更新食品（管理员）
+	UpdateFood(ctx context.Context, in *UpdateFoodRequest, opts ...grpc.CallOption) (*UpdateFoodReply, error)
+	// DeleteFood 删除食品（管理员）
+	DeleteFood(ctx context.Context, in *DeleteFoodRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// ListExercises 获取运动列表
 	ListExercises(ctx context.Context, in *ListExercisesRequest, opts ...grpc.CallOption) (*ListExercisesReply, error)
 	// SearchExercises 搜索运动（必须在GetExercise之前，避免路由冲突）
@@ -61,6 +73,12 @@ type FitnessServiceClient interface {
 	ListExerciseCategories(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListExerciseCategoriesReply, error)
 	// GetExercise 获取运动详情（动态路径必须放在最后）
 	GetExercise(ctx context.Context, in *GetExerciseRequest, opts ...grpc.CallOption) (*GetExerciseReply, error)
+	// CreateExercise 创建运动（管理员）
+	CreateExercise(ctx context.Context, in *CreateExerciseRequest, opts ...grpc.CallOption) (*CreateExerciseReply, error)
+	// UpdateExercise 更新运动（管理员）
+	UpdateExercise(ctx context.Context, in *UpdateExerciseRequest, opts ...grpc.CallOption) (*UpdateExerciseReply, error)
+	// DeleteExercise 删除运动（管理员）
+	DeleteExercise(ctx context.Context, in *DeleteExerciseRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// AddDietRecord 添加饮食记录
 	AddDietRecord(ctx context.Context, in *AddDietRecordRequest, opts ...grpc.CallOption) (*AddDietRecordReply, error)
 	// UpdateDietRecord 更新饮食记录
@@ -129,6 +147,33 @@ func (c *fitnessServiceClient) GetFood(ctx context.Context, in *GetFoodRequest, 
 	return out, nil
 }
 
+func (c *fitnessServiceClient) CreateFood(ctx context.Context, in *CreateFoodRequest, opts ...grpc.CallOption) (*CreateFoodReply, error) {
+	out := new(CreateFoodReply)
+	err := c.cc.Invoke(ctx, FitnessService_CreateFood_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fitnessServiceClient) UpdateFood(ctx context.Context, in *UpdateFoodRequest, opts ...grpc.CallOption) (*UpdateFoodReply, error) {
+	out := new(UpdateFoodReply)
+	err := c.cc.Invoke(ctx, FitnessService_UpdateFood_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fitnessServiceClient) DeleteFood(ctx context.Context, in *DeleteFoodRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, FitnessService_DeleteFood_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *fitnessServiceClient) ListExercises(ctx context.Context, in *ListExercisesRequest, opts ...grpc.CallOption) (*ListExercisesReply, error) {
 	out := new(ListExercisesReply)
 	err := c.cc.Invoke(ctx, FitnessService_ListExercises_FullMethodName, in, out, opts...)
@@ -159,6 +204,33 @@ func (c *fitnessServiceClient) ListExerciseCategories(ctx context.Context, in *e
 func (c *fitnessServiceClient) GetExercise(ctx context.Context, in *GetExerciseRequest, opts ...grpc.CallOption) (*GetExerciseReply, error) {
 	out := new(GetExerciseReply)
 	err := c.cc.Invoke(ctx, FitnessService_GetExercise_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fitnessServiceClient) CreateExercise(ctx context.Context, in *CreateExerciseRequest, opts ...grpc.CallOption) (*CreateExerciseReply, error) {
+	out := new(CreateExerciseReply)
+	err := c.cc.Invoke(ctx, FitnessService_CreateExercise_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fitnessServiceClient) UpdateExercise(ctx context.Context, in *UpdateExerciseRequest, opts ...grpc.CallOption) (*UpdateExerciseReply, error) {
+	out := new(UpdateExerciseReply)
+	err := c.cc.Invoke(ctx, FitnessService_UpdateExercise_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *fitnessServiceClient) DeleteExercise(ctx context.Context, in *DeleteExerciseRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, FitnessService_DeleteExercise_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -276,6 +348,12 @@ type FitnessServiceServer interface {
 	ListFoodCategories(context.Context, *emptypb.Empty) (*ListFoodCategoriesReply, error)
 	// GetFood 获取食品详情（动态路径必须放在最后）
 	GetFood(context.Context, *GetFoodRequest) (*GetFoodReply, error)
+	// CreateFood 创建食品（管理员）
+	CreateFood(context.Context, *CreateFoodRequest) (*CreateFoodReply, error)
+	// UpdateFood 更新食品（管理员）
+	UpdateFood(context.Context, *UpdateFoodRequest) (*UpdateFoodReply, error)
+	// DeleteFood 删除食品（管理员）
+	DeleteFood(context.Context, *DeleteFoodRequest) (*emptypb.Empty, error)
 	// ListExercises 获取运动列表
 	ListExercises(context.Context, *ListExercisesRequest) (*ListExercisesReply, error)
 	// SearchExercises 搜索运动（必须在GetExercise之前，避免路由冲突）
@@ -284,6 +362,12 @@ type FitnessServiceServer interface {
 	ListExerciseCategories(context.Context, *emptypb.Empty) (*ListExerciseCategoriesReply, error)
 	// GetExercise 获取运动详情（动态路径必须放在最后）
 	GetExercise(context.Context, *GetExerciseRequest) (*GetExerciseReply, error)
+	// CreateExercise 创建运动（管理员）
+	CreateExercise(context.Context, *CreateExerciseRequest) (*CreateExerciseReply, error)
+	// UpdateExercise 更新运动（管理员）
+	UpdateExercise(context.Context, *UpdateExerciseRequest) (*UpdateExerciseReply, error)
+	// DeleteExercise 删除运动（管理员）
+	DeleteExercise(context.Context, *DeleteExerciseRequest) (*emptypb.Empty, error)
 	// AddDietRecord 添加饮食记录
 	AddDietRecord(context.Context, *AddDietRecordRequest) (*AddDietRecordReply, error)
 	// UpdateDietRecord 更新饮食记录
@@ -325,6 +409,15 @@ func (UnimplementedFitnessServiceServer) ListFoodCategories(context.Context, *em
 func (UnimplementedFitnessServiceServer) GetFood(context.Context, *GetFoodRequest) (*GetFoodReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetFood not implemented")
 }
+func (UnimplementedFitnessServiceServer) CreateFood(context.Context, *CreateFoodRequest) (*CreateFoodReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateFood not implemented")
+}
+func (UnimplementedFitnessServiceServer) UpdateFood(context.Context, *UpdateFoodRequest) (*UpdateFoodReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateFood not implemented")
+}
+func (UnimplementedFitnessServiceServer) DeleteFood(context.Context, *DeleteFoodRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteFood not implemented")
+}
 func (UnimplementedFitnessServiceServer) ListExercises(context.Context, *ListExercisesRequest) (*ListExercisesReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListExercises not implemented")
 }
@@ -336,6 +429,15 @@ func (UnimplementedFitnessServiceServer) ListExerciseCategories(context.Context,
 }
 func (UnimplementedFitnessServiceServer) GetExercise(context.Context, *GetExerciseRequest) (*GetExerciseReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetExercise not implemented")
+}
+func (UnimplementedFitnessServiceServer) CreateExercise(context.Context, *CreateExerciseRequest) (*CreateExerciseReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateExercise not implemented")
+}
+func (UnimplementedFitnessServiceServer) UpdateExercise(context.Context, *UpdateExerciseRequest) (*UpdateExerciseReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateExercise not implemented")
+}
+func (UnimplementedFitnessServiceServer) DeleteExercise(context.Context, *DeleteExerciseRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteExercise not implemented")
 }
 func (UnimplementedFitnessServiceServer) AddDietRecord(context.Context, *AddDietRecordRequest) (*AddDietRecordReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AddDietRecord not implemented")
@@ -455,6 +557,60 @@ func _FitnessService_GetFood_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _FitnessService_CreateFood_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFoodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).CreateFood(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_CreateFood_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).CreateFood(ctx, req.(*CreateFoodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FitnessService_UpdateFood_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateFoodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).UpdateFood(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_UpdateFood_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).UpdateFood(ctx, req.(*UpdateFoodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FitnessService_DeleteFood_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteFoodRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).DeleteFood(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_DeleteFood_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).DeleteFood(ctx, req.(*DeleteFoodRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _FitnessService_ListExercises_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListExercisesRequest)
 	if err := dec(in); err != nil {
@@ -523,6 +679,60 @@ func _FitnessService_GetExercise_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(FitnessServiceServer).GetExercise(ctx, req.(*GetExerciseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FitnessService_CreateExercise_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateExerciseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).CreateExercise(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_CreateExercise_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).CreateExercise(ctx, req.(*CreateExerciseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FitnessService_UpdateExercise_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateExerciseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).UpdateExercise(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_UpdateExercise_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).UpdateExercise(ctx, req.(*UpdateExerciseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FitnessService_DeleteExercise_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteExerciseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FitnessServiceServer).DeleteExercise(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FitnessService_DeleteExercise_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FitnessServiceServer).DeleteExercise(ctx, req.(*DeleteExerciseRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -749,6 +959,18 @@ var FitnessService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FitnessService_GetFood_Handler,
 		},
 		{
+			MethodName: "CreateFood",
+			Handler:    _FitnessService_CreateFood_Handler,
+		},
+		{
+			MethodName: "UpdateFood",
+			Handler:    _FitnessService_UpdateFood_Handler,
+		},
+		{
+			MethodName: "DeleteFood",
+			Handler:    _FitnessService_DeleteFood_Handler,
+		},
+		{
 			MethodName: "ListExercises",
 			Handler:    _FitnessService_ListExercises_Handler,
 		},
@@ -763,6 +985,18 @@ var FitnessService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetExercise",
 			Handler:    _FitnessService_GetExercise_Handler,
+		},
+		{
+			MethodName: "CreateExercise",
+			Handler:    _FitnessService_CreateExercise_Handler,
+		},
+		{
+			MethodName: "UpdateExercise",
+			Handler:    _FitnessService_UpdateExercise_Handler,
+		},
+		{
+			MethodName: "DeleteExercise",
+			Handler:    _FitnessService_DeleteExercise_Handler,
 		},
 		{
 			MethodName: "AddDietRecord",

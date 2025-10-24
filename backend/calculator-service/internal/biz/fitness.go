@@ -144,12 +144,18 @@ type FitnessRepo interface {
 	GetFood(ctx context.Context, id int64) (*Food, error)
 	SearchFoods(ctx context.Context, keyword, category string, limit int32) ([]*Food, error)
 	ListFoodCategories(ctx context.Context) ([]string, error)
+	CreateFood(ctx context.Context, food *Food) (*Food, error)
+	UpdateFood(ctx context.Context, food *Food) error
+	DeleteFood(ctx context.Context, id int64) error
 
 	// 运动管理
 	ListExercises(ctx context.Context, page, pageSize int32, category string) ([]*Exercise, int64, error)
 	GetExercise(ctx context.Context, id int64) (*Exercise, error)
 	SearchExercises(ctx context.Context, keyword, category string, limit int32) ([]*Exercise, error)
 	ListExerciseCategories(ctx context.Context) ([]string, error)
+	CreateExercise(ctx context.Context, exercise *Exercise) (*Exercise, error)
+	UpdateExercise(ctx context.Context, exercise *Exercise) error
+	DeleteExercise(ctx context.Context, id int64) error
 
 	// 每日汇总（饮食和运动记录都存储在这里的 JSON 字段中）
 	GetDailySummary(ctx context.Context, userID int64, date time.Time) (*DailySummary, error)
@@ -202,6 +208,18 @@ func (uc *FitnessUsecase) ListFoodCategories(ctx context.Context) ([]string, err
 	return uc.repo.ListFoodCategories(ctx)
 }
 
+func (uc *FitnessUsecase) CreateFood(ctx context.Context, food *Food) (*Food, error) {
+	return uc.repo.CreateFood(ctx, food)
+}
+
+func (uc *FitnessUsecase) UpdateFood(ctx context.Context, food *Food) error {
+	return uc.repo.UpdateFood(ctx, food)
+}
+
+func (uc *FitnessUsecase) DeleteFood(ctx context.Context, id int64) error {
+	return uc.repo.DeleteFood(ctx, id)
+}
+
 // ==================== 运动管理 ====================
 
 func (uc *FitnessUsecase) ListExercises(ctx context.Context, page, pageSize int32, category string) ([]*Exercise, int64, error) {
@@ -227,6 +245,18 @@ func (uc *FitnessUsecase) SearchExercises(ctx context.Context, keyword, category
 
 func (uc *FitnessUsecase) ListExerciseCategories(ctx context.Context) ([]string, error) {
 	return uc.repo.ListExerciseCategories(ctx)
+}
+
+func (uc *FitnessUsecase) CreateExercise(ctx context.Context, exercise *Exercise) (*Exercise, error) {
+	return uc.repo.CreateExercise(ctx, exercise)
+}
+
+func (uc *FitnessUsecase) UpdateExercise(ctx context.Context, exercise *Exercise) error {
+	return uc.repo.UpdateExercise(ctx, exercise)
+}
+
+func (uc *FitnessUsecase) DeleteExercise(ctx context.Context, id int64) error {
+	return uc.repo.DeleteExercise(ctx, id)
 }
 
 // ==================== 饮食记录 ====================

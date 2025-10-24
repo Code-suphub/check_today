@@ -184,6 +184,62 @@ func (r *fitnessRepo) ListFoodCategories(ctx context.Context) ([]string, error) 
 	return categories, nil
 }
 
+func (r *fitnessRepo) CreateFood(ctx context.Context, food *biz.Food) (*biz.Food, error) {
+	po := &Food{
+		Name:           food.Name,
+		Category:       food.Category,
+		KcalPer100g:    food.KcalPer100g,
+		ProteinPer100g: food.ProteinPer100g,
+		FatPer100g:     food.FatPer100g,
+		CarbPer100g:    food.CarbPer100g,
+		Description:    food.Description,
+	}
+	
+	if err := r.data.DB(ctx).Create(po).Error; err != nil {
+		return nil, err
+	}
+	
+	return r.foodToDomain(po), nil
+}
+
+func (r *fitnessRepo) UpdateFood(ctx context.Context, food *biz.Food) error {
+	updates := make(map[string]interface{})
+	
+	if food.Name != "" {
+		updates["name"] = food.Name
+	}
+	if food.Category != "" {
+		updates["category"] = food.Category
+	}
+	if food.KcalPer100g != 0 {
+		updates["kcal_per_100g"] = food.KcalPer100g
+	}
+	if food.ProteinPer100g != 0 {
+		updates["protein_per_100g"] = food.ProteinPer100g
+	}
+	if food.FatPer100g != 0 {
+		updates["fat_per_100g"] = food.FatPer100g
+	}
+	if food.CarbPer100g != 0 {
+		updates["carb_per_100g"] = food.CarbPer100g
+	}
+	if food.Description != "" {
+		updates["description"] = food.Description
+	}
+	
+	if err := r.data.DB(ctx).Model(&Food{}).Where("id = ?", food.ID).Updates(updates).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *fitnessRepo) DeleteFood(ctx context.Context, id int64) error {
+	if err := r.data.DB(ctx).Delete(&Food{}, id).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
 // ==================== 运动管理 ====================
 
 func (r *fitnessRepo) ListExercises(ctx context.Context, page, pageSize int32, category string) ([]*biz.Exercise, int64, error) {
@@ -245,6 +301,57 @@ func (r *fitnessRepo) ListExerciseCategories(ctx context.Context) ([]string, err
 		return nil, err
 	}
 	return categories, nil
+}
+
+func (r *fitnessRepo) CreateExercise(ctx context.Context, exercise *biz.Exercise) (*biz.Exercise, error) {
+	po := &Exercise{
+		Name:          exercise.Name,
+		Category:      exercise.Category,
+		MetValue:      exercise.MetValue,
+		UnitType:      exercise.UnitType,
+		CanHaveWeight: exercise.CanHaveWeight,
+		Description:   exercise.Description,
+	}
+	
+	if err := r.data.DB(ctx).Create(po).Error; err != nil {
+		return nil, err
+	}
+	
+	return r.exerciseToDomain(po), nil
+}
+
+func (r *fitnessRepo) UpdateExercise(ctx context.Context, exercise *biz.Exercise) error {
+	updates := make(map[string]interface{})
+	
+	if exercise.Name != "" {
+		updates["name"] = exercise.Name
+	}
+	if exercise.Category != "" {
+		updates["category"] = exercise.Category
+	}
+	if exercise.MetValue != 0 {
+		updates["met_value"] = exercise.MetValue
+	}
+	if exercise.UnitType != "" {
+		updates["unit_type"] = exercise.UnitType
+	}
+	// Boolean 值需要特殊处理，因为 false 是零值
+	updates["can_have_weight"] = exercise.CanHaveWeight
+	if exercise.Description != "" {
+		updates["description"] = exercise.Description
+	}
+	
+	if err := r.data.DB(ctx).Model(&Exercise{}).Where("id = ?", exercise.ID).Updates(updates).Error; err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *fitnessRepo) DeleteExercise(ctx context.Context, id int64) error {
+	if err := r.data.DB(ctx).Delete(&Exercise{}, id).Error; err != nil {
+		return err
+	}
+	return nil
 }
 
 // ==================== 饮食记录 ====================
